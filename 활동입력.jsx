@@ -329,10 +329,10 @@ const AE_CSS = `
 .aef-srch .srch-btn:hover{ background:var(--card-2); color:var(--ink); }
 .aef-head{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
 .aef-grip{ color:var(--ink-3); font-size:13px; }
-.aef-rename{ flex:1; min-width:0; appearance:none; border:1px solid var(--line); background:#fff; border-radius:7px; padding:3px 8px; font:600 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
+.aef-rename{ flex:1; min-width:0; appearance:none; border:1px solid var(--line); background:#fff; border-radius:7px; padding:3px 8px; font:600 12.5px "Noto Sans KR",sans-serif; color:var(--ink); }
 .aef-rename:focus{ outline:none; border-color:var(--accent); }
-.aef-lock{ font:600 10.5px "IBM Plex Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 7px; }
-.aef-eye{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-3); font:600 11px "IBM Plex Sans KR",sans-serif; border-radius:999px; padding:2px 8px; }
+.aef-lock{ font:600 10.5px "Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 7px; }
+.aef-eye{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-3); font:600 11px "Noto Sans KR",sans-serif; border-radius:999px; padding:2px 8px; }
 .aef-eye.is-on{ background:var(--ink); color:var(--card); border-color:transparent; }
 .aef-side{ width:auto; position:sticky; top:0; }
 .aef-side .rs-col-body{ display:flex; flex-direction:column; padding:6px 0 10px; }
@@ -342,7 +342,7 @@ const AE_CSS = `
 .aef-open .rs-info-v{ text-align:left; flex:1; }
 .aef-side .rs-sec-h{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); padding:12px 16px 4px; }
 .aef-pcfg{ display:flex; flex-direction:column; gap:6px; padding:12px 14px; }
-.aef-pchk{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--card); border-radius:9px; padding:8px 10px; font:500 13px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); text-align:left; }
+.aef-pchk{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--card); border-radius:9px; padding:8px 10px; font:500 13px "Noto Sans KR",sans-serif; color:var(--ink-2); text-align:left; }
 .aef-pchk .sc-chk{ width:18px; height:18px; border:1.5px solid var(--line); border-radius:5px; display:grid; place-items:center; font-size:11px; color:#fff; flex:none; }
 .aef-pchk.is-on{ color:var(--ink); border-color:color-mix(in oklab, var(--accent) 40%, var(--line)); }
 .aef-pchk.is-on .sc-chk{ background:var(--accent); border-color:var(--accent); }

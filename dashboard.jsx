@@ -565,7 +565,7 @@ const css = `
 .main{ display: flex; flex-direction: column; min-width: 0; }
 .topbar{
   position: sticky; top: 0; z-index: 5;
-  background: rgba(244,239,229,.85);
+  background: rgba(246,245,242,.85);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-soft);
   padding: 20px clamp(20px, 3vw, 40px);
@@ -578,14 +578,14 @@ const css = `
   border-radius: 999px; padding: 6px 6px 6px 18px; height: 48px;
   transition: border-color .2s, box-shadow .2s;
 }
-.search:focus-within{ border-color: var(--ink); box-shadow: 0 0 0 4px rgba(31,26,20,.06); }
+.search:focus-within{ border-color: var(--ink); box-shadow: 0 0 0 4px rgba(31,30,28,.06); }
 .search-icon{ flex: none; width: 22px; height: 22px; color: var(--ink-3); display: grid; place-items: center; }
 .search-icon svg{ width: 20px; height: 20px; }
 .search-input{
   flex: 1; appearance: none; border: 0; outline: 0; background: transparent;
-  height: 100%; font: 500 15px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  height: 100%; font: 500 15px "Noto Sans KR", sans-serif; color: var(--ink);
 }
-.search-input::placeholder{ color: rgba(31,26,20,.34); font-weight: 400; }
+.search-input::placeholder{ color: rgba(31,30,28,.34); font-weight: 400; }
 .search-kbd kbd{
   display: inline-grid; place-items: center;
   min-width: 24px; height: 24px; padding: 0 8px;
@@ -625,7 +625,7 @@ const css = `
   gap: 14px; margin-bottom: 14px;
 }
 .block-title{
-  font-family:"Gowun Batang","IBM Plex Sans KR",serif;
+  font-family:"Noto Sans KR","Noto Sans KR",serif;
   font-weight: 700; font-size: 22px; letter-spacing: -.015em;
   margin: 0;
 }
@@ -657,7 +657,7 @@ const css = `
 .g-sep{ width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); opacity: .5; }
 .g-time{ color: var(--ink); }
 .greet-h1{
-  font-family:"Gowun Batang", serif;
+  font-family:"Noto Sans KR", serif;
   font-weight: 700; font-size: clamp(28px, 3vw, 36px);
   line-height: 1.18; letter-spacing: -.02em;
   margin: 0; color: var(--ink);
@@ -689,7 +689,7 @@ const css = `
 }
 .kpi-v{ display: flex; align-items: baseline; gap: 6px; }
 .kpi-n{
-  font-family:"Gowun Batang", serif; font-weight: 700;
+  font-family:"Noto Sans KR", serif; font-weight: 700;
   font-size: 30px; letter-spacing: -.015em; color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -732,9 +732,9 @@ const css = `
   transition: border-color .15s, transform .2s, box-shadow .25s;
 }
 .menu-card:hover{
-  border-color: rgba(31,26,20,.32);
+  border-color: rgba(31,30,28,.32);
   transform: translateY(-3px);
-  box-shadow: 0 24px 40px -22px rgba(31,26,20,.22);
+  box-shadow: 0 24px 40px -22px rgba(31,30,28,.22);
 }
 .menu-card.is-hot{
   background: linear-gradient(160deg, var(--accent-soft) 0%, var(--card) 60%);
@@ -754,7 +754,7 @@ const css = `
 }
 .mc-text{ display: flex; flex-direction: column; gap: 4px; }
 .mc-title{
-  font-family:"Gowun Batang","IBM Plex Sans KR",serif;
+  font-family:"Noto Sans KR","Noto Sans KR",serif;
   font-weight: 700; font-size: 22px;
   color: var(--ink); letter-spacing: -.015em; line-height: 1.1;
 }
@@ -774,7 +774,7 @@ const css = `
 .mc-arrow{
   position: absolute; right: 18px; top: 22px;
   width: 30px; height: 30px; border-radius: 50%;
-  background: rgba(31,26,20,.06); color: var(--ink-2);
+  background: rgba(31,30,28,.06); color: var(--ink-2);
   display: grid; place-items: center;
   transition: background .15s, color .15s, transform .2s;
 }
@@ -829,7 +829,7 @@ const css = `
 .todo-text{ font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -.005em; }
 .todo-sub{ font-size: 12px; color: var(--ink-3); }
 .todo-count{
-  font-family:"Gowun Batang", serif;
+  font-family:"Noto Sans KR", serif;
   font-weight: 700; font-size: 22px;
   color: var(--ink);
   letter-spacing: -.01em;
@@ -839,7 +839,7 @@ const css = `
 .todo-action{
   appearance: none; text-decoration: none;
   background: var(--ink); color: var(--card);
-  font: 500 12.5px "IBM Plex Sans KR", sans-serif;
+  font: 500 12.5px "Noto Sans KR", sans-serif;
   padding: 7px 12px; border-radius: 999px;
   display: inline-flex; align-items: center; gap: 4px;
   white-space: nowrap;
@@ -954,20 +954,20 @@ const css = `
 /* ── Dashboard widgets ── */
 .dash-bar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
 .dash-bar-r{ display:flex; align-items:center; gap:10px; }
-.dash-filter{ display:inline-flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent-ink); font:600 12px "IBM Plex Sans KR",sans-serif; border-radius:999px; padding:4px 6px 4px 12px; }
+.dash-filter{ display:inline-flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent-ink); font:600 12px "Noto Sans KR",sans-serif; border-radius:999px; padding:4px 6px 4px 12px; }
 .dash-filter button{ appearance:none; border:0; background:transparent; color:inherit; cursor:pointer; font-size:14px; line-height:1; padding:0 4px; }
-.dw-empty{ padding:22px 0; text-align:center; font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); }
+.dw-empty{ padding:22px 0; text-align:center; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
 .st-row-5{ grid-template-columns:56px 48px 1fr 96px 58px; }
 .st-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .st-link{ text-decoration:none; color:inherit; }
 .st-link:hover{ background:var(--bg-2); }
-.tag{ justify-self:start; font:600 10.5px "IBM Plex Sans KR",sans-serif; padding:2px 7px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); }
+.tag{ justify-self:start; font:600 10.5px "Noto Sans KR",sans-serif; padding:2px 7px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); }
 .tag.t-매출{ background:color-mix(in oklab, var(--accent) 18%, transparent); color:var(--accent-ink); }
 .tag.t-입금{ background:color-mix(in oklab, var(--good) 18%, transparent); color:#2e7d5b; }
-.dash-h1{ margin:0; font:600 20px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
+.dash-h1{ margin:0; font:600 20px "Noto Sans KR",sans-serif; color:var(--ink); }
 .dash-hidden{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-.dh-k{ font:600 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); }
-.dh-chip{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px "IBM Plex Sans KR",sans-serif; border-radius:999px; padding:4px 12px; }
+.dh-k{ font:600 12px "Noto Sans KR",sans-serif; color:var(--ink-3); }
+.dh-chip{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px "Noto Sans KR",sans-serif; border-radius:999px; padding:4px 12px; }
 .dh-chip:hover{ border-color:var(--accent); color:var(--accent-ink); }
 .dash-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:16px; align-content:start; }
 .dw{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px 14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
@@ -977,20 +977,20 @@ const css = `
 .dw-rz{ position:absolute; top:0; right:-8px; width:14px; height:100%; cursor:col-resize; z-index:5; }
 .dw-rz::after{ content:""; position:absolute; top:12px; bottom:12px; left:6px; width:3px; border-radius:3px; background:color-mix(in oklab, var(--accent) 60%, transparent); }
 .dw-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.dw-title{ margin:0; font:600 13.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 auto; }
+.dw-title{ margin:0; font:600 13.5px "Noto Sans KR",sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 auto; }
 .dw-right{ display:flex; align-items:center; gap:8px; flex:none; }
-.dw-link{ font:500 12px "IBM Plex Sans KR",sans-serif; color:var(--accent-ink); text-decoration:none; }
+.dw-link{ font:500 12px "Noto Sans KR",sans-serif; color:var(--accent-ink); text-decoration:none; }
 .dw-right{ position:relative; }
 .dw-cog{ appearance:none; border:0; background:transparent; color:var(--ink-3); font-size:13px; line-height:1; cursor:pointer; padding:3px 5px; border-radius:6px; }
 .dw-cog:hover, .dw-cog.is-on{ background:var(--bg-2); color:var(--ink); }
-.dw-pop{ position:absolute; top:26px; right:0; z-index:30; width:210px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(31,26,20,.14); padding:10px; display:flex; flex-direction:column; gap:8px; }
-.dw-pop-head{ font:600 12px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
-.dw-pop-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; font:500 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); }
-.dw-pop-row select{ font:500 12px "IBM Plex Sans KR",sans-serif; padding:3px 6px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+.dw-pop{ position:absolute; top:26px; right:0; z-index:30; width:210px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(31,30,28,.14); padding:10px; display:flex; flex-direction:column; gap:8px; }
+.dw-pop-head{ font:600 12px "Noto Sans KR",sans-serif; color:var(--ink); }
+.dw-pop-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; font:500 12px "Noto Sans KR",sans-serif; color:var(--ink-2); }
+.dw-pop-row select{ font:500 12px "Noto Sans KR",sans-serif; padding:3px 6px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
 .dw-pop-foot{ display:flex; justify-content:flex-end; }
-.dw-pop-foot button{ appearance:none; border:1px solid var(--line); background:var(--card); border-radius:6px; padding:4px 10px; font:500 12px "IBM Plex Sans KR",sans-serif; cursor:pointer; color:var(--ink-2); }
+.dw-pop-foot button{ appearance:none; border:1px solid var(--line); background:var(--card); border-radius:6px; padding:4px 10px; font:500 12px "Noto Sans KR",sans-serif; cursor:pointer; color:var(--ink-2); }
 .sbars{ display:flex; flex-direction:column; gap:10px; width:100%; padding:6px 0; }
-.sbar-row{ display:grid; grid-template-columns:48px 1fr 36px; align-items:center; gap:10px; font:500 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); }
+.sbar-row{ display:grid; grid-template-columns:48px 1fr 36px; align-items:center; gap:10px; font:500 12px "Noto Sans KR",sans-serif; color:var(--ink-2); }
 .sbar-track{ height:10px; border-radius:999px; background:var(--bg-2); overflow:hidden; }
 .sbar-track i{ display:block; height:100%; border-radius:999px; }
 .sbar-v{ text-align:right; }
@@ -998,7 +998,7 @@ const css = `
 .dw-rm:hover{ background:color-mix(in oklab, var(--bad) 12%, transparent); color:var(--bad); }
 .kpi-row{ display:flex; gap:22px; flex-wrap:wrap; }
 .kpi2{ display:flex; flex-direction:column; gap:2px; }
-.kpi2-k{ font:500 11.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); white-space:nowrap; }
+.kpi2-k{ font:500 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3); white-space:nowrap; }
 .kpi2-v{ font:600 22px "JetBrains Mono",monospace; color:var(--ink); letter-spacing:-.02em; }
 .kpi2-d{ font:500 11.5px "JetBrains Mono",monospace; white-space:nowrap; }
 .kpi2-d.up, .up{ color:#2e7d5b; }
@@ -1008,20 +1008,20 @@ const css = `
 .line-chart{ width:100%; height:120px; }
 .dw-axis{ display:flex; justify-content:space-between; font:500 10.5px "JetBrains Mono",monospace; color:var(--ink-3); }
 .stat-tbl{ display:flex; flex-direction:column; }
-.st-row{ display:grid; grid-template-columns:60px 1fr 1fr 80px 84px; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
+.st-row{ display:grid; grid-template-columns:60px 1fr 1fr 80px 84px; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink); }
 .st-row-4{ grid-template-columns:70px 1fr 100px 62px; }
 .st-row:last-child{ border-bottom:0; }
-.st-head{ font:600 11.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); }
+.st-head{ font:600 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
 .mono{ font-family:"JetBrains Mono",monospace; }
 .muted{ color:var(--ink-3); }
 .spark{ width:100%; height:26px; }
-.pill{ justify-self:start; font:600 11px "IBM Plex Sans KR",sans-serif; padding:2px 9px; border-radius:999px; background:var(--bg-2); color:var(--ink-2); }
+.pill{ justify-self:start; font:600 11px "Noto Sans KR",sans-serif; padding:2px 9px; border-radius:999px; background:var(--bg-2); color:var(--ink-2); }
 .pill.p-완료{ background:color-mix(in oklab, var(--accent) 16%, transparent); color:var(--accent-ink); }
 .pill.p-미수{ background:color-mix(in oklab, var(--bad) 14%, transparent); color:var(--bad); }
 .donut-wrap{ display:flex; flex-direction:column; align-items:center; gap:12px; }
 .donut{ width:170px; height:170px; }
 .donut-legend{ display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:center; }
-.dl{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font:500 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); }
+.dl{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font:500 12px "Noto Sans KR",sans-serif; color:var(--ink-2); }
 .dl i{ width:9px; height:9px; border-radius:2px; display:inline-block; }
 @media (max-width:1180px){ .dash-grid{ grid-template-columns:repeat(2,1fr); } .dw{ grid-column:span 1 !important; } }
 @media (max-width:820px){ .dash-grid{ grid-template-columns:1fr; } }
@@ -1033,18 +1033,18 @@ const css = `
   s.id = 'dash-css';
   s.textContent = css + `
 .psm-root{ position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:20px; }
-.psm-scrim{ position:absolute; inset:0; background:rgba(31,26,20,.4); backdrop-filter:blur(2px); }
-.psm{ position:relative; width:min(520px,100%); background:var(--card); color:var(--ink); border-radius:20px; padding:26px 28px 22px; box-shadow:0 30px 80px -20px rgba(31,26,20,.45); display:flex; flex-direction:column; gap:14px; }
+.psm-scrim{ position:absolute; inset:0; background:rgba(31,30,28,.4); backdrop-filter:blur(2px); }
+.psm{ position:relative; width:min(520px,100%); background:var(--card); color:var(--ink); border-radius:20px; padding:26px 28px 22px; box-shadow:0 30px 80px -20px rgba(31,30,28,.45); display:flex; flex-direction:column; gap:14px; }
 .psm h2{ margin:0; font-size:20px; letter-spacing:-.01em; }
 .psm p{ margin:0; font-size:13px; color:var(--ink-2); text-wrap:pretty; }
 .psm-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .psm-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2); }
-.psm-fld input{ height:42px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:#fff; font:500 14px "IBM Plex Sans KR",sans-serif; color:var(--ink); outline:none; }
+.psm-fld input{ height:42px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:#fff; font:500 14px "Noto Sans KR",sans-serif; color:var(--ink); outline:none; }
 .psm-fld input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
 .psm-fld input.is-mono{ font-family:"JetBrains Mono",monospace; }
 .psm-err{ font-size:12px; color:#B5462F; }
 .psm-foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
-.psm-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink); font:600 13.5px "IBM Plex Sans KR",sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+.psm-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink); font:600 13.5px "Noto Sans KR",sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
 .psm-btn.is-pri{ background:var(--ink); border-color:var(--ink); color:var(--card); }
 .psm-btn kbd{ font:600 10px "JetBrains Mono",monospace; opacity:.7; }
 @media (max-width:560px){ .psm-grid{ grid-template-columns:1fr; } }`;

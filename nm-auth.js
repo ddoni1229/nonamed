@@ -9,6 +9,105 @@
   var isAuthPage = /^(login|signup)\.html$/.test(page);
   var base = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
 
+  /* ── 화면 보기 모드 ──────────────────────────────────────────
+     실제 사이트(github.io, 또는 supabase-config.js 의 liveHosts)가 아니면 서버에 연결하지 않고
+     이 브라우저 안에서만 가입·로그인·회사 만들기가 돌아가게 한다. 화면 확인용. */
+  var live = /\.github\.io$/.test(location.hostname) || (cfg.liveHosts || []).indexOf(location.hostname) >= 0;
+  if (!live) {
+    var P_USERS = "nonamed.preview.users.v1";
+    var pRd = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+    var pWr = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    var pEmit = function () { window.dispatchEvent(new CustomEvent("nonamed:account")); };
+    var pWait = function () { return new Promise(function (r) { setTimeout(r, 450); }); };
+    var pCode = function () { var used = pRd(LS_COMP, []).map(function (c) { return String(c.invite || ""); }), s; do { s = String(Math.floor(Math.random() * 1e6)); while (s.length < 6) s = "0" + s; } while (used.indexOf(s) >= 0); return s; }; // 회사 코드: 6자리 숫자
+    var pSync = function () {
+      var s = pRd(LS_SESSION, null); if (!s || !s.id) return null;
+      var comps = pRd(LS_COMP, []);
+      var mine = comps.filter(function (c) { return (c.members || []).some(function (m) { return m.userId === s.id; }); });
+      var cur = mine.filter(function (c) { return c.id === s.companyId; })[0] || mine[0] || null;
+      var me = cur ? cur.members.filter(function (m) { return m.userId === s.id; })[0] : null;
+      s = Object.assign({}, s, { companyId: cur ? cur.id : null, company: cur ? cur.name : "", role: me ? me.role : null });
+      pWr(LS_SESSION, s); pEmit(); return s;
+    };
+    var pLogin = function (u, keep) {
+      pWr(LS_SESSION, { id: u.id, email: u.email, username: u.username, ceo: u.name || u.username || u.email.split("@")[0], phone: u.phone || "", at: Date.now(), keep: !!keep, exp: keep ? Date.now() + 30 * 864e5 : null });
+      try { if (keep) sessionStorage.removeItem(ALIVE); else sessionStorage.setItem(ALIVE, "1"); } catch (e) {}
+    };
+    var pJoin = function (code) {
+      var s = pRd(LS_SESSION, {}), comps = pRd(LS_COMP, []);
+      var norm = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var c = comps.filter(function (x) { return String(x.invite).replace(/-/g, "") === norm; })[0];
+      if (!c) throw new Error("일치하는 회사가 없습니다");
+      if (!c.members.some(function (m) { return m.userId === s.id; })) c.members.push({ userId: s.id, name: s.ceo || s.username, email: s.email, role: "일반", joined: new Date().toISOString() });
+      pWr(LS_COMP, comps.map(function (x) { return x.id === c.id ? c : x; }));
+      pWr(LS_SESSION, Object.assign({}, s, { companyId: c.id }));
+      return pSync();
+    };
+    window.nmAuth = {
+      on: true, preview: true, sb: null, recovery: false,
+      errMsg: function (e) {
+        var m = String((e && e.message) || e || "");
+        if (/USERNAME_TAKEN/.test(m)) return "이미 사용 중인 아이디입니다.";
+        if (/EMAIL_TAKEN/.test(m)) return "이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주세요.";
+        if (/NOT_VERIFIED/.test(m)) return "이메일 인증이 아직 안 됐습니다. 받은 메일의 링크를 누른 뒤 로그인해 주세요.";
+        if (/BAD_LOGIN/.test(m)) return "이메일(아이디) 또는 비밀번호가 올바르지 않습니다.";
+        if (/일치하는 회사가 없습니다/.test(m)) return "일치하는 회사가 없습니다. 초대코드를 다시 확인해 주세요.";
+        return m || "알 수 없는 오류가 발생했습니다.";
+      },
+      sync: async function () { return pSync(); },
+      getSession: async function () { var s = pRd(LS_SESSION, null); return s && s.id ? s : null; },
+      signUp: async function (f) {
+        await pWait();
+        var users = pRd(P_USERS, []), em = String(f.email).trim().toLowerCase(), un = String(f.username || "").trim().toLowerCase();
+        if (un && users.some(function (u) { return u.username === un; })) throw new Error("USERNAME_TAKEN");
+        if (users.some(function (u) { return u.email === em; })) throw new Error("EMAIL_TAKEN");
+        var u = { id: "pv-" + Date.now().toString(36), email: em, username: un, name: f.name || "", phone: f.phone || "", pw: f.pw, invite: f.invite || "", verified: false };
+        pWr(P_USERS, users.concat([u]));
+        return { needConfirm: true }; // 인증 메일 발송 화면으로
+      },
+      signIn: async function (idOrEmail, pw, keep) {
+        await pWait();
+        var k = String(idOrEmail).trim().toLowerCase();
+        var u = pRd(P_USERS, []).filter(function (x) { return (x.email === k || x.username === k) && x.pw === pw; })[0];
+        if (!u) throw new Error("BAD_LOGIN");
+        if (!u.verified) throw new Error("NOT_VERIFIED");
+        pLogin(u, keep);
+        var s0 = pSync();
+        if (s0 && !s0.companyId && u.invite) { try { pJoin(u.invite); } catch (e) {} s0 = pSync(); }
+        return s0;
+      },
+      resetPw: async function () { await pWait(); },
+      resend: async function () { await pWait(); },
+      verify: function (email) { var em = String(email || "").trim().toLowerCase(); pWr(P_USERS, pRd(P_USERS, []).map(function (u) { return u.email === em ? Object.assign({}, u, { verified: true }) : u; })); },
+      updatePw: async function () { await pWait(); },
+      signOut: async function () { try { localStorage.removeItem(LS_SESSION); sessionStorage.removeItem(ALIVE); } catch (e) {} location.href = "login.html"; },
+      createCompany: async function (f) {
+        await pWait();
+        var s = pRd(LS_SESSION, {}), comps = pRd(LS_COMP, []);
+        var c = { id: "C-" + Date.now().toString(36).toUpperCase(), name: String(f.name || "").trim(), ceo: f.ceo || "", biz: f.biz || "", phone: f.phone || "", owner: s.id, invite: pCode(),
+          applicant: f.applicant || "", bizType: f.type || "", bizItem: f.item || "", founded: f.founded || "", addr: f.addr || "", addr2: f.addr2 || "",
+          created: new Date().toISOString(), trialEnd: new Date(Date.now() + 7 * 864e5).toISOString(), billing: null, perms: null,
+          members: [{ userId: s.id, name: f.ceo || s.ceo || s.username, email: s.email, role: "관리자", joined: new Date().toISOString() }] };
+        pWr(LS_COMP, comps.concat([c])); pWr(LS_SESSION, Object.assign({}, s, { companyId: c.id }));
+        return pSync();
+      },
+      joinCompany: async function (code) { await pWait(); return pJoin(code); },
+      saveCompany: async function () { return pSync(); }
+    };
+    /* 앱 화면: 로그인 안 했으면 로그인 화면으로 */
+    if (!isAuthPage) { var ps = pRd(LS_SESSION, null); if (!ps || !ps.id) { location.replace("login.html"); return; } }
+    /* 화면 보기 모드 표시 */
+    var badge = function () {
+      if (document.getElementById("nm-preview-badge")) return;
+      var b = document.createElement("div"); b.id = "nm-preview-badge";
+      b.textContent = "화면 보기 모드 · 서버에 저장되지 않아요";
+      b.setAttribute("style", "position:fixed;right:12px;top:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:#1F1A14;color:#FBF8F2;font:500 12px 'IBM Plex Sans KR',system-ui,sans-serif;opacity:.88;pointer-events:none");
+      document.body.appendChild(b);
+    };
+    if (document.body) badge(); else document.addEventListener("DOMContentLoaded", badge);
+    return;
+  }
+
   var sb = null;
   if (cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient) {
     sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
@@ -32,10 +131,12 @@
     if (/Email not confirmed/i.test(m)) return "이메일 인증이 아직 안 됐습니다. 받은 메일의 링크를 누른 뒤 로그인해 주세요.";
     if (/already registered|already been registered|User already exists/i.test(m)) return "이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주세요.";
     if (/Password should be at least/i.test(m)) return "비밀번호가 너무 짧습니다.";
+    if (/NM_JOIN_LOCKED/.test(m)) return "회사 코드를 여러 번 틀렸어요. 10분 뒤 다시 시도해 주세요.";
     if (/rate limit|For security purposes|too many/i.test(m)) return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
     if (/invalid.*email|Unable to validate email/i.test(m)) return "이메일 형식을 확인해 주세요.";
     if (/Auth session missing|JWT expired|refresh token/i.test(m)) return "로그인이 만료되었습니다. 다시 로그인해 주세요.";
-    if (/일치하는 회사가 없습니다/.test(m)) return "일치하는 회사가 없습니다. 초대코드를 다시 확인해 주세요.";
+    if (/USERNAME_TAKEN/.test(m)) return "이미 사용 중인 아이디입니다.";
+    if (/일치하는 회사가 없습니다/.test(m)) return "일치하는 회사가 없습니다. 회사 코드를 다시 확인해 주세요.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.";
     return m || "알 수 없는 오류가 발생했습니다.";
   }
@@ -48,8 +149,8 @@
     var sess = chk(await sb.auth.getSession()).session;
     if (!sess) return null;
     var u = sess.user, meta = u.user_metadata || {};
-    var prof = chk(await sb.from("nm_profiles").select("name,phone").eq("id", u.id).maybeSingle());
-    var name = (prof && prof.name) || meta.name || String(u.email || "").split("@")[0];
+    var prof = chk(await sb.from("nm_profiles").select("*").eq("id", u.id).maybeSingle());
+    var name = (prof && prof.name) || meta.name || meta.username || String(u.email || "").split("@")[0];
     var mine = chk(await sb.from("nm_members").select("company_id").eq("user_id", u.id)) || [];
     var ids = mine.map(function (m) { return m.company_id; });
     var comps = [];
@@ -70,7 +171,7 @@
     var cur = comps.filter(function (c) { return c.id === old.companyId; })[0] || comps[0] || null;
     var me = cur ? cur.members.filter(function (m) { return m.userId === u.id; })[0] : null;
     var s = {
-      id: u.id, email: u.email, ceo: name, at: old.at || Date.now(), keep: !!old.keep, exp: old.exp || null,
+      id: u.id, email: u.email, username: (prof && prof.username) || meta.username || "", ceo: name, phone: (prof && prof.phone) || meta.phone || "", at: old.at || Date.now(), keep: !!old.keep, exp: old.exp || null,
       companyId: cur ? cur.id : null, company: cur ? cur.name : "", role: me ? me.role : null
     };
     wr(LS_COMP, comps); wr(LS_SESSION, s); emit();
@@ -82,27 +183,43 @@
     try { if (keep) sessionStorage.removeItem(ALIVE); else sessionStorage.setItem(ALIVE, "1"); } catch (e) {}
   }
 
+  /* 첫 로그인 설정: 사장님 가입(회사 정보 있음) → 회사 생성 / 직원 가입(초대코드 있음) → 자동 합류.
+     초대코드가 틀리면 조용히 넘어가고, 화면의 회사 선택 창에서 다시 입력받는다. */
   async function createCompanyFromMeta(meta) {
-    if (!meta || !meta.company) return false;
-    chk(await sb.rpc("nm_create_company", { p_name: meta.company, p_ceo: meta.name || null, p_biz: meta.biz || null, p_phone: meta.phone || null }));
-    return true;
+    if (!meta) return false;
+    if (meta.company) {
+      chk(await sb.rpc("nm_create_company", { p_name: meta.company, p_ceo: meta.name || null, p_biz: meta.biz || null, p_phone: meta.phone || null }));
+      return true;
+    }
+    if (meta.invite) {
+      try { chk(await sb.rpc("nm_join_company", { p_code: String(meta.invite) })); return true; }
+      catch (e) { console.warn("[nonamed] 초대코드 자동 합류 실패:", errMsg(e)); return false; }
+    }
+    return false;
   }
 
-  async function signIn(email, pw, keep) {
+  /* 이메일 또는 아이디로 로그인: 아이디면 가입 이메일을 찾아서 로그인 */
+  async function signIn(idOrEmail, pw, keep) {
     need();
-    var d = chk(await sb.auth.signInWithPassword({ email: String(email).trim(), password: pw }));
+    var email = String(idOrEmail).trim();
+    if (email.indexOf("@") < 0) {
+      email = chk(await sb.rpc("nm_login_email", { p: email }));
+      if (!email) throw new Error("Invalid login credentials");
+    }
+    var d = chk(await sb.auth.signInWithPassword({ email: email, password: pw }));
     markLogin(keep);
     var s = await sync();
-    // 가입할 때 적은 회사 정보가 있고 아직 회사가 없으면 자동으로 회사 생성(관리자)
+    // 아직 회사가 없으면: 가입 때 적은 회사 정보로 생성(관리자) 또는 초대코드로 합류(일반)
     if (s && !s.companyId && await createCompanyFromMeta(d.user && d.user.user_metadata)) s = await sync();
     return s;
   }
 
   async function signUp(f) {
     need();
+    if (f.username && chk(await sb.rpc("nm_username_taken", { p: f.username }))) throw new Error("USERNAME_TAKEN");
     var d = chk(await sb.auth.signUp({
       email: String(f.email).trim(), password: f.pw,
-      options: { data: { name: f.name || "", phone: f.phone || "", company: f.company || "", biz: f.biz || "" }, emailRedirectTo: base + "login.html" }
+      options: { data: { name: f.name || f.username || "", username: f.username || "", phone: f.phone || "", company: f.company || "", biz: f.biz || "", invite: f.invite || "" }, emailRedirectTo: base + "login.html?verified=1" }
     }));
     // 이메일 인증을 켜 둔 경우 이미 가입된 이메일이면 identities 가 비어서 온다
     if (d.user && d.user.identities && d.user.identities.length === 0) throw new Error("User already registered");
@@ -118,6 +235,10 @@
     need();
     chk(await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: base + "login.html?reset=1" }));
   }
+  async function resend(email) {
+    need();
+    chk(await sb.auth.resend({ type: "signup", email: String(email).trim(), options: { emailRedirectTo: base + "login.html?verified=1" } }));
+  }
   async function updatePw(pw) { need(); chk(await sb.auth.updateUser({ password: pw })); }
 
   async function signOut() {
@@ -131,6 +252,8 @@
     need();
     var c = chk(await sb.rpc("nm_create_company", { p_name: String(f.name || "").trim(), p_ceo: f.ceo || null, p_biz: f.biz || null, p_phone: f.phone || null }));
     var row = Array.isArray(c) ? c[0] : c;
+    /* 추가 회사 정보(신청자·업태/종목·설립일자·주소) — 컬럼은 step3.sql 에서 추가. 없으면 조용히 건너뜀 */
+    if (row && row.id) { try { await sb.from("nm_companies").update({ applicant: f.applicant || null, biz_type: f.type || null, biz_item: f.item || null, founded: f.founded || null, addr: f.addr || null, addr2: f.addr2 || null }).eq("id", row.id); } catch (e) {} }
     var s = rd(LS_SESSION, {}) || {}; if (row && row.id) wr(LS_SESSION, Object.assign({}, s, { companyId: row.id }));
     return sync();
   }
@@ -168,7 +291,7 @@
 
   window.nmAuth = {
     sb: sb, on: !!sb, recovery: recovery, errMsg: errMsg,
-    sync: sync, signIn: signIn, signUp: signUp, resetPw: resetPw, updatePw: updatePw, signOut: signOut,
+    sync: sync, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut,
     createCompany: createCompany, joinCompany: joinCompany, saveCompany: saveCompany,
     getSession: async function () { if (!sb) return null; return chk(await sb.auth.getSession()).session; }
   };

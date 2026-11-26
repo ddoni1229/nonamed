@@ -9,7 +9,8 @@ const acWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 const acCompanies = () => acRead(AC_COMP, []);
 const acSession = () => acRead(AC_SESSION, null);
 const acDigits = (v) => String(v || "").replace(/\D/g, "");
-function acCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 8; i++) s += A[Math.floor(Math.random() * A.length)]; return s.slice(0, 4) + "-" + s.slice(4); }
+/* 회사 코드: 6자리 숫자 (다른 회사와 겹치지 않게) */
+function acCode() { const used = new Set(acCompanies().map(c => String(c.invite || ""))); let s; do { s = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while (used.has(s)); return s; }
 function acSetSession(patch) { const s = { ...(acSession() || {}), ...patch }; acWrite(AC_SESSION, s); window.dispatchEvent(new CustomEvent("nonamed:account")); return s; }
 function acMyCompany() { const s = acSession(); return s && s.companyId ? acCompanies().find(c => c.id === s.companyId) || null : null; }
 /* 요금·트라이얼 — 회사 생성 시 7일 무료, 만료 후 결제수단 등록 전까지 전체 잠금. 회사당 월 정액(구성원 무제한).
@@ -116,7 +117,7 @@ function OnboardModal({ onDone }) {
       setBusy(true);
       try { await window.nmAuth.createCompany(f); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
     } else {
-      if (acDigits(code.replace(/[A-Za-z]/g, "0")).length < 8) return setErr("초대코드 8자리를 입력해 주세요.");
+      if (acDigits(code).length !== 6) return setErr("회사 코드 6자리 숫자를 입력해 주세요.");
       if (!acServer()) { if (!acJoinCompany(code)) return setErr("일치하는 회사가 없습니다. 초대코드를 다시 확인해 주세요."); onDone(); return; }
       setBusy(true);
       try { const s = await window.nmAuth.joinCompany(code); if (!s || !s.companyId) throw new Error("일치하는 회사가 없습니다"); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
@@ -144,7 +145,7 @@ function OnboardModal({ onDone }) {
           </div>
         ) : (
           <div className="ac-grid">
-            <AcFld label="초대코드" full><input className="ac-inp is-mono ac-code-inp" autoFocus value={code} onChange={(e) => { const r = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); setCode(r.length > 4 ? r.slice(0, 4) + "-" + r.slice(4) : r); }} /></AcFld>
+            <AcFld label="초대코드" full><input className="ac-inp is-mono ac-code-inp" autoFocus value={code} inputMode="numeric" maxLength={6} placeholder="000000" onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></AcFld>
             <div className="ac-note is-full">합류하면 「일반」 권한으로 시작합니다. 권한은 관리자가 바꿀 수 있습니다.</div>
           </div>
         )}
@@ -166,7 +167,7 @@ function CompanyModal({ initialTab = "members", onClose }) {
   if (!c) return null;
   const save = (next) => { acSaveCompany(next); setC(next); if (next.name !== s.company) acSetSession({ company: next.name }); };
   const flash = (m) => { setMsg(m); setTimeout(() => setMsg(""), 2200); };
-  const copy = () => { const t = `[nonamed] ${c.name} 장부 초대\n초대코드: ${c.invite}\n가입 후 첫 화면에서 「초대코드로 합류」를 선택하세요.`; try { navigator.clipboard.writeText(t); flash("초대 안내가 복사되었습니다."); } catch (e) { flash(c.invite); } };
+  const copy = () => { const link = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "") + "signup.html?invite=" + encodeURIComponent(c.invite); const t = `[nonamed] ${c.name} 장부 초대\n초대코드: ${c.invite}\n가입하기: ${link}\n(이미 가입했다면 로그인 후 「초대코드로 합류」에 코드를 입력하세요.)`; try { navigator.clipboard.writeText(t); flash("초대 안내가 복사되었습니다."); } catch (e) { flash(c.invite); } };
   const reissue = async () => { if (window.nmConfirm && !(await window.nmConfirm({ title: "초대코드 재발급", message: "기존 초대코드는 더 이상 사용할 수 없습니다. 재발급할까요?", confirmLabel: "재발급" }))) return; save({ ...c, invite: acCode() }); flash("새 초대코드가 발급되었습니다."); };
   const setRole = (uid, role) => {
     if (c.members.filter(m => m.role === "관리자" && m.userId !== uid).length === 0 && role !== "관리자") return flash("관리자는 최소 1명 있어야 합니다.");
@@ -270,7 +271,7 @@ function PaymentModal({ locked, onClose, onDone }) {
   if (!isAdmin) return (
     <AcModal closable={!locked} onClose={onClose} title="무료 체험이 끝났습니다" sub={`${c ? c.name : ""} · ${trialEndStr} 만료`}
       foot={<button type="button" className="ac-btn" onClick={logout}>로그아웃</button>}>
-      <div style={{ fontSize: 13.5, color: "var(--ink-2,#5A5247)", lineHeight: 1.6 }}>계속 사용하려면 회사 관리자가 결제수단을 등록해야 합니다. 관리자에게 요청해 주세요. 입력한 데이터는 그대로 보관됩니다.</div>
+      <div style={{ fontSize: 13.5, color: "var(--ink-2,#4A4843)", lineHeight: 1.6 }}>계속 사용하려면 회사 관리자가 결제수단을 등록해야 합니다. 관리자에게 요청해 주세요. 입력한 데이터는 그대로 보관됩니다.</div>
     </AcModal>
   );
   return (
@@ -299,6 +300,8 @@ function AccountMenu({ className = "user-pill", chevron }) {
   const [open, setOpen] = React.useState(false);
   const [modal, setModal] = React.useState(null);
   const [onboard, setOnboard] = React.useState(() => acNeedsOnboard());
+  /* 회사가 연결되지 않은 계정은 로그인 화면의 [회사 연결] 카드로 보낸다 */
+  React.useEffect(() => { if (onboard && acServer()) location.replace("login.html#company"); }, [onboard]);
   React.useEffect(() => { const fn = () => { bump(n => n + 1); setOnboard(o => o ? acNeedsOnboard() : o); }; window.addEventListener("nonamed:account", fn); window.addEventListener("storage", fn); return () => { window.removeEventListener("nonamed:account", fn); window.removeEventListener("storage", fn); }; }, []);
   React.useEffect(() => { if (!open) return; const fn = (e) => { if (!e.target.closest(".ac-menu-wrap")) setOpen(false); }; document.addEventListener("mousedown", fn); return () => document.removeEventListener("mousedown", fn); }, [open]);
   const s = acSession();
@@ -326,7 +329,7 @@ function AccountMenu({ className = "user-pill", chevron }) {
         </div>
       ) : null}
       {modal ? <CompanyModal initialTab={modal} onClose={() => setModal(null)} /> : null}
-      {onboard ? <OnboardModal onDone={() => { setOnboard(false); bump(n => n + 1); }} /> : null}
+      {onboard && !acServer() ? <OnboardModal onDone={() => { setOnboard(false); bump(n => n + 1); }} /> : null}
       {locked || payOpen ? <PaymentModal locked={locked} onClose={() => setPayOpen(false)} onDone={() => { setPayOpen(false); if (/[?&]expire=1/.test(location.search)) history.replaceState(null, "", location.pathname); bump(n => n + 1); }} /> : null}
     </span>
   );
@@ -363,97 +366,97 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
   if (document.getElementById("account-css")) return;
   const s = document.createElement("style"); s.id = "account-css";
   s.textContent = `
-.ac-trial{ margin-top:6px; align-self:flex-start; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--accent,#D97757) 16%, #fff); color:var(--ink,#1F1A14); font-weight:600; font-size:11px; }
-.ac-trial.is-ok{ background:var(--card-2,#F3EEE3); color:var(--ink-2,#5A5247); font-family:"JetBrains Mono",monospace; font-weight:500; }
-.ac-plan{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); }
+.ac-trial{ margin-top:6px; align-self:flex-start; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--accent,#1F1E1C) 16%, #fff); color:var(--ink,#1F1E1C); font-weight:600; font-size:11px; }
+.ac-trial.is-ok{ background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); font-family:"JetBrains Mono",monospace; font-weight:500; }
+.ac-plan{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }
 .ac-plan > div{ display:flex; flex-direction:column; gap:2px; }
 .ac-plan b{ font-size:14px; } .ac-plan span{ font-size:11.5px; opacity:.7; }
 .ac-plan-p{ align-items:flex-end; } .ac-plan-p b{ font-size:22px; letter-spacing:-.01em; }
-.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-2,#5A5247); }
-.ac-agree-box{ width:18px; height:18px; flex:none; border-radius:5px; border:1.5px solid rgba(31,26,20,.3); display:grid; place-items:center; font-size:11px; color:#fff; }
-.ac-agree.is-on .ac-agree-box{ background:var(--ink,#1F1A14); border-color:var(--ink,#1F1A14); }
+.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink-2,#4A4843); }
+.ac-agree-box{ width:18px; height:18px; flex:none; border-radius:5px; border:1.5px solid rgba(31,30,28,.3); display:grid; place-items:center; font-size:11px; color:#fff; }
+.ac-agree.is-on .ac-agree-box{ background:var(--ink,#1F1E1C); border-color:var(--ink,#1F1E1C); }
 .ac-menu-wrap{ position:relative; display:inline-flex; }
-.ac-co{ display:inline-block; margin-right:6px; padding:1px 7px; border-radius:6px; background:var(--card-2,#F3EEE3); color:var(--ink-2,#5A5247); font-size:11px; font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }
-.ac-co.is-role{ margin:0 0 0 6px; background:transparent; border:1px solid var(--line,rgba(31,26,20,.14)); }
-.ac-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:80; min-width:230px; background:var(--card,#FBF8F2); border:1px solid var(--line,rgba(31,26,20,.12)); border-radius:14px; box-shadow:0 18px 40px -12px rgba(31,26,20,.3); padding:6px; display:flex; flex-direction:column; }
-.ac-menu-h{ display:flex; flex-direction:column; gap:2px; padding:10px 12px 10px; border-bottom:1px solid var(--line,rgba(31,26,20,.1)); margin-bottom:4px; font-size:11.5px; color:var(--ink-3,#8B8273); }
-.ac-menu-h b{ font-size:14px; color:var(--ink,#1F1A14); }
-.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px "IBM Plex Sans KR",sans-serif; color:var(--ink,#1F1A14); cursor:pointer; }
-.ac-menu > button:hover{ background:var(--card-2,#F3EEE3); }
+.ac-co{ display:inline-block; margin-right:6px; padding:1px 7px; border-radius:6px; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); font-size:11px; font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }
+.ac-co.is-role{ margin:0 0 0 6px; background:transparent; border:1px solid var(--line,rgba(31,30,28,.14)); }
+.ac-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:80; min-width:230px; background:var(--card,#FFFFFF); border:1px solid var(--line,rgba(31,30,28,.12)); border-radius:14px; box-shadow:0 18px 40px -12px rgba(31,30,28,.3); padding:6px; display:flex; flex-direction:column; }
+.ac-menu-h{ display:flex; flex-direction:column; gap:2px; padding:10px 12px 10px; border-bottom:1px solid var(--line,rgba(31,30,28,.1)); margin-bottom:4px; font-size:11.5px; color:var(--ink-3,#6B6862); }
+.ac-menu-h b{ font-size:14px; color:var(--ink,#1F1E1C); }
+.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px "Noto Sans KR",sans-serif; color:var(--ink,#1F1E1C); cursor:pointer; }
+.ac-menu > button:hover{ background:var(--card-2,#F2F1EE); }
 .ac-menu > button.is-danger{ color:#B5462F; }
-.ac-menu-sep{ height:1px; background:var(--line,rgba(31,26,20,.1)); margin:4px 6px; }
-.ac-root{ position:fixed; inset:0; z-index:130; display:grid; place-items:center; padding:20px; font-family:"IBM Plex Sans KR",sans-serif; }
-.ac-scrim{ position:absolute; inset:0; background:rgba(31,26,20,.4); backdrop-filter:blur(2px); }
-.ac-modal{ position:relative; max-height:calc(100vh - 40px); overflow:auto; background:var(--card,#FBF8F2); color:var(--ink,#1F1A14); border-radius:20px; box-shadow:0 30px 80px -20px rgba(31,26,20,.45); display:flex; flex-direction:column; }
+.ac-menu-sep{ height:1px; background:var(--line,rgba(31,30,28,.1)); margin:4px 6px; }
+.ac-root{ position:fixed; inset:0; z-index:130; display:grid; place-items:center; padding:20px; font-family:"Noto Sans KR",sans-serif; }
+.ac-scrim{ position:absolute; inset:0; background:rgba(31,30,28,.4); backdrop-filter:blur(2px); }
+.ac-modal{ position:relative; max-height:calc(100vh - 40px); overflow:auto; background:var(--card,#FFFFFF); color:var(--ink,#1F1E1C); border-radius:20px; box-shadow:0 30px 80px -20px rgba(31,30,28,.45); display:flex; flex-direction:column; }
 .ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }
 .ac-title{ margin:0; font-size:19px; font-weight:700; letter-spacing:-.01em; }
-.ac-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-2,#5A5247); text-wrap:pretty; }
-.ac-x{ appearance:none; border:0; background:transparent; color:var(--ink-3,#8B8273); width:30px; height:30px; border-radius:8px; cursor:pointer; display:grid; place-items:center; flex:none; }
-.ac-x:hover{ background:rgba(31,26,20,.06); color:var(--ink,#1F1A14); }
+.ac-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-2,#4A4843); text-wrap:pretty; }
+.ac-x{ appearance:none; border:0; background:transparent; color:var(--ink-3,#6B6862); width:30px; height:30px; border-radius:8px; cursor:pointer; display:grid; place-items:center; flex:none; }
+.ac-x:hover{ background:rgba(31,30,28,.06); color:var(--ink,#1F1E1C); }
 .ac-body{ padding:16px 26px 8px; display:flex; flex-direction:column; gap:14px; }
 .ac-foot{ display:flex; justify-content:flex-end; gap:8px; padding:12px 26px 22px; }
 .ac-choice{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.ac-opt{ appearance:none; text-align:left; cursor:pointer; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line,rgba(31,26,20,.14)); background:#fff; display:flex; flex-direction:column; gap:4px; font-family:inherit; color:var(--ink,#1F1A14); }
-.ac-opt b{ font-size:14px; } .ac-opt span{ font-size:12px; color:var(--ink-2,#5A5247); line-height:1.45; }
-.ac-opt:hover{ border-color:rgba(31,26,20,.3); }
-.ac-opt.is-on{ border-color:var(--accent,#D97757); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#D97757) 18%, transparent); }
+.ac-opt{ appearance:none; text-align:left; cursor:pointer; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line,rgba(31,30,28,.14)); background:#fff; display:flex; flex-direction:column; gap:4px; font-family:inherit; color:var(--ink,#1F1E1C); }
+.ac-opt b{ font-size:14px; } .ac-opt span{ font-size:12px; color:var(--ink-2,#4A4843); line-height:1.45; }
+.ac-opt:hover{ border-color:rgba(31,30,28,.3); }
+.ac-opt.is-on{ border-color:var(--accent,#1F1E1C); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#1F1E1C) 18%, transparent); }
 .ac-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.ac-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#5A5247); }
+.ac-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#4A4843); }
 .ac-fld.is-full, .is-full{ grid-column:1/-1; }
-.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(31,26,20,.16)); border-radius:11px; background:#fff; font:500 14px "IBM Plex Sans KR",sans-serif; color:var(--ink,#1F1A14); outline:none; }
-.ac-inp:focus{ border-color:var(--accent,#D97757); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#D97757) 22%, transparent); }
-.ac-inp:disabled{ background:var(--card-2,#F3EEE3); color:var(--ink-2,#5A5247); }
+.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(31,30,28,.16)); border-radius:11px; background:#fff; font:500 14px "Noto Sans KR",sans-serif; color:var(--ink,#1F1E1C); outline:none; }
+.ac-inp:focus{ border-color:var(--accent,#1F1E1C); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#1F1E1C) 22%, transparent); }
+.ac-inp:disabled{ background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); }
 .ac-code-inp{ font-size:20px; letter-spacing:.18em; text-align:center; height:52px; }
 .is-mono{ font-family:"JetBrains Mono",monospace; }
-.ac-note{ font-size:12px; color:var(--ink-3,#8B8273); }
+.ac-note{ font-size:12px; color:var(--ink-3,#6B6862); }
 .ac-err{ font-size:12.5px; color:#B5462F; }
 .ac-flash{ font-size:12.5px; color:#2F7D4F; }
-.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(31,26,20,.16)); background:#fff; color:var(--ink,#1F1A14); font:600 13.5px "IBM Plex Sans KR",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
-.ac-btn:hover{ border-color:rgba(31,26,20,.32); }
-.ac-btn.is-pri{ background:var(--ink,#1F1A14); border-color:var(--ink,#1F1A14); color:var(--card,#FBF8F2); }
+.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(31,30,28,.16)); background:#fff; color:var(--ink,#1F1E1C); font:600 13.5px "Noto Sans KR",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
+.ac-btn:hover{ border-color:rgba(31,30,28,.32); }
+.ac-btn.is-pri{ background:var(--ink,#1F1E1C); border-color:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }
 .ac-btn.is-sm{ height:32px; padding:0 12px; font-size:12.5px; }
 .ac-btn.is-ghost{ background:transparent; }
 .ac-btn.is-danger{ color:#B5462F; }
 .ac-btn kbd{ font:600 10px "JetBrains Mono",monospace; opacity:.7; }
-.ac-tabs{ display:inline-flex; gap:4px; background:var(--card-2,#F3EEE3); border-radius:11px; padding:4px; align-self:flex-start; }
-.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px "IBM Plex Sans KR",sans-serif; color:var(--ink-2,#5A5247); cursor:pointer; }
-.ac-tab.is-on{ background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); }
-.ac-invite{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:color-mix(in oklab, var(--accent,#D97757) 10%, #fff); border:1px dashed color-mix(in oklab, var(--accent,#D97757) 45%, transparent); }
-.ac-invite-k{ font-size:11px; font-weight:600; color:var(--ink-3,#8B8273); }
+.ac-tabs{ display:inline-flex; gap:4px; background:var(--card-2,#F2F1EE); border-radius:11px; padding:4px; align-self:flex-start; }
+.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px "Noto Sans KR",sans-serif; color:var(--ink-2,#4A4843); cursor:pointer; }
+.ac-tab.is-on{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }
+.ac-invite{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:color-mix(in oklab, var(--accent,#1F1E1C) 10%, #fff); border:1px dashed color-mix(in oklab, var(--accent,#1F1E1C) 45%, transparent); }
+.ac-invite-k{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6862); }
 .ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:.14em; }
 .ac-invite-a{ display:flex; gap:6px; }
 .ac-mem-list{ display:flex; flex-direction:column; gap:6px; }
-.ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(31,26,20,.1)); }
-.ac-av{ width:34px; height:34px; border-radius:50%; background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); display:grid; place-items:center; font-weight:700; font-size:13px; }
+.ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(31,30,28,.1)); }
+.ac-av{ width:34px; height:34px; border-radius:50%; background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); display:grid; place-items:center; font-weight:700; font-size:13px; }
 .ac-mem-n{ display:flex; flex-direction:column; gap:2px; min-width:0; }
 .ac-mem-n b{ font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ac-mem-n em{ font-style:normal; color:var(--ink-3,#8B8273); font-weight:500; }
-.ac-mem-n i{ font-style:normal; margin-left:6px; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--card-2,#F3EEE3); color:var(--ink-2,#5A5247); }
-.ac-mem-n span{ font-size:11px; color:var(--ink-3,#8B8273); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ac-sel{ height:32px; border:1px solid var(--line,rgba(31,26,20,.16)); border-radius:9px; padding:0 8px; font:500 12.5px "IBM Plex Sans KR",sans-serif; background:#fff; color:var(--ink,#1F1A14); }
-.ac-role{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card-2,#F3EEE3); color:var(--ink-2,#5A5247); white-space:nowrap; }
-.ac-role.r-관리자{ background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); }
-.ac-role.r-일반{ background:color-mix(in oklab, var(--accent,#D97757) 18%, #fff); color:var(--ink,#1F1A14); }
-.ac-roles{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--ink-2,#5A5247); padding:4px 2px; }
+.ac-mem-n em{ font-style:normal; color:var(--ink-3,#6B6862); font-weight:500; }
+.ac-mem-n i{ font-style:normal; margin-left:6px; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); }
+.ac-mem-n span{ font-size:11px; color:var(--ink-3,#6B6862); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-sel{ height:32px; border:1px solid var(--line,rgba(31,30,28,.16)); border-radius:9px; padding:0 8px; font:500 12.5px "Noto Sans KR",sans-serif; background:#fff; color:var(--ink,#1F1E1C); }
+.ac-role{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); white-space:nowrap; }
+.ac-role.r-관리자{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }
+.ac-role.r-일반{ background:color-mix(in oklab, var(--accent,#1F1E1C) 18%, #fff); color:var(--ink,#1F1E1C); }
+.ac-roles{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--ink-2,#4A4843); padding:4px 2px; }
 .ac-roles > div{ display:flex; align-items:center; gap:10px; }
 .ac-roles .ac-role{ min-width:58px; text-align:center; }
 .ac-perm{ display:flex; flex-direction:column; gap:4px; }
 .ac-perm-h, .ac-perm-r{ display:grid; grid-template-columns:minmax(0,1fr) 62px 168px 168px; gap:10px; align-items:center; }
-.ac-perm-h{ font-size:11px; font-weight:600; color:var(--ink-3,#8B8273); padding:0 12px 4px; }
-.ac-perm-r{ padding:8px 12px; background:#fff; border:1px solid var(--line,rgba(31,26,20,.1)); border-radius:12px; }
+.ac-perm-h{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6862); padding:0 12px 4px; }
+.ac-perm-r{ padding:8px 12px; background:#fff; border:1px solid var(--line,rgba(31,30,28,.1)); border-radius:12px; }
 .ac-perm-r b{ font-size:13px; }
-.ac-seg{ display:inline-flex; background:var(--card-2,#F3EEE3); border-radius:9px; padding:3px; gap:2px; }
-.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-3,#8B8273); cursor:pointer; }
+.ac-seg{ display:inline-flex; background:var(--card-2,#F2F1EE); border-radius:9px; padding:3px; gap:2px; }
+.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px "Noto Sans KR",sans-serif; color:var(--ink-3,#6B6862); cursor:pointer; }
 .ac-seg-b:disabled{ cursor:default; }
-.ac-seg-b.is-on.lv-입력{ background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); }
-.ac-seg-b.is-on.lv-조회{ background:#fff; color:var(--ink,#1F1A14); box-shadow:0 1px 3px rgba(31,26,20,.15); }
+.ac-seg-b.is-on.lv-입력{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }
+.ac-seg-b.is-on.lv-조회{ background:#fff; color:var(--ink,#1F1E1C); box-shadow:0 1px 3px rgba(31,30,28,.15); }
 .ac-seg-b.is-on.lv-숨김{ background:#F4DDD5; color:#9A3B26; }
-.ac-lv{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; min-width:44px; text-align:center; background:var(--card-2,#F3EEE3); color:var(--ink-2,#5A5247); }
-.ac-lv.lv-입력, .ac-lv.is-fixed{ background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); }
+.ac-lv{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; min-width:44px; text-align:center; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); }
+.ac-lv.lv-입력, .ac-lv.is-fixed{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }
 .ac-lv.lv-숨김{ background:#F4DDD5; color:#9A3B26; }
 .ac-row-r{ display:flex; justify-content:flex-end; }
 body[data-perm="view"] .title-add, body[data-perm="view"] .btn-danger, body[data-perm="view"] .bulk-del, body[data-perm="view"] [data-perm-edit], body[data-perm="view"] .pick-new{ display:none !important; }
-body[data-perm="view"] .main::before{ content:"조회 권한 — 보기만 가능합니다"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#1F1A14); color:var(--card,#FBF8F2); font:600 12px "IBM Plex Sans KR",sans-serif; box-shadow:0 8px 20px -8px rgba(31,26,20,.4); pointer-events:none; }
+body[data-perm="view"] .main::before{ content:"조회 권한 — 보기만 가능합니다"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); font:600 12px "Noto Sans KR",sans-serif; box-shadow:0 8px 20px -8px rgba(31,30,28,.4); pointer-events:none; }
 @media (max-width:560px){ .ac-choice, .ac-grid{ grid-template-columns:1fr; } .ac-mem{ grid-template-columns:34px minmax(0,1fr); } .ac-perm-h, .ac-perm-r{ grid-template-columns:1fr; } }
 `;
   document.head.appendChild(s);

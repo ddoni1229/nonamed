@@ -345,7 +345,7 @@ function statementBody(sale, copyLabel) {
 
 const STMT_CSS = `
   *{ box-sizing:border-box; }
-  body{ font-family:"Batang","바탕","Malgun Gothic","맑은 고딕",serif; color:#16130F; margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ font-family:"Batang","바탕","Malgun Gothic","맑은 고딕",serif; color:#141413; margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .page{ display:flex; flex-direction:column; }
   .pb{ page-break-after:always; }
   .stmt{ --c:#1B2A4A; --cl:#EDF1F7; --cb:#9AA7BC; --cm:#5A6B86; border:2px solid var(--c); padding:16px 18px 14px; background:#fff; margin-bottom:10px; }
@@ -353,7 +353,7 @@ const STMT_CSS = `
   .stmt.th-blue{ --c:#1B4A8A; --cl:#EAF1FA; --cb:#9DB6D6; --cm:#5A739A; }
   .sh{ display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--c); padding-bottom:7px; margin-bottom:9px; }
   .sh-date{ font-size:10.5px; color:var(--cm); text-align:left; line-height:1.4; }
-  .sh-date b{ font-family:"JetBrains Mono",monospace; color:#16130F; font-size:12px; }
+  .sh-date b{ font-family:"JetBrains Mono",monospace; color:#141413; font-size:12px; }
   .sh-title{ font-size:25px; font-weight:800; letter-spacing:8px; color:var(--c); }
   .sh-sub{ font-size:11px; color:var(--c); font-weight:700; min-width:96px; text-align:right; }
   table.party{ width:100%; border-collapse:collapse; font-size:11px; margin-bottom:9px; table-layout:fixed; }
@@ -617,11 +617,11 @@ function printList(rows, total) {
   if (!rows || rows.length === 0) { alert("인쇄할 내역이 없습니다."); return; }
   const tr = rows.map((s, i) => `<tr><td class="c">${i+1}</td><td>${s.date}</td><td>${s.partner}</td><td>${s.lines[0].name}${s.lines.length>1?` 외 ${s.lines.length-1}건`:""}</td><td>${s.status}</td><td class="r">${fmt(s.total)}</td></tr>`).join("");
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"/><title>매출 목록</title>
-  <style>@page{size:A4;margin:14mm;}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#1F1A14;margin:0;}
+  <style>@page{size:A4;margin:14mm;}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#1F1E1C;margin:0;}
   h1{font-size:18px;margin:0 0 4px;}.meta{font-size:12px;color:#666;margin-bottom:10px;}
   table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #999;padding:6px 8px;}
-  th{background:#F1ECE3;}td.c{text-align:center;}td.r{text-align:right;font-variant-numeric:tabular-nums;}
-  tfoot td{font-weight:700;background:#FAF7F0;}</style></head><body>
+  th{background:#F6F5F2;}td.c{text-align:center;}td.r{text-align:right;font-variant-numeric:tabular-nums;}
+  tfoot td{font-weight:700;background:#FAF9F7;}</style></head><body>
   <h1>매출 목록</h1><div class="meta">총 ${rows.length}건</div>
   <table><thead><tr><th style="width:36px">No</th><th style="width:90px">일자</th><th>거래처</th><th>품목</th><th style="width:60px">상태</th><th style="width:110px">합계금액</th></tr></thead>
   <tbody>${tr}</tbody>
@@ -1530,13 +1530,13 @@ function printSummary(groups, label, grand, items) {
     @page { size: A4 landscape; margin: 10mm; }
     *{ box-sizing:border-box; }
     html,body{ margin:0; }
-    body{ font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:#1F1A14; }
+    body{ font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:#1F1E1C; }
     .sheet{ transform-origin: top left; }
     h1{ font-size:18px; margin:0; }
     .meta{ font-size:11px; color:#666; margin-bottom:8px; display:flex; justify-content:space-between; align-items:baseline; }
     .grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:7px; align-items:start; }
     .card{ border:1px solid #999; border-radius:5px; padding:7px 8px; break-inside:avoid; }
-    .card-h{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1.2px solid #1F1A14; padding-bottom:3px; margin-bottom:4px; }
+    .card-h{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1.2px solid #1F1E1C; padding-bottom:3px; margin-bottom:4px; }
     .cp{ font-weight:700; font-size:12px; }
     .ct{ font-weight:600; font-size:10px; color:#666; }
     table{ width:100%; border-collapse:collapse; font-size:10px; }
@@ -1547,7 +1547,7 @@ function printSummary(groups, label, grand, items) {
     .sec{ font-weight:700; font-size:13px; margin:12px 0 5px; }
     .secm{ font-weight:400; font-size:10px; color:#888; margin-left:6px; }
     .itab{ width:100%; border-collapse:collapse; font-size:10px; }
-    .itab th{ background:#F1ECE3; border:1px solid #bbb; padding:3px 5px; font-size:9px; }
+    .itab th{ background:#F6F5F2; border:1px solid #bbb; padding:3px 5px; font-size:9px; }
     .itab td{ border:1px solid #ccc; padding:2.5px 5px; }
     .itab td.r,.itab th.r{ text-align:right; font-variant-numeric:tabular-nums; }
   </style></head><body>
@@ -1619,14 +1619,14 @@ function printItemSummary(items, label) {
   <style>
     @page { size: A4; margin: 14mm; }
     *{ box-sizing:border-box; }
-    body{ font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:#1F1A14; margin:0; }
+    body{ font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:#1F1E1C; margin:0; }
     .meta{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
     h1{ font-size:20px; margin:0; }
     table{ width:100%; border-collapse:collapse; font-size:12px; }
     th,td{ padding:7px 8px; border:1px solid #999; }
-    th{ background:#F1ECE3; }
+    th{ background:#F6F5F2; }
     td.c{ text-align:center; } td.r{ text-align:right; font-variant-numeric:tabular-nums; }
-    tfoot td{ font-weight:700; background:#FAF7F0; }
+    tfoot td{ font-weight:700; background:#FAF9F7; }
   </style></head><body>
     <div class="meta"><h1>품목별 집계</h1><span>기간: ${label} · 품목 ${items.length}종 · 총 수량 ${fmt(totalQty)}</span></div>
     <table>
@@ -1710,11 +1710,11 @@ function A4Layout({ groups, items }) {
     <style>
       @page{ size:A4 ${orient === "landscape" ? "landscape" : "portrait"}; margin:0; }
       *{ box-sizing:border-box; }
-      body{ margin:0; font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:#1F1A14; }
+      body{ margin:0; font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:#1F1E1C; }
       .page{ position:relative; width:${W}px; height:${H}px; }
       .card{ position:absolute; border:1px solid #999; border-radius:5px; padding:6px 8px; }
-      .icard{ border-color:#1F1A14; }
-      .ch{ display:flex; justify-content:space-between; border-bottom:1.2px solid #1F1A14; padding-bottom:3px; margin-bottom:3px; font-size:12px; }
+      .icard{ border-color:#1F1E1C; }
+      .ch{ display:flex; justify-content:space-between; border-bottom:1.2px solid #1F1E1C; padding-bottom:3px; margin-bottom:3px; font-size:12px; }
       .ch span{ color:#777; font-size:10px; }
       table{ width:100%; border-collapse:collapse; font-size:10px; }
       td{ padding:1.5px 3px; border-bottom:1px solid #eee; }
@@ -3648,7 +3648,7 @@ function LedgerModal({ info, rows, payments, onClose, onOpen }) {
     { const exArr = extraFields.map(k => panelFieldValue(k, { partner: mp })); for (let i = 0; i < exArr.length; i += 2) { const a2 = exArr[i], b2 = exArr[i + 1]; exRowsHtml += '<tr><td class="k">' + a2.label + '</td><td>' + (a2.value || "") + '</td>' + (b2 ? '<td class="k">' + b2.label + '</td><td>' + (b2.value || "") + '</td>' : '<td class="k"></td><td></td>') + '</tr>'; } }
     const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${partner} 거래처원장</title>
 <style>
-body{ font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif; color:#1b2437; margin:32px; }
+body{ font-family:"Noto Sans KR","Malgun Gothic",sans-serif; color:#1b2437; margin:32px; }
 .doc{ max-width:760px; margin:0 auto; }
 .tt{ text-align:center; font-size:26px; font-weight:800; letter-spacing:14px; padding:6px 0 2px; }
 .tt-u{ border-bottom:3px double #2c4a7c; margin-bottom:14px; }
@@ -3739,7 +3739,7 @@ tfoot td{ background:#eef2f9; font-weight:700; }
                     <div className="ld-rb-row">
                       <select className="ld-rb-size" disabled={!selId} value={fmtOf(selId).font || ""} onChange={(e) => setFmt(selId, { font: e.target.value || undefined })}>
                         <option value="">글꼴</option>
-                        <option value='"IBM Plex Sans KR", sans-serif'>기본 고딕</option>
+                        <option value='"Noto Sans KR", sans-serif'>기본 고딕</option>
                         <option value='"Malgun Gothic", sans-serif'>맑은 고딕</option>
                         <option value='Batang, "Noto Serif KR", serif'>바탕 (명조)</option>
                         <option value='Gulim, sans-serif'>굴림</option>
@@ -5005,7 +5005,7 @@ const css = `
 .main{ display:flex; flex-direction:column; min-width:0; }
 .topbar{
   position:sticky; top:0; z-index:5;
-  background: rgba(244,239,229,.85);
+  background: rgba(246,245,242,.85);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-soft);
   padding: 18px clamp(20px, 3vw, 40px);
@@ -5049,15 +5049,15 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }
 .active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }
 .active-view-code{ font:600 11px "JetBrains Mono",monospace; }
-.active-view-name{ font:600 13px "IBM Plex Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.active-view-name{ font:600 13px "Noto Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }
 .active-view-caret svg{ width:14px; height:14px; }
 .active-view-wrap{ position:relative; display:inline-block; }
 .active-view-menu{ left:0; right:auto; }
 .active-view-menu .vpm-pick{ width:100%; }
-.active-view-clear{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "IBM Plex Sans KR",sans-serif; padding:7px; border-radius:8px; }
+.active-view-clear{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "Noto Sans KR",sans-serif; padding:7px; border-radius:8px; }
 .active-view-clear:hover{ background:var(--card-2); color:var(--ink); }
-.page-title{ font-family:"Gowun Batang","IBM Plex Sans KR",serif; font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0; }
+.page-title{ font-family:"Noto Sans KR","Noto Sans KR",serif; font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0; }
 .page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }
 .page-sub b{ color: var(--ink); font-weight:600; }
 .page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
@@ -5067,34 +5067,34 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; cursor:pointer; border:0;
   display:inline-flex; align-items:center; gap:8px;
   background: var(--ink); color: var(--card);
-  font: 500 14px "IBM Plex Sans KR", sans-serif;
+  font: 500 14px "Noto Sans KR", sans-serif;
   padding: 0 16px; height: 40px; border-radius: 10px;
   transition: background .15s, transform .12s;
 }
-.btn-primary:hover{ background: #2a241c; transform: translateY(-1px); }
+.btn-primary:hover{ background: #2A2927; transform: translateY(-1px); }
 .btn-primary svg{ width:16px; height:16px; }
 .btn-ghost{
   appearance:none; cursor:pointer;
   background: var(--card); color: var(--ink-2);
   border: 1px solid var(--line);
-  font: 500 13.5px "IBM Plex Sans KR", sans-serif;
+  font: 500 13.5px "Noto Sans KR", sans-serif;
   padding: 0 14px; height: 40px; border-radius: 10px;
   display:inline-flex; align-items:center; gap:7px;
   transition: background .15s, color .15s, border-color .15s;
 }
-.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(31,26,20,.22); }
+.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(31,30,28,.22); }
 .btn-ghost svg{ width:16px; height:16px; }
 .btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }
 .detail-actionbar{ display:flex; align-items:center; gap:10px; padding:9px 12px; margin-bottom:8px; background:color-mix(in oklab, var(--accent-soft) 40%, var(--card-2)); border:1px solid color-mix(in oklab, var(--accent) 25%, transparent); border-radius:10px; }
-.detail-selcnt{ font:600 12.5px "IBM Plex Sans KR",sans-serif; color:var(--accent-ink); }
+.detail-selcnt{ font:600 12.5px "Noto Sans KR",sans-serif; color:var(--accent-ink); }
 .dab-div{ width:1px; height:20px; background:var(--line); }
-.dab-src{ appearance:none; cursor:pointer; height:32px; padding:0 26px 0 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
+.dab-src{ appearance:none; cursor:pointer; height:32px; padding:0 26px 0 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink); }
 .dab-batch{ width:110px; height:32px; box-sizing:border-box; text-align:right; font:600 13px "JetBrains Mono",monospace; border:1px solid var(--line); border-radius:8px; padding:0 8px; outline:none; }
 .dab-batch:focus{ border-color:var(--accent); }
 .btn-link{
   appearance:none; cursor:pointer; border:0; background:transparent;
   color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
-  font: 500 13px "IBM Plex Sans KR", sans-serif; margin-left: 8px;
+  font: 500 13px "Noto Sans KR", sans-serif; margin-left: 8px;
 }
 
 /* KPI */
@@ -5111,7 +5111,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .kpi.t-flat::before{ background: var(--ink-3); opacity: .5; }
 .kpi-k{ font-family:"JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .kpi-v{ display: flex; align-items: baseline; gap: 5px; }
-.kpi-n{ font-family:"Gowun Batang", serif; font-weight: 700; font-size: 27px; letter-spacing: -.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi-n{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 27px; letter-spacing: -.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .kpi-u{ font-size: 13px; color: var(--ink-2); font-weight: 500; }
 .kpi-d{ font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
 .kpi-dot{ width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
@@ -5124,11 +5124,11 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .hist-label{ font-size:11px; color:var(--ink-3); font-family:"JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; flex:none; }
 .hist-items{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
 .hist-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:10px; padding:5px 11px; display:flex; align-items:center; gap:8px; white-space:nowrap; flex:none; transition:border-color .12s, background .12s; }
-.hist-chip:hover{ border-color:rgba(31,26,20,.3); background:var(--card-2); }
+.hist-chip:hover{ border-color:rgba(31,30,28,.3); background:var(--card-2); }
 .hist-chip.is-del{ opacity:.55; border-style:dashed; }
 .hist-chip.is-del .hc-partner{ text-decoration:line-through; }
 .hc-del{ font-size:10px; font-weight:700; color:#B4232A; background:#FBEAEA; border-radius:5px; padding:1px 5px; }
-.undo-bar{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:9px 14px; box-shadow:0 8px 28px rgba(20,16,10,.18); }
+.undo-bar{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:9px 14px; box-shadow:0 8px 28px rgba(20,20,19,.18); }
 .undo-txt{ font-size:12.5px; color:var(--ink); }
 .paylist-tb{ width:100%; border-collapse:collapse; font-size:12.5px; }
 .paylist-tb th{ text-align:left; font-size:11px; color:var(--ink-3); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
@@ -5146,7 +5146,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 }
 .view-tab{
   appearance:none; cursor:pointer; border:0; background: transparent;
-  font: 600 14px "IBM Plex Sans KR", sans-serif; color: var(--ink-2);
+  font: 600 14px "Noto Sans KR", sans-serif; color: var(--ink-2);
   padding: 9px 22px; border-radius: 9px; transition: background .12s, color .12s;
 }
 .view-tab:hover{ color: var(--ink); }
@@ -5154,7 +5154,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .view-tab.is-disabled{ opacity:.4; cursor:not-allowed; }
 
 /* Period bar */
-.period-search{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px "IBM Plex Sans KR",sans-serif; padding:8px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
+.period-search{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px "Noto Sans KR",sans-serif; padding:8px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
 .period-search:hover{ background:var(--accent-ink); }
 .period-search svg{ width:15px; height:15px; }
 .period-bar{
@@ -5176,15 +5176,15 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   min-height: 56px; box-sizing: border-box;
 }
 .sm-info{ display:flex; align-items:baseline; gap: 14px; flex-wrap: wrap; }
-.sm-period{ font-family:"Gowun Batang", serif; font-weight:700; font-size: 18px; color: var(--ink); }
+.sm-period{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 18px; color: var(--ink); }
 .recv{ display:flex; flex-direction:column; gap: 14px; }
 .recv-sales{ display:flex; flex-wrap:wrap; gap:4px; }
 .recv-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background: var(--bg-2); color: var(--ink-2); font: 500 11px "JetBrains Mono", monospace; padding: 2px 8px; border-radius: 999px; }
 .recv-chip:hover{ background: var(--accent); color:#fff; border-color: transparent; }
 .sm-meta{ font-size: 13.5px; color: var(--ink-2); }
 .sm-meta b{ color: var(--ink); }
-.sm-sec-h{ font-family:"Gowun Batang", serif; font-weight:700; font-size: 17px; color: var(--ink); margin-top: 8px; display:flex; align-items:baseline; gap: 10px; }
-.sm-sec-meta{ font-family:"IBM Plex Sans KR", sans-serif; font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
+.sm-sec-h{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 17px; color: var(--ink); margin-top: 8px; display:flex; align-items:baseline; gap: 10px; }
+.sm-sec-meta{ font-family:"Noto Sans KR", sans-serif; font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
 .sm-line{ font-size: 13.5px; color: var(--ink-2); padding: 0 2px; }
 .sm-line b{ color: var(--ink); }
 .sum-subtab{ margin-left: 4px; }
@@ -5202,23 +5202,23 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .a4wrap{ display:flex; flex-direction:column; gap: 10px; }
 .a4bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .a4orient{ display:inline-flex; gap:2px; background: var(--bg-2); border-radius: 9px; padding: 3px; }
-.a4o-btn{ appearance:none; cursor:pointer; border:0; background:transparent; color: var(--ink-2); font: 500 13px "IBM Plex Sans KR", sans-serif; padding: 6px 14px; border-radius: 7px; }
+.a4o-btn{ appearance:none; cursor:pointer; border:0; background:transparent; color: var(--ink-2); font: 500 13px "Noto Sans KR", sans-serif; padding: 6px 14px; border-radius: 7px; }
 .a4o-btn.is-on{ background: var(--ink); color: var(--card); }
 .a4hint{ font-size: 13px; color: var(--ink-3); }
 .a4scroll{ overflow:auto; }
 .a4frame{ position: relative; margin: 0 auto; }
-.a4page{ position: absolute; top:0; left:0; transform-origin: top left; background:#fff; box-shadow: 0 10px 30px -12px rgba(31,26,20,.25); border: 1px solid var(--line); }
-.a4card{ position:absolute; background: var(--card); border:1px solid rgba(31,26,20,.35); border-radius:6px; padding: 8px 10px; cursor: grab; user-select: none; box-shadow: 0 2px 6px -2px rgba(31,26,20,.18); }
-.a4card:active{ cursor: grabbing; box-shadow: 0 12px 24px -8px rgba(31,26,20,.3); }
+.a4page{ position: absolute; top:0; left:0; transform-origin: top left; background:#fff; box-shadow: 0 10px 30px -12px rgba(31,30,28,.25); border: 1px solid var(--line); }
+.a4card{ position:absolute; background: var(--card); border:1px solid rgba(31,30,28,.35); border-radius:6px; padding: 8px 10px; cursor: grab; user-select: none; box-shadow: 0 2px 6px -2px rgba(31,30,28,.18); }
+.a4card:active{ cursor: grabbing; box-shadow: 0 12px 24px -8px rgba(31,30,28,.3); }
 .a4card-h{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1.2px solid var(--ink); padding-bottom:4px; margin-bottom:4px; }
 .a4card-p{ font-weight:700; font-size: 13px; color: var(--ink); }
 .a4card-c{ font-size: 11px; color: var(--ink-3); }
 .a4card-item{ display:flex; justify-content:space-between; gap: 8px; font-size: 11.5px; padding: 2px 0; border-bottom: 1px solid var(--line-soft); }
-.a4card-items-sum{ border-color: rgba(31,26,20,.45); }
+.a4card-items-sum{ border-color: rgba(31,30,28,.45); }
 .is-on-tab{ background: var(--ink); color: var(--card); border-color: var(--ink); }
 .kan-h{ display:flex; align-items:center; justify-content:flex-start; gap: 8px; }
 .kan-h .kan-cnt{ margin-left:auto; }
-.kan-partner{ font-family:"Gowun Batang", serif; font-weight:700; font-size: 17px; color: var(--ink); }
+.kan-partner{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 17px; color: var(--ink); }
 .kan-cnt{ font-family:"JetBrains Mono", monospace; font-size: 11.5px; color: var(--ink-3); }
 .kan-total{ font-family:"JetBrains Mono", monospace; font-weight: 600; color: var(--accent-ink); font-size: 14px; }
 .kan-sub{ font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; padding-bottom: 8px; border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
@@ -5245,9 +5245,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .dr-apply.is-disabled{ opacity: .45; cursor: not-allowed; }
 .dr-input.is-dirty{ border-color: var(--accent); background: var(--accent-soft); }
 .dr-apply.is-dirty{ background: var(--accent); color: #fff; border-color: transparent; }
-.dr-apply{ appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 12.5px "IBM Plex Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; }
+.dr-apply{ appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 12.5px "Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; }
 .dr-apply:hover{ background:var(--accent-ink); }
-.dr-savedef{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:500 12px "IBM Plex Sans KR",sans-serif; padding:7px 12px; border-radius:9px; }
+.dr-savedef{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:500 12px "Noto Sans KR",sans-serif; padding:7px 12px; border-radius:9px; }
 .dr-savedef:hover{ background:var(--card-2); color:var(--ink); }
 .defrange-row{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink); }
 .dr-num{ width:56px; text-align:center; appearance:none; outline:0; background:var(--bg-2); border:1px solid transparent; border-radius:9px; height:38px; font:600 14px "JetBrains Mono",monospace; color:var(--ink); }
@@ -5258,7 +5258,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .dr-val{ font-family:"JetBrains Mono",monospace; font-size:13px; color:var(--ink); }
 .detail-price-inp{ width:100%; box-sizing:border-box; text-align:right; font:600 13px "JetBrains Mono",monospace; color:var(--accent-ink); background:#fff; border:1px solid var(--accent); border-radius:7px; padding:5px 8px; outline:none; }
 .t-row.is-editing{ background:color-mix(in oklab, var(--accent-soft) 45%, var(--card)); }
-.edit-badge{ margin-left:7px; font:700 10.5px "IBM Plex Sans KR",sans-serif; color:#fff; background:var(--accent); border-radius:999px; padding:2px 8px; }
+.edit-badge{ margin-left:7px; font:700 10.5px "Noto Sans KR",sans-serif; color:#fff; background:var(--accent); border-radius:999px; padding:2px 8px; }
 .dr-clear{
   appearance:none; cursor:pointer; border:0;
   width: 32px; height: 32px; border-radius: 8px;
@@ -5290,9 +5290,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ls-icon svg{ width:18px; height:18px; }
 .list-search input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  height:100%; font: 500 14px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  height:100%; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
 }
-.list-search input::placeholder{ color: rgba(31,26,20,.32); font-weight:400; }
+.list-search input::placeholder{ color: rgba(31,30,28,.32); font-weight:400; }
 .tb-meta{ margin-left: auto; display:flex; align-items:center; gap:8px; font-size: 13px; color: var(--ink-2); }
 .tb-meta b{ color: var(--ink); font-weight: 600; }
 .tb-total{ font-family:"JetBrains Mono", monospace; color: var(--accent-ink); }
@@ -5316,13 +5316,13 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .seg-item{
   appearance:none; cursor:pointer; border:0;
   background: transparent; color: var(--ink-2);
-  font: 500 13px "IBM Plex Sans KR", sans-serif;
+  font: 500 13px "Noto Sans KR", sans-serif;
   padding: 7px 14px; border-radius: 7px;
   transition: background .12s, color .12s;
 }
 .seg-sm .seg-item{ font-size: 12px; padding: 6px 12px; }
 .seg-item:hover{ color: var(--ink); }
-.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(31,26,20,.04); }
+.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(31,30,28,.04); }
 
 /* Table */
 .table-card{
@@ -5337,7 +5337,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   align-items: center; gap: 12px;
   padding: var(--row-pad);
   border-bottom: 1px solid var(--line-soft);
-  font: 500 14px "IBM Plex Sans KR", sans-serif;
+  font: 500 14px "Noto Sans KR", sans-serif;
   transition: background .12s; outline: 0;
 }
 .t-row:hover{ background: var(--card-2); }
@@ -5409,25 +5409,25 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ld-a4.is-edit .ld-block{ cursor:grab; outline:1.5px dashed color-mix(in oklab, var(--accent) 55%, transparent); outline-offset:4px; }
 .ld-a4.is-edit .ld-block:active{ cursor:grabbing; }
 .lb-resize{ position:absolute; right:-8px; top:0; bottom:0; width:14px; cursor:col-resize; }
-.lb-hide{ position:absolute; top:-24px; right:0; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:600 10.5px "IBM Plex Sans KR",sans-serif; border-radius:6px; padding:2px 8px; cursor:pointer; z-index:2; }
+.lb-hide{ position:absolute; top:-24px; right:0; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:600 10.5px "Noto Sans KR",sans-serif; border-radius:6px; padding:2px 8px; cursor:pointer; z-index:2; }
 .lb-hide:hover{ background:var(--bad); color:#fff; border-color:var(--bad); }
-.ld-textbox textarea{ width:100%; min-height:60px; border:1px dashed var(--line); border-radius:6px; font:400 13px "IBM Plex Sans KR",sans-serif; padding:6px 8px; background:#fff; color:#1b2437; resize:vertical; }
+.ld-textbox textarea{ width:100%; min-height:60px; border:1px dashed var(--line); border-radius:6px; font:400 13px "Noto Sans KR",sans-serif; padding:6px 8px; background:#fff; color:#1b2437; resize:vertical; }
 .ld-textview{ font-size:13px; white-space:pre-wrap; color:#1b2437; }
 .ld-ribbon{ display:flex; align-items:stretch; gap:0; margin-bottom:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 6px; flex-wrap:wrap; }
 .ld-rb-group{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 12px; border-right:1px solid var(--line-soft); }
 .ld-rb-group:last-of-type{ border-right:0; }
 .ld-rb-row{ display:flex; align-items:center; gap:4px; }
 .ld-rb-lbl{ font-size:10px; color:var(--ink-3); }
-.ld-rb-btn{ appearance:none; cursor:pointer; border:1px solid transparent; background:transparent; color:var(--ink); font:600 12.5px "IBM Plex Sans KR",sans-serif; padding:4px 8px; border-radius:6px; }
+.ld-rb-btn{ appearance:none; cursor:pointer; border:1px solid transparent; background:transparent; color:var(--ink); font:600 12.5px "Noto Sans KR",sans-serif; padding:4px 8px; border-radius:6px; }
 .ld-rb-btn:hover{ background:var(--card-2); }
 .ld-rb-btn.is-on{ background:var(--accent-soft); border-color:color-mix(in oklab, var(--accent) 45%, var(--line)); color:var(--accent-ink); }
 .ld-rb-btn:disabled{ opacity:.4; cursor:not-allowed; }
-.ld-rb-size{ appearance:auto; border:1px solid var(--line); border-radius:6px; background:var(--card); font:500 12px "IBM Plex Sans KR",sans-serif; padding:3px 6px; }
+.ld-rb-size{ appearance:auto; border:1px solid var(--line); border-radius:6px; background:var(--card); font:500 12px "Noto Sans KR",sans-serif; padding:3px 6px; }
 .ld-rb-sw{ appearance:none; cursor:pointer; width:18px; height:18px; border-radius:5px; border:2px solid transparent; }
 .ld-rb-sw.is-on{ border-color:var(--ink); }
 .ld-rb-sw:disabled{ opacity:.4; cursor:not-allowed; }
 .ld-rb-div{ width:1px; align-self:stretch; background:var(--line-soft); margin:0 4px; }
-.ld-rb-hl{ width:auto; padding:0 5px; font:700 11px "IBM Plex Sans KR",sans-serif; color:#1b2437; border:1px solid var(--line); display:grid; place-items:center; height:18px; border-radius:5px; }
+.ld-rb-hl{ width:auto; padding:0 5px; font:700 11px "Noto Sans KR",sans-serif; color:#1b2437; border:1px solid var(--line); display:grid; place-items:center; height:18px; border-radius:5px; }
 .ld-datafld{ font-size:13px; background:#fff; }
 .ld-df-k{ color:#68738a; font-size:11px; margin-right:4px; }
 .ld-df-v{ color:#1b2437; }
@@ -5447,16 +5447,16 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ld-cm-sub{ padding-left:26px; font-size:12px; }
 .ld-ck-row{ display:flex; align-items:center; gap:7px; font-size:13px; color:#1b2437; cursor:pointer; }
 .ld-ck-row input[type="checkbox"]{ width:15px; height:15px; accent-color:#2C4A7C; }
-.ld-ck-lbl{ border:1px dashed var(--line); border-radius:5px; font:400 12.5px "IBM Plex Sans KR",sans-serif; padding:2px 6px; background:#fff; color:#1b2437; min-width:60px; }
+.ld-ck-lbl{ border:1px dashed var(--line); border-radius:5px; font:400 12.5px "Noto Sans KR",sans-serif; padding:2px 6px; background:#fff; color:#1b2437; min-width:60px; }
 .ld-a4 .ld-block.is-sel{ outline:2px solid var(--accent); outline-offset:4px; }
 .ld-a4 .ld-block.has-size .ld-title{ font-size:inherit; letter-spacing:8px; }
 .ld-a4 .ld-block.has-size table{ font-size:inherit; }
 .ld-instb{ width:100%; border-collapse:collapse; }
 .ld-instb td{ border:1px solid #2c4a7c; padding:2px; }
-.ld-instb td input{ width:100%; border:0; outline:0; background:transparent; font:400 12px "IBM Plex Sans KR",sans-serif; padding:3px 5px; color:#1b2437; }
+.ld-instb td input{ width:100%; border:0; outline:0; background:transparent; font:400 12px "Noto Sans KR",sans-serif; padding:3px 5px; color:#1b2437; }
 .ld-a4:not(.is-edit) .ld-instb td{ padding:4px 6px; font-size:12px; }
 .ld-tbtools{ position:absolute; top:-24px; left:0; display:flex; gap:4px; }
-.ld-tbtools button{ appearance:none; border:1px solid var(--line); background:var(--card); font:600 10.5px "IBM Plex Sans KR",sans-serif; border-radius:6px; padding:2px 7px; cursor:pointer; }
+.ld-tbtools button{ appearance:none; border:1px solid var(--line); background:var(--card); font:600 10.5px "Noto Sans KR",sans-serif; border-radius:6px; padding:2px 7px; cursor:pointer; }
 .ld-tbtools button:hover{ background:var(--accent-soft); }
 .ld-instb{ table-layout:fixed; }
 .ld-tbrz{ position:absolute; right:-4px; top:0; bottom:0; width:8px; cursor:col-resize; z-index:2; }
@@ -5501,7 +5501,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .status-pick{
   appearance:none; cursor:pointer; border:1px solid var(--line);
   background: var(--card); color: var(--ink-2);
-  font: 500 12px "IBM Plex Sans KR", sans-serif;
+  font: 500 12px "Noto Sans KR", sans-serif;
   padding: 5px 11px; border-radius: 999px;
   transition: background .12s, color .12s, border-color .12s;
 }
@@ -5522,7 +5522,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vpm-caret{ display:grid; place-items:center; margin-left:2px; color:var(--ink-3); }
 .vpm-caret svg{ width:15px; height:15px; }
 .vpm-scrim{ position:fixed; inset:0; z-index:59; }
-.vpm-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:60; width:300px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(31,26,20,.3); padding:6px; }
+.vpm-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:60; width:300px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(31,30,28,.3); padding:6px; }
 .vpm-menu-h{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); padding:6px 8px 4px; }
 .vpm-list{ display:flex; flex-direction:column; gap:1px; max-height:280px; overflow-y:auto; }
 .vpm-empty{ font-size:12.5px; color:var(--ink-3); text-align:center; padding:16px 8px; line-height:1.6; }
@@ -5534,22 +5534,22 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vpm-item.is-on .vpm-pick .vpm-code{ background:var(--card); }
 .vpm-pick .vpm-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--ink); }
 .vpm-dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
-.vpm-mini{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px "IBM Plex Sans KR",sans-serif; padding:4px 6px; border-radius:6px; flex:none; }
+.vpm-mini{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px "Noto Sans KR",sans-serif; padding:4px 6px; border-radius:6px; flex:none; }
 .vpm-mini:hover{ background:var(--bg-2); color:var(--ink); }
 .vpm-mini.vpm-del{ width:24px; display:grid; place-items:center; }
 .vpm-mini.vpm-del:hover{ background:var(--bad); color:#fff; }
 .vpm-mini.vpm-del svg{ width:12px; height:12px; }
-.vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px "IBM Plex Sans KR",sans-serif; padding:8px; border-radius:9px; }
+.vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px "Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
 .vpm-new:hover{ background:var(--accent-soft); }
 .toast-host{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
-.toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px "IBM Plex Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(31,26,20,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
+.toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px "Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(31,30,28,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 .toast.is-in{ opacity:1; transform:translateY(0); }
 .toast-ic{ display:grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:12px; flex:none; }
 .toast-ok .toast-ic{ background:var(--ok, #1F8A5B); color:#fff; }
 .toast-info .toast-ic{ background:var(--accent); color:#fff; }
 .modal-confirm{ width:min(440px,94vw); max-width:none; }
 .confirm-body{ padding:26px 26px 8px; }
-.confirm-title{ margin:0 0 8px; font:700 17px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
+.confirm-title{ margin:0 0 8px; font:700 17px "Noto Sans KR",sans-serif; color:var(--ink); }
 .confirm-msg{ margin:0; font-size:13.5px; line-height:1.65; color:var(--ink-2); word-break:keep-all; }
 .btn-primary.btn-danger{ background:var(--bad); border-color:var(--bad); }
 .btn-primary.btn-danger:hover{ filter:brightness(.94); }
@@ -5573,7 +5573,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cbx{
   appearance:none; cursor:pointer;
   width: 20px; height: 20px; border-radius: 6px;
-  border: 1.5px solid rgba(31,26,20,.28); background: var(--card);
+  border: 1.5px solid rgba(31,30,28,.28); background: var(--card);
   display:grid; place-items:center; color: var(--card);
   transition: background .15s, border-color .15s;
 }
@@ -5582,7 +5582,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cbx.cbx-new.is-on{ background: var(--accent); border-color: var(--accent); }
 .t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }
 .tc-check{ position: relative; }
-.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px "IBM Plex Sans KR", sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); padding: 1.5px 5px; border-radius: 999px; }
+.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px "Noto Sans KR", sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); padding: 1.5px 5px; border-radius: 999px; }
 .cbx svg{ width:12px; height:12px; }
 .t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }
 
@@ -5597,7 +5597,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .modal-root{ position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: clamp(16px, 4vw, 40px); }
 .modal-scrim{
   position: absolute; inset: 0;
-  background: rgba(31,26,20,.42);
+  background: rgba(31,30,28,.42);
   backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   animation: scrimIn .18s ease-out;
 }
@@ -5606,7 +5606,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   position: relative; width: min(960px, 100%);
   max-height: calc(100vh - 80px);
   background: var(--card); border: 1px solid var(--line);
-  border-radius: 18px; box-shadow: 0 40px 80px -20px rgba(31,26,20,.28);
+  border-radius: 18px; box-shadow: 0 40px 80px -20px rgba(31,30,28,.28);
   display: flex; flex-direction: column; overflow: hidden;
   animation: modalIn .22s cubic-bezier(.2,.7,.3,1);
 }
@@ -5617,9 +5617,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
   padding: 22px 26px 18px; border-bottom: 1px solid var(--line-soft);
 }
-.modal-title{ font-family:"Gowun Batang", serif; font-weight:700; font-size: 22px; letter-spacing:-.015em; margin: 0; }
+.modal-title{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 22px; letter-spacing:-.015em; margin: 0; }
 .addcol-code-badge{ display:inline-block; font-family:"JetBrains Mono", monospace; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
-.modal-title-input{ display:block; width:100%; appearance:none; border:0; border-bottom:1.5px solid var(--line); background:transparent; outline:none; font-family:"Gowun Batang", serif; font-weight:700; font-size:20px; letter-spacing:-.015em; color:var(--ink); padding:2px 0 5px; }
+.modal-title-input{ display:block; width:100%; appearance:none; border:0; border-bottom:1.5px solid var(--line); background:transparent; outline:none; font-family:"Noto Sans KR", serif; font-weight:700; font-size:20px; letter-spacing:-.015em; color:var(--ink); padding:2px 0 5px; }
 .modal-title-input:focus{ border-bottom-color:var(--accent); }
 .modal-title-input::placeholder{ color:var(--ink-3); font-weight:400; }
 .modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; font-family:"JetBrains Mono", monospace; }
@@ -5629,32 +5629,32 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cfg-hint-txt{ flex:1; min-width:200px; }
 .cfg-hidden{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px; }
 .cfg-hidden-lb{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
-.cfg-hidden-chip{ appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 11.5px "IBM Plex Sans KR",sans-serif; padding:3px 9px; border-radius:999px; }
+.cfg-hidden-chip{ appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 11.5px "Noto Sans KR",sans-serif; padding:3px 9px; border-radius:999px; }
 .cfg-hidden-chip:hover{ background:var(--accent-soft); }
-.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px "IBM Plex Sans KR",sans-serif; padding:3px 10px; border-radius:999px; }
+.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px "Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; }
 .cfg-reset:hover{ background:var(--accent); color:#fff; }
 .enter-cfg{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; margin-bottom:8px; background:var(--card-2); border:1px solid var(--line-soft); border-radius:10px; }
-.enter-cfg-lbl{ font:600 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); }
+.enter-cfg-lbl{ font:600 12px "Noto Sans KR",sans-serif; color:var(--ink-2); }
 .enter-chips{ display:flex; flex-wrap:wrap; gap:6px; }
-.enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
+.enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px "Noto Sans KR",sans-serif; color:var(--ink); }
 .enter-chip:active{ cursor:grabbing; }
 .enter-chip .enter-num{ display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font:700 10.5px "JetBrains Mono",monospace; }
 .enter-cfg-hint{ font-size:11px; color:var(--ink-3); }
 .cfg-reset svg{ width:12px; height:12px; vertical-align:-1px; }
 .cfg-addchips{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:10px; }
 .cfg-addchips-lbl{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
-.cfg-addchip{ appearance:none; cursor:pointer; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11.5px "IBM Plex Sans KR",sans-serif; padding:3px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; transition:background .12s, color .12s; }
+.cfg-addchip{ appearance:none; cursor:pointer; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11.5px "Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; transition:background .12s, color .12s; }
 .cfg-addchip:hover{ background:var(--accent); color:#fff; }
 .cfg-addchip-plus{ font-weight:700; }
 .eltab-head.is-cfg .th-col{ cursor:pointer; position:relative; }
 .eltab-head.is-cfg .th-col:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--card-2)); outline:1px dashed var(--accent); }
 .colpop-scrim{ position:fixed; inset:0; z-index:45; }
-.colpop{ position:absolute; top:42px; left:50%; transform:translateX(-50%); z-index:46; max-width:calc(100% - 12px); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(31,26,20,.28); padding:6px; min-width:180px; display:flex; flex-direction:column; gap:2px; }
+.colpop{ position:absolute; top:42px; left:50%; transform:translateX(-50%); z-index:46; max-width:calc(100% - 12px); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(31,30,28,.28); padding:6px; min-width:180px; display:flex; flex-direction:column; gap:2px; }
 .colpop-head{ font-size:11px; letter-spacing:.06em; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:6px 10px 4px; display:flex; align-items:center; gap:6px; }
 .colpop-sw{ width:12px; height:12px; border-radius:3px; background:var(--accent); border:1px solid var(--accent-ink); flex:none; }
 .colpop-set{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent-soft); color:var(--accent-ink); font-weight:600; font-size:11px; padding:3px 10px; border-radius:999px; }
 .colpop-set:hover{ background:var(--accent); color:#fff; }
-.colpop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "IBM Plex Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
+.colpop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
 .colpop-item svg{ width:15px; height:15px; }
 .colpop-item:hover{ background:var(--card-2); }
 .colpop-danger{ color:var(--bad); }
@@ -5664,8 +5664,8 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .colpop-reset-item svg{ width:13px; height:13px; margin-right:2px; }
 .colpop-danger:hover{ background:color-mix(in oklab, var(--bad) 10%, var(--card)); }
 .cfg-scrim{ position:fixed; inset:0; z-index:40; }
-.cfg-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:41; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(31,26,20,.28); padding:6px; min-width:200px; display:flex; flex-direction:column; gap:2px; }
-.cfg-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "IBM Plex Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
+.cfg-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:41; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(31,30,28,.28); padding:6px; min-width:200px; display:flex; flex-direction:column; gap:2px; }
+.cfg-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
 .cfg-item svg{ width:15px; height:15px; }
 .cfg-item:hover{ background:var(--card-2); }
 .cfg-item:disabled{ opacity:.4; cursor:default; }
@@ -5675,7 +5675,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cfg-divider{ height:1px; background:var(--line); margin:4px 2px; }
 .cfg-title{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:6px 10px 4px; }
 .cfg-collist{ display:flex; flex-direction:column; gap:1px; max-height:260px; overflow-y:auto; }
-.cfg-col{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "IBM Plex Sans KR",sans-serif; padding:7px 10px; border-radius:8px; display:flex; align-items:center; gap:9px; }
+.cfg-col{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:7px 10px; border-radius:8px; display:flex; align-items:center; gap:9px; }
 .cfg-col:hover{ background:var(--card-2); }
 .cfg-check{ width:18px; height:18px; border-radius:5px; border:1.5px solid var(--line); display:grid; place-items:center; color:#fff; flex:none; }
 .cfg-check.is-on{ background:var(--accent); border-color:transparent; }
@@ -5685,7 +5685,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cfg-col-del{ width:18px; height:18px; border-radius:4px; display:grid; place-items:center; color:var(--ink-3); }
 .cfg-col-del:hover{ background:var(--bad); color:#fff; }
 .cfg-col-del svg{ width:12px; height:12px; }
-.pin-btn-inline{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink-2); font:500 13px "IBM Plex Sans KR",sans-serif; padding:9px 12px; border-radius:8px; }
+.pin-btn-inline{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink-2); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; }
 .pin-btn-inline:hover{ background:var(--card-2); color:var(--ink); }
 .pin-btn-inline.is-on{ color:var(--accent-ink); font-weight:600; }
 .modal-close{
@@ -5715,7 +5715,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .dm-item{ display:flex; flex-direction:column; gap: 4px; }
 .dm-k{ font-family:"JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 .dm-v{ font-size: 14px; color: var(--ink-2); }
-.dm-strong{ font-family:"Gowun Batang", serif; font-weight: 700; font-size: 17px; color: var(--ink); }
+.dm-strong{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 17px; color: var(--ink); }
 
 .detail-lines{ display:flex; flex-direction:column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .dl-row{
@@ -5742,7 +5742,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   border-radius: 6px; font-size: 11px; font-weight: 600;
 }
 .tax-mini.t-tax{ background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent-ink); }
-.tax-mini.t-free{ background: rgba(31,26,20,.08); color: var(--ink-2); }
+.tax-mini.t-free{ background: rgba(31,30,28,.08); color: var(--ink-2); }
 
 .detail-total{
   display:flex; flex-direction:column; gap: 8px;
@@ -5753,7 +5753,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .dt-v{ font-family:"JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--ink); }
 .dt-grand{ border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 2px; }
 .dt-grand .dt-k{ font-weight: 700; color: var(--ink); font-size: 15px; }
-.dt-grand .dt-v{ font-family:"Gowun Batang", serif; font-weight: 700; font-size: 19px; color: var(--accent-ink); }
+.dt-grand .dt-v{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 19px; color: var(--accent-ink); }
 
 /* Column settings */
 .col-list{ padding: 8px 26px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; }
@@ -5767,7 +5767,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .col-handle svg{ width: 18px; height: 18px; }
 .col-name{ font-size: 14.5px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
 .col-row:not(.is-on) .col-name{ color: var(--ink-3); }
-.col-lock{ font-family:"JetBrains Mono", monospace; font-size: 10px; letter-spacing: .08em; background: rgba(31,26,20,.06); color: var(--ink-3); padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+.col-lock{ font-family:"JetBrains Mono", monospace; font-size: 10px; letter-spacing: .08em; background: rgba(31,30,28,.06); color: var(--ink-3); padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
 .col-order{ display:flex; gap: 2px; }
 .iconbtn{
   appearance:none; cursor:pointer; border:0;
@@ -5783,15 +5783,15 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .switch{
   appearance:none; cursor:pointer; border:0;
   width: 38px; height: 22px; border-radius: 999px;
-  background: rgba(31,26,20,.18); position: relative; transition: background .15s; padding: 0;
+  background: rgba(31,30,28,.18); position: relative; transition: background .15s; padding: 0;
 }
-.switch:hover{ background: rgba(31,26,20,.28); }
+.switch:hover{ background: rgba(31,30,28,.28); }
 .switch.is-on{ background: var(--ink); }
 .switch:disabled{ opacity: .4; cursor: default; }
 .switch-knob{
   position: absolute; top: 2px; left: 2px;
   width: 18px; height: 18px; border-radius: 50%;
-  background: var(--card); box-shadow: 0 1px 2px rgba(31,26,20,.18);
+  background: var(--card); box-shadow: 0 1px 2px rgba(31,30,28,.18);
   transition: transform .18s cubic-bezier(.2,.7,.3,1);
 }
 .switch.is-on .switch-knob{ transform: translateX(16px); }
@@ -5810,7 +5810,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .pin-btn{
   appearance:none; cursor:pointer; border:1px solid var(--line);
   background: var(--card); color: var(--ink-2);
-  font: 500 12.5px "IBM Plex Sans KR", sans-serif;
+  font: 500 12.5px "Noto Sans KR", sans-serif;
   padding: 6px 11px; border-radius: 8px;
   display:inline-flex; align-items:center; gap:6px;
 }
@@ -5826,7 +5826,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .entry-grid .fld{ position:relative; }
 .entry-grid.is-cfg .fld .fld-label::before{ content:"↕ "; color:var(--ink-3); }
 .hdr-rm svg{ width:11px; height:11px; }
-.hdr-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "IBM Plex Sans KR",sans-serif; border-radius:9px; display:inline-flex; align-items:center; gap:5px; align-self:end; height:40px; padding:0 14px; }
+.hdr-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "Noto Sans KR",sans-serif; border-radius:9px; display:inline-flex; align-items:center; gap:5px; align-self:end; height:40px; padding:0 14px; }
 .hdr-add svg{ width:14px; height:14px; }
 .hdr-add:hover{ border-color:var(--accent); color:var(--accent-ink); background:color-mix(in oklab, var(--accent-soft) 30%, transparent); }
 .fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }
@@ -5836,11 +5836,11 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; outline:0; width:100%;
   background: var(--bg-2); border: 1px solid transparent; border-radius: 10px;
   padding: 0 12px; height: 40px;
-  font: 500 14px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
   transition: border-color .15s, background .15s;
 }
 .fld-input:focus{ background:#fff; border-color: var(--ink); }
-.fld-input::placeholder{ color: rgba(31,26,20,.3); font-weight: 400; }
+.fld-input::placeholder{ color: rgba(31,30,28,.3); font-weight: 400; }
 .fld-input.is-mono{ font-family:"JetBrains Mono", monospace; }
 .fld-input.is-right{ text-align: right; }
 
@@ -5890,13 +5890,13 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-inp{
   appearance:none; outline:0; border:0; background: transparent;
   padding: 0 10px; height: 42px; width: 100%;
-  font: 500 13.5px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  font: 500 13.5px "Noto Sans KR", sans-serif; color: var(--ink);
   border-right: 1px solid var(--line-soft);
 }
 .el-inp:focus{ background: color-mix(in oklab, var(--accent-soft) 30%, #fff); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .el-inp.is-mono{ font-family:"JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
 .el-inp.is-right{ text-align: right; }
-.el-inp::placeholder{ color: rgba(31,26,20,.26); font-weight: 400; }
+.el-inp::placeholder{ color: rgba(31,30,28,.26); font-weight: 400; }
 .el-memo.el-inp{ border-right: 0; }
 .el-memo-wrap{ position: relative; display:flex; align-items:center; }
 .el-memo-wrap .el-memo{ border-right: 0; }
@@ -5922,16 +5922,16 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-cell.el-cust{ color:var(--accent-ink); font-family:"JetBrains Mono",monospace; justify-content:flex-end; border-left:1px solid var(--line-soft); border-right:0; background:color-mix(in oklab, var(--accent-soft) 18%, transparent); }
 .eltab-foot .el-cust, .eltab-foot > div:nth-child(n+11){ border-left:1px solid var(--line-soft); }
 .eltab-addcol{ margin-top:10px; display:flex; gap:12px; align-items:center; }
-.addcol-main{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "IBM Plex Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; transition:all .12s; }
+.addcol-main{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; transition:all .12s; }
 .addcol-main svg{ width:14px; height:14px; }
 .addcol-main:hover{ border-color:var(--accent); color:var(--accent-ink); background:color-mix(in oklab, var(--accent-soft) 30%, transparent); }
 .addcol-tools{ display:flex; align-items:center; gap:10px; }
-.addcol-link{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "IBM Plex Sans KR",sans-serif; padding:0; transition:color .12s; }
+.addcol-link{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "Noto Sans KR",sans-serif; padding:0; transition:color .12s; }
 .addcol-link:hover{ color:var(--accent-ink); }
 .addcol-link-muted:hover{ color:var(--bad); }
 .addcol-sep{ width:1px; height:11px; background:var(--line); }
 .field-chips{ display:flex; flex-wrap:wrap; gap:8px; }
-.field-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink); font:500 13px "IBM Plex Sans KR",sans-serif; padding:8px 14px; border-radius:999px; transition:all .12s; }
+.field-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:8px 14px; border-radius:999px; transition:all .12s; }
 .field-chip:hover{ border-color:var(--accent); background:var(--accent-soft); }
 .field-chip.is-on{ background:var(--accent); color:#fff; border-color:transparent; }
 .addcol-divider{ display:flex; align-items:center; gap:12px; margin:18px 0 6px; color:var(--ink-3); font-size:12px; }
@@ -5940,7 +5940,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-no[draggable]:active{ cursor:grabbing; }
 .el-no[draggable]:hover .el-numbox{ background:var(--accent); color:#fff; border-color:transparent; }
 .el-inp.is-formula{ color: var(--accent-ink); font-style: italic; }
-.el-recent{ position:absolute; left:4px; bottom:-2px; transform:translateY(100%); z-index:16; display:flex; align-items:center; gap:3px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:3px 5px; box-shadow:0 8px 20px -10px rgba(31,26,20,.25); }
+.el-recent{ position:absolute; left:4px; bottom:-2px; transform:translateY(100%); z-index:16; display:flex; align-items:center; gap:3px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:3px 5px; box-shadow:0 8px 20px -10px rgba(31,30,28,.25); }
 .er-lbl{ font-size:9.5px; color:var(--accent-ink); font-weight:700; font-family:"JetBrains Mono",monospace; padding:0 2px; }
 .er-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); color:var(--ink); font:500 11px "JetBrains Mono",monospace; padding:2px 7px; border-radius:999px; white-space:nowrap; }
 .er-chip:hover{ background:var(--accent); color:#fff; border-color:transparent; }
@@ -5956,11 +5956,11 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .rs-hide svg{ width:15px; height:15px; }
 .rs-hide-abs{ position:absolute; top:10px; right:10px; }
 .rs-toggle{ display:flex; gap:3px; margin-top:9px; background:var(--bg-2); border-radius:8px; padding:3px; }
-.rs-toggle button{ flex:1; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:500 11.5px "IBM Plex Sans KR",sans-serif; padding:5px 4px; border-radius:6px; }
-.rs-toggle button.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 0 rgba(31,26,20,.04); font-weight:600; }
-.recside-show{ flex:none; align-self:stretch; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); writing-mode:vertical-rl; padding:10px 6px; border-radius:10px; font:500 12px "IBM Plex Sans KR",sans-serif; letter-spacing:.1em; }
+.rs-toggle button{ flex:1; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:500 11.5px "Noto Sans KR",sans-serif; padding:5px 4px; border-radius:6px; }
+.rs-toggle button.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 0 rgba(31,30,28,.04); font-weight:600; }
+.recside-show{ flex:none; align-self:stretch; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); writing-mode:vertical-rl; padding:10px 6px; border-radius:10px; font:500 12px "Noto Sans KR",sans-serif; letter-spacing:.1em; }
 .recside-show:hover{ background:var(--card-2); color:var(--ink); }
-.rs-title{ font-family:"Gowun Batang",serif; font-weight:700; font-size:16px; color:var(--ink); }
+.rs-title{ font-family:"Noto Sans KR",serif; font-weight:700; font-size:16px; color:var(--ink); }
 .rs-sub{ font-size:11px; color:var(--ink-3); font-family:"JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
 .rs-stats{ display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line-soft); }
 .rs-stat{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:11px 6px; border-right:1px solid var(--line-soft); }
@@ -5986,7 +5986,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
   z-index: 15; display:flex; align-items:center; gap: 4px;
   background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-  padding: 4px 6px; box-shadow: 0 10px 24px -12px rgba(31,26,20,.25);
+  padding: 4px 6px; box-shadow: 0 10px 24px -12px rgba(31,30,28,.25);
 }
 .entry-status-seg{ margin-right: 4px; }
 .entry-status-seg .seg-item:disabled{ opacity:.4; cursor:not-allowed; }
@@ -5995,7 +5995,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-reco{
   appearance:none; cursor:pointer; border:1px solid var(--line);
   background: var(--bg-2); color: var(--ink);
-  font: 500 12px "IBM Plex Sans KR", sans-serif;
+  font: 500 12px "Noto Sans KR", sans-serif;
   padding: 4px 9px; border-radius: 999px; white-space: nowrap;
 }
 .el-reco:hover{ background: var(--accent); color:#fff; border-color: transparent; }
@@ -6011,7 +6011,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   position: absolute; top: 100%; left: 0; z-index: 20;
   min-width: 360px;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 20px 40px -16px rgba(31,26,20,.25);
+  box-shadow: 0 20px 40px -16px rgba(31,30,28,.25);
   padding: 4px; margin-top: 2px;
   max-height: 240px; overflow-y: auto;
 }
@@ -6036,12 +6036,12 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-vat-wrap{ display:flex; align-items:center; border-right: 1px solid var(--line-soft); }
 .el-vat-inp{ width:100%; text-align:right; }
 .el-vat:hover{ background: var(--bg-2); }
-.vat-free{ font-size: 11px; color: var(--ink-3); background: rgba(31,26,20,.06); padding: 2px 7px; border-radius: 999px; }
+.vat-free{ font-size: 11px; color: var(--ink-3); background: rgba(31,30,28,.06); padding: 2px 7px; border-radius: 999px; }
 .eltab-addzone{
   appearance:none; cursor:pointer; border:0;
   width: 100%; padding: 11px 10px; text-align: center;
   background: var(--bg-2); color: var(--ink-3);
-  font: 500 12.5px "IBM Plex Sans KR", sans-serif;
+  font: 500 12.5px "Noto Sans KR", sans-serif;
   border-bottom: 1px solid var(--line-soft);
   border-top: 1px dashed var(--line);
 }
@@ -6049,7 +6049,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .rowsel-bar{ display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--accent-soft); border-bottom:1px solid var(--line); }
 .rowsel-cnt{ font-size:12.5px; font-weight:600; color:var(--accent-ink); margin-right:4px; }
 .eltab-row.row-sel{ background: color-mix(in oklab, var(--accent-soft) 55%, transparent); }
-.eltab-row.row-reco{ background: rgba(31,26,20,.05); }
+.eltab-row.row-reco{ background: rgba(31,30,28,.05); }
 .eltab-row.row-reco .el-unit,
 .eltab-row.row-reco .el-price-wrap,
 .eltab-row.row-reco .el-supply,
@@ -6077,9 +6077,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .srch-input:focus-within{ background:#fff; border-color: var(--ink); }
 .srch-input input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  height:100%; padding: 0 12px; font: 500 14px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  height:100%; padding: 0 12px; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
 }
-.srch-input input::placeholder{ color: rgba(31,26,20,.3); font-weight: 400; }
+.srch-input input::placeholder{ color: rgba(31,30,28,.3); font-weight: 400; }
 .srch-code{ flex:none; margin: 0 4px 0 10px; padding:2px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent-ink); font:600 11.5px "JetBrains Mono", monospace; white-space:nowrap; }
 .srch-btn{
   appearance:none; cursor:pointer; border:0; background:transparent;
@@ -6090,34 +6090,34 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .srch-pop{
   position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 20px 40px -16px rgba(31,26,20,.25);
+  box-shadow: 0 20px 40px -16px rgba(31,30,28,.25);
   padding: 4px; margin-top: 4px; max-height: 220px; overflow-y: auto;
 }
 .srch-opt{
   appearance:none; cursor:pointer; border:0; background:transparent;
   width: 100%; text-align: left; padding: 9px 12px; border-radius: 7px;
-  font: 500 13.5px "IBM Plex Sans KR", sans-serif; color: var(--ink-2);
+  font: 500 13.5px "Noto Sans KR", sans-serif; color: var(--ink-2);
 }
 .srch-opt:hover, .srch-opt.is-hi{ background: var(--card-2); color: var(--ink); }
 
 /* picker overlay (거래처/품목 검색 팝업) */
 .pick-root{ position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; }
-.pick-scrim{ position: absolute; inset: 0; background: rgba(31,26,20,.5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.pick-scrim{ position: absolute; inset: 0; background: rgba(31,30,28,.5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .pick-box{
   position: relative; width: min(540px, 100%); max-height: 70vh;
   background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  box-shadow: 0 40px 80px -20px rgba(31,26,20,.4);
+  box-shadow: 0 40px 80px -20px rgba(31,30,28,.4);
   display: flex; flex-direction: column; overflow: hidden;
   animation: modalIn .2s cubic-bezier(.2,.7,.3,1);
 }
 .pick-head{ display:flex; align-items:center; justify-content:space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--line-soft); }
-.pick-head h3{ font-family:"Gowun Batang", serif; font-weight:700; font-size: 18px; margin: 0; }
+.pick-head h3{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 18px; margin: 0; }
 .pick-search{ display:flex; align-items:center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
 .pick-ico{ width: 20px; height: 20px; color: var(--ink-3); display:grid; place-items:center; }
 .pick-ico svg{ width: 20px; height: 20px; }
 .pick-search input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  font: 500 15px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  font: 500 15px "Noto Sans KR", sans-serif; color: var(--ink);
 }
 .pick-list{ overflow-y: auto; flex:1; padding: 6px; }
 .pick-empty{ padding: 30px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
@@ -6133,7 +6133,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .pick-opt .po-spec{ font-size: 12.5px; color: var(--ink-3); }
 .pick-opt .po-price{ font-family:"JetBrains Mono", monospace; font-size: 12.5px; color: var(--accent-ink); }
 .pick-foot{ padding: 10px 20px; border-top: 1px solid var(--line-soft); background: var(--card-2); font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; }
-.entry-total{ font-family:"Gowun Batang", serif; font-weight: 700; font-size: 17px; color: var(--accent-ink); }
+.entry-total{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 17px; color: var(--accent-ink); }
 .date3{ display:flex; align-items:center; gap: 6px; }
 .date-slash{ color: var(--ink-3); }
 .date-sel{
@@ -6145,7 +6145,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   background-repeat: no-repeat; background-position: right 7px center;
 }
 .date-sel:focus{ background-color:#fff; border-color: var(--ink); }
-.date-day{ background-color:#FBEFE6; border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
+.date-day{ background-color:#F2F1EE; border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
 .date-txt{
   appearance:none; outline:0;
   background: var(--bg-2); border: 1px solid transparent; border-radius: 9px;
@@ -6154,9 +6154,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   transition: border-color .15s, background .15s;
 }
 .date-txt-y{ width: 68px; }
-.date-txt::placeholder{ color: rgba(31,26,20,.3); }
+.date-txt::placeholder{ color: rgba(31,30,28,.3); }
 .date-txt:focus{ background-color:#fff; border-color: var(--ink); }
-input.date-day{ background-color:#FBEFE6; border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
+input.date-day{ background-color:#F2F1EE; border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
 .date-cal{
   appearance:none; cursor:pointer; border: 1px solid var(--line); background: var(--card);
   width: 40px; height: 40px; border-radius: 9px; display:grid; place-items:center; color: var(--ink-2); flex:none;
@@ -6181,7 +6181,7 @@ input.date-day{ background-color:#FBEFE6; border-color: color-mix(in oklab, var(
 .pick-foot-cnt{ font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; }
 .pick-new{
   appearance:none; cursor:pointer; border:0;
-  background: var(--accent); color:#fff; font: 600 13px "IBM Plex Sans KR", sans-serif;
+  background: var(--accent); color:#fff; font: 600 13px "Noto Sans KR", sans-serif;
   padding: 8px 16px; border-radius: 9px;
 }
 .pick-new:hover{ background: color-mix(in oklab, var(--accent) 88%, black); }
@@ -6193,7 +6193,7 @@ input.date-day{ background-color:#FBEFE6; border-color: color-mix(in oklab, var(
 .ni-full .fset-wide{ grid-column: 1 / -1; }
 .fset-h{ font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
 .fset-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
-.fld-area{ appearance: none; outline: 0; width: 100%; background: var(--bg-2); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font: 500 13.5px "IBM Plex Sans KR", sans-serif; color: var(--ink); resize: vertical; }
+.fld-area{ appearance: none; outline: 0; width: 100%; background: var(--bg-2); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font: 500 13.5px "Noto Sans KR", sans-serif; color: var(--ink); resize: vertical; }
 .fld-area:focus{ background: #fff; border-color: var(--ink); }
 .margin-display{ display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 10px; background: var(--bg-2); font: 500 13px "JetBrains Mono", monospace; color: var(--ink-2); }
 .margin-display.is-warn{ color: var(--bad); background: #FBEAE5; }
@@ -6212,14 +6212,14 @@ input.date-day{ background-color:#FBEFE6; border-color: color-mix(in oklab, var(
   padding: 0 14px; height: 42px; flex: none;
 }
 .map-search:focus-within{ background:#fff; border-color: var(--ink); }
-.map-search input{ flex:1; appearance:none; border:0; outline:0; background:transparent; height:100%; font: 500 14px "IBM Plex Sans KR", sans-serif; color: var(--ink); }
+.map-search input{ flex:1; appearance:none; border:0; outline:0; background:transparent; height:100%; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink); }
 .map-search .ls-icon{ width:18px; height:18px; color: var(--ink-3); }
 .map-body{ padding: 16px 26px 8px; overflow-y: auto; flex: 1; display:flex; flex-direction:column; gap: 18px; }
 .map-empty{ padding: 50px 20px; text-align:center; color: var(--ink-2); font-size: 14px; line-height: 1.7; }
 .map-empty-sub{ font-size: 12.5px; color: var(--ink-3); }
 .map-empty b{ color: var(--accent-ink); }
 .map-group-h{ display:flex; align-items:center; gap: 8px; margin-bottom: 8px; }
-.mg-partner{ font-family:"Gowun Batang", serif; font-weight:700; font-size: 15px; color: var(--ink); }
+.mg-partner{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 15px; color: var(--ink); }
 .mg-cnt{ font-size: 11px; color: var(--ink-3); background: var(--bg-2); padding: 2px 8px; border-radius: 999px; }
 .map-list{ display:flex; flex-direction:column; gap: 4px; }
 .map-table{ display:flex; flex-direction:column; }

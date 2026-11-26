@@ -1402,7 +1402,7 @@ const css = `
 .main{ display:flex; flex-direction:column; min-width:0; }
 .topbar{
   position:sticky; top:0; z-index:5;
-  background: rgba(244,239,229,.85);
+  background: rgba(246,245,242,.85);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-soft);
   padding: 18px clamp(20px, 3vw, 40px);
@@ -1439,14 +1439,14 @@ const css = `
 .active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }
 .active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }
 .active-view-code{ font:600 11px "JetBrains Mono",monospace; }
-.active-view-name{ font:600 13px "IBM Plex Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.active-view-name{ font:600 13px "Noto Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }
 .active-view-caret svg{ width:14px; height:14px; }
 .active-view-wrap{ position:relative; display:inline-block; }
 .active-view-menu{ left:0; right:auto; }
 .active-view-menu .vpm-pick{ width:100%; }
 .page-title{
-  font-family:"Gowun Batang","IBM Plex Sans KR",serif;
+  font-family:"Noto Sans KR","Noto Sans KR",serif;
   font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;
 }
 .page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }
@@ -1459,12 +1459,12 @@ const css = `
   appearance:none; cursor:pointer; border:0;
   display:inline-flex; align-items:center; gap:8px;
   background: var(--ink); color: var(--card);
-  font: 500 14px "IBM Plex Sans KR", sans-serif;
+  font: 500 14px "Noto Sans KR", sans-serif;
   padding: 0 16px; height: 40px;
   border-radius: 10px;
   transition: background .15s, transform .12s;
 }
-.btn-primary:hover{ background: #2a241c; transform: translateY(-1px); }
+.btn-primary:hover{ background: #2A2927; transform: translateY(-1px); }
 .btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }
 .btn-primary svg{ width:16px; height:16px; }
 
@@ -1472,13 +1472,13 @@ const css = `
   appearance:none; cursor:pointer;
   background: var(--card); color: var(--ink-2);
   border: 1px solid var(--line);
-  font: 500 13.5px "IBM Plex Sans KR", sans-serif;
+  font: 500 13.5px "Noto Sans KR", sans-serif;
   padding: 0 14px; height: 40px;
   border-radius: 10px;
   display:inline-flex; align-items:center; gap:7px;
   transition: background .15s, color .15s, border-color .15s;
 }
-.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(31,26,20,.22); }
+.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(31,30,28,.22); }
 .btn-ghost svg{ width:16px; height:16px; }
 .btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }
 .btn-danger{ color: var(--bad); }
@@ -1490,13 +1490,13 @@ const css = `
 .btn-link{
   appearance:none; cursor:pointer; border:0; background:transparent;
   color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
-  font: 500 13px "IBM Plex Sans KR", sans-serif;
+  font: 500 13px "Noto Sans KR", sans-serif;
   margin-left: 8px;
 }
 
 /* Period bar */
 .period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
-.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px "IBM Plex Sans KR",sans-serif; cursor:pointer; }
+.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px "Noto Sans KR",sans-serif; cursor:pointer; }
 .period-search:hover{ background:var(--accent-ink); }
 .period-search svg{ width:15px; height:15px; }
 .modal-newitem{ width:min(560px,100%); }
@@ -1520,9 +1520,9 @@ const css = `
 .ls-icon svg{ width:18px; height:18px; }
 .list-search input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  height:100%; font: 500 14px "IBM Plex Sans KR", sans-serif; color: var(--ink);
+  height:100%; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
 }
-.list-search input::placeholder{ color: rgba(31,26,20,.32); font-weight:400; }
+.list-search input::placeholder{ color: rgba(31,30,28,.32); font-weight:400; }
 .tb-meta{
   margin-left: auto;
   display:flex; align-items:center; gap:8px;
@@ -1543,7 +1543,7 @@ const css = `
   align-items: center; gap: 12px;
   padding: 13px 18px;
   border-bottom: 1px solid var(--line-soft);
-  font: 500 14px "IBM Plex Sans KR", sans-serif;
+  font: 500 14px "Noto Sans KR", sans-serif;
   transition: background .12s; outline: 0;
 }
 .t-row:last-child{ border-bottom: 0; }
@@ -1569,7 +1569,7 @@ const css = `
 .table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }
 .table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }
 .t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }
-.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px "IBM Plex Sans KR", sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }
+.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px "Noto Sans KR", sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }
 .cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }
 .btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }
 
@@ -1599,7 +1599,7 @@ const css = `
 .cbx{
   appearance:none; cursor:pointer;
   width: 20px; height: 20px; border-radius: 6px;
-  border: 1.5px solid rgba(31,26,20,.28);
+  border: 1.5px solid rgba(31,30,28,.28);
   background: var(--card);
   display:grid; place-items:center; color: var(--card);
   transition: background .15s, border-color .15s;
@@ -1613,7 +1613,7 @@ const css = `
   font-size: 10.5px; letter-spacing: .04em; font-weight: 600;
 }
 .status-chip.s-판매중{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }
-.status-chip.s-단종  { background: rgba(31,26,20,.08); color: var(--ink-2); }
+.status-chip.s-단종  { background: rgba(31,30,28,.08); color: var(--ink-2); }
 .status-chip.s-품절  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }
 
 .tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }
@@ -1645,7 +1645,7 @@ const css = `
 }
 .modal-scrim{
   position: absolute; inset: 0;
-  background: rgba(31,26,20,.42);
+  background: rgba(31,30,28,.42);
   backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   animation: scrimIn .18s ease-out;
 }
@@ -1656,7 +1656,7 @@ const css = `
   max-height: calc(100vh - 80px);
   background: var(--card); border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 40px 80px -20px rgba(31,26,20,.28);
+  box-shadow: 0 40px 80px -20px rgba(31,30,28,.28);
   display: flex; flex-direction: column;
   overflow: hidden;
   animation: modalIn .22s cubic-bezier(.2,.7,.3,1);
@@ -1670,7 +1670,7 @@ const css = `
   border-bottom: 1px solid var(--line-soft);
 }
 .modal-title{
-  font-family:"Gowun Batang", serif; font-weight:700;
+  font-family:"Noto Sans KR", serif; font-weight:700;
   font-size: 22px; letter-spacing:-.015em; margin: 0;
 }
 .modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
@@ -1713,17 +1713,17 @@ const css = `
 .fld-rz:hover::after{ opacity:1; }
 .fld-menu-wrap{ position:static; }
 .fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }
-.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); }
+.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
 .fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }
-.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
+.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
 .fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }
 .fld-menu button.is-danger{ color:var(--bad); }
 .xf-slots{ margin-top:12px; }
 .xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.xf-row-h{ font:600 11.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); }
-.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px "IBM Plex Sans KR",sans-serif; border-radius:999px; padding:3px 10px; }
+.xf-row-h{ font:600 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
+.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px "Noto Sans KR",sans-serif; border-radius:999px; padding:3px 10px; }
 .xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }
-.xf-tag{ margin-left:6px; font:600 10.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }
+.xf-tag{ margin-left:6px; font:600 10.5px "Noto Sans KR",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }
 .modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }
 .fset-err{ font-size: 12px; color: var(--bad); }
 
@@ -1753,17 +1753,17 @@ const css = `
   appearance:none; outline:0; width:100%;
   background: var(--bg-2); border: 1px solid transparent;
   border-radius: 10px; padding: 0 14px; height: 42px;
-  font: 500 14px "IBM Plex Sans KR", sans-serif;
+  font: 500 14px "Noto Sans KR", sans-serif;
   color: var(--ink);
   transition: border-color .15s, background .15s, box-shadow .15s;
 }
 .fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }
-.fld-input::placeholder, .fld-area::placeholder{ color: rgba(31,26,20,.3); font-weight: 400; }
+.fld-input::placeholder, .fld-area::placeholder{ color: rgba(31,30,28,.3); font-weight: 400; }
 .fld-input:focus, .fld-area:focus{
   background:#fff; border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(31,26,20,.06);
+  box-shadow: 0 0 0 3px rgba(31,30,28,.06);
 }
-.fld-input:disabled{ background: rgba(31,26,20,.04); color: var(--ink-2); cursor: not-allowed; }
+.fld-input:disabled{ background: rgba(31,30,28,.04); color: var(--ink-2); cursor: not-allowed; }
 .fld-input.is-mono{ font-family:"JetBrains Mono", monospace; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 .fld-input.is-right{ text-align: right; padding-right: 36px; }
 
@@ -1784,13 +1784,13 @@ const css = `
 .seg-item{
   appearance:none; cursor:pointer; border:0;
   background: transparent; color: var(--ink-2);
-  font: 500 13px "IBM Plex Sans KR", sans-serif;
+  font: 500 13px "Noto Sans KR", sans-serif;
   padding: 7px 14px; border-radius: 7px;
   transition: background .12s, color .12s;
 }
 .seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }
 .seg-item:hover{ color: var(--ink); }
-.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(31,26,20,.04); }
+.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(31,30,28,.04); }
 
 .modal-foot{
   padding: 16px 26px;
@@ -1831,7 +1831,7 @@ const css = `
 .col-lock{
   font-family:"JetBrains Mono", monospace;
   font-size: 10px; letter-spacing: .08em;
-  background: rgba(31,26,20,.06); color: var(--ink-3);
+  background: rgba(31,30,28,.06); color: var(--ink-3);
   padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
 }
 .col-order{ display:flex; gap: 2px; }
@@ -1839,17 +1839,17 @@ const css = `
 .switch{
   appearance:none; cursor:pointer; border:0;
   width: 38px; height: 22px; border-radius: 999px;
-  background: rgba(31,26,20,.18);
+  background: rgba(31,30,28,.18);
   position: relative; transition: background .15s; padding: 0;
 }
-.switch:hover{ background: rgba(31,26,20,.28); }
+.switch:hover{ background: rgba(31,30,28,.28); }
 .switch.is-on{ background: var(--ink); }
 .switch:disabled{ opacity: .4; cursor: default; }
 .switch-knob{
   position: absolute; top: 2px; left: 2px;
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 1px 2px rgba(31,26,20,.18);
+  box-shadow: 0 1px 2px rgba(31,30,28,.18);
   transition: transform .18s cubic-bezier(.2,.7,.3,1);
 }
 .switch.is-on .switch-knob{ transform: translateX(16px); }
@@ -1900,7 +1900,7 @@ const css = `
   background: var(--ink); color: var(--card);
   padding: 12px 22px; border-radius: 999px;
   font-size: 14px;
-  box-shadow: 0 24px 60px -20px rgba(31,26,20,.4);
+  box-shadow: 0 24px 60px -20px rgba(31,30,28,.4);
   animation: toastIn .2s ease-out;
 }
 @keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }

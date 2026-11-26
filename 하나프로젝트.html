@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>하나프로젝트</title>
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#1f3a5f"/><text x="60" y="74" font-family="system-ui,sans-serif" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">하나</text></svg></template>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-body{display:flex;flex-direction:column;background:#f5f6f8}
-#bar{display:flex;gap:2px;padding:8px 12px;background:#1f3a5f;flex:0 0 auto;overflow-x:auto}
-#bar button{border:0;background:transparent;color:#c8d4e4;font:600 13.5px/1 inherit;padding:9px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
-#bar button:hover{background:rgba(255,255,255,.1);color:#fff}
-#bar button.on{background:#fff;color:#1f3a5f}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"Inter","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+body{display:flex;flex-direction:column;background:#F6F5F2}
+#bar{display:flex;gap:2px;padding:8px 12px;background:#FFFFFF;border-bottom:1px solid rgba(31,30,28,.12);flex:0 0 auto;overflow-x:auto}
+#bar button{border:0;background:transparent;color:#6B6862;font:600 13.5px/1 inherit;padding:9px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
+#bar button:hover{background:#F2F1EE;color:#1F1E1C}
+#bar button.on{background:#1F1E1C;color:#FFFFFF}
 #stack{flex:1 1 auto;position:relative;min-height:0}
 #stack iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
 #stack iframe.on{display:block}
-a{color:#1f3a5f}a:hover{color:#16304f}
+a{color:#1F1E1C}a:hover{color:#4A4843}
 </style></head><body>
 <nav id="bar"></nav>
 <div id="stack"></div>

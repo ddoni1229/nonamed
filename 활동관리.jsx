@@ -386,18 +386,18 @@ function App({ embedded = false, onView } = {}) {
 const ACT_CSS = `
 .act-sp{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
 .sp-range{ display:flex; align-items:center; gap:8px; } .sp-date{ width:150px; padding:7px 10px; } .sp-tilde{ color:var(--ink-3); } .sp-apply{ height:34px; padding:0 14px; }
-.sp-meta{ margin-left:auto; font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); } .sp-meta b{ color:var(--ink); }
+.sp-meta{ margin-left:auto; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink-3); } .sp-meta b{ color:var(--ink); }
 .seg{ display:inline-flex; gap:2px; background:var(--bg-2); border-radius:10px; padding:3px; }
-.seg-item{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px "IBM Plex Sans KR",sans-serif; padding:6px 12px; border-radius:8px; }
-.seg-item.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(31,26,20,.08); }
+.seg-item{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px "Noto Sans KR",sans-serif; padding:6px 12px; border-radius:8px; }
+.seg-item.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(31,30,28,.08); }
 .act-due{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border:1px dashed var(--line); border-radius:12px; background:color-mix(in oklab, var(--accent-soft) 45%, transparent); }
-.act-due-h{ font:700 12px "IBM Plex Sans KR",sans-serif; color:var(--accent-ink); margin-right:4px; }
-.act-due-item{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 10px 4px 8px; font:500 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
+.act-due-h{ font:700 12px "Noto Sans KR",sans-serif; color:var(--accent-ink); margin-right:4px; }
+.act-due-item{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 10px 4px 8px; font:500 12px "Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
 .act-due-item > *{ white-space:nowrap; }
 .act-sp .seg-item{ white-space:nowrap; }
 .act-due-item b{ color:var(--ink); font-weight:600; } .act-due-item .is-mono{ font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); }
 .act-due-item.is-today{ border-color:var(--accent); } .act-due-item:hover{ background:var(--card-2); }
-.act-chip{ display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font:600 11.5px "IBM Plex Sans KR",sans-serif; background:var(--bg-2); color:var(--ink-2); white-space:nowrap; }
+.act-chip{ display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font:600 11.5px "Noto Sans KR",sans-serif; background:var(--bg-2); color:var(--ink-2); white-space:nowrap; }
 .act-chip.t-통화{ background:color-mix(in oklab, oklch(0.7 0.12 230) 20%, transparent); color:oklch(0.42 0.12 230); }
 .act-chip.t-방문{ background:color-mix(in oklab, var(--good) 20%, transparent); color:oklch(0.4 0.12 150); }
 .act-chip.t-미팅{ background:color-mix(in oklab, oklch(0.7 0.14 300) 20%, transparent); color:oklch(0.42 0.14 300); }
@@ -407,14 +407,14 @@ const ACT_CSS = `
 .act-chip.r-진행중{ background:color-mix(in oklab, var(--accent) 18%, transparent); color:var(--accent-ink); }
 .act-chip.r-재연락{ background:color-mix(in oklab, var(--warn) 24%, transparent); color:oklch(0.45 0.12 75); }
 .act-chip.r-보류{ background:var(--bg-2); color:var(--ink-3); }
-.act-partner-link{ appearance:none; border:0; background:transparent; padding:0; font:600 13.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); cursor:pointer; text-decoration:underline dotted transparent; text-underline-offset:3px; }
+.act-partner-link{ appearance:none; border:0; background:transparent; padding:0; font:600 13.5px "Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; text-decoration:underline dotted transparent; text-underline-offset:3px; }
 .act-partner-link:hover{ text-decoration-color:var(--accent); color:var(--accent-ink); }
 .act-split{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
 .act-split.has-side{ grid-template-columns:minmax(0,1fr) 340px; }
 .act-split .table-card{ min-width:0; width:auto; max-width:100%; overflow:auto; }
 .act-side{ position:sticky; top:84px; background:var(--card); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; max-height:calc(100vh - 120px); }
 .act-side-h{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:14px 14px 10px; border-bottom:1px solid var(--line-soft); }
-.act-side-h b{ font:700 15px "IBM Plex Sans KR",sans-serif; color:var(--ink); display:block; } .act-side-sub{ font:400 12px "IBM Plex Sans KR",sans-serif; color:var(--ink-3); }
+.act-side-h b{ font:700 15px "Noto Sans KR",sans-serif; color:var(--ink); display:block; } .act-side-sub{ font:400 12px "Noto Sans KR",sans-serif; color:var(--ink-3); }
 .act-tl{ overflow:auto; padding:10px 14px 14px; display:flex; flex-direction:column; gap:2px; }
 .act-tl-item{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:10px 10px 10px 26px; border:0; background:transparent; border-radius:10px; cursor:pointer; }
 .act-tl-item:hover{ background:var(--card-2); }
@@ -422,8 +422,8 @@ const ACT_CSS = `
 .act-dot{ position:absolute; left:7px; top:14px; width:10px; height:10px; border-radius:50%; background:var(--ink-3); border:2px solid var(--card); box-shadow:0 0 0 1px var(--line); }
 .act-dot.t-통화{ background:oklch(0.6 0.12 230); } .act-dot.t-방문{ background:var(--good); } .act-dot.t-미팅{ background:oklch(0.6 0.14 300); } .act-dot.t-이메일{ background:var(--warn); }
 .act-tl-date{ font:500 11px "JetBrains Mono",monospace; color:var(--ink-3); }
-.act-tl-title{ display:flex; align-items:center; gap:6px; font:600 13px "IBM Plex Sans KR",sans-serif; color:var(--ink); }
-.act-tl-next{ font:400 12px "IBM Plex Sans KR",sans-serif; color:var(--accent-ink); }
+.act-tl-title{ display:flex; align-items:center; gap:6px; font:600 13px "Noto Sans KR",sans-serif; color:var(--ink); }
+.act-tl-next{ font:400 12px "Noto Sans KR",sans-serif; color:var(--accent-ink); }
 .act-modal{ display:flex; flex-direction:column; max-height:calc(100vh - 60px); }
 .act-body{ overflow:auto; flex:1 1 auto; min-height:0; }
 .act-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 16px; }
@@ -435,7 +435,7 @@ const ACT_CSS = `
 .tc-val.is-muted{ color:var(--ink-3); }
 @media (max-width: 900px){ .act-split.has-side{ grid-template-columns:minmax(0,1fr); } .act-side{ position:static; max-height:none; } .act-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .act-span2{ grid-column:1 / -1; } }
 `;
-(function(){ const st = document.createElement("style"); st.id = "activity-css"; st.textContent = ACT_CSS + '.layout.is-embedded{display:block;min-height:0}.layout.is-embedded .main{margin:0;min-height:0}.view-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.view-tabs{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;align-self:flex-start}.view-tab{appearance:none;cursor:pointer;border:0;background:transparent;font:600 14px "IBM Plex Sans KR",sans-serif;color:var(--ink-2);padding:9px 22px;border-radius:9px}.view-tab:hover{color:var(--ink)}.view-tab.is-on{background:var(--ink);color:var(--card)}.view-tab.is-disabled{opacity:.4;cursor:not-allowed}'; document.head.appendChild(st); })();
+(function(){ const st = document.createElement("style"); st.id = "activity-css"; st.textContent = ACT_CSS + '.layout.is-embedded{display:block;min-height:0}.layout.is-embedded .main{margin:0;min-height:0}.view-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.view-tabs{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;align-self:flex-start}.view-tab{appearance:none;cursor:pointer;border:0;background:transparent;font:600 14px "Noto Sans KR",sans-serif;color:var(--ink-2);padding:9px 22px;border-radius:9px}.view-tab:hover{color:var(--ink)}.view-tab.is-on{background:var(--ink);color:var(--card)}.view-tab.is-disabled{opacity:.4;cursor:not-allowed}'; document.head.appendChild(st); })();
 
 window.ActivityApp = App;
 if (!window.__ACT_NO_MOUNT) ReactDOM.createRoot(document.getElementById("app")).render(<App />);

@@ -2,6 +2,29 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 
+/* 비밀번호: 한글 자판 상태로 쳐도 영문 자판 키로 바꿔서 처리 (예: ㅁㄴㅇㄹ1234 → asdf1234) */
+const NM_CHO = "r R s e E f a q Q t T d w W c z x v g".split(" ");
+const NM_JUNG = "k o i O j p u P h hk ho hl y n nj np nl b m ml l".split(" ");
+const NM_JONG = ["", ..."r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g".split(" ")];
+const NM_JAMO = "ㄱㄲㄳㄴㄵㄶㄷㄸㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅃㅄㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const NM_JAMO_KEY = "r R rt s sw sg e E f fr fa fq ft fx fv fg a q Q qt t T d w W c z x v g k o i O j p u P h hk ho hl y n nj np nl b m ml l".split(" ");
+const nmHasHan = (s) => /[\u3131-\u318E\uAC00-\uD7A3]/.test(s || "");
+function nmHanToEng(str) {
+  let out = "";
+  for (const ch of String(str || "")) {
+    const c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) {
+      const i = c - 0xAC00;
+      out += NM_CHO[Math.floor(i / 588)] + NM_JUNG[Math.floor((i % 588) / 28)] + NM_JONG[i % 28];
+    } else {
+      const j = NM_JAMO.indexOf(ch);
+      out += j >= 0 ? NM_JAMO_KEY[j] : ch;
+    }
+  }
+  return out;
+}
+const NM_HAN_HINT = "한글 자판으로 입력돼도 영문 키 기준으로 처리됩니다.";
+
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "palette": ["#D97757", "#1F1A14", "#FBF8F2"],
   "layout": "circle",
@@ -140,6 +163,52 @@ function Stat({ k, v, sub }) {
 
 /* ─── 계정 헬퍼 (목업 — localStorage) ─── */
 const LG_USERS = "nonamed.users.v1", LG_SESSION = "nonamed.session.v1", LG_FAIL = "nonamed.loginFail.v1", LG_SAVED_ID = "nonamed.savedId.v1";
+const LG_SAVED_CO = "nonamed.savedCo.v1", LG_ATTEND = "nonamed.attendance.v1";
+/* 고객 지원 (로그인 화면 오른쪽) — 화면 보기 단계: 접수 내용은 이 브라우저에만 남는다. 실제 접수 창구는 배포 단계에서 연결 */
+const LG_HELP = [
+  { key: "short",  label: "바로가기 만들기", sub: "바탕화면·홈 화면에서 바로 여세요.", icon: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" },
+  { key: "call",   label: "전화 상담 요청", sub: "남겨 주신 번호로 상담원이 전화드립니다.", icon: "M6.5 3.5l3 .8.8 3.7-1.8 1c.7 2.2 2.4 3.9 4.6 4.6l1-1.8 3.7.8.8 3c-7.2 1-13.1-4.9-12.1-12.1z" },
+];
+function HelpModal({ kind, onClose, email }) {
+  const h = LG_HELP.find(x => x.key === kind) || LG_HELP[0];
+  const [f, setF] = useState({ name: "", contact: kind === "mail" || kind === "issue" ? (email || "") : "", body: "" });
+  const [err, setErr] = useState(""); const [done, setDone] = useState(false);
+  const set = (k) => (e) => setF(p => ({ ...p, [k]: e.target.value }));
+  const send = (e) => {
+    e && e.preventDefault(); setErr("");
+    if (!f.name.trim()) return setErr("이름(또는 회사명)을 입력해 주세요.");
+    if (!f.contact.trim()) return setErr(kind === "mail" ? "답변받을 이메일을 입력해 주세요." : "연락받을 번호를 입력해 주세요.");
+    if (kind !== "call" && !f.body.trim()) return setErr("내용을 입력해 주세요.");
+    try { const k = "nonamed.support.v1"; const list = JSON.parse(localStorage.getItem(k)) || []; list.push({ kind, ...f, at: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(list)); } catch (x) {}
+    setDone(true);
+  };
+  if (kind === "short") return (
+    <LgModal title="바로가기 만들기" sub="nonamed를 프로그램처럼 바로 열 수 있어요." onClose={onClose} foot={<button type="button" className="lg-btn is-pri" onClick={onClose}>확인</button>}>
+      <ol className="lg-steps-list">
+        <li><b>크롬·엣지 (PC)</b> 주소창 오른쪽 <b>⋮ 메뉴 › 저장 및 공유 › 바로가기 만들기</b> → 「창으로 열기」 체크</li>
+        <li><b>즐겨찾기</b> <kbd>Ctrl</kbd> + <kbd>D</kbd></li>
+        <li><b>휴대폰</b> 브라우저 메뉴 › <b>홈 화면에 추가</b></li>
+      </ol>
+    </LgModal>
+  );
+  return (
+    <LgModal title={h.label} sub={done ? "접수되었습니다." : h.sub} onClose={onClose}
+      foot={done ? <button type="button" className="lg-btn is-pri" onClick={onClose}>확인</button>
+        : <><button type="button" className="lg-btn" onClick={onClose}>취소</button><button type="button" className="lg-btn is-pri" onClick={send}>{kind === "call" ? "상담 요청" : kind === "remote" ? "원격 지원 요청" : "보내기"}</button></>}>
+      {done ? (
+        <div className="lg-msg is-info">{kind === "remote" ? "상담원이 연락드려 접속 방법을 안내해 드립니다." : kind === "mail" ? "입력하신 이메일로 답변을 보내 드립니다." : "확인 후 연락드리겠습니다."}</div>
+      ) : (
+        <form className="lg-form" onSubmit={send}>
+          <LgField label="이름 / 회사명"><input className="lg-inp" autoFocus value={f.name} onChange={set("name")} /></LgField>
+          <LgField label={kind === "mail" ? "답변받을 이메일" : "연락받을 번호"}><input className="lg-inp is-mono" value={f.contact} onChange={set("contact")} inputMode={kind === "mail" ? "email" : "tel"} type={kind === "mail" ? "email" : "tel"} /></LgField>
+          <LgField label={kind === "call" ? "상담 내용 (선택)" : "내용"}><textarea className="lg-inp lg-ta" rows={4} value={f.body} onChange={set("body")} /></LgField>
+          <button type="submit" hidden />
+        </form>
+      )}
+      {err ? <div className="lg-msg is-err">{err}</div> : null}
+    </LgModal>
+  );
+}
 const LG_MAX_FAIL = 5, LG_LOCK_MIN = 10;
 const lgDigits = (v) => String(v || "").replace(/\D/g, "");
 function lgUsers() { try { return JSON.parse(localStorage.getItem(LG_USERS)) || []; } catch (e) { return []; } }
@@ -283,10 +352,11 @@ function NewPwModal({ onClose, onDone }) {
   const [pw1, setPw1] = useState(""); const [pw2, setPw2] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const save = async (e) => {
     e && e.preventDefault(); setErr("");
-    if (pw1.length < 8 || !/[A-Za-z]/.test(pw1) || !/\d/.test(pw1)) return setErr("영문·숫자를 포함해 8자 이상 입력해 주세요.");
-    if (pw1 !== pw2) return setErr("비밀번호가 서로 다릅니다.");
+    const p1 = nmHanToEng(pw1), p2 = nmHanToEng(pw2);
+    if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/\d/.test(p1)) return setErr("영문·숫자를 포함해 8자 이상 입력해 주세요.");
+    if (p1 !== p2) return setErr("비밀번호가 서로 다릅니다.");
     setBusy(true);
-    try { await window.nmAuth.updatePw(pw1); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x) + " 재설정 메일을 다시 받아 주세요."); } finally { setBusy(false); }
+    try { await window.nmAuth.updatePw(p1); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x) + " 재설정 메일을 다시 받아 주세요."); } finally { setBusy(false); }
   };
   return (
     <LgModal title="새 비밀번호 설정" sub="새로 사용할 비밀번호를 입력하세요." onClose={onClose}
@@ -334,17 +404,406 @@ function ArtPanel({ v }) {
   );
 }
 
+/* ─── 회원가입 카드 (로그인 화면 안에서 카드만 바꿔 보여줌) ───
+   ① 이메일·비밀번호·이름·휴대폰 → ② 인증 메일 발송 → (메일 링크) → 로그인
+   회사 정보는 첫 로그인 때 회사 선택 창에서 받는다. 초대 링크(?invite=)면 첫 로그인 때 자동 합류. */
+const sgPhone = (v) => { const d = (v || "").replace(/\D/g, "").slice(0, 11); if (d.length < 4) return d; if (d.length < 8) return d.slice(0, 3) + "-" + d.slice(3); return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7); };
+const sgCode = (v) => { const r = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); return r.length > 4 ? r.slice(0, 4) + "-" + r.slice(4) : r; };
+const SG_EYE = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.4"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.4"/></svg>;
+const SG_EYE_OFF = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12s3.5-6.5 9-6.5c1.8 0 3.3.6 4.6 1.4M21 12s-3.5 6.5-9 6.5c-1.8 0-3.3-.6-4.6-1.4M4 4l16 16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>;
+function SignupCard({ onLogin, initialEmail, onPrivacy }) {
+  const invite = sgCode(new URLSearchParams(location.search).get("invite") || "");
+  const [f, setF] = useState({ email: initialEmail || "", pw: "", pw2: "", name: "", phone: "", agree: false });
+  const [errs, setErrs] = useState({});
+  const [showPw, setShowPw] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [resend, setResend] = useState("");
+  const [cool, setCool] = useState(0); /* 메일 다시 보내기 대기 시간(초) */
+  useEffect(() => { if (cool <= 0) return; const t = setTimeout(() => setCool(c => c - 1), 1000); return () => clearTimeout(t); }, [cool]);
+  const [serverErr, setServerErr] = useState("");
+  const firstRef = useRef(null);
+  const preview = !!(window.nmAuth && window.nmAuth.preview);
+  const set = (k) => (v) => { setF(p => ({ ...p, [k]: v })); setErrs(e => { const n = { ...e }; delete n[k]; if (k === "pw") delete n.pw2; return n; }); };
+  useEffect(() => { setTimeout(() => firstRef.current?.focus(), 60); }, []);
+  const validate = () => {
+    const n = {};
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) n.email = "이메일을 입력해 주세요.";
+    const p1 = nmHanToEng(f.pw);
+    if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/\d/.test(p1)) n.pw = "영문·숫자를 포함해 8자 이상 입력해 주세요.";
+    if (!f.pw2) n.pw2 = "비밀번호를 한 번 더 입력해 주세요.";
+    else if (nmHanToEng(f.pw2) !== p1) n.pw2 = "비밀번호가 일치하지 않습니다.";
+    if (!f.name.trim()) n.name = "이름을 입력해 주세요.";
+    if (f.phone.replace(/\D/g, "").length < 10) n.phone = "휴대폰 번호를 확인해 주세요.";
+    if (!f.agree) n.agree = "이용약관과 개인정보처리방침에 동의해 주세요.";
+    return n;
+  };
+  const submit = async (e) => {
+    e.preventDefault(); setServerErr("");
+    const n = validate(); setErrs(n); if (Object.keys(n).length) return;
+    if (!window.nmAuth || !window.nmAuth.on) { setServerErr("서버 설정(supabase-config.js)이 비어 있습니다."); return; }
+    setSubmitting(true);
+    try {
+      const r = await window.nmAuth.signUp({ email: f.email, pw: nmHanToEng(f.pw), name: f.name.trim(), phone: f.phone, invite });
+      setSubmitting(false);
+      if (r.needConfirm) { setSent(true); setCool(60); } else window.location.href = "dashboard.html";
+    } catch (x) {
+      setSubmitting(false);
+      const m = window.nmAuth.errMsg(x);
+      if (/이메일/.test(m)) setErrs({ email: m }); else setServerErr(m);
+    }
+  };
+  const doResend = async () => { if (cool > 0) return; setResend("busy"); try { await window.nmAuth.resend(f.email); setResend("done"); setCool(60); } catch (x) { setResend(""); setServerErr(window.nmAuth.errMsg(x)); } };
+  const fakeClick = () => { window.nmAuth.verify && window.nmAuth.verify(f.email); window.location.href = "login.html?verified=1&email=" + encodeURIComponent(f.email.trim()); };
+  const pwState = f.pw2 ? (nmHanToEng(f.pw2) === nmHanToEng(f.pw) ? "ok" : "no") : "";
+  const fld = (k, label, input) => <label className="mn-fld">{label}{input}{errs[k] ? <span className="mn-hint is-err" role="alert">{errs[k]}</span> : null}</label>;
+
+  if (sent) return (
+    <div className="mn-card mn-sent mn-swap" role="status">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4" stroke="#1F1E1C" strokeWidth="1.5"/><path d="M8 14l16 12 16-12" stroke="#1F1E1C" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+      <h1 className="mn-h">인증 메일을 보냈어요</h1>
+      <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 로그인 화면으로 이동합니다.</p>
+      <ol className="mn-steps" aria-label="다음 순서">
+        <li className="is-done"><i>1</i>가입 정보 입력</li>
+        <li className="is-on"><i>2</i>메일 링크 클릭</li>
+        <li><i>3</i>로그인</li>
+        <li><i>4</i>회사 연결</li>
+      </ol>
+      {preview ? <button type="button" className="mn-btn" onClick={fakeClick}>메일 링크 누른 것처럼 진행</button> : null}
+      <nav className="mn-links" aria-label="메일 도움">
+        <button type="button" className="mn-linkbtn" onClick={doResend} disabled={resend === "busy" || cool > 0}>{resend === "busy" ? "보내는 중…" : cool > 0 ? (resend === "done" ? "다시 보냈어요 · " : "메일 다시 보내기 · ") + cool + "초 후 가능" : "메일 다시 보내기"}</button>
+        <span className="mn-sep" aria-hidden="true" />
+        <button type="button" className="mn-linkbtn" onClick={() => { setSent(false); setResend(""); setCool(0); }}>이메일 다시 입력</button>
+        <span className="mn-sep" aria-hidden="true" />
+        <button type="button" className="mn-linkbtn is-strong" onClick={() => onLogin(f.email.trim())}>로그인</button>
+      </nav>
+      {serverErr ? <div className="mn-hint is-err" role="alert">{serverErr}</div> : null}
+      <div className="mn-hint">메일이 안 보이면 스팸함도 확인해 주세요.</div>
+    </div>
+  );
+
+  return (
+    <form className="mn-card mn-swap" onSubmit={submit} noValidate>
+      <h1 className="mn-h">회원가입</h1>
+      {invite ? <div className="mn-note">초대코드 <b>{invite}</b> 로 가입합니다. 첫 로그인 때 그 회사 장부에 자동으로 합류해요.</div> : null}
+      <div className="mn-fields">
+        {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}
+        {fld("pw", "비밀번호", <span className="mn-pw"><input className={"mn-in" + (errs.pw ? " is-err" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="영문·숫자 8자 이상" value={f.pw} onChange={(e) => set("pw")(e.target.value)} /><button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? SG_EYE_OFF : SG_EYE}</button></span>)}
+        {fld("pw2", "비밀번호 확인", <span className="mn-pw"><input className={"mn-in" + (errs.pw2 || pwState === "no" ? " is-err" : pwState === "ok" ? " is-ok" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력" value={f.pw2} onChange={(e) => set("pw2")(e.target.value)} aria-describedby="pw2-state" /></span>)}
+        {!errs.pw2 && pwState ? <span id="pw2-state" className={"mn-hint " + (pwState === "ok" ? "is-ok" : "is-err")} role="status" style={{ marginTop: -8 }}>{pwState === "ok" ? "비밀번호가 일치합니다." : "비밀번호가 일치하지 않습니다."}</span> : null}
+        {nmHasHan(f.pw + f.pw2) ? <span className="mn-hint" style={{ marginTop: -8 }}>{NM_HAN_HINT}</span> : null}
+        {fld("name", "이름", <input className={"mn-in" + (errs.name ? " is-err" : "")} type="text" autoComplete="name" value={f.name} onChange={(e) => set("name")(e.target.value)} />)}
+        {fld("phone", "휴대폰", <input className={"mn-in" + (errs.phone ? " is-err" : "")} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" value={f.phone} onChange={(e) => set("phone")(sgPhone(e.target.value))} />)}
+      </div>
+      <div className="mn-agree">
+        <label className="mn-chk"><input type="checkbox" checked={f.agree} onChange={() => set("agree")(!f.agree)} /><span>이용약관 및 <a href="#privacy" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPrivacy && onPrivacy(); }}>개인정보처리방침</a>에 동의합니다</span></label>
+        {errs.agree ? <span className="mn-hint is-err" role="alert">{errs.agree}</span> : null}
+      </div>
+      {serverErr ? <div className="mn-hint is-err" role="alert">{serverErr}</div> : null}
+      <button type="submit" className="mn-btn" disabled={submitting}>{submitting ? "처리 중…" : "가입하고 인증 메일 받기"}</button>
+      <nav className="mn-links" aria-label="계정">
+        <span className="mn-muted">이미 계정이 있으신가요?</span>
+        <button type="button" className="mn-linkbtn is-strong" onClick={() => onLogin(f.email.trim())}>로그인</button>
+      </nav>
+    </form>
+  );
+}
+
+/* ─── 개인정보처리방침 팝업 (로그인·회원가입 화면 위에 띄움) ─── */
+/* 첫 로그인 — 회사 코드 입력(합류) 또는 새 회사 만들기. 회사가 연결돼야 대시보드로 들어간다 */
+const cgBiz = (v) => { const d = (v || "").replace(/\D/g, "").slice(0, 10); if (d.length < 4) return d; if (d.length < 6) return d.slice(0, 3) + "-" + d.slice(3); return d.slice(0, 3) + "-" + d.slice(3, 5) + "-" + d.slice(5); };
+const CG_TYPES = ["도매", "소매", "도소매", "서비스", "제조", "건설", "음식점", "정보통신", "운수", "부동산"];
+/* 업종 고르기 카드 — 업태·종목 예시. 분류는 한국표준산업분류(KSIC) 대분류 기호 */
+const CG_KINDS = [
+  { key: "mfg",   mark: "제조.",   title: "제조",       type: "제조업",          item: "",                 ex: "식료품·기계·전자부품",     ksic: "C 제조업",                 art: "is-ink" },
+  { key: "mold",  mark: "금형.",   title: "부품 · 금형", type: "제조업",          item: "금형, 기계부품 가공", ex: "금형·사출·정밀가공",       ksic: "C 제조업",                 art: "is-paper" },
+  { key: "food",  mark: "식품.",   title: "식품",       type: "제조업, 도소매업", item: "식료품",             ex: "식품 제조·식자재 유통",     ksic: "C 제조업 · G 도매 및 소매업", art: "is-line" },
+  { key: "dist",  mark: "유통.",   title: "유통 (도소매)", type: "도매 및 소매업",   item: "",                 ex: "생활용품·전자부품·식자재",  ksic: "G 도매 및 소매업",          art: "is-stripe" },
+  { key: "svc",   mark: "서비스.", title: "서비스",     type: "서비스업",        item: "",                 ex: "컨설팅·디자인·수리·교육",   ksic: "M 전문·과학 및 기술 서비스업 · S 기타 개인 서비스업", art: "is-paper" },
+  { key: "food2", mark: "외식.",   title: "음식점",     type: "음식점업",        item: "",                 ex: "한식·카페·주점",          ksic: "I 숙박 및 음식점업",         art: "is-ink" },
+  { key: "build", mark: "건설.",   title: "건설 · 공사", type: "건설업",          item: "",                 ex: "인테리어·전기·설비공사",    ksic: "F 건설업",                 art: "is-stripe" },
+  { key: "it",    mark: "IT.",     title: "정보통신",   type: "정보통신업",      item: "",                 ex: "소프트웨어·온라인 서비스",   ksic: "J 정보통신업",              art: "is-line" },
+];
+function CompanyCard({ who, onDone, onHelp }) {
+  const [pick, setPick] = useState("join");
+  const [step, setStep] = useState("kind"); /* 새 회사: kind(업종 고르기) → info(사업자 정보) */
+  const [kind, setKind] = useState(null);
+  const [code, setCode] = useState("");
+  const me = (who && who.ceo) || "";
+  const [co, setCo] = useState({ applicant: me, mobile: sgPhone((who && who.phone) || ""), name: "", ceo: me, biz: "", type: "", item: "", founded: "", addr: "", addr2: "" });
+  const [errs, setErrs] = useState({});
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const inRef = useRef(null);
+  useEffect(() => { setTimeout(() => inRef.current && inRef.current.focus(), 60); }, [pick]);
+  const choose = (k) => { setPick(k); setErr(""); setErrs({}); if (k === "new") setStep(kind ? "info" : "kind"); };
+  const pickKind = (g) => { setKind(g); setCo(c => ({ ...c, type: g ? g.type : c.type, item: g ? g.item : c.item })); setStep("info"); setErr(""); };
+  const up = (k, fmt) => (e) => { const v = fmt ? fmt(e.target.value) : e.target.value; setCo(c => ({ ...c, [k]: v })); setErrs(x => { const n = { ...x }; delete n[k]; return n; }); setErr(""); };
+  const submit = async (e) => {
+    e && e.preventDefault(); if (busy) return; setErr("");
+    if (pick === "join") {
+      if (code.length !== 6) { setErr("회사 코드 6자리 숫자를 입력해 주세요."); return; }
+    } else if (step === "kind") { setErr("업종을 골라 주세요. 해당이 없으면 [직접 입력]을 눌러 주세요."); return;
+    } else {
+      const n = {};
+      if (!co.name.trim()) n.name = "회사명(상호)을 입력해 주세요.";
+      if (!co.ceo.trim()) n.ceo = "대표자 이름을 입력해 주세요.";
+      if (co.biz && co.biz.replace(/\D/g, "").length !== 10) n.biz = "사업자등록번호 10자리를 확인해 주세요.";
+      setErrs(n); if (Object.keys(n).length) { setErr(Object.values(n)[0]); return; }
+    }
+    setBusy(true);
+    try {
+      let r;
+      if (pick === "join") { r = await window.nmAuth.joinCompany(code); if (!r || !r.companyId) throw new Error("일치하는 회사가 없습니다"); }
+      else r = await window.nmAuth.createCompany({ ...co, name: co.name.trim(), ceo: co.ceo.trim(), phone: co.mobile });
+      onDone(r);
+    } catch (x) { setErr(window.nmAuth.errMsg(x)); setBusy(false); }
+  };
+  /* 위: 검은 선택 카드 3장 */
+  const tile = (k, no, title, desc, badgeK, badgeV, icon, onClick) => (
+    <button type="button" role={k === "help" ? undefined : "radio"} aria-checked={k === "help" ? undefined : pick === k}
+      className={"hb-tile" + (pick === k ? " is-on" : "")} onClick={onClick || (() => choose(k))}>
+      <span className="hb-av" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={icon} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+      <i className="hb-dot" aria-hidden="true" />
+      <small>{no}</small>
+      <b>{title}</b>
+      <span className="hb-badge"><em>{badgeK}</em>{badgeV}</span>
+    </button>
+  );
+  /* 아래: 흰 카드 (위쪽 미리보기 + 항목 줄) */
+  const row = (k, label, input, req) => (
+    <label className={"hb-row" + (errs[k] ? " is-err" : "")}>
+      <span className="hb-k">{label}{req ? <em>*</em> : null}</span>
+      {input}
+    </label>
+  );
+  const inp = (k, props = {}) => { const { fmt, ...rest } = props; return <input className="hb-in" value={co[k]} onChange={up(k, fmt)} {...rest} />; };
+  const panel = (no, title, tag, art, artCls, rows, wide) => (
+    <article className={"hb-card" + (wide ? " is-wide" : "")}>
+      <div className={"hb-art " + artCls} aria-hidden="true">{art}</div>
+      <header className="hb-ch"><span className="hb-av is-sm">{no}</span><b>{title}</b>{tag ? <sup>{tag}</sup> : null}</header>
+      {rows}
+    </article>
+  );
+  return (
+    <form className="hb mn-swap" onSubmit={submit} noValidate>
+      <button type="button" className="mn-back hb-back" onClick={() => window.nmAuth.signOut()} aria-label="이전 — 로그인 화면으로">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>이전
+      </button>
+      <p className="hb-eyebrow">회사 연결</p>
+      <h1 className="hb-h">{me ? me + "님, 처음 오셨네요." : "처음 오셨네요."}<br />장부는 회사 단위로 관리돼요.</h1>
+
+      <div className="hb-meta">
+        <span><b>{(who && who.email) || ""}</b>{who && who.email ? " 로 로그인됨" : ""}</span>
+        <span>시작 방법을 선택하세요</span>
+      </div>
+
+      <div className="hb-tiles" role="radiogroup" aria-label="시작 방법">
+        {tile("join", "01", "회사 코드 입력", "관리자에게 받은 코드로 합류", "CODE", "6", "M8 7h8M8 12h8M8 17h5M5 3h14v18H5z")}
+        {tile("new", "02", "새 회사 만들기", "내가 관리자가 돼요", "ROLE", "관리자", "M12 5v14M5 12h14")}
+        {tile("help", "03", "전화 상담 요청", "가입·연결이 어려우면", "CALL", "상담", "M6.5 3.5l3 .8.8 3.7-1.8 1c.7 2.2 2.4 3.9 4.6 4.6l1-1.8 3.7.8.8 3c-7.2 1-13.1-4.9-12.1-12.1z", () => onHelp && onHelp())}
+      </div>
+
+      {pick === "join" ? (
+        <div className="hb-grid" key="join">
+          {panel("1", "회사 코드", "필수", <span className="hb-big is-mono">{code ? code.padEnd(6, "·") : "000000"}</span>, "is-ink",
+            <>{row("code", "코드", <input ref={inRef} className="hb-in is-mono" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="6자리 숫자" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} />, true)}
+              </>, true)}
+        </div>
+      ) : (
+        step === "kind" ? (
+        <div className="hb-step" key="kind">
+          <div className="hb-steph"><b>1 / 2 · 업종 고르기</b></div>
+          <div className="hb-grid">
+            {CG_KINDS.map((g, i) => (
+              <button type="button" key={g.key} className={"hb-card hb-pick" + (kind && kind.key === g.key ? " is-on" : "")} onClick={() => pickKind(g)}>
+                <span className={"hb-art " + g.art} aria-hidden="true"><span className="hb-big">{g.mark}</span></span>
+                <span className="hb-ch"><span className="hb-av is-sm">{String(i + 1).padStart(2, "0")}</span><b>{g.title}</b></span>
+              </button>
+            ))}
+          </div>
+          <div className="hb-steph is-foot"><span>목록에 없나요?</span><button type="button" className="hb-link" onClick={() => pickKind(null)}>직접 입력 →</button></div>
+        </div>
+        ) : (
+        <div className="hb-step" key="info">
+          <div className="hb-steph"><b>2 / 2 · 사업자 정보</b><button type="button" className="hb-link" onClick={() => setStep("kind")}>← 업종 다시 고르기</button></div>
+          <div className="hb-grid">
+          {panel("1", "회사", "필수", <span className="hb-big">{co.name.trim() || "회사명"}</span>, "is-ink",
+            <>{row("name", "회사명", inp("name", { ref: inRef, autoComplete: "organization", placeholder: "상호" }), true)}
+              {row("ceo", "대표자", inp("ceo", { placeholder: "대표자 이름" }), true)}</>)}
+          {panel("2", "사업자", "선택", <span className="hb-big is-mono is-sm">{co.biz || "000-00-00000"}</span>, "is-paper",
+            <>{row("biz", "등록번호", inp("biz", { inputMode: "numeric", placeholder: "000-00-00000", fmt: cgBiz }))}
+              {row("founded", "설립일자", inp("founded", { type: "date", max: new Date().toISOString().slice(0, 10) }))}</>)}
+          {panel("3", "업태 / 종목", kind ? kind.title : "직접 입력", <span className="hb-big is-sm">{kind ? kind.mark : (co.type || "업태")}</span>, kind ? kind.art : "is-line",
+            <>{row("type", "업태", inp("type", { list: "cg-types", placeholder: "예: 제조업" }))}
+              {row("item", "종목", inp("item", { placeholder: kind ? "예: " + kind.ex.split("·")[0] : "예: 금형" }))}</>)}
+          {panel("4", "주소", "선택", <span className="hb-big is-sm">{co.addr ? co.addr.split(" ").slice(0, 2).join(" ") : "주소"}</span>, "is-stripe",
+            <>{row("addr", "도로명", inp("addr", { autoComplete: "street-address", placeholder: "도로명 주소" }))}
+              {row("addr2", "상세", inp("addr2", { placeholder: "상세 주소" }))}</>)}
+          </div>
+          <datalist id="cg-types">{CG_TYPES.map(t => <option key={t} value={t} />)}</datalist>
+        </div>
+        )
+      )}
+
+      <div className="hb-bar">
+        <span className={"hb-note" + (err ? " is-err" : "")} role={err ? "alert" : undefined}>
+          {err || (pick === "join" ? "합류하면 「일반」 권한으로 시작해요." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있어요." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")}
+        </span>
+        {pick === "new" && step === "kind" ? null : <button type="submit" className="hb-go" disabled={busy}>{busy ? "처리 중…" : pick === "join" ? "합류하고 시작" : "회사 만들고 시작"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
+      </div>
+    </form>
+  );
+}
+
+function PrivacyCard({ onBack }) {
+  const PH = ({ children }) => <span className="mn-ph">{children}</span>;
+  const toc = ["수집하는 개인정보 항목", "수집·이용 목적", "보유 및 이용 기간", "제3자 제공", "처리 위탁 및 국외 이전", "정보주체의 권리와 행사 방법", "파기 절차 및 방법", "안전성 확보 조치", "자동 수집 장치의 설치·운영 및 거부", "개인정보 보호책임자", "권익침해 구제 방법", "방침의 변경"];
+  const top = useRef(null);
+  useEffect(() => { top.current && top.current.focus(); }, []);
+  useEffect(() => { const fn = (e) => { if (e.key === "Escape") { e.preventDefault(); onBack(); } }; window.addEventListener("keydown", fn); return () => window.removeEventListener("keydown", fn); }, [onBack]);
+  useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, []);
+  return (
+    <div className="mn-modal-root">
+      <div className="mn-scrim" onClick={onBack} />
+      <article className="mn-modal mn-doc" role="dialog" aria-modal="true" aria-labelledby="pv-title">
+      <div className="mn-doc-head">
+        <h1 id="pv-title" className="mn-h" tabIndex={-1} ref={top}>개인정보처리방침</h1>
+        <button type="button" className="mn-x" onClick={onBack} aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></button>
+      </div>
+      <div className="mn-doc-body">
+      <p className="mn-p"><PH>[운영사명]</PH>(이하 “회사”)는 nonamed 서비스(이하 “서비스”)를 이용하는 회원의 개인정보를 「개인정보 보호법」 등 관련 법령에 따라 보호하고, 이와 관련한 고충을 원활하게 처리하기 위하여 다음과 같이 개인정보처리방침을 수립·공개합니다.</p>
+      <ol className="mn-toc">{toc.map((t, i) => <li key={i}><a href={"#pv" + (i + 1)} onClick={(e) => { e.preventDefault(); const el = document.getElementById("pv" + (i + 1)); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{t}</a></li>)}</ol>
+
+      <h2 id="pv1">1. 수집하는 개인정보 항목</h2>
+      <div className="mn-tbl"><table><thead><tr><th>구분</th><th>항목</th><th>수집 시점</th></tr></thead><tbody>
+        <tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 이름, 휴대폰 번호</td><td>회원가입</td></tr>
+        <tr><td>선택</td><td>회사명(상호), 대표자, 사업자등록번호, 대표 전화</td><td>회사 등록</td></tr>
+        <tr><td>결제</td><td>카드사명, 카드번호 끝 4자리, 결제 일시·금액 (카드번호 전체는 결제대행사가 처리하며 회사는 보관하지 않음)</td><td>유료 결제</td></tr>
+        <tr><td>상담</td><td>이름 또는 회사명, 연락처, 상담 내용</td><td>전화 상담 요청</td></tr>
+        <tr><td>자동 수집</td><td>접속 일시, IP 주소, 브라우저·기기 정보, 서비스 이용 기록</td><td>서비스 이용 중</td></tr>
+      </tbody></table></div>
+      <p className="mn-hint">서비스 안에서 회원이 입력하는 거래처·품목·전표 등 업무 자료는 회원(회사)의 자료로서, 회사는 서비스 제공을 위해서만 보관·처리합니다.</p>
+
+      <h2 id="pv2">2. 수집·이용 목적</h2>
+      <ul>
+        <li>회원 식별, 가입 의사 확인, 로그인 및 본인 확인(이메일 인증, 비밀번호 재설정)</li>
+        <li>회사(사업장) 단위 장부 제공, 구성원 초대 및 권한 관리</li>
+        <li>유료 서비스 결제, 정기결제 처리 및 요금 안내</li>
+        <li>문의·상담 응대, 공지사항 및 서비스 변경 안내</li>
+        <li>부정 이용 방지, 접속 장애 대응, 서비스 품질 개선을 위한 이용 통계</li>
+      </ul>
+
+      <h2 id="pv3">3. 보유 및 이용 기간</h2>
+      <p>회사는 회원 탈퇴 시 또는 수집·이용 목적이 달성된 때 개인정보를 지체 없이 파기합니다. 다만 관계 법령에 따라 보존해야 하는 정보는 아래 기간 동안 보관합니다.</p>
+      <div className="mn-tbl"><table><thead><tr><th>보존 항목</th><th>근거 법령</th><th>기간</th></tr></thead><tbody>
+        <tr><td>계약 또는 청약철회 등에 관한 기록</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td><td>5년</td></tr>
+        <tr><td>대금결제 및 재화 등의 공급에 관한 기록</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td><td>5년</td></tr>
+        <tr><td>소비자의 불만 또는 분쟁처리에 관한 기록</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td><td>3년</td></tr>
+        <tr><td>서비스 접속 기록(로그인 기록)</td><td>통신비밀보호법</td><td>3개월</td></tr>
+      </tbody></table></div>
+
+      <h2 id="pv4">4. 제3자 제공</h2>
+      <p>회사는 회원의 개인정보를 제1항의 목적 범위 안에서만 처리하며, 회원의 동의 없이 제3자에게 제공하지 않습니다. 다만 법령에 특별한 규정이 있거나 수사기관이 법령에 정해진 절차에 따라 요구하는 경우에는 예외로 합니다.</p>
+
+      <h2 id="pv5">5. 처리 위탁 및 국외 이전</h2>
+      <p>회사는 원활한 서비스 제공을 위해 다음과 같이 개인정보 처리 업무를 위탁하고 있습니다.</p>
+      <div className="mn-tbl"><table><thead><tr><th>수탁자</th><th>위탁 업무</th><th>보관 위치</th></tr></thead><tbody>
+        <tr><td>Supabase Inc.</td><td>회원 인증, 데이터베이스 저장 및 운영</td><td><PH>[보관 지역]</PH></td></tr>
+        <tr><td>GitHub, Inc.</td><td>서비스 화면(웹페이지) 호스팅</td><td>미국 등</td></tr>
+        <tr><td><PH>[결제대행사]</PH></td><td>결제 처리 및 정기결제</td><td>국내</td></tr>
+      </tbody></table></div>
+      <p>국외에 있는 수탁자에게 처리를 위탁하는 경우, 이전되는 항목은 제1항의 정보이며 정보통신망을 통해 서비스 이용 시점에 전송됩니다. 회원은 국외 이전을 거부할 수 있으나, 이 경우 서비스 이용이 제한될 수 있습니다.</p>
+
+      <h2 id="pv6">6. 정보주체의 권리와 행사 방법</h2>
+      <ul>
+        <li>회원은 언제든지 자신의 개인정보 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다.</li>
+        <li>요청은 서비스 내 사용자 메뉴 또는 제10항의 개인정보 보호책임자에게 서면·이메일로 할 수 있으며, 회사는 지체 없이 조치합니다.</li>
+        <li>대리인을 통해 요청하는 경우 위임장을 제출해야 합니다.</li>
+        <li>법령에서 보존을 정한 정보는 삭제를 요구할 수 없습니다.</li>
+      </ul>
+
+      <h2 id="pv7">7. 파기 절차 및 방법</h2>
+      <ul>
+        <li>보유 기간이 지나거나 목적이 달성된 개인정보는 지체 없이 파기합니다.</li>
+        <li>법령에 따라 보존하는 정보는 별도로 분리하여 보관하고, 보존 기간이 끝나면 파기합니다.</li>
+        <li>전자 파일은 복구할 수 없는 방법으로 삭제하고, 종이 문서는 분쇄하거나 소각합니다.</li>
+      </ul>
+
+      <h2 id="pv8">8. 안전성 확보 조치</h2>
+      <ul>
+        <li>비밀번호는 복호화할 수 없는 방식으로 암호화하여 저장합니다.</li>
+        <li>모든 통신 구간을 HTTPS로 암호화합니다.</li>
+        <li>회사(사업장)별로 데이터 접근 권한을 분리하여, 같은 회사 구성원만 해당 자료를 조회할 수 있도록 제한합니다.</li>
+        <li>개인정보에 접근하는 담당자를 최소화하고 접근 기록을 관리합니다.</li>
+      </ul>
+
+      <h2 id="pv9">9. 자동 수집 장치의 설치·운영 및 거부</h2>
+      <p>회사는 로그인 상태 유지와 화면 설정(이메일 저장, 메뉴 순서 등)을 위해 브라우저 저장소(쿠키 및 로컬 저장소)를 사용합니다. 회원은 브라우저 설정에서 저장을 거부하거나 삭제할 수 있으며, 이 경우 로그인 유지 등 일부 기능을 이용하기 어려울 수 있습니다.</p>
+
+      <h2 id="pv10">10. 개인정보 보호책임자</h2>
+      <div className="mn-tbl"><table><tbody>
+        <tr><th>성명</th><td><PH>[책임자 이름]</PH></td></tr>
+        <tr><th>직책</th><td><PH>[직책]</PH></td></tr>
+        <tr><th>연락처</th><td><PH>[전화번호]</PH></td></tr>
+        <tr><th>이메일</th><td><PH>[이메일 주소]</PH></td></tr>
+      </tbody></table></div>
+
+      <h2 id="pv11">11. 권익침해 구제 방법</h2>
+      <p>개인정보 침해에 대한 신고나 상담이 필요한 경우 아래 기관에 문의할 수 있습니다.</p>
+      <ul>
+        <li>개인정보분쟁조정위원회: 1833-6972 (www.kopico.go.kr)</li>
+        <li>개인정보침해신고센터: 국번 없이 118 (privacy.kisa.or.kr)</li>
+        <li>대검찰청: 국번 없이 1301 (www.spo.go.kr)</li>
+        <li>경찰청: 국번 없이 182 (ecrm.police.go.kr)</li>
+      </ul>
+
+      <h2 id="pv12">12. 방침의 변경</h2>
+      <p>이 개인정보처리방침은 <PH>[시행일: 2026년 ○월 ○일]</PH>부터 적용됩니다. 내용이 추가·삭제·수정되는 경우 시행 7일 전부터 서비스 공지사항을 통해 알립니다.</p>
+
+      </div>
+      <div className="mn-doc-foot"><button type="button" className="mn-btn" onClick={onBack}>확인</button></div>
+    </article>
+    </div>
+  );
+}
+
 function LoginCard() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   useEffect(() => { if (LG_VARIANT) document.body.classList.add("is-split"); }, []);
 
-  const [id, setId] = useState(() => { try { return localStorage.getItem(LG_SAVED_ID) || ""; } catch (e) { return ""; } });
+  const lgQ = new URLSearchParams(window.location.search);
+  const [id, setId] = useState(() => { const q = lgQ.get("email"); if (q) return q; try { return localStorage.getItem(LG_SAVED_ID) || ""; } catch (e) { return ""; } });
   const [pw, setPw] = useState("");
   const [remember, setRemember] = useState(() => { try { return localStorage.getItem(LG_SAVED_ID) != null; } catch (e) { return true; } });
   const [keep, setKeep] = useState(false);
+  const [help, setHelp] = useState(null);
+  /* 로그인 ↔ 회원가입: 같은 화면에서 카드만 바꿈. 주소 #signup (뒤로가기 지원), 초대 링크(?invite=)는 바로 회원가입 */
+  const hashMode = () => location.hash === "#signup" ? "signup" : location.hash === "#company" ? "company" : "login";
+  const [mode, setMode] = useState(() => (location.hash === "#login" || !location.hash) && /[?&]invite=/.test(location.search) ? "signup" : hashMode());
+  const [privacyOpen, setPrivacyOpen] = useState(() => location.hash === "#privacy");
+  const [who, setWho] = useState(null); /* 회사 연결 카드에 쓸 로그인 사용자 */
+  const goCompany = (s) => { setWho(s || null); setStatus(null); setNotice(""); if (location.hash !== "#company") history.replaceState(null, "", location.pathname + location.search + "#company"); setMode("company"); };
+  /* #company 로 들어왔는데 로그인 상태가 아니면 로그인 카드로 */
+  useEffect(() => {
+    if (mode !== "company" || who) return;
+    if (!window.nmAuth || !window.nmAuth.on) return;
+    window.nmAuth.sync().then(s => {
+      if (!s || !s.id) { history.replaceState(null, "", location.pathname + location.search); setMode("login"); return; }
+      if (s.companyId) { window.location.replace("dashboard.html"); return; }
+      setWho(s);
+    }).catch(() => { history.replaceState(null, "", location.pathname + location.search); setMode("login"); });
+  }, [mode]);
+  const [signupSeen, setSignupSeen] = useState(mode === "signup");
+  useEffect(() => { if (mode === "signup") setSignupSeen(true); }, [mode]);
+  useEffect(() => { const fn = () => setMode(hashMode()); window.addEventListener("hashchange", fn); return () => window.removeEventListener("hashchange", fn); }, []);
+  const goPrivacy = (e) => { e && e.preventDefault(); setPrivacyOpen(true); };
+  const closePrivacy = () => { setPrivacyOpen(false); if (location.hash === "#privacy") history.replaceState(null, "", location.pathname + location.search); };
+  const goSignup = (e) => { e && e.preventDefault(); setStatus(null); setNotice(""); if (location.hash !== "#signup") location.hash = "signup"; else setMode("signup"); };
+  const goLogin = (email) => { if (email) setId(email); history.replaceState(null, "", location.pathname + location.search); setMode("login"); setTimeout(() => idRef.current && idRef.current.focus(), 60); };
   const [findOpen, setFindOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(() => lgQ.get("verified") === "1" ? "이메일 인증이 완료되었습니다. 로그인해 주세요." : "");
   const [social, setSocial] = useState(() => { const k = new URLSearchParams(window.location.search).get("social"); return LG_SOCIAL.find(s => s.key === k) || null; });
   // 자동 로그인: "로그인 유지"로 저장된 세션이 있으면 바로 대시보드로
   const [newPwOpen, setNewPwOpen] = useState(() => !!(window.nmAuth && window.nmAuth.recovery));
@@ -354,7 +813,7 @@ function LoginCard() {
     let s = null; try { s = JSON.parse(localStorage.getItem(LG_SESSION)); } catch (e) {}
     if (!(s && s.keep && (!s.exp || s.exp > Date.now()))) return;
     if (!window.nmAuth || !window.nmAuth.on) return;
-    window.nmAuth.getSession().then(ss => { if (ss) window.location.replace("dashboard.html"); }).catch(() => {});
+    window.nmAuth.getSession().then(ss => ss ? window.nmAuth.sync() : null).then(s2 => { if (!s2 || !s2.id) return; if (s2.companyId) window.location.replace("dashboard.html"); else goCompany(s2); }).catch(() => {});
   }, []);
   const [showPw, setShowPw] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -396,14 +855,17 @@ function LoginCard() {
     if (submitting) return;
     setErrMsg(""); setNotice("");
     const email = id.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus("error"); setErrMsg("이메일을 입력해 주세요."); idRef.current?.focus(); return; }
-    if (pw.length < 6) { setStatus("error"); setErrMsg("비밀번호를 입력해 주세요."); return; }
+    if (!email) { setStatus("error"); setErrMsg("이메일을 입력해 주세요."); idRef.current?.focus(); return; }
+    const pwN = nmHanToEng(pw);
+    if (pwN.length < 6) { setStatus("error"); setErrMsg("비밀번호를 입력해 주세요."); return; }
     if (!window.nmAuth || !window.nmAuth.on) { setStatus("error"); setErrMsg("서버 설정(supabase-config.js)이 비어 있습니다."); return; }
     setSubmitting(true);
     setStatus(null);
     try {
-      await window.nmAuth.signIn(email, pw, keep);
-      try { if (remember) localStorage.setItem(LG_SAVED_ID, email); else localStorage.removeItem(LG_SAVED_ID); } catch (x) {}
+      const ses = await window.nmAuth.signIn(email, pwN, keep);
+      try { if (remember) localStorage.setItem(LG_SAVED_ID, email); else localStorage.removeItem(LG_SAVED_ID); localStorage.removeItem(LG_SAVED_CO); } catch (x) {}
+      /* 최초 로그인(연결된 회사 없음) → 대시보드 대신 회사 연결 카드 */
+      if (!ses || !ses.companyId) { setSubmitting(false); setPw(""); goCompany(ses); return; }
       setStatus("success");
       setSubmitting(false);
       setTimeout(() => { window.location.href = "dashboard.html"; }, 600);
@@ -414,216 +876,70 @@ function LoginCard() {
     }
   };
 
-  const isCircle = !LG_VARIANT && t.layout === "circle";
-  const SIZE = LG_VARIANT ? 440 : (t.size || 560);
-
+  /* ── 화면 (시안 D · 모노 카드) ── */
+  const eyeOpen = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.4"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.4"/></svg>;
+  const eyeOff = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12s3.5-6.5 9-6.5c1.8 0 3.3.6 4.6 1.4M21 12s-3.5 6.5-9 6.5c-1.8 0-3.3-.6-4.6-1.4M4 4l16 16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>;
   return (
-    <div className={"wrap" + (LG_VARIANT ? " is-split" : "")} style={{ "--accent": accent, "--ink": ink, "--card": card }}>
-      {LG_VARIANT ? <ArtPanel v={LG_VARIANT} /> : null}
+    <div className="mn-page">
+      <header className="mn-top"><a href="index.html" className="mn-logo" aria-label="nonamed 처음 화면">n.</a></header>
 
-      {/* decorative orbit */}
-      {t.showOrbit && isCircle ? <Orbit size={SIZE} accent={accent} /> : null}
+      <main className={"mn-main" + (mode === "company" && who ? " is-hub" : "")}>
+        {signupSeen ? <div hidden={mode !== "signup"} style={{ width: "100%", display: mode === "signup" ? "flex" : "none", justifyContent: "center" }}><SignupCard initialEmail={/@/.test(id) ? id.trim() : ""} onLogin={goLogin} onPrivacy={goPrivacy} /></div> : null}
+        {mode === "company" ? (who ? <CompanyCard who={who} onHelp={() => setHelp("call")} onDone={() => { setStatus("success"); setTimeout(() => { window.location.href = "dashboard.html"; }, 600); }} /> : <div className="mn-card mn-sent" role="status"><div className="mn-ring" /></div>) : null}
+        {mode !== "login" ? null : (
+        <form key="login" className="mn-card mn-swap" onSubmit={submit} onKeyUp={onKey} onKeyDown={onKey} noValidate>
+          <h1 className="mn-h">로그인</h1>
 
-      {LG_VARIANT ? null : <aside className="side side-r">
-        <div className="chip">
-          <span className="chip-dot" />
-          <span>실시간 동기화</span>
-          <span className="chip-sep" />
-          <span className="chip-mono">{hh}:{mm}<span className="ss">:{ss}</span></span>
-        </div>
-        <div className="datechip">
-          <div className="dc-day">{date}</div>
-          <div className="dc-dow">{dow}요일 · 영업중</div>
-        </div>
-      </aside>}
-
-      <form
-        onSubmit={submit}
-        onKeyUp={onKey}
-        onKeyDown={onKey}
-        className={`card ${isCircle ? "card-circle" : "card-rounded"} ${status==='success' ? "is-success" : ""}`}
-        style={{ width: SIZE, height: isCircle ? SIZE : "auto" }}
-      >
-        {/* brand */}
-        <div className="card-brand">
-          <svg className="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
-            <g fill="none" stroke="var(--ink)" strokeLinecap="round">
-              <path d="M15.66 8.32Q19.71 6.61 22.02 6.49Q24.33 6.37 26.47 7.30Q28.61 8.24 30.53 9.60Q32.44 10.96 33.33 13.11Q34.21 15.25 34.25 17.43Q34.29 19.61 34.63 21.76Q34.98 23.92 34.11 25.93Q33.24 27.94 32.23 30.08Q31.21 32.21 28.76 32.56Q26.31 32.91 24.24 33.20Q22.16 33.50 19.94 34.06Q17.72 34.63 15.32 34.23Q12.91 33.83 11.10 32.20Q9.29 30.57 8.73 28.25Q8.17 25.93 6.83 23.93Q5.50 21.93 6.76 19.83Q8.03 17.72 8.40 15.63Q8.78 13.53 10.14 11.86Q11.51 10.18 13.30 8.87Q15.09 7.55 17.30 7.20Q19.51 6.84 21.82 6.54T24.12 6.23" strokeWidth="1" opacity="0.95" vectorEffect="non-scaling-stroke" />
-              <path d="M24.23 33.28Q19.35 33.05 16.77 33.00Q14.19 32.95 12.15 31.53Q10.11 30.11 8.60 28.30Q7.08 26.48 7.22 24.28Q7.36 22.07 6.65 19.98Q5.94 17.88 7.08 16.01Q8.22 14.13 9.47 12.24Q10.73 10.35 12.99 9.36Q15.25 8.37 17.76 8.24Q20.27 8.10 22.65 8.62Q25.03 9.14 26.91 10.42Q28.80 11.71 30.33 13.20Q31.85 14.68 33.65 16.33Q35.44 17.98 34.98 20.13Q34.52 22.29 34.57 24.51Q34.62 26.74 32.58 28.06Q30.55 29.38 28.64 30.47Q26.74 31.55 24.65 32.80Q22.57 34.05 20.08 33.56T17.60 33.07" strokeWidth="0.75" opacity="0.85" vectorEffect="non-scaling-stroke" />
-              <path d="M7.01 24.30Q7.29 20.40 7.48 18.44Q7.68 16.48 8.47 14.51Q9.27 12.54 11.34 11.63Q13.41 10.72 15.02 9.10Q16.64 7.49 18.89 7.00Q21.15 6.52 23.38 6.91Q25.61 7.30 27.07 8.92Q28.53 10.54 30.35 11.52Q32.17 12.49 33.07 14.28Q33.97 16.07 33.93 18.06Q33.89 20.05 34.37 22.13Q34.86 24.21 33.65 26.04Q32.44 27.88 31.11 29.63Q29.78 31.39 27.83 32.58Q25.89 33.78 23.62 33.74Q21.36 33.70 19.15 34.17Q16.94 34.63 14.67 34.22Q12.40 33.81 10.69 32.39Q8.98 30.97 7.69 29.21Q6.40 27.45 5.93 25.34Q5.45 23.22 5.74 21.09T6.03 18.95" strokeWidth="1.1" opacity="0.9" vectorEffect="non-scaling-stroke" />
-              <path d="M12.41 30.21Q8.63 27.12 7.57 25.01Q6.51 22.89 6.94 20.84Q7.38 18.78 7.61 16.85Q7.84 14.91 8.60 13.05Q9.36 11.18 11.13 10.11Q12.91 9.03 15.17 9.14Q17.44 9.25 19.55 9.63Q21.66 10.01 23.83 10.59Q26.01 11.17 28.28 12.32Q30.55 13.47 31.58 15.65Q32.61 17.83 32.83 19.95Q33.06 22.07 33.59 24.28Q34.13 26.49 32.98 28.19Q31.84 29.89 30.43 31.33Q29.03 32.77 26.90 33.18Q24.78 33.59 22.64 34.27Q20.51 34.96 18.10 34.28Q15.68 33.60 13.91 31.78Q12.13 29.96 10.33 28.35T8.53 26.74" strokeWidth="0.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
-              <path d="M25.91 32.06Q21.69 32.42 19.67 31.46Q17.64 30.50 15.57 30.28Q13.51 30.06 11.59 28.99Q9.68 27.91 8.96 25.95Q8.23 23.99 6.46 22.42Q4.68 20.85 5.23 18.92Q5.78 16.98 5.55 15.00Q5.32 13.01 6.37 11.42Q7.42 9.84 9.01 8.77Q10.61 7.70 12.63 7.55Q14.65 7.40 16.43 6.71Q18.21 6.01 20.25 6.33Q22.30 6.64 24.15 7.64Q26.01 8.64 27.26 10.22Q28.51 11.80 29.71 13.28Q30.90 14.76 31.99 16.45Q33.09 18.14 33.19 20.02Q33.28 21.90 32.52 23.52Q31.75 25.14 31.32 27.06Q30.89 28.98 29.09 29.84Q27.28 30.70 25.41 31.29Q23.53 31.88 21.48 31.89Q19.43 31.89 17.44 31.24T15.44 30.59" strokeWidth="0.95" opacity="0.9" vectorEffect="non-scaling-stroke" />
-              <path d="M33.32 32.18Q29.42 34.10 27.76 35.29Q26.10 36.48 24.07 36.56Q22.05 36.63 20.06 36.43Q18.08 36.23 16.03 35.75Q13.98 35.26 12.15 33.96Q10.33 32.65 9.06 30.69Q7.80 28.74 7.92 26.34Q8.03 23.94 7.69 21.89Q7.36 19.84 7.28 17.64Q7.20 15.43 8.49 13.82Q9.79 12.21 10.79 10.38Q11.78 8.55 13.50 7.51Q15.22 6.47 17.16 6.12Q19.11 5.78 21.11 5.74Q23.10 5.69 25.08 6.32Q27.07 6.95 28.57 8.53Q30.07 10.12 32.14 11.28Q34.21 12.45 34.06 15.00Q33.90 17.55 34.65 19.63Q35.40 21.71 34.78 23.76Q34.16 25.81 34.14 28.21Q34.12 30.62 32.44 31.97Q30.77 33.33 29.32 34.96Q27.86 36.59 25.71 36.57T23.56 36.55" strokeWidth="0.55" opacity="0.7" vectorEffect="non-scaling-stroke" />
-              <path d="M31.91 26.00Q28.85 29.65 26.83 30.76Q24.81 31.88 22.73 32.72Q20.65 33.56 18.34 34.01Q16.03 34.46 13.49 34.30Q10.95 34.13 9.40 32.23Q7.84 30.33 6.53 28.43Q5.23 26.53 5.01 24.23Q4.80 21.94 5.19 19.72Q5.59 17.51 6.54 15.44Q7.49 13.38 9.17 11.80Q10.85 10.22 12.75 8.69Q14.65 7.15 17.08 7.07Q19.50 6.98 21.67 7.68Q23.85 8.37 26.01 9.15Q28.16 9.94 30.05 11.43Q31.93 12.92 32.01 15.35Q32.09 17.78 32.06 19.96Q32.03 22.13 31.54 24.32Q31.06 26.50 30.01 28.69T28.96 30.87" strokeWidth="0.85" opacity="0.85" vectorEffect="non-scaling-stroke" />
-              <path d="M15.86 7.60Q20.24 5.31 22.56 6.52Q24.88 7.74 27.06 9.02Q29.24 10.31 30.52 12.44Q31.80 14.58 32.77 16.81Q33.74 19.03 33.71 21.37Q33.68 23.71 32.39 25.51Q31.11 27.31 30.15 29.40Q29.20 31.50 27.15 32.70Q25.09 33.91 22.57 34.02Q20.06 34.13 17.55 33.49Q15.04 32.85 12.72 31.52Q10.41 30.20 8.88 28.04Q7.35 25.88 6.24 23.54Q5.13 21.19 5.15 18.72Q5.16 16.25 6.33 14.24Q7.49 12.23 8.97 10.61Q10.45 8.98 12.40 7.93Q14.36 6.87 16.63 6.17Q18.90 5.47 21.18 6.69T23.47 7.92" strokeWidth="0.45" opacity="0.6" vectorEffect="non-scaling-stroke" />
-              <path d="M29.58 29.51Q26.61 31.68 24.93 32.51Q23.24 33.35 21.32 33.91Q19.39 34.48 17.26 34.50Q15.12 34.52 13.20 33.50Q11.29 32.48 9.80 30.92Q8.31 29.36 8.07 27.17Q7.83 24.97 6.73 23.27Q5.64 21.57 5.83 19.61Q6.02 17.64 6.07 15.59Q6.11 13.54 7.60 12.14Q9.08 10.75 10.54 9.58Q12.00 8.42 13.63 7.60Q15.26 6.77 17.05 6.36Q18.84 5.95 20.68 6.13Q22.51 6.30 24.29 6.82Q26.08 7.34 27.88 8.12Q29.69 8.90 31.41 10.15Q33.14 11.40 33.29 13.55Q33.44 15.70 34.40 17.59Q35.37 19.47 34.40 21.34Q33.44 23.21 32.91 25.04Q32.37 26.87 31.43 28.62Q30.48 30.37 29.00 31.80Q27.53 33.23 25.38 33.15T23.24 33.07" strokeWidth="0.8" opacity="0.85" vectorEffect="non-scaling-stroke" />
-              <path d="M14.75 7.62Q18.83 4.34 21.18 4.84Q23.54 5.35 25.71 6.29Q27.88 7.24 29.55 8.90Q31.23 10.57 31.62 12.93Q32.01 15.29 32.61 17.39Q33.21 19.49 33.60 21.89Q33.98 24.29 32.22 26.08Q30.46 27.86 29.28 29.87Q28.10 31.89 26.10 33.14Q24.09 34.40 21.80 34.78Q19.51 35.16 17.25 34.94Q14.99 34.72 13.25 33.33Q11.52 31.93 9.01 31.40Q6.50 30.86 5.30 28.73Q4.11 26.61 4.42 24.13Q4.73 21.66 4.28 19.30Q3.83 16.94 4.64 14.60Q5.45 12.26 7.28 10.60Q9.11 8.94 11.40 8.32Q13.69 7.71 15.73 6.88T17.77 6.06" strokeWidth="0.5" opacity="0.65" vectorEffect="non-scaling-stroke" />
-              <path d="M33.14 23.83Q30.00 27.01 28.12 28.10Q26.23 29.19 24.46 30.63Q22.68 32.08 20.35 31.63Q18.03 31.19 15.79 31.21Q13.55 31.23 11.91 29.89Q10.27 28.56 8.21 27.62Q6.16 26.69 6.09 24.57Q6.03 22.46 4.95 20.70Q3.87 18.94 4.51 17.04Q5.16 15.13 5.66 13.11Q6.17 11.09 7.72 9.49Q9.27 7.89 11.43 7.05Q13.59 6.21 15.87 6.39Q18.15 6.57 20.37 6.26Q22.58 5.96 24.54 6.89Q26.49 7.82 28.46 8.83Q30.43 9.84 31.61 11.60Q32.80 13.35 33.48 15.33Q34.16 17.32 33.23 19.27Q32.30 21.23 31.76 23.12Q31.22 25.01 30.10 26.83T28.98 28.64" strokeWidth="1" opacity="0.9" vectorEffect="non-scaling-stroke" />
-              <path d="M24.44 32.20Q20.74 33.86 18.74 33.08Q16.73 32.29 14.88 31.71Q13.02 31.13 10.96 30.49Q8.90 29.85 7.63 28.30Q6.36 26.75 5.18 25.08Q3.99 23.41 4.23 21.52Q4.48 19.62 5.15 17.96Q5.81 16.29 6.84 14.86Q7.86 13.43 9.33 12.40Q10.80 11.36 12.11 9.90Q13.43 8.44 15.52 8.15Q17.62 7.87 19.62 8.63Q21.62 9.39 23.40 10.09Q25.18 10.80 27.37 11.27Q29.57 11.73 30.97 13.24Q32.36 14.75 32.23 16.70Q32.09 18.65 32.95 20.35Q33.81 22.05 33.70 23.90Q33.60 25.75 32.18 27.09Q30.77 28.43 29.51 29.78Q28.26 31.12 26.41 31.80Q24.56 32.48 22.64 33.11Q20.72 33.74 18.58 33.67T16.44 33.61" strokeWidth="0.7" opacity="0.8" vectorEffect="non-scaling-stroke" />
-              <path d="M30.11 12.16Q33.31 14.78 34.33 16.64Q35.35 18.50 35.66 20.59Q35.98 22.68 35.73 24.75Q35.48 26.83 34.22 28.42Q32.96 30.01 32.06 31.84Q31.15 33.67 29.34 34.56Q27.52 35.45 25.49 35.41Q23.45 35.38 21.60 35.27Q19.75 35.16 17.59 35.87Q15.44 36.57 13.52 35.48Q11.61 34.38 10.66 32.30Q9.71 30.22 8.51 28.64Q7.31 27.05 6.52 25.19Q5.73 23.34 5.58 21.35Q5.42 19.37 5.89 17.49Q6.36 15.61 6.97 13.75Q7.57 11.88 9.37 11.02Q11.16 10.17 12.67 9.27Q14.19 8.37 15.78 7.25Q17.38 6.13 19.36 6.23Q21.34 6.33 23.20 7.06Q25.06 7.78 26.96 8.52Q28.86 9.26 30.51 10.60Q32.15 11.94 33.07 13.86T33.98 15.77" strokeWidth="0.4" opacity="0.55" vectorEffect="non-scaling-stroke" />
-              <path d="M35.91 23.78Q32.63 27.63 31.39 29.62Q30.15 31.62 28.29 33.18Q26.44 34.75 24.11 35.13Q21.78 35.50 19.43 35.70Q17.09 35.90 14.96 34.98Q12.83 34.07 11.18 32.49Q9.53 30.91 8.10 29.09Q6.66 27.27 5.99 24.96Q5.31 22.65 6.24 20.32Q7.17 17.99 8.11 15.96Q9.05 13.93 9.71 11.42Q10.37 8.91 12.80 8.32Q15.23 7.72 17.25 6.41Q19.26 5.10 21.59 5.12Q23.93 5.15 25.83 6.40Q27.73 7.65 29.73 8.63Q31.73 9.61 32.82 11.59Q33.90 13.57 34.55 15.73Q35.19 17.89 34.65 20.12Q34.11 22.36 34.48 24.96T34.84 27.57" strokeWidth="0.65" opacity="0.75" vectorEffect="non-scaling-stroke" />
-            </g>
-          </svg>
-          <div className="card-brand-text">
-            <div className="cb-title">{LG_VARIANT ? "로그인" : "nonamed"}</div>
-            <div className="cb-sub">{LG_VARIANT ? "아이디와 비밀번호를 입력하세요" : "SALES SUITE · LOGIN"}</div>
+          <div className="mn-fields">
+            <label className="mn-fld">이메일
+              <input ref={idRef} className="mn-in" type="email" inputMode="email" autoComplete="username email" placeholder="you@example.com" spellCheck={false}
+                value={id} onChange={e => { setId(e.target.value); if (status === 'error') setStatus(null); }} />
+            </label>
+            <label className="mn-fld">비밀번호
+              <span className="mn-pw">
+                <input className="mn-in" type={showPw ? "text" : "password"} autoComplete="current-password"
+                  value={pw} onChange={e => { setPw(e.target.value); if (status === 'error') setStatus(null); }} />
+                <button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? eyeOff : eyeOpen}</button>
+              </span>
+            </label>
+            {capsLock ? <div className="mn-hint">Caps Lock이 켜져 있습니다.</div> : null}
+            {nmHasHan(pw) ? <div className="mn-hint">{NM_HAN_HINT}</div> : null}
+            {status === 'error' ? <div className="mn-hint is-err" role="alert">{errMsg}</div> : null}
+            {notice ? <div className="mn-hint is-ok" role="status">{notice}</div> : null}
           </div>
-        </div>
 
-        {/* fields */}
-        <div className="fields">
-          <label className={`field ${focused==='id' ? 'is-focus':''} ${id ? 'is-filled':''}`}>
-            <span className="field-label">이메일</span>
-            <input
-              ref={idRef}
-              type="email"
-              inputMode="email"
-              autoComplete="username email"
-              value={id}
-              onChange={e => { setId(e.target.value); if(status==='error') setStatus(null); }}
-              onFocus={() => setFocused('id')}
-              onBlur={() => setFocused(null)}
-              placeholder="가입한 이메일"
-              spellCheck={false}
-            />
-            {id ? (
-              <button type="button" className="field-clear" onClick={()=>setId("")} aria-label="지우기">
-                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>
-              </button>
-            ) : null}
-          </label>
+          <div className="mn-opts">
+            <label className="mn-chk"><input type="checkbox" checked={remember} onChange={() => setRemember(r => !r)} />이메일 저장</label>
+            <label className="mn-chk" title="이 기기에서 30일간 로그인 유지"><input type="checkbox" checked={keep} onChange={() => setKeep(k => !k)} />로그인 유지</label>
+          </div>
 
-          <label className={`field ${focused==='pw' ? 'is-focus':''} ${pw ? 'is-filled':''}`}>
-            <span className="field-label">비밀번호</span>
-            <input
-              type={showPw ? "text" : "password"}
-              autoComplete="current-password"
-              value={pw}
-              onChange={e => { setPw(e.target.value); if(status==='error') setStatus(null); }}
-              onFocus={() => setFocused('pw')}
-              onBlur={() => setFocused(null)}
-              placeholder="••••••••"
-            />
-            <button type="button" className="field-eye" onClick={()=>setShowPw(s=>!s)}
-                    aria-label={showPw ? "숨기기" : "표시"}>
-              {showPw ? (
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" stroke="currentColor" strokeWidth="1.2"/>
-                  <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.2"/>
-                </svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M2 8s2.5-4.5 6-4.5c1.3 0 2.5.4 3.5 1M14 8s-2.5 4.5-6 4.5c-1.3 0-2.5-.4-3.5-1M2 2l12 12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                </svg>
-              )}
-            </button>
-          </label>
-
-          {capsLock ? (
-            <div className="hint hint-warn">
-              <span className="dot" /> Caps Lock이 켜져 있습니다.
-            </div>
-          ) : null}
-
-          {status === 'error' ? (
-            <div className="hint hint-err" role="alert">
-              <span className="dot" /> {errMsg}
-            </div>
-          ) : null}
-        </div>
-
-        {/* options row */}
-        <div className="row-opts">
-          <button
-            type="button"
-            className={`check ${remember ? 'on' : ''}`}
-            onClick={()=>setRemember(r=>!r)}
-            aria-pressed={remember}
-          >
-            <span className="check-box">
-              {remember ? (
-                <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              ) : null}
-            </span>
-            <span>아이디 저장</span>
+          <button type="submit" className={"mn-btn" + (status === 'success' ? " is-ok" : "")} disabled={submitting || status === 'success'}>
+            {status === 'success' ? "로그인 완료" : submitting ? "확인 중…" : "로그인"}
           </button>
-          <button type="button" className={`check ${keep ? 'on' : ''}`} onClick={() => setKeep(k => !k)} aria-pressed={keep} title="이 기기에서 30일간 로그인 유지">
-            <span className="check-box">{keep ? <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg> : null}</span>
-            <span>로그인 유지</span>
-          </button>
-        </div>
-        <div className="row-links lg-links">
-          <a href="#" onClick={(e) => { e.preventDefault(); setResetOpen(true); }}>비밀번호 재설정</a>
-        </div>
-        {notice ? <div className="hint lg-ok"><span className="dot" /> {notice}</div> : null}
 
-        {/* submit */}
-        <button
-          type="submit"
-          className={`submit ${submitting ? 'is-loading':''} ${status==='success' ? 'is-success':''}`}
-          disabled={submitting || status==='success'}
-        >
-          <span className="submit-label">
-            {status==='success' ? "로그인 완료" : submitting ? "확인 중…" : "로그인"}
-          </span>
-          <span className="submit-arrow" aria-hidden="true">
-            {status==='success' ? (
-              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.3l2.6 2.6L11 4.4" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            )}
-          </span>
-        </button>
+          <nav className="mn-links" aria-label="계정">
+            <a href="#signup" className="is-strong" onClick={goSignup}>회원가입</a>
+            <span className="mn-sep" aria-hidden="true" />
+            <a href="#" onClick={(e) => { e.preventDefault(); setResetOpen(true); }}>비밀번호 재설정</a>
+            <span className="mn-sep" aria-hidden="true" />
+            <a href="#privacy" className="is-strong" onClick={goPrivacy}>개인정보처리방침</a>
+          </nav>
+        </form>
+        )}
+      </main>
 
-        {/* footer line */}
-        {/* 간편 로그인(카카오·구글)은 다음 단계에서 연결 */}
+      <footer className="mn-foot">
+        <nav aria-label="고객 지원" className="mn-help">
+          {LG_HELP.map(h => <button key={h.key} type="button" onClick={() => setHelp(h.key)}>{h.label}</button>)}
+        </nav>
+        <span>v4.2.1</span>
+      </footer>
 
-        <div className="card-foot">
-          <span>최초 사용자이신가요?</span>
-          <a href="signup.html">회원가입 →</a>
-        </div>
-
-        {/* tiny mono hint */}
-      </form>
+      {privacyOpen ? <PrivacyCard onBack={closePrivacy} /> : null}
+      {help ? <HelpModal kind={help} email={id.trim()} onClose={() => setHelp(null)} /> : null}
       {resetOpen ? <ResetPwModal initialId={id.trim()} onClose={() => setResetOpen(false)} /> : null}
       {newPwOpen ? <NewPwModal onClose={() => { setNewPwOpen(false); history.replaceState(null, "", location.pathname); }} onDone={() => { setNewPwOpen(false); history.replaceState(null, "", location.pathname); setPw(""); setStatus(null); setNotice("비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요."); if (window.nmAuth && window.nmAuth.sb) window.nmAuth.sb.auth.signOut({ scope: "local" }).catch(() => {}); }} /> : null}
-
-      {/* success overlay */}
-      {status==='success' ? (
-        <div className="success-overlay" role="status">
-          <div className="so-inner">
-            <div className="so-ring" />
-            <div className="so-text">대시보드로 이동합니다…</div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Tweaks */}
-      <TweaksPanel title="Tweaks">
-        <TweakSection label="색상" />
-        <TweakColor label="팔레트" value={t.palette}
-          options={[
-            ["#D97757", "#1F1A14", "#FBF8F2"], // warm terracotta
-            ["#5B7C5A", "#1B2218", "#F2F1EB"], // sage
-            ["#3D5A80", "#0F1822", "#F2F4F7"], // navy
-            ["#1F1A14", "#1F1A14", "#FBF8F2"], // mono
-            ["#B5895C", "#1F1A14", "#F4ECDD"], // sand
-          ]}
-          onChange={(v) => setTweak('palette', v)} />
-
-        <TweakSection label="레이아웃" />
-        <TweakRadio label="카드 형태" value={t.layout}
-          options={["circle", "rounded"]}
-          onChange={(v) => setTweak('layout', v)} />
-        <TweakSlider label="카드 크기" value={t.size} min={460} max={680} step={10} unit="px"
-          onChange={(v) => setTweak('size', v)} />
-        <TweakToggle label="궤도 장식" value={t.showOrbit}
-          onChange={(v) => setTweak('showOrbit', v)} />
-
-        <TweakSection label="문구" />
-        <TweakText label="태그라인" value={t.tagline}
-          onChange={(v) => setTweak('tagline', v)} />
-      </TweaksPanel>
+      {status === 'success' ? <div className="mn-done" role="status"><div className="mn-ring" />대시보드로 이동합니다…</div> : null}
     </div>
   );
 }
@@ -793,6 +1109,18 @@ const cssBase = `
 }
 
 /* options row */
+.lg-privacy{ font-weight:600; color:var(--ink) !important; }
+.lg-help{ position:fixed; right:max(32px, 4vw); bottom:64px; z-index:5; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.lg-help-k{ font:600 11.5px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); margin-bottom:4px; }
+.lg-help-b{ appearance:none; border:0; background:transparent; cursor:pointer; display:inline-flex; align-items:center; gap:10px; padding:7px 4px 7px 10px; border-radius:10px; font:500 13px "IBM Plex Sans KR",sans-serif; color:var(--ink-2); }
+.lg-help-b svg{ color:var(--accent-ink, #8C3F22); flex:none; }
+.lg-help-b:hover{ background:rgba(31,26,20,.06); color:var(--ink); }
+.lg-help-b:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+.lg-steps-list{ margin:0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:13.5px; line-height:1.6; color:var(--ink-2); }
+.lg-steps-list b{ color:var(--ink); }
+.lg-steps-list kbd{ font:600 11px "JetBrains Mono",monospace; border:1px solid rgba(31,26,20,.2); border-bottom-width:2px; border-radius:5px; padding:1px 6px; background:#fff; }
+.lg-ta{ height:auto; min-height:92px; padding:10px 13px; resize:vertical; line-height:1.5; }
+@media (max-width: 1100px){ .lg-help{ position:static; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:20px; } .lg-help-k{ width:100%; text-align:center; } }
 .row-opts{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   width:100%;max-width:340px;font-size:12px;color:var(--ink-2);
@@ -1004,11 +1332,207 @@ const cssBase = `
 }
 `;
 
+const MONO_CSS = `
+/* ── 시안 D · 모노 카드 ── */
+body{ background:#F6F5F2 !important; }
+.mn-page{ min-height:100vh; box-sizing:border-box; background:#F6F5F2; color:#1F1E1C; font-family:"Inter","Noto Sans KR",system-ui,sans-serif; padding:32px clamp(20px,4vw,56px) 28px; display:flex; flex-direction:column; gap:24px; word-break:keep-all; }
+.mn-top{ display:flex; align-items:center; }
+.mn-logo{ font:700 20px/1 "Inter",sans-serif; letter-spacing:-.02em; color:#1F1E1C; text-decoration:none; }
+.mn-main{ flex:1; display:flex; align-items:center; justify-content:center; padding:16px 0; }
+.mn-card{ width:100%; max-width:420px; background:#FFFFFF; border-radius:12px; padding:40px 36px 32px; box-sizing:border-box; display:flex; flex-direction:column; gap:24px; }
+.mn-h{ margin:0; font:700 24px "Noto Sans KR",sans-serif; letter-spacing:-.02em; }
+.mn-fields{ display:flex; flex-direction:column; gap:14px; }
+.mn-fld{ display:flex; flex-direction:column; gap:6px; font:500 12.5px "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-in{ height:48px; width:100%; border:1px solid #CFCCC6; border-radius:6px; background:#FFFFFF; padding:0 14px; font:400 15px "Inter","Noto Sans KR",sans-serif; color:#1F1E1C; box-sizing:border-box; }
+.mn-in::placeholder{ color:#9C9890; }
+.mn-in:focus{ outline:none; border-color:#1F1E1C; box-shadow:0 0 0 3px rgba(31,30,28,.08); }
+.mn-pw{ position:relative; display:flex; }
+.mn-pw .mn-in{ padding-right:48px; }
+.mn-eye{ position:absolute; right:4px; top:4px; width:40px; height:40px; border:0; background:transparent; cursor:pointer; color:#6B6862; display:grid; place-items:center; border-radius:6px; }
+.mn-eye:hover{ color:#1F1E1C; }
+.mn-hint{ font-size:12.5px; color:#6B6862; }
+.mn-hint.is-err{ color:#B5462F; }
+.mn-hint.is-ok{ color:#2F7D4F; }
+.mn-opts{ display:flex; flex-wrap:wrap; gap:18px; font:400 13px "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-chk{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+.mn-chk input{ appearance:none; -webkit-appearance:none; margin:0; width:16px; height:16px; border:1.2px solid #1F1E1C; border-radius:50%; display:inline-grid; place-content:center; cursor:pointer; flex:none; }
+.mn-chk input:checked{ background:#1F1E1C; }
+.mn-chk input:checked::after{ content:""; width:6px; height:3px; border-left:1.5px solid #FFFFFF; border-bottom:1.5px solid #FFFFFF; transform:translateY(-1px) rotate(-45deg); }
+.mn-chk input:focus-visible{ outline:2px solid #1F1E1C; outline-offset:2px; }
+.mn-btn{ height:48px; border:1px solid #1F1E1C; border-radius:6px; background:#FFFFFF; color:#1F1E1C; font:600 14.5px "Noto Sans KR",sans-serif; cursor:pointer; transition:background .15s,color .15s; }
+.mn-btn:hover:not(:disabled){ background:#1F1E1C; color:#FFFFFF; }
+.mn-btn:disabled{ cursor:default; opacity:.85; }
+.mn-btn.is-ok{ background:#1F1E1C; color:#FFFFFF; }
+.mn-links{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; font:400 12.5px "Noto Sans KR",sans-serif; }
+.mn-links a{ color:#4A4843; text-decoration:none; }
+.mn-links a.is-strong{ color:#1F1E1C; font-weight:600; }
+.mn-links a:hover{ text-decoration:underline; text-underline-offset:3px; }
+.mn-sep{ width:1px; height:11px; background:#CFCCC6; }
+.mn-foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; font:400 12.5px "Noto Sans KR",sans-serif; color:#6B6862; }
+.mn-help{ display:flex; flex-wrap:wrap; gap:8px 20px; }
+.mn-help button{ appearance:none; border:0; background:transparent; padding:4px 0; font:inherit; color:#1F1E1C; cursor:pointer; }
+.mn-help button:hover{ text-decoration:underline; text-underline-offset:3px; }
+.mn-done{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(246,245,242,.85); font:500 14px "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-ring{ width:32px; height:32px; border-radius:50%; border:2px solid #E3E0DA; border-top-color:#1F1E1C; animation:mnSpin .9s linear infinite; }
+@keyframes mnSpin{ to{ transform:rotate(360deg); } }
+.mn-in.is-err{ border-color:#B5462F; }
+.mn-in.is-ok{ border-color:#2F7D4F; }
+.mn-note{ font:400 12.5px/1.6 "Noto Sans KR",sans-serif; color:#4A4843; background:#F6F5F2; border-radius:6px; padding:10px 12px; }
+.mn-agree{ display:flex; flex-direction:column; gap:6px; font:400 13px "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-agree a{ color:#1F1E1C; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.mn-muted{ color:#6B6862; }
+.mn-sent{ align-items:center; text-align:center; }
+.mn-p{ margin:0; font:400 14px/1.75 "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-p b{ color:#1F1E1C; font-weight:600; }
+.mn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font:400 12px "Noto Sans KR",sans-serif; color:#6B6862; }
+.mn-steps li{ display:flex; align-items:center; gap:6px; }
+.mn-steps i{ font:600 10px "Inter",sans-serif; font-style:normal; width:18px; height:18px; border-radius:50%; border:1.2px solid #9C9890; display:grid; place-items:center; }
+.mn-steps li.is-done i, .mn-steps li.is-on i{ background:#1F1E1C; border-color:#1F1E1C; color:#FFFFFF; }
+.mn-steps li.is-on{ color:#1F1E1C; font-weight:600; }
+.mn-sent .mn-btn{ width:100%; }
+.mn-sub{ margin:8px 0 0; font:400 13.5px/1.65 "Noto Sans KR",sans-serif; color:#6B6862; }
+.mn-card.is-wide{ max-width:600px; }
+.mn-back{ appearance:none; border:0; background:transparent; padding:4px 8px 4px 2px; margin:-8px 0 14px -4px; display:inline-flex; align-items:center; gap:4px; font:500 13px "Noto Sans KR",sans-serif; color:#4A4843; cursor:pointer; border-radius:6px; }
+.mn-back:hover{ color:#1F1E1C; background:#F6F5F2; }
+.mn-back:focus-visible{ outline:2px solid #1F1E1C; outline-offset:2px; }
+.mn-choices{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mn-opt{ appearance:none; position:relative; text-align:left; display:flex; flex-direction:column; gap:6px; min-height:128px; padding:16px 18px; border:1px solid #CFCCC6; border-radius:10px; background:#FFFFFF; cursor:pointer; font:inherit; color:#1F1E1C; transition:background .2s,color .2s,border-color .2s; }
+.mn-opt:hover{ border-color:#1F1E1C; }
+.mn-opt small{ font:500 11px "Inter",sans-serif; color:#6B6862; letter-spacing:.04em; }
+.mn-opt b{ margin-top:auto; font:700 20px/1.2 "Inter","Noto Sans KR",sans-serif; letter-spacing:-.03em; }
+.mn-opt span{ font:400 12px/1.5 "Noto Sans KR",sans-serif; color:#6B6862; }
+.mn-opt i{ position:absolute; right:16px; top:18px; width:6px; height:6px; border-radius:50%; background:#CFCCC6; }
+.mn-opt.is-on{ background:#1F1E1C; border-color:#1F1E1C; color:#FFFFFF; }
+.mn-opt.is-on small, .mn-opt.is-on span{ color:rgba(255,255,255,.62); }
+.mn-opt.is-on i{ background:#FFFFFF; }
+.mn-opt:focus-visible{ outline:2px solid #1F1E1C; outline-offset:2px; }
+.mn-code{ font-family:"JetBrains Mono","Inter",monospace; letter-spacing:.18em; text-transform:uppercase; }
+.mn-cofields{ display:grid; grid-template-columns:1fr 1fr; gap:14px 14px; }
+.mn-cofields .is-full{ grid-column:1 / -1; }
+.mn-sec{ grid-column:1 / -1; margin-top:6px; padding-bottom:8px; border-bottom:1px solid #ECEAE5; font:600 11px "Inter","Noto Sans KR",sans-serif; letter-spacing:.06em; color:#6B6862; }
+.mn-sec:first-child{ margin-top:0; }
+.mn-sec{ display:flex; justify-content:space-between; gap:12px; }
+.mn-sec-who{ font-weight:400; letter-spacing:0; color:#9C9890; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mn-lbl{ display:flex; align-items:center; gap:4px; }
+.mn-req{ font-style:normal; color:#B5462F; }
+.mn-opt-tag{ font-style:normal; font-weight:400; color:#9C9890; margin-left:4px; font-size:11px; }
+.mn-pair{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mn-pair.is-addr{ grid-template-columns:1.4fr 1fr; }
+.mn-cofields input[type=date]{ font-family:"Inter","Noto Sans KR",sans-serif; }
+@media (max-width:520px){ .mn-cofields{ grid-template-columns:1fr; } .mn-spacer{ display:none; } .mn-pair.is-addr{ grid-template-columns:1fr; } }
+@media (max-width:420px){ .mn-choices{ grid-template-columns:1fr; } .mn-opt{ min-height:96px; } }
+.mn-linkbtn{ appearance:none; border:0; background:transparent; padding:2px 0; font:inherit; color:#4A4843; cursor:pointer; }
+.mn-linkbtn.is-strong{ color:#1F1E1C; font-weight:600; }
+.mn-linkbtn:hover{ text-decoration:underline; text-underline-offset:3px; }
+.mn-linkbtn:disabled{ color:#9C9890; cursor:default; }
+@media (prefers-reduced-motion: no-preference){
+  .mn-swap{ animation:mnSwap .32s cubic-bezier(.2,.7,.2,1); }
+  @keyframes mnSwap{ from{ opacity:0; transform:translateX(18px); } to{ opacity:1; transform:none; } }
+}
+.mn-modal-root{ position:fixed; inset:0; z-index:140; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+.mn-scrim{ position:absolute; inset:0; background:rgba(31,30,28,.42); }
+.mn-modal{ position:relative; width:100%; max-width:760px; max-height:calc(100vh - 48px); background:#FFFFFF; border-radius:12px; box-shadow:0 30px 80px -24px rgba(31,30,28,.45); display:flex; flex-direction:column; overflow:hidden; }
+@media (prefers-reduced-motion: no-preference){ .mn-modal{ animation:mnPop .22s cubic-bezier(.2,.7,.2,1); } @keyframes mnPop{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } } }
+.mn-doc{ font:400 14px/1.75 "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-doc-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px clamp(20px,4vw,36px) 14px; border-bottom:1px solid #ECEAE5; }
+.mn-doc-body{ overflow-y:auto; padding:18px clamp(20px,4vw,36px) 8px; display:flex; flex-direction:column; gap:12px; }
+.mn-x{ width:36px; height:36px; border:0; border-radius:8px; background:transparent; color:#6B6862; cursor:pointer; display:grid; place-items:center; }
+.mn-x:hover{ background:#F2F1EE; color:#1F1E1C; }
+.mn-doc .mn-h:focus{ outline:none; }
+.mn-doc h2{ margin:18px 0 0; font:700 16px "Noto Sans KR",sans-serif; color:#1F1E1C; scroll-margin-top:24px; }
+.mn-doc p{ margin:0; }
+.mn-doc ul{ margin:0; padding-left:20px; }
+.mn-doc li{ margin:2px 0; }
+.mn-toc{ margin:0; padding:14px 16px 14px 34px; background:#F6F5F2; border-radius:8px; columns:2; column-gap:24px; font-size:13px; }
+.mn-toc li{ break-inside:avoid; }
+.mn-toc a{ color:#1F1E1C; text-decoration:none; }
+.mn-toc a:hover{ text-decoration:underline; text-underline-offset:3px; }
+.mn-tbl{ overflow-x:auto; }
+.mn-tbl table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.mn-tbl th, .mn-tbl td{ text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid #ECEAE5; }
+.mn-tbl th{ font-weight:600; color:#4A4843; background:#F6F5F2; white-space:nowrap; }
+.mn-ph{ background:#F1E7DA; color:#7A4A1F; border-radius:4px; padding:0 5px; font-weight:600; }
+.mn-doc-foot{ display:flex; justify-content:flex-end; padding:14px clamp(20px,4vw,36px) 18px; border-top:1px solid #ECEAE5; }
+.mn-doc-foot .mn-btn{ min-width:120px; height:42px; }
+@media (max-width:560px){ .mn-toc{ columns:1; } }
+@media (max-width:480px){ .mn-card{ padding:32px 22px 26px; } }
+/* ── 회사 연결 (허브형) ── */
+.mn-main.is-hub{ align-items:flex-start; }
+.hb{ width:100%; max-width:1200px; display:flex; flex-direction:column; gap:28px; color:#1F1E1C; }
+.hb-back{ align-self:flex-start; margin:0; }
+.hb-eyebrow{ margin:8px 0 0; text-align:center; font:600 12px "Inter","Noto Sans KR",sans-serif; letter-spacing:.12em; color:#6B6862; }
+.hb-h{ margin:-8px 0 0; text-align:center; font:800 clamp(36px,5.6vw,76px)/1.12 "Noto Sans KR","Inter",sans-serif; letter-spacing:-.045em; word-break:keep-all; }
+.hb-sub{ margin:-6px 0 0; text-align:center; font:400 15px/1.55 "Noto Sans KR",sans-serif; color:#1F1E1C; }
+.hb-meta{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; margin-top:28px; font:400 12.5px "Noto Sans KR",sans-serif; color:#4A4843; }
+.hb-meta b{ color:#1F1E1C; font-weight:600; }
+.hb-tiles{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.hb-tile{ appearance:none; position:relative; min-height:200px; padding:28px 28px 24px; border:0; border-radius:8px; background:#1F1E1C; color:#FFFFFF; text-align:left; cursor:pointer; font:inherit; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto auto; column-gap:16px; row-gap:6px; transition:transform .2s, box-shadow .2s, background .2s; }
+.hb-tile:hover{ transform:translateY(-2px); }
+.hb-tile{ transition:transform .2s, box-shadow .2s, opacity .25s; }
+.hb-tile:not(.is-on){ opacity:.28; }
+.hb-tile:not(.is-on):hover, .hb-tile:not(.is-on):focus-visible{ opacity:.6; }
+.hb-tile.is-on{ box-shadow:0 0 0 2px #F6F5F2, 0 0 0 4px #1F1E1C; }
+.hb-tile:focus-visible{ outline:2px solid #1F1E1C; outline-offset:4px; }
+.hb-av{ grid-column:1; grid-row:1; width:36px; height:36px; border-radius:50%; background:#3A3934; color:#FFFFFF; display:grid; place-items:center; }
+.hb-av.is-sm{ width:28px; height:28px; background:#1F1E1C; font:700 11px "Inter",sans-serif; flex:none; }
+.hb-dot{ position:absolute; right:28px; top:40px; width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.35); }
+.hb-tile.is-on .hb-dot{ background:#FFFFFF; }
+.hb-tile small{ grid-column:1; grid-row:3; font:500 11px "Inter",sans-serif; color:rgba(255,255,255,.7); letter-spacing:.04em; }
+.hb-tile b{ grid-column:1; grid-row:4; font:700 clamp(22px,2.4vw,30px)/1.1 "Inter","Noto Sans KR",sans-serif; letter-spacing:-.04em; }
+.hb-badge{ grid-column:2; grid-row:3 / span 2; align-self:end; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:40px; padding:6px 8px; border:1px solid rgba(255,255,255,.6); border-radius:4px; font:700 14px/1.1 "Inter","Noto Sans KR",sans-serif; }
+.hb-badge em{ font:500 9px "Inter",sans-serif; font-style:normal; color:rgba(255,255,255,.75); margin-bottom:2px; }
+.hb-desc{ grid-column:1 / -1; grid-row:5; margin-top:18px; justify-self:end; font:400 12px "Noto Sans KR",sans-serif; color:rgba(255,255,255,.75); }
+.hb-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.hb-card{ background:#FFFFFF; border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
+.hb-card.is-wide{ grid-column:span 2; }
+.hb-art{ height:200px; display:grid; place-items:center; padding:0 20px; overflow:hidden; text-align:center; }
+.hb-art.is-ink{ background:#1F1E1C; color:#FFFFFF; }
+.hb-art.is-paper{ background:#E7E5E0; color:#1F1E1C; }
+.hb-art.is-line{ background:#FFFFFF; color:#1F1E1C; border-bottom:1px solid #ECEAE5; background-image:repeating-linear-gradient(90deg, transparent 0 23px, #ECEAE5 23px 24px); }
+.hb-art.is-stripe{ background:#2B2A27; color:#FFFFFF; background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px); }
+.hb-big{ font:800 clamp(28px,3.4vw,44px)/1 "Inter","Noto Sans KR",sans-serif; letter-spacing:-.04em; word-break:break-all; }
+.hb-big.is-sm{ font-size:clamp(20px,2.2vw,28px); }
+.hb-big.is-mono, .hb-in.is-mono{ font-family:"JetBrains Mono","Inter",monospace; letter-spacing:.08em; }
+.hb-ch{ display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid #ECEAE5; font:700 14px "Noto Sans KR",sans-serif; }
+.hb-ch sup{ font:500 9px "Inter","Noto Sans KR",sans-serif; color:#6B6862; vertical-align:super; }
+.hb-row{ display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; gap:10px; min-height:52px; padding:0 18px; border-bottom:1px solid #ECEAE5; font:400 12.5px "Noto Sans KR",sans-serif; color:#4A4843; }
+.hb-row:last-child{ border-bottom:0; }
+.hb-row.is-err{ background:#FBF1EE; }
+.hb-row.is-err .hb-k{ color:#B5462F; }
+.hb-k{ font:600 11.5px "Noto Sans KR",sans-serif; color:#1F1E1C; }
+.hb-k em{ font-style:normal; color:#B5462F; margin-left:2px; }
+.hb-in{ width:100%; min-width:0; height:36px; border:0; border-bottom:1px solid transparent; background:transparent; padding:0; font:400 14px "Inter","Noto Sans KR",sans-serif; color:#1F1E1C; outline:none; }
+.hb-in::placeholder{ color:#8A867F; }
+.hb-in:focus{ border-bottom-color:#1F1E1C; }
+.hb-link{ appearance:none; border:0; background:transparent; padding:0; font:600 12.5px "Noto Sans KR",sans-serif; color:#1F1E1C; cursor:pointer; text-align:left; }
+.hb-link:hover{ text-decoration:underline; text-underline-offset:3px; }
+.hb-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; padding:4px 0 8px; }
+.hb-note{ font:400 12.5px "Noto Sans KR",sans-serif; color:#6B6862; }
+.hb-note.is-err{ color:#B5462F; }
+.hb-go{ appearance:none; height:52px; padding:0 22px 0 26px; border:0; border-radius:6px; background:#1F1E1C; color:#FFFFFF; font:600 14.5px "Noto Sans KR",sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
+.hb-go:hover:not(:disabled){ background:#000000; }
+.hb-go:disabled{ opacity:.8; cursor:default; }
+.hb-step{ display:flex; flex-direction:column; gap:14px; }
+.hb-steph{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 18px; font:400 12.5px "Noto Sans KR",sans-serif; color:#4A4843; }
+.hb-steph b{ font:700 13px "Noto Sans KR",sans-serif; color:#1F1E1C; }
+.hb-steph.is-foot{ justify-content:flex-end; }
+.hb-pick{ appearance:none; border:0; padding:0; text-align:left; font:inherit; color:#1F1E1C; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.hb-pick:hover{ transform:translateY(-2px); box-shadow:0 0 0 1px #1F1E1C; }
+.hb-pick.is-on{ box-shadow:0 0 0 2px #F6F5F2, 0 0 0 4px #1F1E1C; }
+.hb-pick:focus-visible{ outline:2px solid #1F1E1C; outline-offset:4px; }
+.hb-pick .hb-art{ height:150px; }
+.hb-pick .hb-row{ min-height:40px; }
+.hb-ksic{ font-size:11.5px; color:#6B6862; }
+@media (max-width:980px){ .hb-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:720px){ .hb-tiles{ grid-template-columns:1fr; } .hb-tile{ min-height:170px; } }
+@media (max-width:560px){ .hb-grid{ grid-template-columns:1fr; } .hb-card.is-wide{ grid-column:auto; } .hb-go{ width:100%; justify-content:center; } }
+`;
+
 (function injectCss(){
   if (document.getElementById('login-css')) return;
   const s = document.createElement('style');
   s.id = 'login-css';
-  s.textContent = cssBase + css;
+  s.textContent = cssBase + css + MONO_CSS;
   document.head.appendChild(s);
 })();
 
