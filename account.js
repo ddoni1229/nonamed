@@ -1,0 +1,1451 @@
+"use strict";
+
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+var AC_COMP = "nonamed.companies.v1",
+  AC_SESSION = "nonamed.session.v1",
+  AC_USERS = "nonamed.users.v1";
+var AC_ROLES = ["관리자", "일반", "조회전용"];
+var AC_ROLE_DESC = {
+  "관리자": "모든 메뉴·설정·구성원 관리",
+  "일반": "입력·조회 (구성원 관리 제외)",
+  "조회전용": "조회만 가능"
+};
+var acRead = function acRead(k, d) {
+  try {
+    var v = JSON.parse(localStorage.getItem(k));
+    return v == null ? d : v;
+  } catch (e) {
+    return d;
+  }
+};
+var acWrite = function acWrite(k, v) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {}
+};
+var acCompanies = function acCompanies() {
+  return acRead(AC_COMP, []);
+};
+var acSession = function acSession() {
+  return acRead(AC_SESSION, null);
+};
+var acDigits = function acDigits(v) {
+  return String(v || "").replace(/\D/g, "");
+};
+function acCode() {
+  var used = new Set(acCompanies().map(function (c) {
+    return String(c.invite || "");
+  }));
+  var s;
+  do {
+    s = String(Math.floor(Math.random() * 1e6)).padStart(6, "0");
+  } while (used.has(s));
+  return s;
+}
+function acSetSession(patch) {
+  var s = _objectSpread(_objectSpread({}, acSession() || {}), patch);
+  acWrite(AC_SESSION, s);
+  window.dispatchEvent(new CustomEvent("nonamed:account"));
+  return s;
+}
+function acMyCompany() {
+  var s = acSession();
+  return s && s.companyId ? acCompanies().find(function (c) {
+    return c.id === s.companyId;
+  }) || null : null;
+}
+var AC_TRIAL_DAYS = 7;
+var AC_PRICE = 29000;
+function acBilling(c) {
+  if (!c) return {
+    status: "none"
+  };
+  var created = new Date(c.created || Date.now()).getTime();
+  var trialEnd = c.trialEnd ? new Date(c.trialEnd).getTime() : created + AC_TRIAL_DAYS * 864e5;
+  if (c.billing && c.billing.status === "active") return _objectSpread({
+    status: "active",
+    trialEnd: trialEnd
+  }, c.billing);
+  var force = /[?&]expire=1/.test(location.search);
+  var left = Math.ceil((trialEnd - Date.now()) / 864e5);
+  return force || left <= 0 ? {
+    status: "expired",
+    trialEnd: trialEnd,
+    left: 0
+  } : {
+    status: "trial",
+    trialEnd: trialEnd,
+    left: left
+  };
+}
+var AC_MENUS = [["home", "대시보드"], ["partners", "거래처"], ["items", "품목·재고"], ["purchase", "매입"], ["sales", "매출"], ["collect", "입출금"], ["tax", "세금"]];
+var AC_LEVELS = ["입력", "조회", "숨김"];
+var AC_LEVEL_DESC = {
+  "입력": "신규·수정·삭제 가능",
+  "조회": "보기만 가능 (신규·저장·삭제 버튼 숨김)",
+  "숨김": "메뉴가 보이지 않고 접근 불가"
+};
+var AC_DEFAULT_PERMS = {
+  "일반": {
+    home: "조회",
+    partners: "입력",
+    items: "입력",
+    purchase: "입력",
+    sales: "입력",
+    collect: "조회",
+    tax: "조회"
+  },
+  "조회전용": {
+    home: "조회",
+    partners: "조회",
+    items: "조회",
+    purchase: "조회",
+    sales: "조회",
+    collect: "숨김",
+    tax: "숨김"
+  }
+};
+function acPermsOf(c) {
+  var p = c && c.perms || {};
+  return {
+    "일반": _objectSpread(_objectSpread({}, AC_DEFAULT_PERMS["일반"]), p["일반"] || {}),
+    "조회전용": _objectSpread(_objectSpread({}, AC_DEFAULT_PERMS["조회전용"]), p["조회전용"] || {})
+  };
+}
+function acLevel(menu) {
+  var s = acSession();
+  if (!s || !s.role || s.role === "관리자") return "입력";
+  var c = acMyCompany();
+  if (!c) return "입력";
+  return (acPermsOf(c)[s.role] || {})[menu] || "입력";
+}
+var acServer = function acServer() {
+  return !!(window.nmAuth && window.nmAuth.on);
+};
+function acLogout() {
+  if (acServer()) {
+    window.nmAuth.signOut();
+    return;
+  }
+  try {
+    localStorage.removeItem(AC_SESSION);
+    sessionStorage.removeItem("nonamed.sessionAlive.v1");
+  } catch (e) {}
+  window.location.href = "login.html";
+}
+window.acLogout = acLogout;
+function acSaveCompany(c) {
+  var list = acCompanies();
+  var prev = list.find(function (x) {
+    return x.id === c.id;
+  });
+  acWrite(AC_COMP, prev ? list.map(function (x) {
+    return x.id === c.id ? c : x;
+  }) : [].concat(_toConsumableArray(list), [c]));
+  window.dispatchEvent(new CustomEvent("nonamed:account"));
+  if (acServer() && prev) window.nmAuth.saveCompany(c, prev)["catch"](function (e) {
+    if (window.showToast) window.showToast("서버 저장 실패: " + window.nmAuth.errMsg(e));
+    window.nmAuth.sync()["catch"](function () {});
+  });
+}
+function acCreateCompany(_ref) {
+  var name = _ref.name,
+    ceo = _ref.ceo,
+    biz = _ref.biz,
+    phone = _ref.phone;
+  var s = acSession() || {};
+  var c = {
+    id: "C-" + Date.now().toString(36).toUpperCase(),
+    name: name.trim(),
+    ceo: (ceo || "").trim(),
+    biz: biz || "",
+    phone: phone || "",
+    owner: s.id,
+    invite: acCode(),
+    created: new Date().toISOString(),
+    trialEnd: new Date(Date.now() + AC_TRIAL_DAYS * 864e5).toISOString(),
+    members: [{
+      userId: s.id,
+      name: s.ceo || s.id,
+      role: "관리자",
+      joined: new Date().toISOString()
+    }]
+  };
+  acSaveCompany(c);
+  acSetSession({
+    companyId: c.id,
+    company: c.name,
+    role: "관리자",
+    needsProfile: false
+  });
+  return c;
+}
+function acJoinCompany(code) {
+  var s = acSession() || {};
+  var norm = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var c = acCompanies().find(function (x) {
+    return x.invite.replace("-", "") === norm;
+  });
+  if (!c) return null;
+  if (!c.members.some(function (m) {
+    return m.userId === s.id;
+  })) c.members.push({
+    userId: s.id,
+    name: s.ceo || s.id,
+    role: "일반",
+    joined: new Date().toISOString()
+  });
+  acSaveCompany(c);
+  var role = c.members.find(function (m) {
+    return m.userId === s.id;
+  }).role;
+  acSetSession({
+    companyId: c.id,
+    company: c.name,
+    role: role,
+    needsProfile: false
+  });
+  return c;
+}
+function acNeedsOnboard() {
+  var s = acSession();
+  if (!s || !s.id) return false;
+  if (s.companyId && acMyCompany()) {
+    var c = acMyCompany();
+    var m = c.members.find(function (x) {
+      return x.userId === s.id;
+    });
+    if (!m) {
+      acSetSession({
+        companyId: null,
+        company: "",
+        role: null
+      });
+      return true;
+    }
+    if (m.role !== s.role || c.name !== s.company) acSetSession({
+      role: m.role,
+      company: c.name
+    });
+    return false;
+  }
+  if (acServer()) return true;
+  var u = acRead(AC_USERS, []).find(function (x) {
+    return x.id === s.id;
+  });
+  var mine = acCompanies().find(function (c) {
+    return c.members.some(function (m) {
+      return m.userId === s.id;
+    });
+  });
+  if (mine) {
+    acSetSession({
+      companyId: mine.id,
+      company: mine.name,
+      role: mine.members.find(function (m) {
+        return m.userId === s.id;
+      }).role
+    });
+    return false;
+  }
+  if (s.id === "admin" || u && u.company) {
+    acCreateCompany({
+      name: u && u.company || "nonamed",
+      ceo: u && u.ceo || s.ceo || "관리자",
+      biz: u && u.biz,
+      phone: u && u.phone
+    });
+    return false;
+  }
+  return true;
+}
+function AcModal(_ref2) {
+  var title = _ref2.title,
+    sub = _ref2.sub,
+    onClose = _ref2.onClose,
+    children = _ref2.children,
+    foot = _ref2.foot,
+    _ref2$width = _ref2.width,
+    width = _ref2$width === void 0 ? 520 : _ref2$width,
+    _ref2$closable = _ref2.closable,
+    closable = _ref2$closable === void 0 ? true : _ref2$closable;
+  React.useEffect(function () {
+    if (!closable) return;
+    var fn = function fn(e) {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", fn, true);
+    return function () {
+      return window.removeEventListener("keydown", fn, true);
+    };
+  }, [onClose, closable]);
+  return React.createElement("div", {
+    className: "ac-root",
+    role: "dialog",
+    "aria-modal": "true"
+  }, React.createElement("div", {
+    className: "ac-scrim",
+    onClick: closable ? onClose : undefined
+  }), React.createElement("div", {
+    className: "ac-modal",
+    style: {
+      width: "min(".concat(width, "px, 100%)")
+    }
+  }, React.createElement("header", {
+    className: "ac-head"
+  }, React.createElement("div", null, React.createElement("h2", {
+    className: "ac-title"
+  }, title), sub ? React.createElement("div", {
+    className: "ac-sub"
+  }, sub) : null), closable ? React.createElement("button", {
+    type: "button",
+    className: "ac-x",
+    onClick: onClose,
+    "aria-label": "\uB2EB\uAE30"
+  }, React.createElement("svg", {
+    width: "14",
+    height: "14",
+    viewBox: "0 0 14 14"
+  }, React.createElement("path", {
+    d: "M3 3l8 8M11 3l-8 8",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round"
+  }))) : null), React.createElement("div", {
+    className: "ac-body"
+  }, children), foot ? React.createElement("footer", {
+    className: "ac-foot"
+  }, foot) : null));
+}
+var AcFld = function AcFld(_ref3) {
+  var label = _ref3.label,
+    children = _ref3.children,
+    full = _ref3.full;
+  return React.createElement("label", {
+    className: "ac-fld" + (full ? " is-full" : "")
+  }, React.createElement("span", null, label), children);
+};
+var acFmtBiz = function acFmtBiz(v) {
+  var d = acDigits(v).slice(0, 10);
+  return d.length > 5 ? d.slice(0, 3) + "-" + d.slice(3, 5) + "-" + d.slice(5) : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d;
+};
+var acFmtPh = function acFmtPh(v) {
+  var d = acDigits(v).slice(0, 11);
+  return d.length > 7 ? d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7) : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d;
+};
+function OnboardModal(_ref4) {
+  var onDone = _ref4.onDone;
+  var s = acSession() || {};
+  var _React$useState = React.useState("new"),
+    _React$useState2 = _slicedToArray(_React$useState, 2),
+    mode = _React$useState2[0],
+    setMode = _React$useState2[1];
+  var _React$useState3 = React.useState({
+      name: "",
+      ceo: s.ceo || "",
+      biz: "",
+      phone: ""
+    }),
+    _React$useState4 = _slicedToArray(_React$useState3, 2),
+    f = _React$useState4[0],
+    setF = _React$useState4[1];
+  var _React$useState5 = React.useState(""),
+    _React$useState6 = _slicedToArray(_React$useState5, 2),
+    code = _React$useState6[0],
+    setCode = _React$useState6[1];
+  var _React$useState7 = React.useState(""),
+    _React$useState8 = _slicedToArray(_React$useState7, 2),
+    err = _React$useState8[0],
+    setErr = _React$useState8[1];
+  var _React$useState9 = React.useState(false),
+    _React$useState0 = _slicedToArray(_React$useState9, 2),
+    busy = _React$useState0[0],
+    setBusy = _React$useState0[1];
+  var set = function set(k, fmt) {
+    return function (e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, k, fmt ? fmt(e.target.value) : e.target.value));
+      });
+    };
+  };
+  var submit = function () {
+    var _ref5 = _asyncToGenerator(_regenerator().m(function _callee(e) {
+      var _s, _t, _t2;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.p = _context.n) {
+          case 0:
+            e && e.preventDefault();
+            if (!busy) {
+              _context.n = 1;
+              break;
+            }
+            return _context.a(2);
+          case 1:
+            setErr("");
+            if (!(mode === "new")) {
+              _context.n = 10;
+              break;
+            }
+            if (f.name.trim()) {
+              _context.n = 2;
+              break;
+            }
+            return _context.a(2, setErr("회사명(상호)을 입력해 주세요."));
+          case 2:
+            if (!(f.biz && acDigits(f.biz).length !== 10)) {
+              _context.n = 3;
+              break;
+            }
+            return _context.a(2, setErr("사업자등록번호 10자리를 확인해 주세요."));
+          case 3:
+            if (acServer()) {
+              _context.n = 4;
+              break;
+            }
+            acCreateCompany(f);
+            onDone();
+            return _context.a(2);
+          case 4:
+            setBusy(true);
+            _context.p = 5;
+            _context.n = 6;
+            return window.nmAuth.createCompany(f);
+          case 6:
+            onDone();
+            _context.n = 8;
+            break;
+          case 7:
+            _context.p = 7;
+            _t = _context.v;
+            setErr(window.nmAuth.errMsg(_t));
+          case 8:
+            _context.p = 8;
+            setBusy(false);
+            return _context.f(8);
+          case 9:
+            _context.n = 19;
+            break;
+          case 10:
+            if (!(acDigits(code).length !== 6)) {
+              _context.n = 11;
+              break;
+            }
+            return _context.a(2, setErr("회사 코드 6자리 숫자를 입력해 주세요."));
+          case 11:
+            if (acServer()) {
+              _context.n = 13;
+              break;
+            }
+            if (acJoinCompany(code)) {
+              _context.n = 12;
+              break;
+            }
+            return _context.a(2, setErr("일치하는 회사가 없습니다. 초대코드를 다시 확인해 주세요."));
+          case 12:
+            onDone();
+            return _context.a(2);
+          case 13:
+            setBusy(true);
+            _context.p = 14;
+            _context.n = 15;
+            return window.nmAuth.joinCompany(code);
+          case 15:
+            _s = _context.v;
+            if (!(!_s || !_s.companyId)) {
+              _context.n = 16;
+              break;
+            }
+            throw new Error("일치하는 회사가 없습니다");
+          case 16:
+            onDone();
+            _context.n = 18;
+            break;
+          case 17:
+            _context.p = 17;
+            _t2 = _context.v;
+            setErr(window.nmAuth.errMsg(_t2));
+          case 18:
+            _context.p = 18;
+            setBusy(false);
+            return _context.f(18);
+          case 19:
+            return _context.a(2);
+        }
+      }, _callee, null, [[14, 17, 18, 19], [5, 7, 8, 9]]);
+    }));
+    return function submit(_x) {
+      return _ref5.apply(this, arguments);
+    };
+  }();
+  React.useEffect(function () {
+    var fn = function fn(e) {
+      if (e.key === "F8") {
+        e.preventDefault();
+        submit();
+      }
+    };
+    window.addEventListener("keydown", fn);
+    return function () {
+      return window.removeEventListener("keydown", fn);
+    };
+  });
+  return React.createElement(AcModal, {
+    closable: false,
+    title: "\uD658\uC601\uD569\uB2C8\uB2E4".concat(s.ceo ? ", " + s.ceo + "님" : ""),
+    sub: "\uC7A5\uBD80\uB294 \uD68C\uC0AC(\uC0AC\uC5C5\uC7A5) \uB2E8\uC704\uB85C \uAD00\uB9AC\uB429\uB2C8\uB2E4. \uC2DC\uC791 \uBC29\uBC95\uC744 \uC120\uD0DD\uD558\uC138\uC694.",
+    foot: React.createElement(React.Fragment, null, React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-ghost",
+      onClick: acLogout
+    }, "\uB85C\uADF8\uC544\uC6C3"), React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-pri",
+      onClick: submit,
+      disabled: busy
+    }, busy ? "처리 중…" : mode === "new" ? "회사 만들고 시작" : "합류하기", " ", React.createElement("kbd", null, "F8")))
+  }, React.createElement("div", {
+    className: "ac-choice"
+  }, React.createElement("button", {
+    type: "button",
+    className: "ac-opt" + (mode === "new" ? " is-on" : ""),
+    onClick: function onClick() {
+      setMode("new");
+      setErr("");
+    }
+  }, React.createElement("b", null, "\uC0C8 \uD68C\uC0AC \uB9CC\uB4E4\uAE30"), React.createElement("span", null, "\uC0AC\uC7A5\uB2D8\xB71\uC778 \uC0AC\uC5C5\uC790. \uB9CC\uB4E0 \uC0AC\uB78C\uC774 \uAD00\uB9AC\uC790\uAC00 \uB429\uB2C8\uB2E4.")), React.createElement("button", {
+    type: "button",
+    className: "ac-opt" + (mode === "join" ? " is-on" : ""),
+    onClick: function onClick() {
+      setMode("join");
+      setErr("");
+    }
+  }, React.createElement("b", null, "\uCD08\uB300\uCF54\uB4DC\uB85C \uD569\uB958"), React.createElement("span", null, "\uC9C1\uC6D0. \uAD00\uB9AC\uC790\uC5D0\uAC8C \uBC1B\uC740 \uCF54\uB4DC\uB85C \uAC19\uC740 \uC7A5\uBD80\uB97C \uC501\uB2C8\uB2E4."))), React.createElement("form", {
+    onSubmit: submit
+  }, mode === "new" ? React.createElement("div", {
+    className: "ac-grid"
+  }, React.createElement(AcFld, {
+    label: "\uD68C\uC0AC\uBA85(\uC0C1\uD638) *",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp",
+    autoFocus: true,
+    value: f.name,
+    onChange: set("name")
+  })), React.createElement(AcFld, {
+    label: "\uB300\uD45C\uC790"
+  }, React.createElement("input", {
+    className: "ac-inp",
+    value: f.ceo,
+    onChange: set("ceo")
+  })), React.createElement(AcFld, {
+    label: "\uC0AC\uC5C5\uC790\uB4F1\uB85D\uBC88\uD638"
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    inputMode: "numeric",
+    value: f.biz,
+    onChange: set("biz", acFmtBiz)
+  })), React.createElement(AcFld, {
+    label: "\uB300\uD45C \uC804\uD654",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    inputMode: "numeric",
+    value: f.phone,
+    onChange: set("phone", acFmtPh)
+  }))) : React.createElement("div", {
+    className: "ac-grid"
+  }, React.createElement(AcFld, {
+    label: "\uCD08\uB300\uCF54\uB4DC",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp is-mono ac-code-inp",
+    autoFocus: true,
+    value: code,
+    inputMode: "numeric",
+    maxLength: 6,
+    placeholder: "000000",
+    onChange: function onChange(e) {
+      return setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+    }
+  })), React.createElement("div", {
+    className: "ac-note is-full"
+  }, "\uD569\uB958\uD558\uBA74 \u300C\uC77C\uBC18\u300D \uAD8C\uD55C\uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4. \uAD8C\uD55C\uC740 \uAD00\uB9AC\uC790\uAC00 \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.")), React.createElement("button", {
+    type: "submit",
+    hidden: true
+  })), err ? React.createElement("div", {
+    className: "ac-err"
+  }, err) : null);
+}
+function CompanyModal(_ref6) {
+  var _ref6$initialTab = _ref6.initialTab,
+    initialTab = _ref6$initialTab === void 0 ? "members" : _ref6$initialTab,
+    onClose = _ref6.onClose;
+  var s = acSession() || {};
+  var _React$useState1 = React.useState(function () {
+      return acMyCompany();
+    }),
+    _React$useState10 = _slicedToArray(_React$useState1, 2),
+    c = _React$useState10[0],
+    setC = _React$useState10[1];
+  var _React$useState11 = React.useState(initialTab),
+    _React$useState12 = _slicedToArray(_React$useState11, 2),
+    tab = _React$useState12[0],
+    setTab = _React$useState12[1];
+  var _React$useState13 = React.useState(function () {
+      return {
+        name: c ? c.name : "",
+        ceo: c ? c.ceo : "",
+        biz: c ? c.biz : "",
+        phone: c ? c.phone : ""
+      };
+    }),
+    _React$useState14 = _slicedToArray(_React$useState13, 2),
+    f = _React$useState14[0],
+    setF = _React$useState14[1];
+  var _React$useState15 = React.useState(""),
+    _React$useState16 = _slicedToArray(_React$useState15, 2),
+    msg = _React$useState16[0],
+    setMsg = _React$useState16[1];
+  var isAdmin = s.role === "관리자";
+  if (!c) return null;
+  var save = function save(next) {
+    acSaveCompany(next);
+    setC(next);
+    if (next.name !== s.company) acSetSession({
+      company: next.name
+    });
+  };
+  var flash = function flash(m) {
+    setMsg(m);
+    setTimeout(function () {
+      return setMsg("");
+    }, 2200);
+  };
+  var copy = function copy() {
+    var link = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "") + "signup.html?invite=" + encodeURIComponent(c.invite);
+    var t = "[nonamed] ".concat(c.name, " \uC7A5\uBD80 \uCD08\uB300\n\uCD08\uB300\uCF54\uB4DC: ").concat(c.invite, "\n\uAC00\uC785\uD558\uAE30: ").concat(link, "\n(\uC774\uBBF8 \uAC00\uC785\uD588\uB2E4\uBA74 \uB85C\uADF8\uC778 \uD6C4 \u300C\uCD08\uB300\uCF54\uB4DC\uB85C \uD569\uB958\u300D\uC5D0 \uCF54\uB4DC\uB97C \uC785\uB825\uD558\uC138\uC694.)");
+    try {
+      navigator.clipboard.writeText(t);
+      flash("초대 안내가 복사되었습니다.");
+    } catch (e) {
+      flash(c.invite);
+    }
+  };
+  var reissue = function () {
+    var _ref7 = _asyncToGenerator(_regenerator().m(function _callee2() {
+      var _t3;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
+          case 0:
+            _t3 = window.nmConfirm;
+            if (!_t3) {
+              _context2.n = 2;
+              break;
+            }
+            _context2.n = 1;
+            return window.nmConfirm({
+              title: "초대코드 재발급",
+              message: "기존 초대코드는 더 이상 사용할 수 없습니다. 재발급할까요?",
+              confirmLabel: "재발급"
+            });
+          case 1:
+            _t3 = !_context2.v;
+          case 2:
+            if (!_t3) {
+              _context2.n = 3;
+              break;
+            }
+            return _context2.a(2);
+          case 3:
+            save(_objectSpread(_objectSpread({}, c), {}, {
+              invite: acCode()
+            }));
+            flash("새 초대코드가 발급되었습니다.");
+          case 4:
+            return _context2.a(2);
+        }
+      }, _callee2);
+    }));
+    return function reissue() {
+      return _ref7.apply(this, arguments);
+    };
+  }();
+  var setRole = function setRole(uid, role) {
+    if (c.members.filter(function (m) {
+      return m.role === "관리자" && m.userId !== uid;
+    }).length === 0 && role !== "관리자") return flash("관리자는 최소 1명 있어야 합니다.");
+    save(_objectSpread(_objectSpread({}, c), {}, {
+      members: c.members.map(function (m) {
+        return m.userId === uid ? _objectSpread(_objectSpread({}, m), {}, {
+          role: role
+        }) : m;
+      })
+    }));
+    if (uid === s.id) acSetSession({
+      role: role
+    });
+  };
+  var remove = function () {
+    var _ref8 = _asyncToGenerator(_regenerator().m(function _callee3(m) {
+      var _t4;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
+          case 0:
+            _t4 = window.nmConfirm;
+            if (!_t4) {
+              _context3.n = 2;
+              break;
+            }
+            _context3.n = 1;
+            return window.nmConfirm({
+              title: "구성원 내보내기",
+              message: "\u300C".concat(m.name, "\u300D\uB2D8\uC744 \uD68C\uC0AC\uC5D0\uC11C \uB0B4\uBCF4\uB0BC\uAE4C\uC694? \uB354 \uC774\uC0C1 \uC774 \uC7A5\uBD80\uC5D0 \uC811\uADFC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."),
+              confirmLabel: "내보내기",
+              danger: true
+            });
+          case 1:
+            _t4 = !_context3.v;
+          case 2:
+            if (!_t4) {
+              _context3.n = 3;
+              break;
+            }
+            return _context3.a(2);
+          case 3:
+            save(_objectSpread(_objectSpread({}, c), {}, {
+              members: c.members.filter(function (x) {
+                return x.userId !== m.userId;
+              })
+            }));
+          case 4:
+            return _context3.a(2);
+        }
+      }, _callee3);
+    }));
+    return function remove(_x2) {
+      return _ref8.apply(this, arguments);
+    };
+  }();
+  var saveInfo = function saveInfo(e) {
+    e && e.preventDefault();
+    if (!f.name.trim()) return flash("회사명을 입력해 주세요.");
+    save(_objectSpread(_objectSpread(_objectSpread({}, c), f), {}, {
+      name: f.name.trim()
+    }));
+    flash("회사 정보가 저장되었습니다.");
+  };
+  return React.createElement(AcModal, {
+    width: 640,
+    title: c.name,
+    sub: "".concat(c.members.length, "\uBA85 \xB7 \uB0B4 \uAD8C\uD55C: ").concat(s.role || "-"),
+    onClose: onClose,
+    foot: tab === "info" && isAdmin ? React.createElement(React.Fragment, null, React.createElement("button", {
+      type: "button",
+      className: "ac-btn",
+      onClick: onClose
+    }, "\uB2EB\uAE30"), React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-pri",
+      onClick: saveInfo
+    }, "\uC800\uC7A5 ", React.createElement("kbd", null, "F8"))) : React.createElement("button", {
+      type: "button",
+      className: "ac-btn",
+      onClick: onClose
+    }, "\uB2EB\uAE30")
+  }, React.createElement("div", {
+    className: "ac-tabs"
+  }, [["members", "구성원"], ["perms", "권한 설정"], ["info", "회사 정보"]].map(function (_ref9) {
+    var _ref0 = _slicedToArray(_ref9, 2),
+      k = _ref0[0],
+      l = _ref0[1];
+    return React.createElement("button", {
+      key: k,
+      type: "button",
+      className: "ac-tab" + (tab === k ? " is-on" : ""),
+      onClick: function onClick() {
+        return setTab(k);
+      }
+    }, l);
+  })), tab === "perms" ? function () {
+    var P = acPermsOf(c);
+    var setLv = function setLv(role, menu, lv) {
+      if (!isAdmin) return;
+      save(_objectSpread(_objectSpread({}, c), {}, {
+        perms: _objectSpread(_objectSpread({}, P), {}, _defineProperty({}, role, _objectSpread(_objectSpread({}, P[role]), {}, _defineProperty({}, menu, lv))))
+      }));
+    };
+    return React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "ac-perm"
+    }, React.createElement("div", {
+      className: "ac-perm-h"
+    }, React.createElement("span", null, "\uBA54\uB274"), React.createElement("span", null, "\uAD00\uB9AC\uC790"), React.createElement("span", null, "\uC77C\uBC18"), React.createElement("span", null, "\uC870\uD68C\uC804\uC6A9")), AC_MENUS.map(function (_ref1) {
+      var _ref10 = _slicedToArray(_ref1, 2),
+        k = _ref10[0],
+        l = _ref10[1];
+      return React.createElement("div", {
+        key: k,
+        className: "ac-perm-r"
+      }, React.createElement("b", null, l), React.createElement("span", {
+        className: "ac-lv is-fixed"
+      }, "\uC785\uB825"), ["일반", "조회전용"].map(function (role) {
+        return React.createElement("div", {
+          key: role,
+          className: "ac-seg"
+        }, AC_LEVELS.map(function (lv) {
+          return React.createElement("button", {
+            key: lv,
+            type: "button",
+            disabled: !isAdmin,
+            className: "ac-seg-b lv-" + lv + (P[role][k] === lv ? " is-on" : ""),
+            onClick: function onClick() {
+              return setLv(role, k, lv);
+            },
+            title: AC_LEVEL_DESC[lv]
+          }, lv);
+        }));
+      }));
+    })), React.createElement("div", {
+      className: "ac-roles"
+    }, AC_LEVELS.map(function (lv) {
+      return React.createElement("div", {
+        key: lv
+      }, React.createElement("span", {
+        className: "ac-lv lv-" + lv
+      }, lv), AC_LEVEL_DESC[lv]);
+    })), isAdmin ? React.createElement("div", {
+      className: "ac-row-r"
+    }, React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-sm is-ghost",
+      onClick: function onClick() {
+        save(_objectSpread(_objectSpread({}, c), {}, {
+          perms: null
+        }));
+        flash("기본 권한으로 되돌렸습니다.");
+      }
+    }, "\uAE30\uBCF8\uAC12\uC73C\uB85C")) : React.createElement("div", {
+      className: "ac-note"
+    }, "\uAD8C\uD55C\uC740 \uAD00\uB9AC\uC790\uB9CC \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4."));
+  }() : tab === "members" ? React.createElement(React.Fragment, null, isAdmin ? React.createElement("div", {
+    className: "ac-invite"
+  }, React.createElement("div", null, React.createElement("div", {
+    className: "ac-invite-k"
+  }, "\uCD08\uB300\uCF54\uB4DC"), React.createElement("div", {
+    className: "ac-invite-v is-mono"
+  }, c.invite)), React.createElement("div", {
+    className: "ac-invite-a"
+  }, React.createElement("button", {
+    type: "button",
+    className: "ac-btn is-sm",
+    onClick: copy
+  }, "\uC548\uB0B4\uBB38 \uBCF5\uC0AC"), React.createElement("button", {
+    type: "button",
+    className: "ac-btn is-sm is-ghost",
+    onClick: reissue
+  }, "\uC7AC\uBC1C\uAE09"))) : null, React.createElement("div", {
+    className: "ac-mem-list"
+  }, c.members.map(function (m) {
+    return React.createElement("div", {
+      key: m.userId,
+      className: "ac-mem"
+    }, React.createElement("span", {
+      className: "ac-av"
+    }, String(m.name).slice(0, 1)), React.createElement("div", {
+      className: "ac-mem-n"
+    }, React.createElement("b", null, m.name, m.userId === s.id ? React.createElement("em", null, " (\uB098)") : null, m.userId === c.owner ? React.createElement("i", null, "\uC18C\uC720\uC790") : null), React.createElement("span", {
+      className: "is-mono"
+    }, m.email || m.userId, " \xB7 ", String(m.joined).slice(0, 10), " \uD569\uB958")), isAdmin ? React.createElement("select", {
+      className: "ac-sel",
+      value: m.role,
+      onChange: function onChange(e) {
+        return setRole(m.userId, e.target.value);
+      },
+      title: AC_ROLE_DESC[m.role]
+    }, AC_ROLES.map(function (r) {
+      return React.createElement("option", {
+        key: r,
+        value: r
+      }, r);
+    })) : React.createElement("span", {
+      className: "ac-role r-" + m.role
+    }, m.role), isAdmin && m.userId !== s.id && m.userId !== c.owner ? React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-sm is-ghost is-danger",
+      onClick: function onClick() {
+        return remove(m);
+      }
+    }, "\uB0B4\uBCF4\uB0B4\uAE30") : React.createElement("span", {
+      className: "ac-mem-sp"
+    }));
+  })), React.createElement("div", {
+    className: "ac-roles"
+  }, AC_ROLES.map(function (r) {
+    return React.createElement("div", {
+      key: r
+    }, React.createElement("span", {
+      className: "ac-role r-" + r
+    }, r), AC_ROLE_DESC[r]);
+  }))) : React.createElement("form", {
+    className: "ac-grid",
+    onSubmit: saveInfo
+  }, React.createElement(AcFld, {
+    label: "\uD68C\uC0AC\uBA85(\uC0C1\uD638) *",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp",
+    disabled: !isAdmin,
+    value: f.name,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          name: e.target.value
+        });
+      });
+    }
+  })), React.createElement(AcFld, {
+    label: "\uB300\uD45C\uC790"
+  }, React.createElement("input", {
+    className: "ac-inp",
+    disabled: !isAdmin,
+    value: f.ceo,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          ceo: e.target.value
+        });
+      });
+    }
+  })), React.createElement(AcFld, {
+    label: "\uC0AC\uC5C5\uC790\uB4F1\uB85D\uBC88\uD638"
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    disabled: !isAdmin,
+    value: f.biz,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          biz: acFmtBiz(e.target.value)
+        });
+      });
+    }
+  })), React.createElement(AcFld, {
+    label: "\uB300\uD45C \uC804\uD654",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    disabled: !isAdmin,
+    value: f.phone,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          phone: acFmtPh(e.target.value)
+        });
+      });
+    }
+  })), !isAdmin ? React.createElement("div", {
+    className: "ac-note is-full"
+  }, "\uD68C\uC0AC \uC815\uBCF4\uB294 \uAD00\uB9AC\uC790\uB9CC \uC218\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null, React.createElement("button", {
+    type: "submit",
+    hidden: true
+  })), msg ? React.createElement("div", {
+    className: "ac-flash"
+  }, msg) : null);
+}
+function PaymentModal(_ref11) {
+  var locked = _ref11.locked,
+    onClose = _ref11.onClose,
+    onDone = _ref11.onDone;
+  var s = acSession() || {};
+  var c = acMyCompany();
+  var b = acBilling(c);
+  var isAdmin = s.role === "관리자";
+  var _React$useState17 = React.useState({
+      num: "",
+      exp: "",
+      owner: "",
+      pw: "",
+      type: "개인"
+    }),
+    _React$useState18 = _slicedToArray(_React$useState17, 2),
+    f = _React$useState18[0],
+    setF = _React$useState18[1];
+  var _React$useState19 = React.useState(false),
+    _React$useState20 = _slicedToArray(_React$useState19, 2),
+    agree = _React$useState20[0],
+    setAgree = _React$useState20[1];
+  var _React$useState21 = React.useState(""),
+    _React$useState22 = _slicedToArray(_React$useState21, 2),
+    err = _React$useState22[0],
+    setErr = _React$useState22[1];
+  var _React$useState23 = React.useState(false),
+    _React$useState24 = _slicedToArray(_React$useState23, 2),
+    busy = _React$useState24[0],
+    setBusy = _React$useState24[1];
+  var fmtNum = function fmtNum(v) {
+    return acDigits(v).slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1-");
+  };
+  var fmtExp = function fmtExp(v) {
+    var d = acDigits(v).slice(0, 4);
+    return d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+  };
+  var logout = acLogout;
+  var submit = function submit(e) {
+    e && e.preventDefault();
+    setErr("");
+    var n = acDigits(f.num),
+      x = acDigits(f.exp),
+      o = acDigits(f.owner);
+    if (n.length < 15) return setErr("카드번호를 확인해 주세요.");
+    var mm = +x.slice(0, 2),
+      yy = +x.slice(2);
+    if (x.length !== 4 || mm < 1 || mm > 12) return setErr("유효기간(MM/YY)을 확인해 주세요.");
+    var nowY = new Date().getFullYear() % 100,
+      nowM = new Date().getMonth() + 1;
+    if (yy < nowY || yy === nowY && mm < nowM) return setErr("유효기간이 지난 카드입니다.");
+    if (f.type === "개인" ? o.length !== 6 : o.length !== 10) return setErr(f.type === "개인" ? "생년월일 6자리를 입력해 주세요." : "사업자등록번호 10자리를 입력해 주세요.");
+    if (acDigits(f.pw).length !== 2) return setErr("카드 비밀번호 앞 2자리를 입력해 주세요.");
+    if (!agree) return setErr("정기결제 이용에 동의해 주세요.");
+    setBusy(true);
+    setTimeout(function () {
+      var next = new Date(Math.max(Date.now(), b.trialEnd || 0));
+      next.setMonth(next.getMonth() + 1);
+      acSaveCompany(_objectSpread(_objectSpread({}, c), {}, {
+        billing: {
+          status: "active",
+          card: {
+            last4: n.slice(-4),
+            brand: n[0] === "4" ? "VISA" : n[0] === "5" ? "Master" : "국내카드",
+            type: f.type
+          },
+          registered: new Date().toISOString(),
+          nextBill: next.toISOString(),
+          price: AC_PRICE
+        }
+      }));
+      if (window.showToast) window.showToast("결제수단이 등록되었습니다.");
+      onDone && onDone();
+    }, 600);
+  };
+  React.useEffect(function () {
+    var fn = function fn(e) {
+      if (e.key === "F8" && isAdmin) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        submit();
+      }
+    };
+    window.addEventListener("keydown", fn, true);
+    return function () {
+      return window.removeEventListener("keydown", fn, true);
+    };
+  });
+  var trialEndStr = b.trialEnd ? new Date(b.trialEnd).toISOString().slice(0, 10) : "";
+  if (!isAdmin) return React.createElement(AcModal, {
+    closable: !locked,
+    onClose: onClose,
+    title: "\uBB34\uB8CC \uCCB4\uD5D8\uC774 \uB05D\uB0AC\uC2B5\uB2C8\uB2E4",
+    sub: "".concat(c ? c.name : "", " \xB7 ").concat(trialEndStr, " \uB9CC\uB8CC"),
+    foot: React.createElement("button", {
+      type: "button",
+      className: "ac-btn",
+      onClick: logout
+    }, "\uB85C\uADF8\uC544\uC6C3")
+  }, React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      color: "var(--ink-2,#4A4843)",
+      lineHeight: 1.6
+    }
+  }, "\uACC4\uC18D \uC0AC\uC6A9\uD558\uB824\uBA74 \uD68C\uC0AC \uAD00\uB9AC\uC790\uAC00 \uACB0\uC81C\uC218\uB2E8\uC744 \uB4F1\uB85D\uD574\uC57C \uD569\uB2C8\uB2E4. \uAD00\uB9AC\uC790\uC5D0\uAC8C \uC694\uCCAD\uD574 \uC8FC\uC138\uC694. \uC785\uB825\uD55C \uB370\uC774\uD130\uB294 \uADF8\uB300\uB85C \uBCF4\uAD00\uB429\uB2C8\uB2E4."));
+  return React.createElement(AcModal, {
+    width: 500,
+    closable: !locked,
+    onClose: onClose,
+    title: locked ? "무료 체험이 끝났습니다" : "결제수단 등록",
+    sub: locked ? "결제수단을 등록하면 바로 이어서 쓸 수 있습니다. 입력한 데이터는 그대로 보관됩니다." : b.status === "trial" ? "\uBB34\uB8CC \uCCB4\uD5D8 ".concat(b.left, "\uC77C \uB0A8\uC74C \xB7 \uC9C0\uAE08 \uB4F1\uB85D\uD574\uB3C4 \uCCB4\uD5D8\uC774 \uB05D\uB09C \uB4A4(").concat(trialEndStr, ")\uBD80\uD130 \uACB0\uC81C\uB429\uB2C8\uB2E4.") : "결제할 카드를 변경합니다.",
+    foot: React.createElement(React.Fragment, null, locked ? React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-ghost",
+      onClick: logout
+    }, "\uB85C\uADF8\uC544\uC6C3") : React.createElement("button", {
+      type: "button",
+      className: "ac-btn",
+      onClick: onClose
+    }, "\uCDE8\uC18C"), React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-pri",
+      onClick: submit,
+      disabled: busy
+    }, busy ? "확인 중…" : "등록하고 계속", " ", React.createElement("kbd", null, "F8")))
+  }, React.createElement("div", {
+    className: "ac-plan"
+  }, React.createElement("div", null, React.createElement("b", null, "nonamed \uC6D4 \uC815\uC561"), React.createElement("span", null, "\uAD6C\uC131\uC6D0 \uBB34\uC81C\uD55C \xB7 \uC804 \uBA54\uB274")), React.createElement("div", {
+    className: "ac-plan-p"
+  }, React.createElement("b", {
+    className: "is-mono"
+  }, AC_PRICE.toLocaleString("ko-KR"), "\uC6D0"), React.createElement("span", null, "/\uC6D4 \xB7 VAT \uBCC4\uB3C4"))), React.createElement("form", {
+    className: "ac-grid",
+    onSubmit: submit
+  }, React.createElement(AcFld, {
+    label: "\uCE74\uB4DC\uBC88\uD638",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    inputMode: "numeric",
+    autoFocus: true,
+    autoComplete: "cc-number",
+    value: f.num,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          num: fmtNum(e.target.value)
+        });
+      });
+    }
+  })), React.createElement(AcFld, {
+    label: "\uC720\uD6A8\uAE30\uAC04 (MM/YY)"
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    inputMode: "numeric",
+    autoComplete: "cc-exp",
+    value: f.exp,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          exp: fmtExp(e.target.value)
+        });
+      });
+    }
+  })), React.createElement(AcFld, {
+    label: "\uBE44\uBC00\uBC88\uD638 \uC55E 2\uC790\uB9AC"
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    type: "password",
+    inputMode: "numeric",
+    maxLength: 2,
+    value: f.pw,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          pw: acDigits(e.target.value).slice(0, 2)
+        });
+      });
+    }
+  })), React.createElement("div", {
+    className: "ac-fld is-full"
+  }, React.createElement("span", null, "\uCE74\uB4DC \uAD6C\uBD84"), React.createElement("div", {
+    className: "ac-seg",
+    style: {
+      alignSelf: "flex-start"
+    }
+  }, ["개인", "법인"].map(function (t) {
+    return React.createElement("button", {
+      key: t,
+      type: "button",
+      className: "ac-seg-b lv-입력" + (f.type === t ? " is-on" : ""),
+      style: {
+        padding: "6px 18px"
+      },
+      onClick: function onClick() {
+        return setF(function (p) {
+          return _objectSpread(_objectSpread({}, p), {}, {
+            type: t,
+            owner: ""
+          });
+        });
+      }
+    }, t);
+  }))), React.createElement(AcFld, {
+    label: f.type === "개인" ? "생년월일 6자리 (YYMMDD)" : "사업자등록번호",
+    full: true
+  }, React.createElement("input", {
+    className: "ac-inp is-mono",
+    inputMode: "numeric",
+    value: f.owner,
+    onChange: function onChange(e) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          owner: p.type === "개인" ? acDigits(e.target.value).slice(0, 6) : acFmtBiz(e.target.value)
+        });
+      });
+    }
+  })), React.createElement("button", {
+    type: "button",
+    className: "ac-agree is-full" + (agree ? " is-on" : ""),
+    onClick: function onClick() {
+      return setAgree(function (a) {
+        return !a;
+      });
+    },
+    "aria-pressed": agree
+  }, React.createElement("span", {
+    className: "ac-agree-box"
+  }, agree ? "✓" : ""), "\uB9E4\uC6D4 \uC790\uB3D9\uACB0\uC81C(\uC815\uAE30\uACB0\uC81C)\uC5D0 \uB3D9\uC758\uD569\uB2C8\uB2E4. \uC5B8\uC81C\uB4E0 \uD574\uC9C0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), React.createElement("button", {
+    type: "submit",
+    hidden: true
+  })), err ? React.createElement("div", {
+    className: "ac-err"
+  }, err) : null);
+}
+function AccountMenu(_ref12) {
+  var _ref12$className = _ref12.className,
+    className = _ref12$className === void 0 ? "user-pill" : _ref12$className,
+    chevron = _ref12.chevron;
+  var _React$useState25 = React.useState(0),
+    _React$useState26 = _slicedToArray(_React$useState25, 2),
+    bump = _React$useState26[1];
+  var _React$useState27 = React.useState(false),
+    _React$useState28 = _slicedToArray(_React$useState27, 2),
+    open = _React$useState28[0],
+    setOpen = _React$useState28[1];
+  var _React$useState29 = React.useState(null),
+    _React$useState30 = _slicedToArray(_React$useState29, 2),
+    modal = _React$useState30[0],
+    setModal = _React$useState30[1];
+  var _React$useState31 = React.useState(function () {
+      return acNeedsOnboard();
+    }),
+    _React$useState32 = _slicedToArray(_React$useState31, 2),
+    onboard = _React$useState32[0],
+    setOnboard = _React$useState32[1];
+  React.useEffect(function () {
+    if (onboard && acServer()) location.replace("login.html#company");
+  }, [onboard]);
+  React.useEffect(function () {
+    var fn = function fn() {
+      bump(function (n) {
+        return n + 1;
+      });
+      setOnboard(function (o) {
+        return o ? acNeedsOnboard() : o;
+      });
+    };
+    window.addEventListener("nonamed:account", fn);
+    window.addEventListener("storage", fn);
+    return function () {
+      window.removeEventListener("nonamed:account", fn);
+      window.removeEventListener("storage", fn);
+    };
+  }, []);
+  React.useEffect(function () {
+    if (!open) return;
+    var fn = function fn(e) {
+      if (!e.target.closest(".ac-menu-wrap")) setOpen(false);
+    };
+    document.addEventListener("mousedown", fn);
+    return function () {
+      return document.removeEventListener("mousedown", fn);
+    };
+  }, [open]);
+  var s = acSession();
+  var bill = acBilling(acMyCompany());
+  var _React$useState33 = React.useState(false),
+    _React$useState34 = _slicedToArray(_React$useState33, 2),
+    payOpen = _React$useState34[0],
+    setPayOpen = _React$useState34[1];
+  var locked = !onboard && bill.status === "expired";
+  var co = s && s.company || "회사 미지정";
+  var nm = s && (s.ceo || s.id) || "사용자";
+  var logout = acLogout;
+  return React.createElement("span", {
+    className: "ac-menu-wrap"
+  }, React.createElement("button", {
+    className: className,
+    type: "button",
+    onClick: function onClick() {
+      return setOpen(function (o) {
+        return !o;
+      });
+    },
+    title: s ? "".concat(co, " \xB7 ").concat(s.email || s.id) : "로그인 정보 없음"
+  }, React.createElement("span", {
+    className: "user-av"
+  }, String(nm).slice(0, 1)), React.createElement("span", {
+    className: "user-name"
+  }, React.createElement("span", {
+    className: "ac-co"
+  }, co), nm, s && s.role && s.role !== "관리자" ? React.createElement("span", {
+    className: "ac-co is-role"
+  }, s.role) : null), chevron || React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    width: "14",
+    height: "14"
+  }, React.createElement("path", {
+    d: "M6 9l6 6 6-6",
+    stroke: "currentColor",
+    strokeWidth: "1.8",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }))), open ? React.createElement("div", {
+    className: "ac-menu"
+  }, React.createElement("div", {
+    className: "ac-menu-h"
+  }, React.createElement("b", null, nm), React.createElement("span", {
+    className: "is-mono"
+  }, s ? s.email || s.id : ""), React.createElement("span", null, co, " \xB7 ", s && s.role || "-"), bill.status === "trial" ? React.createElement("span", {
+    className: "ac-trial"
+  }, "\uBB34\uB8CC \uCCB4\uD5D8 ", bill.left, "\uC77C \uB0A8\uC74C") : bill.status === "active" && bill.card ? React.createElement("span", {
+    className: "ac-trial is-ok"
+  }, bill.card.brand, " \u2022\u2022\u2022\u2022 ", bill.card.last4, " \xB7 \uB2E4\uC74C \uACB0\uC81C ", String(bill.nextBill).slice(0, 10)) : null), s && s.role === "관리자" ? React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      setOpen(false);
+      setPayOpen(true);
+    }
+  }, bill.status === "active" ? "결제수단 변경" : "결제수단 등록") : null, React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      setOpen(false);
+      setModal("members");
+    }
+  }, "\uAD6C\uC131\uC6D0 \uAD00\uB9AC"), React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      setOpen(false);
+      setModal("perms");
+    }
+  }, "\uAD8C\uD55C \uC124\uC815"), React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      setOpen(false);
+      setModal("info");
+    }
+  }, "\uD68C\uC0AC \uC815\uBCF4"), React.createElement("div", {
+    className: "ac-menu-sep"
+  }), React.createElement("button", {
+    type: "button",
+    className: "is-danger",
+    onClick: logout
+  }, "\uB85C\uADF8\uC544\uC6C3")) : null, modal ? React.createElement(CompanyModal, {
+    initialTab: modal,
+    onClose: function onClose() {
+      return setModal(null);
+    }
+  }) : null, onboard && !acServer() ? React.createElement(OnboardModal, {
+    onDone: function onDone() {
+      setOnboard(false);
+      bump(function (n) {
+        return n + 1;
+      });
+    }
+  }) : null, locked || payOpen ? React.createElement(PaymentModal, {
+    locked: locked,
+    onClose: function onClose() {
+      return setPayOpen(false);
+    },
+    onDone: function onDone() {
+      setPayOpen(false);
+      if (/[?&]expire=1/.test(location.search)) history.replaceState(null, "", location.pathname);
+      bump(function (n) {
+        return n + 1;
+      });
+    }
+  }) : null);
+}
+var AC_PAGE_MENU = {
+  "dashboard.html": "home",
+  "거래처등록.html": "partners",
+  "활동관리.html": "partners",
+  "품목리스트.html": "items",
+  "매입관리.html": "purchase",
+  "매출관리.html": "sales",
+  "입출금관리.html": "collect",
+  "세금관리.html": "tax"
+};
+function acPageMenu() {
+  var f = decodeURIComponent(location.pathname.split("/").pop() || "");
+  return AC_PAGE_MENU[f] || null;
+}
+var AC_EDIT_RE = /^\s*(\+\s*)?(신규|저장|수정저장|수정 저장|삭제|선택 삭제|일괄 삭제|가격 일괄수정|복사)(\s|$|F\d)/;
+function acMarkEdit(root) {
+  (root || document).querySelectorAll("button:not([data-perm-edit])").forEach(function (b) {
+    if (b.closest(".ac-root, .ac-menu")) return;
+    if (AC_EDIT_RE.test(b.textContent || "")) b.setAttribute("data-perm-edit", "");
+  });
+}
+var acObs = null;
+function acApplyPerm() {
+  var m = acPageMenu();
+  if (!m) return;
+  var lv = acLevel(m);
+  if (lv === "숨김" && m !== "home") {
+    location.replace("dashboard.html");
+    return;
+  }
+  document.body.dataset.perm = lv === "조회" ? "view" : "edit";
+  if (lv === "조회") {
+    acMarkEdit();
+    if (!acObs) {
+      acObs = new MutationObserver(function () {
+        return acMarkEdit();
+      });
+      acObs.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+    }
+  } else if (acObs) {
+    acObs.disconnect();
+    acObs = null;
+    document.querySelectorAll("[data-perm-edit]").forEach(function (b) {
+      return b.removeAttribute("data-perm-edit");
+    });
+  }
+}
+window.addEventListener("keydown", function (e) {
+  if (document.body.dataset.perm !== "view") return;
+  var inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
+  var saveOpen = e.key === "F8" && _toConsumableArray(document.querySelectorAll("[data-perm-edit]")).some(function (b) {
+    return /저장/.test(b.textContent);
+  }) && !document.querySelector(".scm, .search-cond-modal, [data-search-modal]");
+  if (e.key === "F2" || e.key === "F9" || saveOpen || e.key === "Delete" && !inField) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (window.showToast) window.showToast("조회 권한입니다. 입력·수정은 관리자에게 요청하세요.");
+  }
+}, true);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", acApplyPerm);else acApplyPerm();
+window.addEventListener("nonamed:account", acApplyPerm);
+Object.assign(window, {
+  AccountMenu: AccountMenu,
+  OnboardModal: OnboardModal,
+  CompanyModal: CompanyModal,
+  PaymentModal: PaymentModal,
+  acBilling: acBilling,
+  acSession: acSession,
+  acMyCompany: acMyCompany,
+  acCompanies: acCompanies,
+  acLevel: acLevel,
+  AC_ROLES: AC_ROLES,
+  AC_MENUS: AC_MENUS
+});
+(function () {
+  if (document.getElementById("account-css")) return;
+  var s = document.createElement("style");
+  s.id = "account-css";
+  s.textContent = "\n.ac-trial{ margin-top:6px; align-self:flex-start; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--accent,#1F1E1C) 16%, #fff); color:var(--ink,#1F1E1C); font-weight:600; font-size:11px; }\n.ac-trial.is-ok{ background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); font-family:\"JetBrains Mono\",monospace; font-weight:500; }\n.ac-plan{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }\n.ac-plan > div{ display:flex; flex-direction:column; gap:2px; }\n.ac-plan b{ font-size:14px; } .ac-plan span{ font-size:11.5px; opacity:.7; }\n.ac-plan-p{ align-items:flex-end; } .ac-plan-p b{ font-size:22px; letter-spacing:-.01em; }\n.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px \"Noto Sans KR\",sans-serif; color:var(--ink-2,#4A4843); }\n.ac-agree-box{ width:18px; height:18px; flex:none; border-radius:5px; border:1.5px solid rgba(31,30,28,.3); display:grid; place-items:center; font-size:11px; color:#fff; }\n.ac-agree.is-on .ac-agree-box{ background:var(--ink,#1F1E1C); border-color:var(--ink,#1F1E1C); }\n.ac-menu-wrap{ position:relative; display:inline-flex; }\n.ac-co{ display:inline-block; margin-right:6px; padding:1px 7px; border-radius:6px; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); font-size:11px; font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }\n.ac-co.is-role{ margin:0 0 0 6px; background:transparent; border:1px solid var(--line,rgba(31,30,28,.14)); }\n.ac-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:80; min-width:230px; background:var(--card,#FFFFFF); border:1px solid var(--line,rgba(31,30,28,.12)); border-radius:14px; box-shadow:0 18px 40px -12px rgba(31,30,28,.3); padding:6px; display:flex; flex-direction:column; }\n.ac-menu-h{ display:flex; flex-direction:column; gap:2px; padding:10px 12px 10px; border-bottom:1px solid var(--line,rgba(31,30,28,.1)); margin-bottom:4px; font-size:11.5px; color:var(--ink-3,#6B6862); }\n.ac-menu-h b{ font-size:14px; color:var(--ink,#1F1E1C); }\n.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px \"Noto Sans KR\",sans-serif; color:var(--ink,#1F1E1C); cursor:pointer; }\n.ac-menu > button:hover{ background:var(--card-2,#F2F1EE); }\n.ac-menu > button.is-danger{ color:#B5462F; }\n.ac-menu-sep{ height:1px; background:var(--line,rgba(31,30,28,.1)); margin:4px 6px; }\n.ac-root{ position:fixed; inset:0; z-index:130; display:grid; place-items:center; padding:20px; font-family:\"Noto Sans KR\",sans-serif; }\n.ac-scrim{ position:absolute; inset:0; background:rgba(31,30,28,.4); backdrop-filter:blur(2px); }\n.ac-modal{ position:relative; max-height:calc(100vh - 40px); overflow:auto; background:var(--card,#FFFFFF); color:var(--ink,#1F1E1C); border-radius:20px; box-shadow:0 30px 80px -20px rgba(31,30,28,.45); display:flex; flex-direction:column; }\n.ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }\n.ac-title{ margin:0; font-size:19px; font-weight:700; letter-spacing:-.01em; }\n.ac-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-2,#4A4843); text-wrap:pretty; }\n.ac-x{ appearance:none; border:0; background:transparent; color:var(--ink-3,#6B6862); width:30px; height:30px; border-radius:8px; cursor:pointer; display:grid; place-items:center; flex:none; }\n.ac-x:hover{ background:rgba(31,30,28,.06); color:var(--ink,#1F1E1C); }\n.ac-body{ padding:16px 26px 8px; display:flex; flex-direction:column; gap:14px; }\n.ac-foot{ display:flex; justify-content:flex-end; gap:8px; padding:12px 26px 22px; }\n.ac-choice{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }\n.ac-opt{ appearance:none; text-align:left; cursor:pointer; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line,rgba(31,30,28,.14)); background:#fff; display:flex; flex-direction:column; gap:4px; font-family:inherit; color:var(--ink,#1F1E1C); }\n.ac-opt b{ font-size:14px; } .ac-opt span{ font-size:12px; color:var(--ink-2,#4A4843); line-height:1.45; }\n.ac-opt:hover{ border-color:rgba(31,30,28,.3); }\n.ac-opt.is-on{ border-color:var(--accent,#1F1E1C); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#1F1E1C) 18%, transparent); }\n.ac-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }\n.ac-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#4A4843); }\n.ac-fld.is-full, .is-full{ grid-column:1/-1; }\n.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(31,30,28,.16)); border-radius:11px; background:#fff; font:500 14px \"Noto Sans KR\",sans-serif; color:var(--ink,#1F1E1C); outline:none; }\n.ac-inp:focus{ border-color:var(--accent,#1F1E1C); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#1F1E1C) 22%, transparent); }\n.ac-inp:disabled{ background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); }\n.ac-code-inp{ font-size:20px; letter-spacing:.18em; text-align:center; height:52px; }\n.is-mono{ font-family:\"JetBrains Mono\",monospace; }\n.ac-note{ font-size:12px; color:var(--ink-3,#6B6862); }\n.ac-err{ font-size:12.5px; color:#B5462F; }\n.ac-flash{ font-size:12.5px; color:#2F7D4F; }\n.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(31,30,28,.16)); background:#fff; color:var(--ink,#1F1E1C); font:600 13.5px \"Noto Sans KR\",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }\n.ac-btn:hover{ border-color:rgba(31,30,28,.32); }\n.ac-btn.is-pri{ background:var(--ink,#1F1E1C); border-color:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }\n.ac-btn.is-sm{ height:32px; padding:0 12px; font-size:12.5px; }\n.ac-btn.is-ghost{ background:transparent; }\n.ac-btn.is-danger{ color:#B5462F; }\n.ac-btn kbd{ font:600 10px \"JetBrains Mono\",monospace; opacity:.7; }\n.ac-tabs{ display:inline-flex; gap:4px; background:var(--card-2,#F2F1EE); border-radius:11px; padding:4px; align-self:flex-start; }\n.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px \"Noto Sans KR\",sans-serif; color:var(--ink-2,#4A4843); cursor:pointer; }\n.ac-tab.is-on{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }\n.ac-invite{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:color-mix(in oklab, var(--accent,#1F1E1C) 10%, #fff); border:1px dashed color-mix(in oklab, var(--accent,#1F1E1C) 45%, transparent); }\n.ac-invite-k{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6862); }\n.ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:.14em; }\n.ac-invite-a{ display:flex; gap:6px; }\n.ac-mem-list{ display:flex; flex-direction:column; gap:6px; }\n.ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(31,30,28,.1)); }\n.ac-av{ width:34px; height:34px; border-radius:50%; background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); display:grid; place-items:center; font-weight:700; font-size:13px; }\n.ac-mem-n{ display:flex; flex-direction:column; gap:2px; min-width:0; }\n.ac-mem-n b{ font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ac-mem-n em{ font-style:normal; color:var(--ink-3,#6B6862); font-weight:500; }\n.ac-mem-n i{ font-style:normal; margin-left:6px; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); }\n.ac-mem-n span{ font-size:11px; color:var(--ink-3,#6B6862); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ac-sel{ height:32px; border:1px solid var(--line,rgba(31,30,28,.16)); border-radius:9px; padding:0 8px; font:500 12.5px \"Noto Sans KR\",sans-serif; background:#fff; color:var(--ink,#1F1E1C); }\n.ac-role{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); white-space:nowrap; }\n.ac-role.r-\uAD00\uB9AC\uC790{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }\n.ac-role.r-\uC77C\uBC18{ background:color-mix(in oklab, var(--accent,#1F1E1C) 18%, #fff); color:var(--ink,#1F1E1C); }\n.ac-roles{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--ink-2,#4A4843); padding:4px 2px; }\n.ac-roles > div{ display:flex; align-items:center; gap:10px; }\n.ac-roles .ac-role{ min-width:58px; text-align:center; }\n.ac-perm{ display:flex; flex-direction:column; gap:4px; }\n.ac-perm-h, .ac-perm-r{ display:grid; grid-template-columns:minmax(0,1fr) 62px 168px 168px; gap:10px; align-items:center; }\n.ac-perm-h{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6862); padding:0 12px 4px; }\n.ac-perm-r{ padding:8px 12px; background:#fff; border:1px solid var(--line,rgba(31,30,28,.1)); border-radius:12px; }\n.ac-perm-r b{ font-size:13px; }\n.ac-seg{ display:inline-flex; background:var(--card-2,#F2F1EE); border-radius:9px; padding:3px; gap:2px; }\n.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px \"Noto Sans KR\",sans-serif; color:var(--ink-3,#6B6862); cursor:pointer; }\n.ac-seg-b:disabled{ cursor:default; }\n.ac-seg-b.is-on.lv-\uC785\uB825{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }\n.ac-seg-b.is-on.lv-\uC870\uD68C{ background:#fff; color:var(--ink,#1F1E1C); box-shadow:0 1px 3px rgba(31,30,28,.15); }\n.ac-seg-b.is-on.lv-\uC228\uAE40{ background:#F4DDD5; color:#9A3B26; }\n.ac-lv{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; min-width:44px; text-align:center; background:var(--card-2,#F2F1EE); color:var(--ink-2,#4A4843); }\n.ac-lv.lv-\uC785\uB825, .ac-lv.is-fixed{ background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); }\n.ac-lv.lv-\uC228\uAE40{ background:#F4DDD5; color:#9A3B26; }\n.ac-row-r{ display:flex; justify-content:flex-end; }\nbody[data-perm=\"view\"] .title-add, body[data-perm=\"view\"] .btn-danger, body[data-perm=\"view\"] .bulk-del, body[data-perm=\"view\"] [data-perm-edit], body[data-perm=\"view\"] .pick-new{ display:none !important; }\nbody[data-perm=\"view\"] .main::before{ content:\"\uC870\uD68C \uAD8C\uD55C \u2014 \uBCF4\uAE30\uB9CC \uAC00\uB2A5\uD569\uB2C8\uB2E4\"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#1F1E1C); color:var(--card,#FFFFFF); font:600 12px \"Noto Sans KR\",sans-serif; box-shadow:0 8px 20px -8px rgba(31,30,28,.4); pointer-events:none; }\n@media (max-width:560px){ .ac-choice, .ac-grid{ grid-template-columns:1fr; } .ac-mem{ grid-template-columns:34px minmax(0,1fr); } .ac-perm-h, .ac-perm-r{ grid-template-columns:1fr; } }\n";
+  document.head.appendChild(s);
+})();
