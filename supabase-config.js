@@ -6,4 +6,5 @@
 window.NM_SUPABASE = {
   url: "https://sadynyljcngzwihchrko.supabase.co",
   anonKey: "sb_publishable_TegEO9_NIvVbjKJ2HcVBlQ_KzVlLE2I",
+  billing: false, // 실제 결제(PG) 연동 후 true — 그 전에는 무료 체험 만료 잠금·카드 등록 화면을 띄우지 않음
 };
