@@ -1215,7 +1215,8 @@ var SG_EYE_OFF = React.createElement("svg", {
 function SignupCard(_ref15) {
   var onLogin = _ref15.onLogin,
     initialEmail = _ref15.initialEmail,
-    onPrivacy = _ref15.onPrivacy;
+    onPrivacy = _ref15.onPrivacy,
+    onVerified = _ref15.onVerified;
   var invite = sgCode(new URLSearchParams(location.search).get("invite") || "");
   var _useState39 = useState({
       email: initialEmail || "",
@@ -1393,6 +1394,36 @@ function SignupCard(_ref15) {
       return _ref17.apply(this, arguments);
     };
   }();
+  useEffect(function () {
+    if (!sent || !window.nmAuth || !window.nmAuth.adopt || !onVerified) return;
+    var done = false;
+    var check = function check() {
+      if (done) return;
+      window.nmAuth.adopt().then(function (s) {
+        if (s && s.id && !done) {
+          done = true;
+          onVerified(s);
+        }
+      })["catch"](function () {});
+    };
+    var onStore = function onStore(e) {
+      if (!e.key || /sb\.auth/.test(e.key)) check();
+    };
+    var onVis = function onVis() {
+      if (document.visibilityState === "visible") check();
+    };
+    window.addEventListener("storage", onStore);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", onVis);
+    var t = setInterval(check, 4000);
+    return function () {
+      done = true;
+      clearInterval(t);
+      window.removeEventListener("storage", onStore);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [sent]);
   var fakeClick = function fakeClick() {
     window.nmAuth.verify && window.nmAuth.verify(f.email);
     window.location.href = "login.html?verified=1&email=" + encodeURIComponent(f.email.trim());
@@ -1432,7 +1463,7 @@ function SignupCard(_ref15) {
     className: "mn-h"
   }, "\uC778\uC99D \uBA54\uC77C\uC744 \uBCF4\uB0C8\uC5B4\uC694"), React.createElement("p", {
     className: "mn-p"
-  }, React.createElement("b", null, f.email.trim()), " \uB85C \uBCF4\uB0B8 \uBA54\uC77C\uC5D0\uC11C", React.createElement("br", null), React.createElement("b", null, "\u300C\uC774\uBA54\uC77C \uC778\uC99D\uD558\uAE30\u300D"), " \uB9C1\uD06C\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.", React.createElement("br", null), "\uC778\uC99D\uC774 \uB05D\uB098\uBA74 \uB85C\uADF8\uC778 \uD654\uBA74\uC73C\uB85C \uC774\uB3D9\uD569\uB2C8\uB2E4."), React.createElement("ol", {
+  }, React.createElement("b", null, f.email.trim()), " \uB85C \uBCF4\uB0B8 \uBA54\uC77C\uC5D0\uC11C", React.createElement("br", null), React.createElement("b", null, "\u300C\uC774\uBA54\uC77C \uC778\uC99D\uD558\uAE30\u300D"), " \uB9C1\uD06C\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.", React.createElement("br", null), "\uC778\uC99D\uC774 \uB05D\uB098\uBA74 \uC774 \uD654\uBA74\uC774 \uC790\uB3D9\uC73C\uB85C \uB2E4\uC74C \uB2E8\uACC4\uB85C \uB118\uC5B4\uAC00\uC694."), React.createElement("ol", {
     className: "mn-steps",
     "aria-label": "\uB2E4\uC74C \uC21C\uC11C"
   }, React.createElement("li", {
@@ -2374,6 +2405,23 @@ function LoginCard() {
     _useState94 = _slicedToArray(_useState93, 2),
     notice = _useState94[0],
     setNotice = _useState94[1];
+  var afterVerify = function afterVerify(s) {
+    if (s.companyId) window.location.replace("dashboard.html");else goCompany(s);
+  };
+  useEffect(function () {
+    var h = location.hash,
+      q = lgQ;
+    if (/error_code=otp_expired|error=access_denied/.test(h)) {
+      history.replaceState(null, "", location.pathname);
+      setNotice("인증 링크가 만료됐거나 이미 사용됐어요. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요.");
+      return;
+    }
+    if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;
+    if (!window.nmAuth || !window.nmAuth.adopt) return;
+    window.nmAuth.adopt().then(function (s) {
+      if (s && s.id) afterVerify(s);
+    })["catch"](function () {});
+  }, []);
   var _useState95 = useState(function () {
       var k = new URLSearchParams(window.location.search).get("social");
       return LG_SOCIAL.find(function (s) {
@@ -2619,7 +2667,8 @@ function LoginCard() {
   }, React.createElement(SignupCard, {
     initialEmail: /@/.test(id) ? id.trim() : "",
     onLogin: goLogin,
-    onPrivacy: goPrivacy
+    onPrivacy: goPrivacy,
+    onVerified: afterVerify
   })) : null, mode === "company" ? who ? React.createElement(CompanyCard, {
     who: who,
     onHelp: function onHelp() {

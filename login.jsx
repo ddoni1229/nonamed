@@ -415,7 +415,7 @@ const sgPhone = (v) => { const d = (v || "").replace(/\D/g, "").slice(0, 11); if
 const sgCode = (v) => { const r = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); return r.length > 4 ? r.slice(0, 4) + "-" + r.slice(4) : r; };
 const SG_EYE = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.4"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.4"/></svg>;
 const SG_EYE_OFF = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12s3.5-6.5 9-6.5c1.8 0 3.3.6 4.6 1.4M21 12s-3.5 6.5-9 6.5c-1.8 0-3.3-.6-4.6-1.4M4 4l16 16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>;
-function SignupCard({ onLogin, initialEmail, onPrivacy }) {
+function SignupCard({ onLogin, initialEmail, onPrivacy, onVerified }) {
   const invite = sgCode(new URLSearchParams(location.search).get("invite") || "");
   const [f, setF] = useState({ email: initialEmail || "", pw: "", pw2: "", name: "", phone: "", agree: false });
   const [errs, setErrs] = useState({});
@@ -458,6 +458,17 @@ function SignupCard({ onLogin, initialEmail, onPrivacy }) {
     }
   };
   const doResend = async () => { if (cool > 0) return; setResend("busy"); try { await window.nmAuth.resend(f.email); setResend("done"); setCool(60); } catch (x) { setResend(""); setServerErr(window.nmAuth.errMsg(x)); } };
+  /* 다른 탭(메일 링크)에서 인증이 끝나면 이 화면도 바로 다음 단계로 */
+  useEffect(() => {
+    if (!sent || !window.nmAuth || !window.nmAuth.adopt || !onVerified) return;
+    let done = false;
+    const check = () => { if (done) return; window.nmAuth.adopt().then(s => { if (s && s.id && !done) { done = true; onVerified(s); } }).catch(() => {}); };
+    const onStore = (e) => { if (!e.key || /sb\.auth/.test(e.key)) check(); };
+    const onVis = () => { if (document.visibilityState === "visible") check(); };
+    window.addEventListener("storage", onStore); window.addEventListener("focus", check); document.addEventListener("visibilitychange", onVis);
+    const t = setInterval(check, 4000);
+    return () => { done = true; clearInterval(t); window.removeEventListener("storage", onStore); window.removeEventListener("focus", check); document.removeEventListener("visibilitychange", onVis); };
+  }, [sent]);
   const fakeClick = () => { window.nmAuth.verify && window.nmAuth.verify(f.email); window.location.href = "login.html?verified=1&email=" + encodeURIComponent(f.email.trim()); };
   const pwState = f.pw2 ? (nmHanToEng(f.pw2) === nmHanToEng(f.pw) ? "ok" : "no") : "";
   const fld = (k, label, input) => <label className="mn-fld">{label}{input}{errs[k] ? <span className="mn-hint is-err" role="alert">{errs[k]}</span> : null}</label>;
@@ -466,7 +477,7 @@ function SignupCard({ onLogin, initialEmail, onPrivacy }) {
     <div className="mn-card mn-sent mn-swap" role="status">
       <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4" stroke="#1F1E1C" strokeWidth="1.5"/><path d="M8 14l16 12 16-12" stroke="#1F1E1C" strokeWidth="1.5" strokeLinejoin="round"/></svg>
       <h1 className="mn-h">인증 메일을 보냈어요</h1>
-      <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 로그인 화면으로 이동합니다.</p>
+      <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 이 화면이 자동으로 다음 단계로 넘어가요.</p>
       <ol className="mn-steps" aria-label="다음 순서">
         <li className="is-done"><i>1</i>가입 정보 입력</li>
         <li className="is-on"><i>2</i>메일 링크 클릭</li>
@@ -810,6 +821,15 @@ function LoginCard() {
   const [findOpen, setFindOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [notice, setNotice] = useState(() => lgQ.get("verified") === "1" ? "이메일 인증이 완료되었습니다. 로그인해 주세요." : "");
+  /* 메일 인증 링크로 들어옴: 로그인 상태를 이어받아 바로 회사 연결(또는 대시보드)로 */
+  const afterVerify = (s) => { if (s.companyId) window.location.replace("dashboard.html"); else goCompany(s); };
+  useEffect(() => {
+    const h = location.hash, q = lgQ;
+    if (/error_code=otp_expired|error=access_denied/.test(h)) { history.replaceState(null, "", location.pathname); setNotice("인증 링크가 만료됐거나 이미 사용됐어요. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요."); return; }
+    if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;
+    if (!window.nmAuth || !window.nmAuth.adopt) return;
+    window.nmAuth.adopt().then(s => { if (s && s.id) afterVerify(s); }).catch(() => {});
+  }, []);
   const [social, setSocial] = useState(() => { const k = new URLSearchParams(window.location.search).get("social"); return LG_SOCIAL.find(s => s.key === k) || null; });
   // 자동 로그인: "로그인 유지"로 저장된 세션이 있으면 바로 대시보드로
   const [newPwOpen, setNewPwOpen] = useState(() => !!(window.nmAuth && window.nmAuth.recovery));
@@ -890,7 +910,7 @@ function LoginCard() {
       <header className="mn-top"><a href="index.html" className="mn-logo" aria-label="nonamed 처음 화면">n.</a></header>
 
       <main className={"mn-main" + (mode === "company" && who ? " is-hub" : "")}>
-        {signupSeen ? <div hidden={mode !== "signup"} style={{ width: "100%", display: mode === "signup" ? "flex" : "none", justifyContent: "center" }}><SignupCard initialEmail={/@/.test(id) ? id.trim() : ""} onLogin={goLogin} onPrivacy={goPrivacy} /></div> : null}
+        {signupSeen ? <div hidden={mode !== "signup"} style={{ width: "100%", display: mode === "signup" ? "flex" : "none", justifyContent: "center" }}><SignupCard initialEmail={/@/.test(id) ? id.trim() : ""} onLogin={goLogin} onPrivacy={goPrivacy} onVerified={afterVerify} /></div> : null}
         {mode === "company" ? (who ? <CompanyCard who={who} onHelp={() => setHelp("call")} onDone={() => { setStatus("success"); setTimeout(() => { window.location.href = "dashboard.html"; }, 600); }} /> : <div className="mn-card mn-sent" role="status"><div className="mn-ring" /></div>) : null}
         {mode !== "login" ? null : (
         <form key="login" className="mn-card mn-swap" onSubmit={submit} onKeyUp={onKey} onKeyDown={onKey} noValidate>

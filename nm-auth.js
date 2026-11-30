@@ -198,6 +198,19 @@
     return false;
   }
 
+  /* 메일 인증 링크로 생긴 로그인 상태를 이어받음 (링크를 연 탭, 그리고 가입하던 원래 탭 둘 다) */
+  async function adopt() {
+    need();
+    var ss = chk(await sb.auth.getSession()).session;
+    if (!ss) return null;
+    var cur = rd(LS_SESSION, null);
+    if (!(cur && cur.id === ss.user.id)) markLogin(false);
+    else { try { if (!cur.keep) sessionStorage.setItem(ALIVE, "1"); } catch (e) {} }
+    var s = await sync();
+    if (s && !s.companyId && await createCompanyFromMeta(ss.user.user_metadata)) s = await sync();
+    return s;
+  }
+
   /* 이메일 또는 아이디로 로그인: 아이디면 가입 이메일을 찾아서 로그인 */
   async function signIn(idOrEmail, pw, keep) {
     need();
@@ -291,7 +304,7 @@
 
   window.nmAuth = {
     sb: sb, on: !!sb, recovery: recovery, errMsg: errMsg,
-    sync: sync, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut,
+    sync: sync, adopt: adopt, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut,
     createCompany: createCompany, joinCompany: joinCompany, saveCompany: saveCompany,
     getSession: async function () { if (!sb) return null; return chk(await sb.auth.getSession()).session; }
   };

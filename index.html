@@ -3,6 +3,7 @@
 <script>
 (function(){var s=null;try{s=JSON.parse(localStorage.getItem("nonamed.session.v1"));}catch(e){}
 var ok=s&&s.id&&(s.keep?(!s.exp||s.exp>Date.now()):sessionStorage.getItem("nonamed.sessionAlive.v1"));
+if(/access_token=|error_code=|[?&]code=/.test(location.hash+location.search)){location.replace("login.html"+location.search+location.hash);return;}
 location.replace(ok?"dashboard.html":"login.html");})();
 </script>
 <noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
