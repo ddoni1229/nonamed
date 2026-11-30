@@ -171,7 +171,11 @@ const LG_HELP = [
 ];
 function HelpModal({ kind, onClose, email }) {
   const h = LG_HELP.find(x => x.key === kind) || LG_HELP[0];
-  const [f, setF] = useState({ name: "", contact: kind === "mail" || kind === "issue" ? (email || "") : "", body: "" });
+  /* 로그인한 사람이면 이름·번호를 미리 채움 (세션: 이름 ceo, 휴대폰 phone, 회사명 company) */
+  const me = (() => { try { return JSON.parse(localStorage.getItem(LG_SESSION)) || {}; } catch (x) { return {}; } })();
+  const meName = [me.ceo, me.company].filter(Boolean).join(" / ");
+  const mePhone = me.phone ? sgPhone(me.phone) : "";
+  const [f, setF] = useState({ name: meName, contact: kind === "mail" || kind === "issue" ? (email || me.email || "") : mePhone, body: "" });
   const [err, setErr] = useState(""); const [done, setDone] = useState(false);
   const set = (k) => (e) => setF(p => ({ ...p, [k]: e.target.value }));
   const send = (e) => {
@@ -515,14 +519,13 @@ const cgBiz = (v) => { const d = (v || "").replace(/\D/g, "").slice(0, 10); if (
 const CG_TYPES = ["도매", "소매", "도소매", "서비스", "제조", "건설", "음식점", "정보통신", "운수", "부동산"];
 /* 업종 고르기 카드 — 업태·종목 예시. 분류는 한국표준산업분류(KSIC) 대분류 기호 */
 const CG_KINDS = [
-  { key: "mfg",   mark: "제조.",   title: "제조",       type: "제조업",          item: "",                 ex: "식료품·기계·전자부품",     ksic: "C 제조업",                 art: "is-ink" },
-  { key: "mold",  mark: "금형.",   title: "부품 · 금형", type: "제조업",          item: "금형, 기계부품 가공", ex: "금형·사출·정밀가공",       ksic: "C 제조업",                 art: "is-paper" },
-  { key: "food",  mark: "식품.",   title: "식품",       type: "제조업, 도소매업", item: "식료품",             ex: "식품 제조·식자재 유통",     ksic: "C 제조업 · G 도매 및 소매업", art: "is-line" },
-  { key: "dist",  mark: "유통.",   title: "유통 (도소매)", type: "도매 및 소매업",   item: "",                 ex: "생활용품·전자부품·식자재",  ksic: "G 도매 및 소매업",          art: "is-stripe" },
-  { key: "svc",   mark: "서비스.", title: "서비스",     type: "서비스업",        item: "",                 ex: "컨설팅·디자인·수리·교육",   ksic: "M 전문·과학 및 기술 서비스업 · S 기타 개인 서비스업", art: "is-paper" },
-  { key: "food2", mark: "외식.",   title: "음식점",     type: "음식점업",        item: "",                 ex: "한식·카페·주점",          ksic: "I 숙박 및 음식점업",         art: "is-ink" },
-  { key: "build", mark: "건설.",   title: "건설 · 공사", type: "건설업",          item: "",                 ex: "인테리어·전기·설비공사",    ksic: "F 건설업",                 art: "is-stripe" },
-  { key: "it",    mark: "IT.",     title: "정보통신",   type: "정보통신업",      item: "",                 ex: "소프트웨어·온라인 서비스",   ksic: "J 정보통신업",              art: "is-line" },
+  { key: "mfg",   mark: "제조.",   title: "제조",       type: "제조업",          item: "",                 ex: "식료품·기계·전자부품",     ksic: "C 제조업",                 art: "c-ink" },
+  { key: "mold",  mark: "금형.",   title: "부품 · 금형", type: "제조업",          item: "금형, 기계부품 가공", ex: "금형·사출·정밀가공",       ksic: "C 제조업",                 art: "c-orange" },
+  { key: "food",  mark: "식품.",   title: "식품",       type: "제조업, 도소매업", item: "식료품",             ex: "식품 제조·식자재 유통",     ksic: "C 제조업 · G 도매 및 소매업", art: "c-lime" },
+  { key: "dist",  mark: "유통.",   title: "유통 (도소매)", type: "도매 및 소매업",   item: "",                 ex: "생활용품·전자부품·식자재",  ksic: "G 도매 및 소매업",          art: "c-blue" },
+  { key: "svc",   mark: "서비스.", title: "서비스",     type: "서비스업",        item: "",                 ex: "컨설팅·디자인·수리·교육",   ksic: "M 전문·과학 및 기술 서비스업 · S 기타 개인 서비스업", art: "c-yellow" },
+  { key: "food2", mark: "외식.",   title: "음식점",     type: "음식점업",        item: "",                 ex: "한식·카페·주점",          ksic: "I 숙박 및 음식점업",         art: "c-pink" },
+  { key: "build", mark: "건설.",   title: "건설 · 공사", type: "건설업",          item: "",                 ex: "인테리어·전기·설비공사",    ksic: "F 건설업",                 art: "c-green" },
 ];
 function CompanyCard({ who, onDone, onHelp }) {
   const [pick, setPick] = useState("join");
@@ -555,7 +558,7 @@ function CompanyCard({ who, onDone, onHelp }) {
     try {
       let r;
       if (pick === "join") { r = await window.nmAuth.joinCompany(code); if (!r || !r.companyId) throw new Error("일치하는 회사가 없습니다"); }
-      else r = await window.nmAuth.createCompany({ ...co, name: co.name.trim(), ceo: co.ceo.trim(), phone: co.mobile });
+      else r = await window.nmAuth.createCompany({ ...co, kind: kind ? kind.key : "default", name: co.name.trim(), ceo: co.ceo.trim(), phone: co.mobile });
       onDone(r);
     } catch (x) { setErr(window.nmAuth.errMsg(x)); setBusy(false); }
   };
@@ -578,9 +581,9 @@ function CompanyCard({ who, onDone, onHelp }) {
     </label>
   );
   const inp = (k, props = {}) => { const { fmt, ...rest } = props; return <input className="hb-in" value={co[k]} onChange={up(k, fmt)} {...rest} />; };
-  const panel = (no, title, tag, art, artCls, rows, wide) => (
+  const panel = (no, title, tag, art, artCls, rows, wide, live) => (
     <article className={"hb-card" + (wide ? " is-wide" : "")}>
-      <div className={"hb-art " + artCls} aria-hidden="true">{art}</div>
+      <div className={"hb-art " + artCls} aria-hidden={live ? undefined : "true"}>{art}</div>
       <header className="hb-ch"><span className="hb-av is-sm">{no}</span><b>{title}</b>{tag ? <sup>{tag}</sup> : null}</header>
       {rows}
     </article>
@@ -606,9 +609,9 @@ function CompanyCard({ who, onDone, onHelp }) {
 
       {pick === "join" ? (
         <div className="hb-grid" key="join">
-          {panel("1", "회사 코드", "필수", <span className="hb-big is-mono">{code ? code.padEnd(6, "·") : "000000"}</span>, "is-ink",
+          {panel("1", "회사 코드", "필수", <input className="hb-big hb-bigin is-mono" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} inputMode="numeric" maxLength={6} placeholder="000000" aria-label="회사 코드 (크게 입력)" autoComplete="off" />, "is-ink",
             <>{row("code", "코드", <input ref={inRef} className="hb-in is-mono" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="6자리 숫자" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} />, true)}
-              </>, true)}
+              </>, true, true)}
         </div>
       ) : (
         step === "kind" ? (
@@ -621,25 +624,28 @@ function CompanyCard({ who, onDone, onHelp }) {
                 <span className="hb-ch"><span className="hb-av is-sm">{String(i + 1).padStart(2, "0")}</span><b>{g.title}</b></span>
               </button>
             ))}
+            <button type="button" className={"hb-card hb-pick" + (step === "kind" && kind === null && co.type ? " is-on" : "")} onClick={() => pickKind(null)}>
+              <span className="hb-art c-blank" aria-hidden="true"><span className="hb-big">직접.</span></span>
+              <span className="hb-ch"><span className="hb-av is-sm">{String(CG_KINDS.length + 1).padStart(2, "0")}</span><b>직접 입력</b></span>
+            </button>
           </div>
-          <div className="hb-steph is-foot"><span>목록에 없나요?</span><button type="button" className="hb-link" onClick={() => pickKind(null)}>직접 입력 →</button></div>
         </div>
         ) : (
         <div className="hb-step" key="info">
           <div className="hb-steph"><b>2 / 2 · 사업자 정보</b><button type="button" className="hb-link" onClick={() => setStep("kind")}>← 업종 다시 고르기</button></div>
           <div className="hb-grid">
-          {panel("1", "회사", "필수", <span className="hb-big">{co.name.trim() || "회사명"}</span>, "is-ink",
+          {panel("1", "회사", "필수", <input className="hb-big hb-bigin" value={co.name} onChange={up("name")} placeholder="회사명" aria-label="회사명 (크게 입력)" autoComplete="off" />, "is-ink",
             <>{row("name", "회사명", inp("name", { ref: inRef, autoComplete: "organization", placeholder: "상호" }), true)}
-              {row("ceo", "대표자", inp("ceo", { placeholder: "대표자 이름" }), true)}</>)}
-          {panel("2", "사업자", "선택", <span className="hb-big is-mono is-sm">{co.biz || "000-00-00000"}</span>, "is-paper",
+              {row("ceo", "대표자", inp("ceo", { placeholder: "대표자 이름" }), true)}</>, false, true)}
+          {panel("2", "사업자", "선택", <input className="hb-big hb-bigin is-mono is-sm" value={co.biz} onChange={up("biz", cgBiz)} inputMode="numeric" placeholder="000-00-00000" aria-label="사업자등록번호 (크게 입력)" autoComplete="off" />, "is-paper",
             <>{row("biz", "등록번호", inp("biz", { inputMode: "numeric", placeholder: "000-00-00000", fmt: cgBiz }))}
-              {row("founded", "설립일자", inp("founded", { type: "date", max: new Date().toISOString().slice(0, 10) }))}</>)}
-          {panel("3", "업태 / 종목", kind ? kind.title : "직접 입력", <span className="hb-big is-sm">{kind ? kind.mark : (co.type || "업태")}</span>, kind ? kind.art : "is-line",
+              {row("founded", "설립일자", inp("founded", { type: "date", max: new Date().toISOString().slice(0, 10) }))}</>, false, true)}
+          {panel("3", "업태 / 종목", kind ? kind.title : "직접 입력", <input className="hb-big hb-bigin is-sm" value={co.type} onChange={up("type")} list="cg-types" placeholder={kind ? kind.mark : "업태"} aria-label="업태 (크게 입력)" autoComplete="off" />, kind ? kind.art : "is-line",
             <>{row("type", "업태", inp("type", { list: "cg-types", placeholder: "예: 제조업" }))}
-              {row("item", "종목", inp("item", { placeholder: kind ? "예: " + kind.ex.split("·")[0] : "예: 금형" }))}</>)}
-          {panel("4", "주소", "선택", <span className="hb-big is-sm">{co.addr ? co.addr.split(" ").slice(0, 2).join(" ") : "주소"}</span>, "is-stripe",
+              {row("item", "종목", inp("item", { placeholder: kind ? "예: " + kind.ex.split("·")[0] : "예: 금형" }))}</>, false, true)}
+          {panel("4", "주소", "선택", <input className="hb-big hb-bigin is-sm" value={co.addr} onChange={up("addr")} placeholder="주소" aria-label="도로명 주소 (크게 입력)" autoComplete="off" />, "is-stripe",
             <>{row("addr", "도로명", inp("addr", { autoComplete: "street-address", placeholder: "도로명 주소" }))}
-              {row("addr2", "상세", inp("addr2", { placeholder: "상세 주소" }))}</>)}
+              {row("addr2", "상세", inp("addr2", { placeholder: "상세 주소" }))}</>, false, true)}
           </div>
           <datalist id="cg-types">{CG_TYPES.map(t => <option key={t} value={t} />)}</datalist>
         </div>
@@ -1492,6 +1498,11 @@ body{ background:#F6F5F2 !important; }
 .hb-art.is-stripe{ background:#2B2A27; color:#FFFFFF; background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px); }
 .hb-big{ font:800 clamp(28px,3.4vw,44px)/1 "Inter","Noto Sans KR",sans-serif; letter-spacing:-.04em; word-break:break-all; }
 .hb-big.is-sm{ font-size:clamp(20px,2.2vw,28px); }
+/* 위쪽 큰 칸에서도 바로 입력 (아래 칸과 같은 값) */
+.hb-bigin{ width:100%; min-width:0; padding:6px 0; border:0; border-bottom:2px solid transparent; background:transparent; color:inherit; text-align:center; outline:none; caret-color:currentColor; }
+.hb-bigin::placeholder{ color:currentColor; opacity:.4; }
+.hb-bigin:hover{ border-bottom-color:color-mix(in srgb, currentColor 25%, transparent); }
+.hb-bigin:focus{ border-bottom-color:color-mix(in srgb, currentColor 70%, transparent); }
 .hb-big.is-mono, .hb-in.is-mono{ font-family:"JetBrains Mono","Inter",monospace; letter-spacing:.08em; }
 .hb-ch{ display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid #ECEAE5; font:700 14px "Noto Sans KR",sans-serif; }
 .hb-ch sup{ font:500 9px "Inter","Noto Sans KR",sans-serif; color:#6B6862; vertical-align:super; }
@@ -1523,6 +1534,15 @@ body{ background:#F6F5F2 !important; }
 .hb-pick .hb-art{ height:150px; }
 .hb-pick .hb-row{ min-height:40px; }
 .hb-ksic{ font-size:11.5px; color:#6B6862; }
+/* 업종 카드 색 — 진한 원색으로 눈에 띄게 (글자색은 바탕과 대비 4.5:1 이상) */
+.hb-art.c-ink{ background:#1F1E1C; color:#FFFFFF; }
+.hb-art.c-orange{ background:#FF5A1F; color:#1F1E1C; }
+.hb-art.c-lime{ background:#C6F432; color:#1F1E1C; }
+.hb-art.c-blue{ background:#2B4BFF; color:#FFFFFF; }
+.hb-art.c-yellow{ background:#FFD12E; color:#1F1E1C; }
+.hb-art.c-pink{ background:#FF7EC8; color:#1F1E1C; }
+.hb-art.c-green{ background:#00B67A; color:#1F1E1C; }
+.hb-art.c-blank{ background:#FFFFFF; color:#1F1E1C; box-shadow:inset 0 0 0 2px #1F1E1C; background-image:repeating-linear-gradient(135deg, transparent 0 14px, #ECEAE5 14px 15px); }
 @media (max-width:980px){ .hb-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:720px){ .hb-tiles{ grid-template-columns:1fr; } .hb-tile{ min-height:170px; } }
 @media (max-width:560px){ .hb-grid{ grid-template-columns:1fr; } .hb-card.is-wide{ grid-column:auto; } .hb-go{ width:100%; justify-content:center; } }

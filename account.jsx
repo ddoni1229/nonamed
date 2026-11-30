@@ -24,6 +24,8 @@ function acBilling(c) {
   if (c.billing && c.billing.status === "active") return { status: "active", trialEnd, ...c.billing };
   const force = /[?&]expire=1/.test(location.search);
   const left = Math.ceil((trialEnd - Date.now()) / 864e5);
+  /* 실제 결제(PG) 연동 전: 서버 모드에서는 체험 만료 잠금·카드 입력을 끔. supabase-config.js 의 billing:true 로 켬 */
+  if (acServer() && !(window.NM_SUPABASE && window.NM_SUPABASE.billing)) return { status: "beta", trialEnd, left };
   return (force || left <= 0) ? { status: "expired", trialEnd, left: 0 } : { status: "trial", trialEnd, left };
 }
 /* 메뉴별 권한 — 회사마다 역할(일반/조회전용)×메뉴 수준을 저장. 관리자는 항상 "입력" */
@@ -320,7 +322,7 @@ function AccountMenu({ className = "user-pill", chevron }) {
       {open ? (
         <div className="ac-menu">
           <div className="ac-menu-h"><b>{nm}</b><span className="is-mono">{s ? (s.email || s.id) : ""}</span><span>{co} · {(s && s.role) || "-"}</span>{bill.status === "trial" ? <span className="ac-trial">무료 체험 {bill.left}일 남음</span> : bill.status === "active" && bill.card ? <span className="ac-trial is-ok">{bill.card.brand} •••• {bill.card.last4} · 다음 결제 {String(bill.nextBill).slice(0, 10)}</span> : null}</div>
-          {s && s.role === "관리자" ? <button type="button" onClick={() => { setOpen(false); setPayOpen(true); }}>{bill.status === "active" ? "결제수단 변경" : "결제수단 등록"}</button> : null}
+          {s && s.role === "관리자" && bill.status !== "beta" ? <button type="button" onClick={() => { setOpen(false); setPayOpen(true); }}>{bill.status === "active" ? "결제수단 변경" : "결제수단 등록"}</button> : null}
           <button type="button" onClick={() => { setOpen(false); setModal("members"); }}>구성원 관리</button>
           <button type="button" onClick={() => { setOpen(false); setModal("perms"); }}>권한 설정</button>
           <button type="button" onClick={() => { setOpen(false); setModal("info"); }}>회사 정보</button>
@@ -385,9 +387,9 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-menu > button:hover{ background:var(--card-2,#F2F1EE); }
 .ac-menu > button.is-danger{ color:#B5462F; }
 .ac-menu-sep{ height:1px; background:var(--line,rgba(31,30,28,.1)); margin:4px 6px; }
-.ac-root{ position:fixed; inset:0; z-index:130; display:grid; place-items:center; padding:20px; font-family:"Noto Sans KR",sans-serif; }
+.ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:"Noto Sans KR",sans-serif; }
 .ac-scrim{ position:absolute; inset:0; background:rgba(31,30,28,.4); backdrop-filter:blur(2px); }
-.ac-modal{ position:relative; max-height:calc(100vh - 40px); overflow:auto; background:var(--card,#FFFFFF); color:var(--ink,#1F1E1C); border-radius:20px; box-shadow:0 30px 80px -20px rgba(31,30,28,.45); display:flex; flex-direction:column; }
+.ac-modal{ position:relative; margin:auto; flex:none; max-width:100%; background:var(--card,#FFFFFF); color:var(--ink,#1F1E1C); border-radius:20px; box-shadow:0 30px 80px -20px rgba(31,30,28,.45); display:flex; flex-direction:column; }
 .ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }
 .ac-title{ margin:0; font-size:19px; font-weight:700; letter-spacing:-.01em; }
 .ac-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-2,#4A4843); text-wrap:pretty; }

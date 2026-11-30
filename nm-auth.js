@@ -7,7 +7,7 @@
   var LS_SESSION = "nonamed.session.v1", LS_COMP = "nonamed.companies.v1", ALIVE = "nonamed.sessionAlive.v1";
   var page = decodeURIComponent(location.pathname.split("/").pop() || "");
   var isAuthPage = /^(login|signup)\.html$/.test(page);
-  var base = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+  var base = cfg.siteUrl || location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
 
   /* ── 화면 보기 모드 ──────────────────────────────────────────
      실제 사이트(github.io, 또는 supabase-config.js 의 liveHosts)가 아니면 서버에 연결하지 않고
@@ -250,7 +250,7 @@
 
   async function createCompany(f) {
     need();
-    var c = chk(await sb.rpc("nm_create_company", { p_name: String(f.name || "").trim(), p_ceo: f.ceo || null, p_biz: f.biz || null, p_phone: f.phone || null }));
+    var c = chk(await sb.rpc("nm_create_company", { p_name: String(f.name || "").trim(), p_ceo: f.ceo || null, p_biz: f.biz || null, p_phone: f.phone || null, p_kind: f.kind || null }));
     var row = Array.isArray(c) ? c[0] : c;
     /* 추가 회사 정보(신청자·업태/종목·설립일자·주소) — 컬럼은 step3.sql 에서 추가. 없으면 조용히 건너뜀 */
     if (row && row.id) { try { await sb.from("nm_companies").update({ applicant: f.applicant || null, biz_type: f.type || null, biz_item: f.item || null, founded: f.founded || null, addr: f.addr || null, addr2: f.addr2 || null }).eq("id", row.id); } catch (e) {} }
