@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>nonamed · 운영자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F6F5F2; --bg-2:#ECEAE5; --card:#FFFFFF;
+    --ink:#1F1E1C; --ink-2:#4A4843; --ink-3:#6B6862; --line:#D9D6CF;
+    --good:#2F7D4F; --bad:#B5462F; --warn:#9A6B12;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Noto Sans KR",ui-sans-serif,system-ui,sans-serif;font-size:14px;
+    -webkit-font-smoothing:antialiased;min-height:100vh;word-break:keep-all;}
+  #app{min-height:100vh}
+  button,input,textarea{font:inherit;color:inherit}
+  .ad-mono,.ad-code,.ad-json,.ad-otp{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .ad-muted{color:var(--ink-3)} .ad-small{font-size:12px}
+  .ad-err{color:var(--bad);margin:8px 0;font-size:13px}
+  .ad-code{background:var(--bg-2);padding:1px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .ad-empty{padding:28px 20px;border:1px dashed var(--line);border-radius:10px;color:var(--ink-3);background:var(--card)}
+
+  /* 로그인 */
+  .ad-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .ad-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--ink);border-radius:14px;padding:32px 28px}
+  .ad-brand{font-weight:700;font-size:22px;letter-spacing:-.02em}
+  .ad-brand span{font-size:12px;font-weight:600;margin-left:8px;padding:3px 8px;border-radius:999px;background:var(--ink);color:#fff;vertical-align:middle;letter-spacing:0}
+  .ad-h{font-size:22px;margin:22px 0 6px;letter-spacing:-.02em}
+  .ad-fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2);margin-top:14px}
+  .ad-fld input,.ad-fld textarea{font-weight:400;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;outline:none;width:100%}
+  .ad-fld input:focus,.ad-fld textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,30,28,.08)}
+  .ad-fld input[readonly],.ad-fld textarea[readonly]{background:var(--bg)}
+  .ad-otp{font-size:24px;letter-spacing:.4em;text-align:center}
+  .ad-qr{display:flex;justify-content:center;margin:14px 0 6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .ad-btn{border:1px solid var(--ink);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+  .ad-btn:hover:not(:disabled){background:var(--bg-2)}
+  .ad-btn:disabled{opacity:.4;cursor:default}
+  .ad-btn.is-main{background:var(--ink);color:#fff}
+  .ad-btn.is-main:hover:not(:disabled){background:#3a3835}
+  .ad-btn.is-wide{width:100%;padding:12px;margin-top:20px;font-size:14px}
+  .ad-btn:focus-visible,.ad-tab:focus-visible,.ad-kind:focus-visible,.ad-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .ad-link{display:block;margin:14px auto 0;background:none;border:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font-size:13px}
+
+  /* 콘솔 */
+  .ad-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .ad-tabs{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto}
+  .ad-tab{border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--ink-3);white-space:nowrap}
+  .ad-tab.is-on{background:var(--ink);color:#fff}
+  .ad-tab:not(.is-on):hover{background:var(--bg-2);color:var(--ink)}
+  .ad-me{display:flex;align-items:center;gap:10px;font-size:13px}
+  .ad-me em{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg-2)}
+  .ad-main{padding:24px;max-width:1280px;margin:0 auto}
+  .ad-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .ad-h2{font-size:20px;margin:0;letter-spacing:-.02em} .ad-h2 span{font-size:13px;font-weight:500;margin-left:6px}
+  .ad-h3{font-size:15px;margin:0}
+  .ad-acts{display:flex;gap:8px}
+  .ad-search{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:240px;background:#fff}
+  .ad-scroll{overflow-x:auto}
+  .ad-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .ad-tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-3);padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+  .ad-tbl td{padding:10px 12px;border-bottom:1px solid var(--bg-2);vertical-align:top}
+  .ad-tbl tr:last-child td{border-bottom:0}
+  .ad-tbl tbody tr[tabindex]{cursor:pointer}
+  .ad-tbl tbody tr[tabindex]:hover{background:var(--bg)}
+  .ad-tbl tr.is-sel td{background:#FFF7E0}
+  .ad-num{text-align:right}
+  .ad-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg-2);white-space:nowrap}
+  .ad-tag.is-published{background:#E3F1E8;color:var(--good)}
+  .ad-tag.is-draft{background:#FBF0D9;color:var(--warn)}
+  .ad-tag.is-archived{color:var(--ink-3)}
+
+  .ad-tpl{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+  .ad-kinds{display:flex;flex-direction:column;gap:6px;position:sticky;top:76px}
+  .ad-kind{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .ad-kind b{font-size:14px} .ad-kind .ad-mono{font-size:11px;color:var(--ink-3);align-self:center}
+  .ad-kind em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--ink-3)}
+  .ad-kind.is-on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .ad-kind.is-on .ad-mono,.ad-kind.is-on em{color:#D9D6CF}
+  .ad-tpl-main{min-width:0}
+  .ad-editor{margin-top:20px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .ad-json{font-size:12.5px;line-height:1.55;resize:vertical;min-height:240px;tab-size:2}
+  .ad-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100% - 32px)}
+  .ad-toast.is-bad{background:var(--bad)}
+
+  @media (max-width:760px){
+    .ad-top{padding:10px 16px;gap:10px}
+    .ad-me span{display:none}
+    .ad-main{padding:16px}
+    .ad-tpl{grid-template-columns:1fr}
+    .ad-kinds{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .ad-kind{min-width:140px}
+    .ad-search{min-width:0;width:100%}
+  }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

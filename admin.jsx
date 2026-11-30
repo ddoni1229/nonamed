@@ -1,0 +1,293 @@
+/* admin.jsx — nonamed 운영자 화면
+   고객 앱(nm-auth.js)과 로그인 상태를 공유하지 않는다 (storageKey 따로).
+   들어오는 순서: 이메일·비밀번호 → 운영자 확인 → 2단계 인증(OTP 앱 6자리) → 콘솔 */
+const { useState, useEffect, useRef, useMemo } = React;
+
+const AD_KINDS = [
+  { key: "mfg", label: "제조" }, { key: "mold", label: "부품 · 금형" }, { key: "food", label: "식품" },
+  { key: "dist", label: "유통 (도소매)" }, { key: "svc", label: "서비스" }, { key: "food2", label: "음식점" },
+  { key: "build", label: "건설 · 공사" }, { key: "default", label: "기본 (직접 입력)" },
+];
+const AD_ROLE = { owner: "최고관리자", ops: "운영", support: "고객지원", sales: "영업" };
+const AD_STATUS = { draft: "초안", published: "발행 중", archived: "보관" };
+const AD_ACTION = {
+  "staff.login": "운영자 접속", "company.create": "회사 생성", "company.join": "회사 합류",
+  "template.draft": "템플릿 새 버전", "template.save": "템플릿 저장", "template.delete": "템플릿 초안 삭제", "template.publish": "템플릿 발행",
+};
+
+const adCfg = window.NM_SUPABASE || {};
+const adSb = (adCfg.url && adCfg.anonKey && window.supabase)
+  ? window.supabase.createClient(adCfg.url, adCfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "nonamed.admin.auth" } })
+  : null;
+
+function adErr(e) {
+  const m = (e && (e.message || e.error_description)) || String(e || "");
+  if (/Invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않습니다.";
+  if (/Email not confirmed/i.test(m)) return "이메일 인증이 안 된 계정입니다. Supabase에서 Auto Confirm으로 만든 계정을 써 주세요.";
+  if (/NM_NOT_STAFF/.test(m)) return "운영자 권한이 없습니다. (운영자 등록 또는 2단계 인증 확인)";
+  if (/Invalid TOTP|invalid.*code|otp/i.test(m)) return "인증 번호가 맞지 않습니다. 앱에 지금 보이는 6자리를 넣어 주세요.";
+  if (/mfa.*disabled|MFA enroll is disabled|not enabled/i.test(m)) return "Supabase에서 2단계 인증(TOTP)이 꺼져 있습니다. Authentication › Multi-Factor 에서 켜 주세요.";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없습니다.";
+  if (/function .* does not exist|Could not find the function/i.test(m)) return "서버에 운영자용 SQL(step5_admin_console.sql)이 아직 실행되지 않았습니다.";
+  return m || "알 수 없는 오류가 발생했습니다.";
+}
+const adChk = (r) => { if (r && r.error) throw r.error; return r ? r.data : null; };
+const adDate = (v) => { if (!v) return "-"; const d = new Date(v); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const adKind = (k) => (AD_KINDS.find(x => x.key === k) || { label: k || "-" }).label;
+
+/* ───────── 로그인 · 2단계 인증 ───────── */
+function AdGate({ onReady }) {
+  const [stage, setStage] = useState("loading"); // loading | login | enroll | verify
+  const [email, setEmail] = useState(""); const [pw, setPw] = useState("");
+  const [code, setCode] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [enroll, setEnroll] = useState(null); /* { id, qr, secret } */
+  const [factor, setFactor] = useState(null);
+  const codeRef = useRef(null);
+
+  const next = async () => {
+    /* 로그인된 상태에서: 운영자인지 → 2단계 인증 단계 결정 */
+    const isStaff = adChk(await adSb.rpc("nm_is_staff"));
+    if (!isStaff) { await adSb.auth.signOut({ scope: "local" }); setStage("login"); setErr("운영자로 등록된 계정이 아닙니다."); return; }
+    const aal = adChk(await adSb.auth.mfa.getAuthenticatorAssuranceLevel());
+    if (aal.currentLevel === "aal2") { const role = adChk(await adSb.rpc("nm_admin_hello")); const u = adChk(await adSb.auth.getUser()).user; onReady({ role, email: u.email }); return; }
+    const fs = adChk(await adSb.auth.mfa.listFactors());
+    const ok = (fs.totp || []).find(f => f.status === "verified");
+    if (ok) { setFactor(ok.id); setStage("verify"); setCode(""); setTimeout(() => codeRef.current && codeRef.current.focus(), 60); return; }
+    for (const f of (fs.all || []).filter(f => f.factor_type === "totp" && f.status !== "verified")) await adSb.auth.mfa.unenroll({ factorId: f.id });
+    const en = adChk(await adSb.auth.mfa.enroll({ factorType: "totp", friendlyName: "nonamed 운영자" }));
+    setEnroll({ id: en.id, qr: en.totp.qr_code, secret: en.totp.secret }); setFactor(en.id); setStage("enroll"); setCode("");
+  };
+
+  useEffect(() => {
+    if (!adSb) { setStage("login"); setErr("supabase-config.js 설정이 비어 있습니다."); return; }
+    adSb.auth.getSession().then(r => (r.data && r.data.session) ? next() : setStage("login")).catch(x => { setStage("login"); setErr(adErr(x)); });
+  }, []);
+
+  const login = async (e) => {
+    e.preventDefault(); setErr("");
+    if (!email.trim() || !pw) { setErr("이메일과 비밀번호를 넣어 주세요."); return; }
+    setBusy(true);
+    try { adChk(await adSb.auth.signInWithPassword({ email: email.trim(), password: pw })); setPw(""); await next(); }
+    catch (x) { setErr(adErr(x)); } finally { setBusy(false); }
+  };
+  const verify = async (e) => {
+    e.preventDefault(); setErr("");
+    const c = code.replace(/\D/g, "");
+    if (c.length !== 6) { setErr("6자리 숫자를 넣어 주세요."); return; }
+    setBusy(true);
+    try { adChk(await adSb.auth.mfa.challengeAndVerify({ factorId: factor, code: c })); await next(); }
+    catch (x) { setErr(adErr(x)); setCode(""); } finally { setBusy(false); }
+  };
+  const cancel = async () => { await adSb.auth.signOut({ scope: "local" }); setEnroll(null); setFactor(null); setErr(""); setStage("login"); };
+
+  if (stage === "loading") return <div className="ad-gate"><p className="ad-muted">확인 중…</p></div>;
+  return (
+    <div className="ad-gate">
+      <div className="ad-card">
+        <div className="ad-brand">n.<span>운영자</span></div>
+        {stage === "login" ? (
+          <form onSubmit={login} noValidate>
+            <h1 className="ad-h">운영자 로그인</h1>
+            <p className="ad-muted">고객 계정과 따로 쓰는 운영자 전용 화면입니다.</p>
+            <label className="ad-fld">이메일<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} autoFocus /></label>
+            <label className="ad-fld">비밀번호<input type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} /></label>
+            {err ? <p className="ad-err" role="alert">{err}</p> : null}
+            <button className="ad-btn is-main is-wide" disabled={busy}>{busy ? "확인 중…" : "다음"}</button>
+          </form>
+        ) : (
+          <form onSubmit={verify} noValidate>
+            <h1 className="ad-h">{stage === "enroll" ? "2단계 인증 등록" : "2단계 인증"}</h1>
+            {stage === "enroll" ? (
+              <>
+                <p className="ad-muted">처음 한 번만 합니다. Google Authenticator 같은 OTP 앱에서 아래 QR을 찍고, 앱에 나온 6자리를 넣어 주세요.</p>
+                <div className="ad-qr">{enroll && enroll.qr ? <img src={enroll.qr} alt="2단계 인증 QR 코드" width="180" height="180" /> : null}</div>
+                <p className="ad-muted ad-small">QR이 안 찍히면 직접 입력: <code className="ad-code">{enroll ? enroll.secret : ""}</code></p>
+              </>
+            ) : <p className="ad-muted">OTP 앱에 보이는 6자리 숫자를 넣어 주세요.</p>}
+            <label className="ad-fld">인증 번호<input ref={codeRef} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} className="ad-otp" placeholder="000000" /></label>
+            {err ? <p className="ad-err" role="alert">{err}</p> : null}
+            <button className="ad-btn is-main is-wide" disabled={busy}>{busy ? "확인 중…" : "확인"}</button>
+            <button type="button" className="ad-link" onClick={cancel}>다른 계정으로 로그인</button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ───────── 업종 템플릿 ───────── */
+function AdTemplates({ role, toast }) {
+  const [rows, setRows] = useState(null); const [err, setErr] = useState("");
+  const [kind, setKind] = useState("mfg"); const [sel, setSel] = useState(null);
+  const [text, setText] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
+  const canEdit = role === "owner" || role === "ops";
+
+  const load = async (keepSel) => {
+    try {
+      const d = adChk(await adSb.from("nm_templates").select("key,version,status,config,note,created_at,published_at").order("version", { ascending: false }));
+      setRows(d || []); setErr("");
+      if (keepSel) { const t = (d || []).find(r => r.key === keepSel.key && r.version === keepSel.version); pick(t || null); }
+    } catch (x) { setErr(adErr(x)); setRows([]); }
+  };
+  useEffect(() => { load(); }, []);
+  const pick = (t) => { setSel(t ? { key: t.key, version: t.version } : null); setText(t ? JSON.stringify(t.config || {}, null, 2) : ""); setNote(t ? (t.note || "") : ""); };
+
+  const list = (rows || []).filter(r => r.key === kind);
+  const cur = sel && (rows || []).find(r => r.key === sel.key && r.version === sel.version);
+  const live = (k) => (rows || []).find(r => r.key === k && r.status === "published");
+  let parsed = null, jsonErr = "";
+  try { parsed = text.trim() ? JSON.parse(text) : {}; if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) { jsonErr = "{ } 모양이어야 합니다."; parsed = null; } } catch (x) { jsonErr = "JSON 형식 오류: " + x.message; }
+  const dirty = cur && cur.status === "draft" && (JSON.stringify(cur.config || {}) !== JSON.stringify(parsed || {}) || (cur.note || "") !== note);
+
+  const run = async (fn, msg) => { setBusy(true); try { const r = await fn(); toast(msg); return r; } catch (x) { toast(adErr(x), true); return null; } finally { setBusy(false); } };
+  const newDraft = () => run(async () => { const v = adChk(await adSb.rpc("nm_admin_new_draft", { p_key: kind, p_from: cur ? cur.version : (live(kind) ? live(kind).version : null) })); await load({ key: kind, version: v }); }, "새 초안을 만들었습니다.");
+  const save = () => { if (!parsed) return; run(async () => { adChk(await adSb.rpc("nm_admin_save_draft", { p_key: cur.key, p_version: cur.version, p_config: parsed, p_note: note || null })); await load(sel); }, "저장했습니다."); };
+  const publish = () => { if (dirty) { toast("먼저 저장해 주세요.", true); return; } if (!confirm(`${adKind(cur.key)} v${cur.version} 을 발행할까요?\n이후 이 업종으로 새로 만드는 회사부터 적용됩니다.`)) return; run(async () => { adChk(await adSb.rpc("nm_publish_template", { p_key: cur.key, p_version: cur.version })); await load(sel); }, "발행했습니다."); };
+  const remove = () => { if (!confirm(`v${cur.version} 초안을 지울까요?`)) return; run(async () => { adChk(await adSb.rpc("nm_admin_delete_draft", { p_key: cur.key, p_version: cur.version })); await load(); pick(null); }, "초안을 지웠습니다."); };
+
+  return (
+    <section className="ad-tpl">
+      <aside className="ad-kinds" aria-label="업종">
+        {AD_KINDS.map(k => { const p = live(k.key); return (
+          <button key={k.key} className={"ad-kind" + (kind === k.key ? " is-on" : "")} onClick={() => { setKind(k.key); pick(null); }}>
+            <b>{k.label}</b><span className="ad-mono">{k.key}</span><em>{p ? "v" + p.version + " 발행 중" : "발행본 없음"}</em>
+          </button>); })}
+      </aside>
+      <div className="ad-tpl-main">
+        <div className="ad-bar">
+          <h2 className="ad-h2">{adKind(kind)} <span className="ad-mono ad-muted">{kind}</span></h2>
+          {canEdit ? <button className="ad-btn" onClick={newDraft} disabled={busy}>+ 새 버전 {cur ? `(v${cur.version} 복사)` : live(kind) ? `(v${live(kind).version} 복사)` : "(빈 설정)"}</button> : null}
+        </div>
+        {err ? <p className="ad-err">{err}</p> : null}
+        {rows === null ? <p className="ad-muted">불러오는 중…</p> : !list.length ? <p className="ad-empty">아직 버전이 없습니다. 발행본이 없으면 이 업종 회사는 <b>기본(default)</b> 발행본을 받고, 그것도 없으면 빈 설정으로 시작합니다.</p> : (
+          <table className="ad-tbl">
+            <thead><tr><th>버전</th><th>상태</th><th>메모</th><th>만든 때</th><th>발행한 때</th></tr></thead>
+            <tbody>{list.map(t => (
+              <tr key={t.version} className={cur && cur.version === t.version && cur.key === t.key ? "is-sel" : ""} onClick={() => pick(t)} tabIndex={0} onKeyDown={e => e.key === "Enter" && pick(t)}>
+                <td className="ad-mono">v{t.version}</td><td><span className={"ad-tag is-" + t.status}>{AD_STATUS[t.status]}</span></td>
+                <td>{t.note || ""}</td><td>{adDate(t.created_at)}</td><td>{adDate(t.published_at)}</td>
+              </tr>))}</tbody>
+          </table>
+        )}
+        {cur ? (
+          <div className="ad-editor">
+            <div className="ad-bar">
+              <h3 className="ad-h3">v{cur.version} · {AD_STATUS[cur.status]}{cur.status !== "draft" ? " (읽기 전용 — 고치려면 새 버전)" : ""}</h3>
+              <div className="ad-acts">
+                {canEdit && cur.status === "draft" ? <button className="ad-btn" onClick={remove} disabled={busy}>초안 삭제</button> : null}
+                {canEdit && cur.status === "draft" ? <button className="ad-btn" onClick={save} disabled={busy || !dirty || !parsed}>저장</button> : null}
+                {role === "owner" && cur.status !== "published" ? <button className="ad-btn is-main" onClick={publish} disabled={busy || !parsed}>발행</button> : null}
+              </div>
+            </div>
+            <label className="ad-fld">메모<input value={note} onChange={e => setNote(e.target.value)} readOnly={cur.status !== "draft" || !canEdit} placeholder="무엇을 바꿨는지" /></label>
+            <label className="ad-fld">화면 설정 (JSON)
+              <textarea className="ad-json" spellCheck={false} value={text} onChange={e => setText(e.target.value)} readOnly={cur.status !== "draft" || !canEdit} rows={16} />
+            </label>
+            {jsonErr ? <p className="ad-err">{jsonErr}</p> : <p className="ad-muted ad-small">키 하나가 회사 화면 설정 한 칸이 됩니다. 예: <code className="ad-code">{'{ "nav": [...], "cols.sales": [...], "dash": {...} }'}</code> · 회사를 만들 때 한 번 복사되고, 이미 만든 회사에는 바뀌지 않습니다.</p>}
+          </div>
+        ) : list.length ? <p className="ad-muted">버전을 누르면 내용을 보고 고칠 수 있습니다.</p> : null}
+      </div>
+    </section>
+  );
+}
+
+/* ───────── 회사 ───────── */
+function AdCompanies() {
+  const [rows, setRows] = useState(null); const [err, setErr] = useState(""); const [q, setQ] = useState("");
+  useEffect(() => { adSb.rpc("nm_admin_companies").then(r => { setRows(adChk(r) || []); }).catch(x => { setErr(adErr(x)); setRows([]); }); }, []);
+  const shown = useMemo(() => (rows || []).filter(c => !q.trim() || [c.name, c.ceo, c.biz, c.biz_type].join(" ").toLowerCase().includes(q.trim().toLowerCase())), [rows, q]);
+  return (
+    <section>
+      <div className="ad-bar">
+        <h2 className="ad-h2">회사 <span className="ad-muted">{rows ? rows.length : ""}</span></h2>
+        <input className="ad-search" placeholder="회사명·대표자·사업자번호 검색" value={q} onChange={e => setQ(e.target.value)} />
+      </div>
+      <p className="ad-muted ad-small">회사 기본 정보만 보입니다. 고객의 거래 데이터는 고객 동의 없이는 볼 수 없습니다.</p>
+      {err ? <p className="ad-err">{err}</p> : null}
+      {rows === null ? <p className="ad-muted">불러오는 중…</p> : !shown.length ? <p className="ad-empty">{rows.length ? "검색 결과가 없습니다." : "아직 가입한 회사가 없습니다."}</p> : (
+        <div className="ad-scroll"><table className="ad-tbl">
+          <thead><tr><th>회사명</th><th>대표자</th><th>사업자번호</th><th>업종 템플릿</th><th>구성원</th><th>만든 때</th><th>무료 체험 끝</th></tr></thead>
+          <tbody>{shown.map(c => (
+            <tr key={c.id}><td><b>{c.name}</b></td><td>{c.ceo || "-"}</td><td className="ad-mono">{c.biz || "-"}</td>
+              <td>{c.template_key ? `${adKind(c.template_key)} v${c.template_version}` : <span className="ad-muted">없음</span>}</td>
+              <td className="ad-num">{c.members}</td><td>{adDate(c.created_at)}</td><td>{adDate(c.trial_end)}</td></tr>))}</tbody>
+        </table></div>
+      )}
+    </section>
+  );
+}
+
+/* ───────── 감사 기록 ───────── */
+function AdAudit({ role }) {
+  const [rows, setRows] = useState(null); const [err, setErr] = useState("");
+  useEffect(() => {
+    if (role !== "owner") { setRows([]); return; }
+    adSb.from("nm_audit_log").select("*").order("at", { ascending: false }).limit(300).then(r => setRows(adChk(r) || [])).catch(x => { setErr(adErr(x)); setRows([]); });
+  }, [role]);
+  if (role !== "owner") return <p className="ad-empty">감사 기록은 최고관리자만 볼 수 있습니다.</p>;
+  return (
+    <section>
+      <div className="ad-bar"><h2 className="ad-h2">감사 기록 <span className="ad-muted">최근 300건</span></h2></div>
+      <p className="ad-muted ad-small">추가만 되고 고치거나 지울 수 없는 기록입니다.</p>
+      {err ? <p className="ad-err">{err}</p> : null}
+      {rows === null ? <p className="ad-muted">불러오는 중…</p> : !rows.length ? <p className="ad-empty">기록이 없습니다.</p> : (
+        <div className="ad-scroll"><table className="ad-tbl">
+          <thead><tr><th>때</th><th>누가</th><th>무엇을</th><th>내용</th></tr></thead>
+          <tbody>{rows.map(a => (
+            <tr key={a.id}><td>{adDate(a.at)}</td><td>{a.actor_email || "-"}</td><td>{AD_ACTION[a.action] || a.action}</td>
+              <td className="ad-mono ad-small">{a.detail ? JSON.stringify(a.detail) : ""}</td></tr>))}</tbody>
+        </table></div>
+      )}
+    </section>
+  );
+}
+
+/* ───────── 운영자 ───────── */
+function AdStaff() {
+  const [rows, setRows] = useState(null); const [err, setErr] = useState("");
+  useEffect(() => { adSb.from("nm_staff").select("email,role,active,created_at").order("created_at").then(r => setRows(adChk(r) || [])).catch(x => { setErr(adErr(x)); setRows([]); }); }, []);
+  return (
+    <section>
+      <div className="ad-bar"><h2 className="ad-h2">운영자</h2></div>
+      <p className="ad-muted ad-small">운영자 추가는 지금은 Supabase SQL로 합니다 (step4_admin.sql 의 "운영자 등록" 부분에 이메일만 바꿔 실행). 역할: 최고관리자 · 운영 · 고객지원 · 영업.</p>
+      {err ? <p className="ad-err">{err}</p> : null}
+      {rows === null ? <p className="ad-muted">불러오는 중…</p> : (
+        <table className="ad-tbl">
+          <thead><tr><th>이메일</th><th>역할</th><th>상태</th><th>등록한 때</th></tr></thead>
+          <tbody>{rows.map(s => <tr key={s.email}><td>{s.email}</td><td>{AD_ROLE[s.role] || s.role}</td><td>{s.active ? "사용" : "중지"}</td><td>{adDate(s.created_at)}</td></tr>)}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+/* ───────── 콘솔 ───────── */
+const AD_TABS = [{ key: "tpl", label: "업종 템플릿" }, { key: "co", label: "회사" }, { key: "audit", label: "감사 기록" }, { key: "staff", label: "운영자" }];
+function AdConsole({ me, onOut }) {
+  const [tab, setTab] = useState(() => { const h = location.hash.slice(1); return AD_TABS.some(t => t.key === h) ? h : "tpl"; });
+  const [msg, setMsg] = useState(null);
+  const toast = (text, bad) => { setMsg({ text, bad, at: Date.now() }); };
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3200); return () => clearTimeout(t); }, [msg]);
+  const go = (k) => { setTab(k); history.replaceState(null, "", "#" + k); };
+  return (
+    <div className="ad-app">
+      <header className="ad-top">
+        <div className="ad-brand">n.<span>운영자</span></div>
+        <nav className="ad-tabs" role="tablist">{AD_TABS.map(t => <button key={t.key} role="tab" aria-selected={tab === t.key} className={"ad-tab" + (tab === t.key ? " is-on" : "")} onClick={() => go(t.key)}>{t.label}</button>)}</nav>
+        <div className="ad-me"><span>{me.email}</span><em>{AD_ROLE[me.role] || me.role}</em><button className="ad-btn" onClick={onOut}>로그아웃</button></div>
+      </header>
+      <main className="ad-main">
+        {tab === "tpl" ? <AdTemplates role={me.role} toast={toast} /> : tab === "co" ? <AdCompanies /> : tab === "audit" ? <AdAudit role={me.role} /> : <AdStaff />}
+      </main>
+      {msg ? <div className={"ad-toast" + (msg.bad ? " is-bad" : "")} role="status">{msg.text}</div> : null}
+    </div>
+  );
+}
+
+function AdminApp() {
+  const [me, setMe] = useState(null);
+  const out = async () => { try { await adSb.auth.signOut({ scope: "local" }); } catch (e) {} setMe(null); history.replaceState(null, "", location.pathname); };
+  return me ? <AdConsole me={me} onOut={out} /> : <AdGate onReady={setMe} />;
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<AdminApp />);
