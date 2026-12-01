@@ -75,3 +75,17 @@ grant execute on function public.nm_admin_companies() to authenticated;
 grant execute on function public.nm_admin_new_draft(text, int) to authenticated;
 grant execute on function public.nm_admin_save_draft(text, int, jsonb, text) to authenticated;
 grant execute on function public.nm_admin_delete_draft(text, int) to authenticated;
+
+-- 회사의 화면 설정 읽기 (템플릿 만들 때 "이 회사 화면처럼"으로 가져오기) — 최고관리자·운영만, 기록 남김
+-- 화면 설정(메뉴·열·입력칸)만 읽고, 거래 데이터(nm_records)는 읽지 않습니다.
+create or replace function public.nm_admin_company_settings(p_company uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r jsonb;
+begin
+  if coalesce(nm_staff_role(), '') not in ('owner','ops') then raise exception '권한이 없습니다'; end if;
+  select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) into r from nm_settings where company_id = p_company;
+  perform nm_audit('company.settings.read', p_company, null);
+  return r;
+end $$;
+revoke execute on function public.nm_admin_company_settings(uuid) from public, anon;
+grant execute on function public.nm_admin_company_settings(uuid) to authenticated;

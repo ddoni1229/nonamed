@@ -121,6 +121,11 @@ function AdTemplates({ role, toast }) {
   const [kind, setKind] = useState("mfg"); const [sel, setSel] = useState(null);
   const [text, setText] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
   const canEdit = role === "owner" || role === "ops";
+  const [cos, setCos] = useState(null); const [from, setFrom] = useState("");
+  const loadCos = () => { if (cos) return; adSb.rpc("nm_admin_companies").then(r => setCos(adChk(r) || [])).catch(() => setCos([])); };
+  const importFrom = () => { if (!from) return; const c = (cos || []).find(x => x.id === from);
+    if (!confirm(`'${c ? c.name : ""}' 의 화면 설정으로 이 초안 내용을 바꿀까요? (저장 전까지는 반영되지 않습니다)`)) return;
+    run(async () => { const cfg = adChk(await adSb.rpc("nm_admin_company_settings", { p_company: from })); setText(JSON.stringify(cfg || {}, null, 2)); if (!note) setNote((c ? c.name : "") + " 화면 기준"); }, "불러왔습니다. 확인 후 저장해 주세요."); };
 
   const load = async (keepSel) => {
     try {
@@ -180,10 +185,20 @@ function AdTemplates({ role, toast }) {
               </div>
             </div>
             <label className="ad-fld">메모<input value={note} onChange={e => setNote(e.target.value)} readOnly={cur.status !== "draft" || !canEdit} placeholder="무엇을 바꿨는지" /></label>
-            <label className="ad-fld">화면 설정 (JSON)
+            {canEdit && cur.status === "draft" ? (
+              <div className="ad-import">
+                <span>회사 화면 가져오기</span>
+                <select value={from} onFocus={loadCos} onMouseDown={loadCos} onChange={e => setFrom(e.target.value)} aria-label="화면을 가져올 회사">
+                  <option value="">{cos === null ? "회사 고르기" : cos.length ? "회사 고르기" : "회사 없음"}</option>
+                  {(cos || []).map(c => <option key={c.id} value={c.id}>{c.name}{c.ceo ? ` · ${c.ceo}` : ""}</option>)}
+                </select>
+                <button className="ad-btn" onClick={importFrom} disabled={busy || !from}>가져오기</button>
+              </div>
+            ) : null}
+            <label className="ad-fld"><span>화면 설정 (JSON){parsed ? <span className="ad-muted ad-small" style={{ fontWeight: 400 }}> · {Object.keys(parsed).length}칸</span> : null}</span>
               <textarea className="ad-json" spellCheck={false} value={text} onChange={e => setText(e.target.value)} readOnly={cur.status !== "draft" || !canEdit} rows={16} />
             </label>
-            {jsonErr ? <p className="ad-err">{jsonErr}</p> : <p className="ad-muted ad-small">키 하나가 회사 화면 설정 한 칸이 됩니다. 예: <code className="ad-code">{'{ "nav": [...], "cols.sales": [...], "dash": {...} }'}</code> · 회사를 만들 때 한 번 복사되고, 이미 만든 회사에는 바뀌지 않습니다.</p>}
+            {jsonErr ? <p className="ad-err">{jsonErr}</p> : <p className="ad-muted ad-small">키 = 화면 설정 저장 이름(예: <code className="ad-code">nonamed.nav.cfg.v1</code> 메뉴, <code className="ad-code">nonamed.purchase.listCols.v1</code> 매입 목록 열). 직접 고치기보다 <b>견본 회사에서 화면을 꾸민 뒤 "회사 화면 가져오기"</b>를 쓰세요. 회사를 만들 때 한 번 복사되고, 이미 만든 회사에는 바뀌지 않습니다. 대시보드 배치는 사람마다 따로라 템플릿에 넣지 않습니다.</p>}
           </div>
         ) : list.length ? <p className="ad-muted">버전을 누르면 내용을 보고 고칠 수 있습니다.</p> : null}
       </div>

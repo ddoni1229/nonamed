@@ -140,6 +140,83 @@
     if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.";
     return m || "알 수 없는 오류가 발생했습니다.";
   }
+
+  /* ── 화면 설정 서버 저장 ───────────────────────────────────
+     화면들은 설정을 localStorage 에 저장한다. 그 중 "화면 설정" 키만 골라 서버에도 저장해서
+     같은 회사의 다른 사람·다른 기기에서도 같은 화면이 나오게 한다.
+       회사 공통(nm_settings)  : 메뉴·열·입력칸·보기 등 — 업종 템플릿이 처음에 채워 주는 것
+       사람별(nm_user_settings): 대시보드 배치, 마지막으로 고른 보기 등
+       이 기기만(저장 안 함)    : 창 크기·위치, 로그인·거래 데이터 */
+  var SET_META = "nonamed.settings.meta.v1";
+  function setKind(k) {
+    if (!/^(nonamed|cc|nm|purchase|sales)\./.test(k)) return null;
+    if (/^nonamed\.(list|docs|preview|settings|sb|admin)\./.test(k)) return null;                 // 거래 데이터·내부
+    if (/^nonamed\.(session|sessionAlive|users|companies|loginFail|savedId)\.v1$/.test(k)) return null; // 로그인
+    if (/^nonamed\.sb\.auth|^nonamed\.admin\.auth/.test(k)) return null;
+    if (/^nonamed\.(activity\.docs|activity\.seedPurged|sales\.inbox|purchase\.inbox)\b/.test(k)) return null;
+    if (/\.(winW|winPos|winLock|entryW|entryPos)$/.test(k)) return null;                            // 창 크기·위치
+    if (/^nonamed\.dash\./.test(k) || /\.(activeViewByView|kpiOpen)\.v1$/.test(k) || /\.enterSeq$/.test(k)) return "user";
+    return "company";
+  }
+  function setEnc(raw) { try { var v = JSON.parse(raw); if (JSON.stringify(v) === raw) return v; } catch (e) {} return { $raw: raw }; }
+  function setDec(v) { return (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v.$raw === "string") ? v.$raw : JSON.stringify(v); }
+
+  var rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
+  var setScope = null;           /* { cid, uid } — 서버 설정을 받은 뒤에만 올림 */
+  var setQueue = { company: {}, user: {} }, setTimer = null;
+  function setLocal(k, raw) { try { if (raw == null) rawDel.call(localStorage, k); else rawSet.call(localStorage, k, raw); } catch (e) {} }
+  function setQueuePush(k, raw) {
+    var kind = setKind(k); if (!kind || !setScope) return;
+    setQueue[kind][k] = raw;
+    clearTimeout(setTimer); setTimer = setTimeout(setFlush, 1200);
+  }
+  Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === window.localStorage) setQueuePush(String(k), String(v)); };
+  Storage.prototype.removeItem = function (k) { rawDel.call(this, k); if (this === window.localStorage) setQueuePush(String(k), null); };
+
+  async function setFlush() {
+    if (!sb || !setScope) return;
+    var sc = setScope, q = setQueue; setQueue = { company: {}, user: {} };
+    var now = new Date().toISOString();
+    var up = function (kind) { return Object.keys(q[kind]).filter(function (k) { return q[kind][k] != null; }); };
+    var del = function (kind) { return Object.keys(q[kind]).filter(function (k) { return q[kind][k] == null; }); };
+    try {
+      var cu = up("company"), cd = del("company"), uu = up("user"), ud = del("user");
+      if (cu.length) chk(await sb.from("nm_settings").upsert(cu.map(function (k) { return { company_id: sc.cid, key: k, value: setEnc(q.company[k]), updated_at: now }; }), { onConflict: "company_id,key" }));
+      if (cd.length) chk(await sb.from("nm_settings").delete().eq("company_id", sc.cid).in("key", cd));
+      if (uu.length) chk(await sb.from("nm_user_settings").upsert(uu.map(function (k) { return { user_id: sc.uid, company_id: sc.cid, key: k, value: setEnc(q.user[k]), updated_at: now }; }), { onConflict: "user_id,company_id,key" }));
+      if (ud.length) chk(await sb.from("nm_user_settings").delete().eq("user_id", sc.uid).eq("company_id", sc.cid).in("key", ud));
+    } catch (e) { console.warn("[nonamed] 화면 설정 저장 실패:", errMsg(e)); }   // 조회전용 등 권한 없으면 이 기기에만 남음
+  }
+  window.addEventListener("pagehide", function () { if (setTimer) { clearTimeout(setTimer); setFlush(); } });
+
+  /* 서버 → 이 브라우저. 바뀐 칸 수를 돌려줌 */
+  async function setPull(s) {
+    if (!sb || !s || !s.id || !s.companyId) { setScope = null; return 0; }
+    var cid = s.companyId, uid = s.id;
+    var co = chk(await sb.from("nm_settings").select("key,value").eq("company_id", cid)) || [];
+    var us = chk(await sb.from("nm_user_settings").select("key,value").eq("user_id", uid).eq("company_id", cid)) || [];
+    var meta = rd(SET_META, null);
+    var same = !!(meta && meta.cid === cid && meta.uid === uid);
+    var first = !meta;                       /* 이 기능이 생기기 전부터 쓰던 브라우저 */
+    var changed = 0, seed = { company: {}, user: {} };
+    var apply = function (rows, kind) {
+      var have = {};
+      rows.forEach(function (r) { if (setKind(r.key) !== kind) return; have[r.key] = 1; var raw = setDec(r.value); if (localStorage.getItem(r.key) !== raw) { setLocal(r.key, raw); changed++; } });
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i); if (setKind(k) !== kind || have[k]) continue;
+        if (same || (first && !rows.length)) seed[kind][k] = localStorage.getItem(k);   // 서버에 없는 내 설정 → 올림
+        else { setLocal(k, null); changed++; }                                           // 다른 회사·다른 사람 설정 → 지움
+      }
+    };
+    apply(co, "company"); apply(us, "user");
+    rawSet.call(localStorage, SET_META, JSON.stringify({ cid: cid, uid: uid }));
+    setScope = { cid: cid, uid: uid };
+    ["company", "user"].forEach(function (kind) { Object.keys(seed[kind]).forEach(function (k) { setQueue[kind][k] = seed[kind][k]; }); });
+    if (Object.keys(seed.company).length || Object.keys(seed.user).length) { clearTimeout(setTimer); setTimer = setTimeout(setFlush, 300); }
+    return changed;
+  }
+  var lastPull = 0;
+
   function need() { if (!sb) throw new Error("Supabase 설정(supabase-config.js)이 비어 있습니다."); }
   function chk(r) { if (r && r.error) throw r.error; return r ? r.data : null; }
 
@@ -175,6 +252,7 @@
       companyId: cur ? cur.id : null, company: cur ? cur.name : "", role: me ? me.role : null
     };
     wr(LS_COMP, comps); wr(LS_SESSION, s); emit();
+    try { lastPull = await setPull(s); } catch (e) { lastPull = 0; console.warn("[nonamed] 화면 설정 불러오기 실패:", errMsg(e)); }
     return s;
   }
 
@@ -317,7 +395,14 @@
     if (ls && ls.keep && ls.exp && ls.exp < Date.now()) { signOut(); return; } // 30일 지남
     sb.auth.getSession().then(function (r) {
       if (!r.data || !r.data.session) { clearLocal(); location.replace("login.html"); return; }
-      sync().catch(function (e) { console.warn("[nonamed] 동기화 실패:", errMsg(e)); });
+      sync().then(function () {
+        /* 다른 기기·템플릿에서 화면 설정이 바뀌어 왔으면 한 번만 새로고침 */
+        if (!lastPull) return;
+        var at = 0; try { at = Number(sessionStorage.getItem("nonamed.settings.reload")) || 0; } catch (e) {}
+        if (Date.now() - at < 5000) return;
+        try { sessionStorage.setItem("nonamed.settings.reload", String(Date.now())); } catch (e) {}
+        location.reload();
+      }).catch(function (e) { console.warn("[nonamed] 동기화 실패:", errMsg(e)); });
     });
   }
 })();

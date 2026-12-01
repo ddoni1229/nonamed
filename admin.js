@@ -513,20 +513,62 @@ function AdTemplates(_ref6) {
     busy = _useState28[0],
     setBusy = _useState28[1];
   var canEdit = role === "owner" || role === "ops";
-  var load = function () {
-    var _ref7 = _asyncToGenerator(_regenerator().m(function _callee5(keepSel) {
-      var d, t, _t10, _t11;
+  var _useState29 = useState(null),
+    _useState30 = _slicedToArray(_useState29, 2),
+    cos = _useState30[0],
+    setCos = _useState30[1];
+  var _useState31 = useState(""),
+    _useState32 = _slicedToArray(_useState31, 2),
+    from = _useState32[0],
+    setFrom = _useState32[1];
+  var loadCos = function loadCos() {
+    if (cos) return;
+    adSb.rpc("nm_admin_companies").then(function (r) {
+      return setCos(adChk(r) || []);
+    })["catch"](function () {
+      return setCos([]);
+    });
+  };
+  var importFrom = function importFrom() {
+    if (!from) return;
+    var c = (cos || []).find(function (x) {
+      return x.id === from;
+    });
+    if (!confirm("'".concat(c ? c.name : "", "' \uC758 \uD654\uBA74 \uC124\uC815\uC73C\uB85C \uC774 \uCD08\uC548 \uB0B4\uC6A9\uC744 \uBC14\uAFC0\uAE4C\uC694? (\uC800\uC7A5 \uC804\uAE4C\uC9C0\uB294 \uBC18\uC601\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)"))) return;
+    run(_asyncToGenerator(_regenerator().m(function _callee5() {
+      var cfg, _t10;
       return _regenerator().w(function (_context5) {
-        while (1) switch (_context5.p = _context5.n) {
+        while (1) switch (_context5.n) {
           case 0:
-            _context5.p = 0;
             _t10 = adChk;
             _context5.n = 1;
+            return adSb.rpc("nm_admin_company_settings", {
+              p_company: from
+            });
+          case 1:
+            cfg = _t10(_context5.v);
+            setText(JSON.stringify(cfg || {}, null, 2));
+            if (!note) setNote((c ? c.name : "") + " 화면 기준");
+          case 2:
+            return _context5.a(2);
+        }
+      }, _callee5);
+    })), "불러왔습니다. 확인 후 저장해 주세요.");
+  };
+  var load = function () {
+    var _ref8 = _asyncToGenerator(_regenerator().m(function _callee6(keepSel) {
+      var d, t, _t11, _t12;
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.p = _context6.n) {
+          case 0:
+            _context6.p = 0;
+            _t11 = adChk;
+            _context6.n = 1;
             return adSb.from("nm_templates").select("key,version,status,config,note,created_at,published_at").order("version", {
               ascending: false
             });
           case 1:
-            d = _t10(_context5.v);
+            d = _t11(_context6.v);
             setRows(d || []);
             setErr("");
             if (keepSel) {
@@ -535,20 +577,20 @@ function AdTemplates(_ref6) {
               });
               pick(t || null);
             }
-            _context5.n = 3;
+            _context6.n = 3;
             break;
           case 2:
-            _context5.p = 2;
-            _t11 = _context5.v;
-            setErr(adErr(_t11));
+            _context6.p = 2;
+            _t12 = _context6.v;
+            setErr(adErr(_t12));
             setRows([]);
           case 3:
-            return _context5.a(2);
+            return _context6.a(2);
         }
-      }, _callee5, null, [[0, 2]]);
+      }, _callee6, null, [[0, 2]]);
     }));
     return function load(_x3) {
-      return _ref7.apply(this, arguments);
+      return _ref8.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -586,93 +628,64 @@ function AdTemplates(_ref6) {
   }
   var dirty = cur && cur.status === "draft" && (JSON.stringify(cur.config || {}) !== JSON.stringify(parsed || {}) || (cur.note || "") !== note);
   var run = function () {
-    var _ref8 = _asyncToGenerator(_regenerator().m(function _callee6(fn, msg) {
-      var r, _t12;
-      return _regenerator().w(function (_context6) {
-        while (1) switch (_context6.p = _context6.n) {
+    var _ref9 = _asyncToGenerator(_regenerator().m(function _callee7(fn, msg) {
+      var r, _t13;
+      return _regenerator().w(function (_context7) {
+        while (1) switch (_context7.p = _context7.n) {
           case 0:
             setBusy(true);
-            _context6.p = 1;
-            _context6.n = 2;
+            _context7.p = 1;
+            _context7.n = 2;
             return fn();
           case 2:
-            r = _context6.v;
+            r = _context7.v;
             toast(msg);
-            return _context6.a(2, r);
+            return _context7.a(2, r);
           case 3:
-            _context6.p = 3;
-            _t12 = _context6.v;
-            toast(adErr(_t12), true);
-            return _context6.a(2, null);
+            _context7.p = 3;
+            _t13 = _context7.v;
+            toast(adErr(_t13), true);
+            return _context7.a(2, null);
           case 4:
-            _context6.p = 4;
+            _context7.p = 4;
             setBusy(false);
-            return _context6.f(4);
+            return _context7.f(4);
           case 5:
-            return _context6.a(2);
+            return _context7.a(2);
         }
-      }, _callee6, null, [[1, 3, 4, 5]]);
+      }, _callee7, null, [[1, 3, 4, 5]]);
     }));
     return function run(_x4, _x5) {
-      return _ref8.apply(this, arguments);
+      return _ref9.apply(this, arguments);
     };
   }();
   var newDraft = function newDraft() {
-    return run(_asyncToGenerator(_regenerator().m(function _callee7() {
-      var v, _t13;
-      return _regenerator().w(function (_context7) {
-        while (1) switch (_context7.n) {
-          case 0:
-            _t13 = adChk;
-            _context7.n = 1;
-            return adSb.rpc("nm_admin_new_draft", {
-              p_key: kind,
-              p_from: cur ? cur.version : live(kind) ? live(kind).version : null
-            });
-          case 1:
-            v = _t13(_context7.v);
-            _context7.n = 2;
-            return load({
-              key: kind,
-              version: v
-            });
-          case 2:
-            return _context7.a(2);
-        }
-      }, _callee7);
-    })), "새 초안을 만들었습니다.");
-  };
-  var save = function save() {
-    if (!parsed) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee8() {
-      var _t14;
+    return run(_asyncToGenerator(_regenerator().m(function _callee8() {
+      var v, _t14;
       return _regenerator().w(function (_context8) {
         while (1) switch (_context8.n) {
           case 0:
             _t14 = adChk;
             _context8.n = 1;
-            return adSb.rpc("nm_admin_save_draft", {
-              p_key: cur.key,
-              p_version: cur.version,
-              p_config: parsed,
-              p_note: note || null
+            return adSb.rpc("nm_admin_new_draft", {
+              p_key: kind,
+              p_from: cur ? cur.version : live(kind) ? live(kind).version : null
             });
           case 1:
-            _t14(_context8.v);
+            v = _t14(_context8.v);
             _context8.n = 2;
-            return load(sel);
+            return load({
+              key: kind,
+              version: v
+            });
           case 2:
             return _context8.a(2);
         }
       }, _callee8);
-    })), "저장했습니다.");
+    })), "새 초안을 만들었습니다.");
   };
-  var publish = function publish() {
-    if (dirty) {
-      toast("먼저 저장해 주세요.", true);
-      return;
-    }
-    if (!confirm("".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD560\uAE4C\uC694?\n\uC774\uD6C4 \uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."))) return;
+  var save = function save() {
+    if (!parsed) return;
     run(_asyncToGenerator(_regenerator().m(function _callee9() {
       var _t15;
       return _regenerator().w(function (_context9) {
@@ -680,9 +693,11 @@ function AdTemplates(_ref6) {
           case 0:
             _t15 = adChk;
             _context9.n = 1;
-            return adSb.rpc("nm_publish_template", {
+            return adSb.rpc("nm_admin_save_draft", {
               p_key: cur.key,
-              p_version: cur.version
+              p_version: cur.version,
+              p_config: parsed,
+              p_note: note || null
             });
           case 1:
             _t15(_context9.v);
@@ -692,10 +707,14 @@ function AdTemplates(_ref6) {
             return _context9.a(2);
         }
       }, _callee9);
-    })), "발행했습니다.");
+    })), "저장했습니다.");
   };
-  var remove = function remove() {
-    if (!confirm("v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B8\uAE4C\uC694?"))) return;
+  var publish = function publish() {
+    if (dirty) {
+      toast("먼저 저장해 주세요.", true);
+      return;
+    }
+    if (!confirm("".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD560\uAE4C\uC694?\n\uC774\uD6C4 \uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."))) return;
     run(_asyncToGenerator(_regenerator().m(function _callee0() {
       var _t16;
       return _regenerator().w(function (_context0) {
@@ -703,20 +722,43 @@ function AdTemplates(_ref6) {
           case 0:
             _t16 = adChk;
             _context0.n = 1;
-            return adSb.rpc("nm_admin_delete_draft", {
+            return adSb.rpc("nm_publish_template", {
               p_key: cur.key,
               p_version: cur.version
             });
           case 1:
             _t16(_context0.v);
             _context0.n = 2;
+            return load(sel);
+          case 2:
+            return _context0.a(2);
+        }
+      }, _callee0);
+    })), "발행했습니다.");
+  };
+  var remove = function remove() {
+    if (!confirm("v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B8\uAE4C\uC694?"))) return;
+    run(_asyncToGenerator(_regenerator().m(function _callee1() {
+      var _t17;
+      return _regenerator().w(function (_context1) {
+        while (1) switch (_context1.n) {
+          case 0:
+            _t17 = adChk;
+            _context1.n = 1;
+            return adSb.rpc("nm_admin_delete_draft", {
+              p_key: cur.key,
+              p_version: cur.version
+            });
+          case 1:
+            _t17(_context1.v);
+            _context1.n = 2;
             return load();
           case 2:
             pick(null);
           case 3:
-            return _context0.a(2);
+            return _context1.a(2);
         }
-      }, _callee0);
+      }, _callee1);
     })), "초안을 지웠습니다.");
   };
   return React.createElement("section", {
@@ -801,9 +843,35 @@ function AdTemplates(_ref6) {
     },
     readOnly: cur.status !== "draft" || !canEdit,
     placeholder: "\uBB34\uC5C7\uC744 \uBC14\uAFE8\uB294\uC9C0"
-  })), React.createElement("label", {
+  })), canEdit && cur.status === "draft" ? React.createElement("div", {
+    className: "ad-import"
+  }, React.createElement("span", null, "\uD68C\uC0AC \uD654\uBA74 \uAC00\uC838\uC624\uAE30"), React.createElement("select", {
+    value: from,
+    onFocus: loadCos,
+    onMouseDown: loadCos,
+    onChange: function onChange(e) {
+      return setFrom(e.target.value);
+    },
+    "aria-label": "\uD654\uBA74\uC744 \uAC00\uC838\uC62C \uD68C\uC0AC"
+  }, React.createElement("option", {
+    value: ""
+  }, cos === null ? "회사 고르기" : cos.length ? "회사 고르기" : "회사 없음"), (cos || []).map(function (c) {
+    return React.createElement("option", {
+      key: c.id,
+      value: c.id
+    }, c.name, c.ceo ? " \xB7 ".concat(c.ceo) : "");
+  })), React.createElement("button", {
+    className: "ad-btn",
+    onClick: importFrom,
+    disabled: busy || !from
+  }, "\uAC00\uC838\uC624\uAE30")) : null, React.createElement("label", {
     className: "ad-fld"
-  }, "\uD654\uBA74 \uC124\uC815 (JSON)", React.createElement("textarea", {
+  }, React.createElement("span", null, "\uD654\uBA74 \uC124\uC815 (JSON)", parsed ? React.createElement("span", {
+    className: "ad-muted ad-small",
+    style: {
+      fontWeight: 400
+    }
+  }, " \xB7 ", Object.keys(parsed).length, "\uCE78") : null), React.createElement("textarea", {
     className: "ad-json",
     spellCheck: false,
     value: text,
@@ -816,25 +884,27 @@ function AdTemplates(_ref6) {
     className: "ad-err"
   }, jsonErr) : React.createElement("p", {
     className: "ad-muted ad-small"
-  }, "\uD0A4 \uD558\uB098\uAC00 \uD68C\uC0AC \uD654\uBA74 \uC124\uC815 \uD55C \uCE78\uC774 \uB429\uB2C8\uB2E4. \uC608: ", React.createElement("code", {
+  }, "\uD0A4 = \uD654\uBA74 \uC124\uC815 \uC800\uC7A5 \uC774\uB984(\uC608: ", React.createElement("code", {
     className: "ad-code"
-  }, '{ "nav": [...], "cols.sales": [...], "dash": {...} }'), " \xB7 \uD68C\uC0AC\uB97C \uB9CC\uB4E4 \uB54C \uD55C \uBC88 \uBCF5\uC0AC\uB418\uACE0, \uC774\uBBF8 \uB9CC\uB4E0 \uD68C\uC0AC\uC5D0\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.")) : list.length ? React.createElement("p", {
+  }, "nonamed.nav.cfg.v1"), " \uBA54\uB274, ", React.createElement("code", {
+    className: "ad-code"
+  }, "nonamed.purchase.listCols.v1"), " \uB9E4\uC785 \uBAA9\uB85D \uC5F4). \uC9C1\uC811 \uACE0\uCE58\uAE30\uBCF4\uB2E4 ", React.createElement("b", null, "\uACAC\uBCF8 \uD68C\uC0AC\uC5D0\uC11C \uD654\uBA74\uC744 \uAFB8\uBBFC \uB4A4 \"\uD68C\uC0AC \uD654\uBA74 \uAC00\uC838\uC624\uAE30\""), "\uB97C \uC4F0\uC138\uC694. \uD68C\uC0AC\uB97C \uB9CC\uB4E4 \uB54C \uD55C \uBC88 \uBCF5\uC0AC\uB418\uACE0, \uC774\uBBF8 \uB9CC\uB4E0 \uD68C\uC0AC\uC5D0\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB300\uC2DC\uBCF4\uB4DC \uBC30\uCE58\uB294 \uC0AC\uB78C\uB9C8\uB2E4 \uB530\uB85C\uB77C \uD15C\uD50C\uB9BF\uC5D0 \uB123\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.")) : list.length ? React.createElement("p", {
     className: "ad-muted"
   }, "\uBC84\uC804\uC744 \uB204\uB974\uBA74 \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uACE0\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null));
 }
 function AdCompanies() {
-  var _useState29 = useState(null),
-    _useState30 = _slicedToArray(_useState29, 2),
-    rows = _useState30[0],
-    setRows = _useState30[1];
-  var _useState31 = useState(""),
-    _useState32 = _slicedToArray(_useState31, 2),
-    err = _useState32[0],
-    setErr = _useState32[1];
-  var _useState33 = useState(""),
+  var _useState33 = useState(null),
     _useState34 = _slicedToArray(_useState33, 2),
-    q = _useState34[0],
-    setQ = _useState34[1];
+    rows = _useState34[0],
+    setRows = _useState34[1];
+  var _useState35 = useState(""),
+    _useState36 = _slicedToArray(_useState35, 2),
+    err = _useState36[0],
+    setErr = _useState36[1];
+  var _useState37 = useState(""),
+    _useState38 = _slicedToArray(_useState37, 2),
+    q = _useState38[0],
+    setQ = _useState38[1];
   useEffect(function () {
     adSb.rpc("nm_admin_companies").then(function (r) {
       setRows(adChk(r) || []);
@@ -885,16 +955,16 @@ function AdCompanies() {
     }, c.members), React.createElement("td", null, adDate(c.created_at)), React.createElement("td", null, adDate(c.trial_end)));
   })))));
 }
-function AdAudit(_ref11) {
-  var role = _ref11.role;
-  var _useState35 = useState(null),
-    _useState36 = _slicedToArray(_useState35, 2),
-    rows = _useState36[0],
-    setRows = _useState36[1];
-  var _useState37 = useState(""),
-    _useState38 = _slicedToArray(_useState37, 2),
-    err = _useState38[0],
-    setErr = _useState38[1];
+function AdAudit(_ref12) {
+  var role = _ref12.role;
+  var _useState39 = useState(null),
+    _useState40 = _slicedToArray(_useState39, 2),
+    rows = _useState40[0],
+    setRows = _useState40[1];
+  var _useState41 = useState(""),
+    _useState42 = _slicedToArray(_useState41, 2),
+    err = _useState42[0],
+    setErr = _useState42[1];
   useEffect(function () {
     if (role !== "owner") {
       setRows([]);
@@ -939,14 +1009,14 @@ function AdAudit(_ref11) {
   })))));
 }
 function AdStaff() {
-  var _useState39 = useState(null),
-    _useState40 = _slicedToArray(_useState39, 2),
-    rows = _useState40[0],
-    setRows = _useState40[1];
-  var _useState41 = useState(""),
-    _useState42 = _slicedToArray(_useState41, 2),
-    err = _useState42[0],
-    setErr = _useState42[1];
+  var _useState43 = useState(null),
+    _useState44 = _slicedToArray(_useState43, 2),
+    rows = _useState44[0],
+    setRows = _useState44[1];
+  var _useState45 = useState(""),
+    _useState46 = _slicedToArray(_useState45, 2),
+    err = _useState46[0],
+    setErr = _useState46[1];
   useEffect(function () {
     adSb.from("nm_staff").select("email,role,active,created_at").order("created_at").then(function (r) {
       return setRows(adChk(r) || []);
@@ -986,22 +1056,22 @@ var AD_TABS = [{
   key: "staff",
   label: "운영자"
 }];
-function AdConsole(_ref12) {
-  var me = _ref12.me,
-    onOut = _ref12.onOut;
-  var _useState43 = useState(function () {
+function AdConsole(_ref13) {
+  var me = _ref13.me,
+    onOut = _ref13.onOut;
+  var _useState47 = useState(function () {
       var h = location.hash.slice(1);
       return AD_TABS.some(function (t) {
         return t.key === h;
       }) ? h : "tpl";
     }),
-    _useState44 = _slicedToArray(_useState43, 2),
-    tab = _useState44[0],
-    setTab = _useState44[1];
-  var _useState45 = useState(null),
-    _useState46 = _slicedToArray(_useState45, 2),
-    msg = _useState46[0],
-    setMsg = _useState46[1];
+    _useState48 = _slicedToArray(_useState47, 2),
+    tab = _useState48[0],
+    setTab = _useState48[1];
+  var _useState49 = useState(null),
+    _useState50 = _slicedToArray(_useState49, 2),
+    msg = _useState50[0],
+    setMsg = _useState50[1];
   var toast = function toast(text, bad) {
     setMsg({
       text: text,
@@ -1059,37 +1129,37 @@ function AdConsole(_ref12) {
   }, msg.text) : null);
 }
 function AdminApp() {
-  var _useState47 = useState(null),
-    _useState48 = _slicedToArray(_useState47, 2),
-    me = _useState48[0],
-    setMe = _useState48[1];
+  var _useState51 = useState(null),
+    _useState52 = _slicedToArray(_useState51, 2),
+    me = _useState52[0],
+    setMe = _useState52[1];
   var out = function () {
-    var _ref13 = _asyncToGenerator(_regenerator().m(function _callee1() {
-      var _t17;
-      return _regenerator().w(function (_context1) {
-        while (1) switch (_context1.p = _context1.n) {
+    var _ref14 = _asyncToGenerator(_regenerator().m(function _callee10() {
+      var _t18;
+      return _regenerator().w(function (_context10) {
+        while (1) switch (_context10.p = _context10.n) {
           case 0:
-            _context1.p = 0;
-            _context1.n = 1;
+            _context10.p = 0;
+            _context10.n = 1;
             return adSb.auth.signOut({
               scope: "local"
             });
           case 1:
-            _context1.n = 3;
+            _context10.n = 3;
             break;
           case 2:
-            _context1.p = 2;
-            _t17 = _context1.v;
+            _context10.p = 2;
+            _t18 = _context10.v;
           case 3:
             setMe(null);
             history.replaceState(null, "", location.pathname);
           case 4:
-            return _context1.a(2);
+            return _context10.a(2);
         }
-      }, _callee1, null, [[0, 2]]);
+      }, _callee10, null, [[0, 2]]);
     }));
     return function out() {
-      return _ref13.apply(this, arguments);
+      return _ref14.apply(this, arguments);
     };
   }();
   return me ? React.createElement(AdConsole, {
