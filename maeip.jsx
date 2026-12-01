@@ -4398,7 +4398,7 @@ function App() {
   const [checked, setChecked] = useState(() => new Set());
   const [detailSel, setDetailSel] = useState(0);
   useEffect(() => { setChecked(new Set()); setDetailSel(0); }, [view]);
-  const [entryOpen, setEntryOpen] = useState(false);
+  const [entryOpen, setEntryOpen] = useState(() => new URLSearchParams(window.location.search).get("new") === "1"); // 대시보드 [매출/매입 입력] 버튼
   const [printSales, setPrintSales] = useState(null);
   const [copyOpen, setCopyOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);

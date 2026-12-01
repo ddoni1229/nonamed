@@ -345,19 +345,19 @@ function readNavCfg() {
       order: v.order || null,
       labels: v.labels || {},
       hidden: v.hidden || [],
-      expand: v.expand || []
+      flat: v.flat || []
     } : {
       order: null,
       labels: {},
       hidden: [],
-      expand: []
+      flat: []
     };
   } catch (e) {
     return {
       order: null,
       labels: {},
       hidden: [],
-      expand: []
+      flat: []
     };
   }
 }
@@ -382,7 +382,7 @@ function applyNavCfg(cfg) {
     return _objectSpread(_objectSpread({}, m), {}, {
       label: cfg.labels[m.key] || m.label,
       hidden: cfg.hidden.includes(m.key),
-      expand: (cfg.expand || []).includes(m.key) && !!SUB_MENUS[m.key]
+      expand: !(cfg.flat || []).includes(m.key) && !!SUB_MENUS[m.key]
     });
   });
 }
@@ -443,11 +443,11 @@ function NavEditModal(_ref2) {
   };
   var toggleExpand = function toggleExpand(k) {
     return setCfg(function (c) {
-      var ex = c.expand || [];
+      var fl = c.flat || [];
       return _objectSpread(_objectSpread({}, c), {}, {
-        expand: ex.includes(k) ? ex.filter(function (x) {
+        flat: fl.includes(k) ? fl.filter(function (x) {
           return x !== k;
-        }) : [].concat(_toConsumableArray(ex), [k])
+        }) : [].concat(_toConsumableArray(fl), [k])
       });
     });
   };
@@ -494,7 +494,7 @@ function NavEditModal(_ref2) {
     className: "modal-title"
   }, "\uBA54\uB274 \uC124\uC815"), React.createElement("div", {
     className: "modal-sub"
-  }, "\uB4DC\uB798\uADF8 \uB610\uB294 \uD654\uC0B4\uD45C\uB85C \uC21C\uC11C\uB97C \uBC14\uAFB8\uACE0, \uC774\uB984\uC744 \uC9C1\uC811 \uACE0\uCE60 \uC218 \uC788\uC5B4\uC694. \uCCB4\uD06C\uB97C \uB044\uBA74 \uBA54\uB274\uC5D0\uC11C \uC228\uACA8\uC9D1\uB2C8\uB2E4. \u300C\uD558\uC704\u300D\uB97C \uCF1C\uBA74 \uADF8 \uBA54\uB274\uC758 \uD0ED\uC774 \uC0AC\uC774\uB4DC\uBC14\uC5D0 \uD3BC\uCCD0\uC9D1\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uB4DC\uB798\uADF8 \uB610\uB294 \uD654\uC0B4\uD45C\uB85C \uC21C\uC11C\uB97C \uBC14\uAFB8\uACE0, \uC774\uB984\uC744 \uC9C1\uC811 \uACE0\uCE60 \uC218 \uC788\uC5B4\uC694. \uCCB4\uD06C\uB97C \uB044\uBA74 \uBA54\uB274\uC5D0\uC11C \uC228\uACA8\uC9D1\uB2C8\uB2E4. \u300C\uD558\uC704\u300D\uB97C \uB044\uBA74 \uD558\uC704 \uBA54\uB274 \uC5C6\uC774 \uBC14\uB85C \uADF8 \uD654\uBA74\uC73C\uB85C \uAC11\uB2C8\uB2E4.")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose,
@@ -554,7 +554,7 @@ function NavEditModal(_ref2) {
     }).label), SUB_MENUS[m.key] ? React.createElement("button", {
       type: "button",
       className: "nav-edit-sub" + (m.expand ? " is-on" : ""),
-      title: m.expand ? "하위 메뉴 접기" : "하위 메뉴 펼침 (" + SUB_MENUS[m.key].join("·") + ")",
+      title: m.expand ? "하위 메뉴 끄기" : "하위 메뉴 켜기 (" + SUB_MENUS[m.key].join("·") + ")",
       onClick: function onClick() {
         return toggleExpand(m.key);
       }
@@ -585,7 +585,7 @@ function NavEditModal(_ref2) {
         order: null,
         labels: {},
         hidden: [],
-        expand: []
+        flat: []
       });
     }
   }, "\uAE30\uBCF8\uAC12\uC73C\uB85C"), React.createElement("div", {
@@ -602,6 +602,47 @@ function NavEditModal(_ref2) {
     className: "btn-kbd"
   }, "F8"))))));
 }
+var SB_PATH = {
+  home: "M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z",
+  partners: "M6 7a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M10.5 2.3a2.5 2.5 0 010 4.4M12 10c1.5.4 2.5 1.8 2.5 4",
+  items: "M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6",
+  stock: "M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6",
+  sales: "M2 12l4-4 3 3 5-6M10.5 5H14v3.5",
+  purchase: "M1.5 2.5h2l1.6 8h7.4L14 5H4.3M6 13.5h.01M12 13.5h.01",
+  collect: "M3 2h10v12H3zM5.5 5h5M5.5 8h5M5.5 11h3",
+  tax: "M4 2h6l3 3v9H4zM10 2v3h3M6.5 9h4M6.5 11.5h4",
+  activity: "M1.5 8h2.5l2-5 3 10 2-5h3.5"
+};
+var sbIcon = function sbIcon(k) {
+  return React.createElement("svg", {
+    width: "16",
+    height: "16",
+    viewBox: "0 0 16 16",
+    "aria-hidden": "true"
+  }, React.createElement("path", {
+    d: SB_PATH[k] || SB_PATH.home,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.3",
+    strokeLinejoin: "round",
+    strokeLinecap: "round"
+  }));
+};
+var SB_OPEN_KEY = "nonamed.nav.open.v1",
+  SB_MINI_KEY = "nonamed.nav.collapsed.v1";
+var sbRead = function sbRead(k, d) {
+  try {
+    var v = JSON.parse(localStorage.getItem(k));
+    return v == null ? d : v;
+  } catch (e) {
+    return d;
+  }
+};
+var sbWrite = function sbWrite(k, v) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {}
+};
 function Sidebar(_ref5) {
   var active = _ref5.active;
   var _React$useState7 = React.useState(readNavCfg),
@@ -618,6 +659,18 @@ function Sidebar(_ref5) {
     _React$useState10 = _slicedToArray(_React$useState1, 2),
     curTab = _React$useState10[0],
     setCurTab = _React$useState10[1];
+  var _React$useState11 = React.useState(function () {
+      return sbRead(SB_OPEN_KEY, {});
+    }),
+    _React$useState12 = _slicedToArray(_React$useState11, 2),
+    openSet = _React$useState12[0],
+    setOpenSet = _React$useState12[1];
+  var _React$useState13 = React.useState(function () {
+      return !!sbRead(SB_MINI_KEY, false);
+    }),
+    _React$useState14 = _slicedToArray(_React$useState13, 2),
+    mini = _React$useState14[0],
+    setMini = _React$useState14[1];
   React.useEffect(function () {
     var fn = function fn() {
       return setCfg(readNavCfg());
@@ -638,9 +691,9 @@ function Sidebar(_ref5) {
       return window.removeEventListener("nonamed:tab:state", fn);
     };
   }, [active]);
-  var _React$useState11 = React.useState(0),
-    _React$useState12 = _slicedToArray(_React$useState11, 2),
-    permTick = _React$useState12[1];
+  var _React$useState15 = React.useState(0),
+    _React$useState16 = _slicedToArray(_React$useState15, 2),
+    permTick = _React$useState16[1];
   React.useEffect(function () {
     var fn = function fn() {
       return permTick(function (n) {
@@ -668,61 +721,137 @@ function Sidebar(_ref5) {
     var url = NAV[key];
     if (url && !url.startsWith("#")) window.location.href = tab ? url + "?tab=" + encodeURIComponent(tab) : url;
   };
+  var isOpen = function isOpen(k) {
+    return openSet[k] != null ? !!openSet[k] : k === active;
+  };
+  var toggle = function toggle(k) {
+    var next = _objectSpread(_objectSpread({}, openSet), {}, _defineProperty({}, k, !isOpen(k)));
+    setOpenSet(next);
+    sbWrite(SB_OPEN_KEY, next);
+  };
+  var fold = function fold() {
+    var v = !mini;
+    setMini(v);
+    sbWrite(SB_MINI_KEY, v);
+  };
+  var ses = {};
+  try {
+    ses = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {};
+  } catch (e) {}
+  var coName = ses.company || "회사 미지정",
+    who = [ses.ceo, ses.role].filter(Boolean).join(" · ");
   return React.createElement("aside", {
-    className: "sidebar"
+    className: "nsb" + (mini ? " is-mini" : ""),
+    "aria-label": "\uC0AC\uC774\uB4DC\uBC14"
+  }, React.createElement("div", {
+    className: "nsb-top"
   }, React.createElement("a", {
-    className: "sb-logo",
+    className: "nsb-logo",
     href: "dashboard.html",
-    title: "nonamed",
-    style: {
-      textDecoration: "none",
-      color: "var(--ink)",
-      font: '700 20px/1 "Inter", sans-serif',
-      letterSpacing: "-.02em"
-    }
-  }, "n."), React.createElement("nav", {
-    className: "sb-nav"
+    "aria-label": "n. \uD648"
+  }, "n."), React.createElement("button", {
+    type: "button",
+    className: "nsb-fold",
+    onClick: fold,
+    "aria-label": mini ? "사이드바 펼치기" : "사이드바 접기",
+    title: mini ? "펼치기" : "접기"
+  }, React.createElement("svg", {
+    width: "16",
+    height: "16",
+    viewBox: "0 0 16 16",
+    "aria-hidden": "true"
+  }, React.createElement("rect", {
+    x: "2",
+    y: "2.5",
+    width: "12",
+    height: "11",
+    rx: "2",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.3"
+  }), React.createElement("path", {
+    d: "M6 2.5v11",
+    stroke: "currentColor",
+    strokeWidth: "1.3"
+  })))), React.createElement("nav", {
+    className: "nsb-nav",
+    "aria-label": "\uC8FC \uBA54\uB274"
   }, menus.map(function (m) {
-    return React.createElement(React.Fragment, {
-      key: m.key
+    var subs = m.expand ? SUB_MENUS[m.key] : null;
+    var open = !!subs && !mini && isOpen(m.key);
+    var on = active === m.key;
+    return React.createElement("div", {
+      key: m.key,
+      className: "nsb-grp"
     }, React.createElement("button", {
-      className: "sb-item ".concat(active === m.key ? "is-active" : "", " ").concat(m.expand ? "has-sub" : ""),
       type: "button",
+      className: "nsb-item" + (on ? " is-on" : ""),
+      title: m.label,
+      "aria-expanded": subs && !mini ? open : undefined,
+      "aria-current": on && !subs ? "page" : undefined,
       onClick: function onClick() {
-        return go(m.key);
-      },
-      title: m.label
-    }, React.createElement("span", {
-      className: "sb-icon"
-    }, SHELL_I[m.key]), React.createElement("span", {
-      className: "sb-label"
-    }, m.label)), m.expand ? React.createElement("div", {
-      className: "sb-sub"
-    }, SUB_MENUS[m.key].map(function (t, i) {
+        return subs && !mini ? toggle(m.key) : go(m.key);
+      }
+    }, sbIcon(m.key), React.createElement("span", {
+      className: "nsb-lab"
+    }, m.label), subs ? React.createElement("svg", {
+      className: "nsb-chev" + (open ? " is-open" : ""),
+      width: "10",
+      height: "10",
+      viewBox: "0 0 10 10",
+      "aria-hidden": "true"
+    }, React.createElement("path", {
+      d: "M2 4l3 3 3-3",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.4"
+    })) : null), open ? React.createElement("div", {
+      className: "nsb-subs"
+    }, subs.map(function (t, i) {
+      var cur = on && (curTab ? curTab === t : i === 0);
       return React.createElement("button", {
         key: t,
         type: "button",
-        className: "sb-sub-item ".concat(active === m.key && (curTab ? curTab === t : i === 0) ? "is-active" : ""),
+        className: "nsb-sub" + (cur ? " is-on" : ""),
+        "aria-current": cur ? "page" : undefined,
         onClick: function onClick() {
           return go(m.key, t);
-        },
-        title: t
+        }
       }, t);
     })) : null);
-  })), React.createElement("button", {
-    className: "sb-cfg",
+  })), React.createElement("div", {
+    className: "nsb-foot"
+  }, React.createElement("span", {
+    className: "nsb-av",
+    "aria-hidden": "true"
+  }, String(coName).trim().slice(0, 1)), React.createElement("div", {
+    className: "nsb-co"
+  }, React.createElement("b", null, coName), who ? React.createElement("span", null, who) : null), React.createElement("button", {
     type: "button",
-    title: "\uBA54\uB274 \uC704\uCE58\xB7\uC774\uB984 \uC124\uC815",
+    className: "nsb-cfg",
     onClick: function onClick() {
       return setEditOpen(true);
-    }
-  }, SHELL_I.cog, React.createElement("span", {
-    className: "sb-cfg-label"
-  }, "\uBA54\uB274 \uC124\uC815")), React.createElement("button", {
-    className: "sb-plus",
-    type: "button",
-    title: "\uC0C8\uB85C \uB9CC\uB4E4\uAE30"
-  }, SHELL_I.plus), editOpen ? ReactDOM.createPortal(React.createElement(NavEditModal, {
+    },
+    "aria-label": "\uBA54\uB274 \uC124\uC815",
+    title: "\uBA54\uB274 \uC124\uC815"
+  }, React.createElement("svg", {
+    width: "16",
+    height: "16",
+    viewBox: "0 0 16 16",
+    "aria-hidden": "true"
+  }, React.createElement("circle", {
+    cx: "8",
+    cy: "8",
+    r: "2.2",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.3"
+  }), React.createElement("path", {
+    d: "M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4",
+    stroke: "currentColor",
+    strokeWidth: "1.3",
+    strokeLinecap: "round"
+  })))), editOpen ? ReactDOM.createPortal(React.createElement(NavEditModal, {
     onClose: function onClose() {
       return setEditOpen(false);
     }
@@ -751,6 +880,8 @@ Object.assign(window, {
   NAV: NAV,
   SketchLogo: SketchLogo,
   SHELL_I: SHELL_I,
+  SB_PATH: SB_PATH,
+  sbIcon: sbIcon,
   SIDE_MENUS: SIDE_MENUS,
   SUB_MENUS: SUB_MENUS,
   navTab: navTab,
@@ -764,7 +895,7 @@ Object.assign(window, {
   formatPhone: formatPhone
 });
 (function () {
-  var css = '.btn-primary,.btn-ghost,.sb-label,.title-add,.period-search{white-space:nowrap;}' + '.btn-primary,.btn-ghost{flex:none;}' + '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6862);font:500 10.5px "Noto Sans KR",sans-serif;}' + '.sb-cfg:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-cfg svg{width:18px;height:18px;}' + '.modal.nav-edit{width:min(560px,94vw);max-width:560px;}' + '.nav-edit-body{padding:12px 20px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}' + '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(31,30,28,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' + '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#4A4843);cursor:pointer;white-space:nowrap;}' + '.nav-edit-sub.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);color:#fff;}' + '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(31,30,28,.12));}' + '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.sb-sub-item:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-sub-item.is-active{background:var(--ink,#1F1E1C);color:var(--card,#FFFFFF);}' + '.nav-edit-row.is-over{border-color:var(--accent,#1F1E1C);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#1F1E1C) 25%,transparent);}' + '.nav-edit-row.is-off{opacity:.5;}.nav-edit-row.is-off .nav-edit-name{text-decoration:line-through;}' + '.nav-edit-grip{color:var(--ink-3,#6B6862);font-size:14px;line-height:1;}' + '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(31,30,28,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' + '.nav-edit-chk.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);}' + '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#4A4843);}.nav-edit-ico svg{width:20px;height:20px;}' + '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(31,30,28,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#1F1E1C);}' + '.nav-edit-name:focus{outline:none;border-color:var(--accent,#1F1E1C);}' + '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;cursor:pointer;color:var(--ink-2,#4A4843);}' + '.nav-edit-arrows button:disabled{opacity:.35;cursor:default;}' + '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(31,30,28,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' + '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);}' + '.modal-head .modal-sub:not(.keep),.modal-head .page-sub:not(.keep),.modal-foot .entry-sub:not(.keep){display:none!important;}' + '.modal input::placeholder,.modal textarea::placeholder,.aef input::placeholder,.aef textarea::placeholder,.entry-body input::placeholder,.entry-body textarea::placeholder{color:transparent!important;}' + '.modal .list-search input::placeholder,.modal .pick-search input::placeholder,.modal .cc-lookup input::placeholder,.modal .srch-q input::placeholder,.modal .adj-pick input::placeholder,.pick-head input::placeholder,.pick-q input::placeholder,.searchcond input::placeholder,.sc-body input::placeholder{color:var(--ink-3,#6B6862)!important;}';
+  var css = '.btn-primary,.btn-ghost,.sb-label,.title-add,.period-search{white-space:nowrap;}' + '.layout{grid-template-columns:auto minmax(0,1fr)!important;}' + '.nsb{position:sticky;top:0;align-self:start;height:100vh;width:232px;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:16px;background:var(--bg,#F8F8F8);border-right:1px solid rgba(0,0,0,.07);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#111;letter-spacing:-.01em;z-index:6;transition:width .15s;}' + '.nsb-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 10px;flex:none;}' + '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;}' + '.nsb button{font-family:inherit;}' + '.nsb-fold,.nsb-cfg{appearance:none;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;color:#555;display:grid;place-items:center;cursor:pointer;}' + '.nsb-fold:hover,.nsb-cfg:hover{background:rgba(0,0,0,.06);color:#111;}' + '.nsb-nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}' + '.nsb-grp{display:flex;flex-direction:column;}' + '.nsb-item{appearance:none;display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#111;font-size:14px;font-weight:400;text-align:left;cursor:pointer;white-space:nowrap;}' + '.nsb-item:hover{background:rgba(0,0,0,.04);}' + '.nsb-item.is-on{background:#EEEEEE;font-weight:600;}' + '.nsb-item svg{flex:none;}' + '.nsb-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}' + '.nsb-chev{color:#6B6B6B;transition:transform .15s;}.nsb-chev.is-open{transform:rotate(180deg);}' + '.nsb-subs{margin:2px 0 6px 19px;padding-left:14px;border-left:1px solid #E2E2E2;display:flex;flex-direction:column;}' + '.nsb-sub{appearance:none;height:36px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:#444;text-align:left;cursor:pointer;white-space:nowrap;}' + '.nsb-sub:hover{background:rgba(0,0,0,.04);color:#111;}.nsb-sub.is-on{color:#111;font-weight:600;background:#EEEEEE;}' + '.nsb-item:focus-visible,.nsb-sub:focus-visible,.nsb-fold:focus-visible,.nsb-cfg:focus-visible,.nsb-logo:focus-visible{outline:2px solid #111;outline-offset:1px;}' + '.nsb-foot{display:flex;align-items:center;gap:10px;padding:10px;background:#EEEEEE;border-radius:10px;flex:none;}' + '.nsb-av{width:32px;height:32px;flex:none;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;}' + '.nsb-co{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}' + '.nsb-co b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.nsb-co span{font-size:11px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' + '.nsb.is-mini{width:64px;padding:16px 8px;}' + '.nsb.is-mini .nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}' + '.nsb.is-mini .nsb-item{justify-content:center;padding:0;}' + '.nsb.is-mini .nsb-lab,.nsb.is-mini .nsb-chev,.nsb.is-mini .nsb-co{display:none;}' + '.nsb.is-mini .nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' + '@media (max-width:760px){' + '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold{display:none;}' + '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' + '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' + '}' + '.btn-primary,.btn-ghost{flex:none;}' + '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6862);font:500 10.5px "Noto Sans KR",sans-serif;}' + '.sb-cfg:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-cfg svg{width:18px;height:18px;}' + '.modal.nav-edit{width:min(560px,94vw);max-width:560px;}' + '.nav-edit-body{padding:12px 20px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}' + '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(31,30,28,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' + '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#4A4843);cursor:pointer;white-space:nowrap;}' + '.nav-edit-sub.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);color:#fff;}' + '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(31,30,28,.12));}' + '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.sb-sub-item:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-sub-item.is-active{background:var(--ink,#1F1E1C);color:var(--card,#FFFFFF);}' + '.nav-edit-row.is-over{border-color:var(--accent,#1F1E1C);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#1F1E1C) 25%,transparent);}' + '.nav-edit-row.is-off{opacity:.5;}.nav-edit-row.is-off .nav-edit-name{text-decoration:line-through;}' + '.nav-edit-grip{color:var(--ink-3,#6B6862);font-size:14px;line-height:1;}' + '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(31,30,28,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' + '.nav-edit-chk.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);}' + '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#4A4843);}.nav-edit-ico svg{width:20px;height:20px;}' + '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(31,30,28,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#1F1E1C);}' + '.nav-edit-name:focus{outline:none;border-color:var(--accent,#1F1E1C);}' + '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;cursor:pointer;color:var(--ink-2,#4A4843);}' + '.nav-edit-arrows button:disabled{opacity:.35;cursor:default;}' + '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(31,30,28,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' + '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);}' + '.modal-head .modal-sub:not(.keep),.modal-head .page-sub:not(.keep),.modal-foot .entry-sub:not(.keep){display:none!important;}' + '.modal input::placeholder,.modal textarea::placeholder,.aef input::placeholder,.aef textarea::placeholder,.entry-body input::placeholder,.entry-body textarea::placeholder{color:transparent!important;}' + '.modal .list-search input::placeholder,.modal .pick-search input::placeholder,.modal .cc-lookup input::placeholder,.modal .srch-q input::placeholder,.modal .adj-pick input::placeholder,.pick-head input::placeholder,.pick-q input::placeholder,.searchcond input::placeholder,.sc-body input::placeholder{color:var(--ink-3,#6B6862)!important;}';
   var el = document.createElement("style");
   el.id = "shell-common-style";
   el.textContent = css;

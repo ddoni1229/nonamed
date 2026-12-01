@@ -11945,7 +11945,9 @@ function App() {
     setChecked(new Set());
     setDetailSel(0);
   }, [view]);
-  var _useState273 = useState(false),
+  var _useState273 = useState(function () {
+      return new URLSearchParams(window.location.search).get("new") === "1";
+    }),
     _useState274 = _slicedToArray(_useState273, 2),
     entryOpen = _useState274[0],
     setEntryOpen = _useState274[1];

@@ -66,12 +66,12 @@ function useNavTab(key, tab, setTab) {
 
 /* 메뉴 사용자 설정 (순서·이름·숨김) — localStorage 공유, 전 화면 반영 */
 const NAV_CFG_KEY = "nonamed.nav.cfg.v1";
-function readNavCfg() { try { const v = JSON.parse(localStorage.getItem(NAV_CFG_KEY)); return v && typeof v === "object" ? { order: v.order || null, labels: v.labels || {}, hidden: v.hidden || [], expand: v.expand || [] } : { order: null, labels: {}, hidden: [], expand: [] }; } catch (e) { return { order: null, labels: {}, hidden: [], expand: [] }; } }
+function readNavCfg() { try { const v = JSON.parse(localStorage.getItem(NAV_CFG_KEY)); return v && typeof v === "object" ? { order: v.order || null, labels: v.labels || {}, hidden: v.hidden || [], flat: v.flat || [] } : { order: null, labels: {}, hidden: [], flat: [] }; } catch (e) { return { order: null, labels: {}, hidden: [], flat: [] }; } }
 function writeNavCfg(cfg) { try { localStorage.setItem(NAV_CFG_KEY, JSON.stringify(cfg)); } catch (e) {} window.dispatchEvent(new CustomEvent("nonamed:nav")); }
 function applyNavCfg(cfg) {
   const by = new Map(SIDE_MENUS.map(m => [m.key, m]));
   const ordered = (cfg.order || []).filter(k => by.has(k)).map(k => by.get(k)).concat(SIDE_MENUS.filter(m => !(cfg.order || []).includes(m.key)));
-  return ordered.map(m => ({ ...m, label: cfg.labels[m.key] || m.label, hidden: cfg.hidden.includes(m.key), expand: (cfg.expand || []).includes(m.key) && !!SUB_MENUS[m.key] }));
+  return ordered.map(m => ({ ...m, label: cfg.labels[m.key] || m.label, hidden: cfg.hidden.includes(m.key), expand: !(cfg.flat || []).includes(m.key) && !!SUB_MENUS[m.key] }));
 }
 
 function NavEditModal({ onClose }) {
@@ -86,7 +86,7 @@ function NavEditModal({ onClose }) {
   });
   const move = (from, to) => { if (from === to || from == null) return; const ids = list.map(x => x.key); const [m] = ids.splice(from, 1); ids.splice(to, 0, m); setCfg(c => ({ ...c, order: ids })); };
   const toggle = (k) => setCfg(c => ({ ...c, hidden: c.hidden.includes(k) ? c.hidden.filter(x => x !== k) : [...c.hidden, k] }));
-  const toggleExpand = (k) => setCfg(c => { const ex = c.expand || []; return { ...c, expand: ex.includes(k) ? ex.filter(x => x !== k) : [...ex, k] }; });
+  const toggleExpand = (k) => setCfg(c => { const fl = c.flat || []; return { ...c, flat: fl.includes(k) ? fl.filter(x => x !== k) : [...fl, k] }; });
   const rename = (k, v) => setCfg(c => ({ ...c, labels: { ...c.labels, [k]: v } }));
   const save = () => {
     const labels = {};
@@ -100,7 +100,7 @@ function NavEditModal({ onClose }) {
       <div className="modal-scrim" onClick={onClose}></div>
       <div className="modal nav-edit">
         <header className="modal-head">
-          <div><h2 className="modal-title">메뉴 설정</h2><div className="modal-sub">드래그 또는 화살표로 순서를 바꾸고, 이름을 직접 고칠 수 있어요. 체크를 끄면 메뉴에서 숨겨집니다. 「하위」를 켜면 그 메뉴의 탭이 사이드바에 펼쳐집니다.</div></div>
+          <div><h2 className="modal-title">메뉴 설정</h2><div className="modal-sub">드래그 또는 화살표로 순서를 바꾸고, 이름을 직접 고칠 수 있어요. 체크를 끄면 메뉴에서 숨겨집니다. 「하위」를 끄면 하위 메뉴 없이 바로 그 화면으로 갑니다.</div></div>
           <button type="button" className="modal-close" onClick={onClose} aria-label="닫기">✕</button>
         </header>
         <div className="nav-edit-body">
@@ -113,7 +113,7 @@ function NavEditModal({ onClose }) {
               <span className="nav-edit-ico">{SHELL_I[m.key]}</span>
               <input className="nav-edit-name" value={cfg.labels[m.key] != null ? cfg.labels[m.key] : m.label} placeholder={SIDE_MENUS.find(x => x.key === m.key).label} onChange={(e) => rename(m.key, e.target.value)} />
               <span className="nav-edit-orig">{SIDE_MENUS.find(x => x.key === m.key).label}</span>
-              {SUB_MENUS[m.key] ? <button type="button" className={"nav-edit-sub" + (m.expand ? " is-on" : "")} title={m.expand ? "하위 메뉴 접기" : "하위 메뉴 펼침 (" + SUB_MENUS[m.key].join("·") + ")"} onClick={() => toggleExpand(m.key)}>하위 {m.expand ? "▾" : "▸"}</button> : <span />}
+              {SUB_MENUS[m.key] ? <button type="button" className={"nav-edit-sub" + (m.expand ? " is-on" : "")} title={m.expand ? "하위 메뉴 끄기" : "하위 메뉴 켜기 (" + SUB_MENUS[m.key].join("·") + ")"} onClick={() => toggleExpand(m.key)}>하위 {m.expand ? "▾" : "▸"}</button> : <span />}
               <div className="nav-edit-arrows">
                 <button type="button" disabled={i === 0} onClick={() => move(i, i - 1)} title="위로">↑</button>
                 <button type="button" disabled={i === list.length - 1} onClick={() => move(i, i + 1)} title="아래로">↓</button>
@@ -122,7 +122,7 @@ function NavEditModal({ onClose }) {
           ))}
         </div>
         <footer className="modal-foot nav-edit-foot">
-          <button type="button" className="btn-ghost" onClick={() => setCfg({ order: null, labels: {}, hidden: [], expand: [] })}>기본값으로</button>
+          <button type="button" className="btn-ghost" onClick={() => setCfg({ order: null, labels: {}, hidden: [], flat: [] })}>기본값으로</button>
           <div className="nav-edit-foot-r">
             <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
             <button type="button" className="btn-primary" onClick={save}>저장 <kbd className="btn-kbd">F8</kbd></button>
@@ -133,10 +133,29 @@ function NavEditModal({ onClose }) {
   );
 }
 
+/* 사이드바 아이콘 (16px 선) */
+const SB_PATH = {
+  home:     "M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z",
+  partners: "M6 7a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M10.5 2.3a2.5 2.5 0 010 4.4M12 10c1.5.4 2.5 1.8 2.5 4",
+  items:    "M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6",
+  stock:    "M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6",
+  sales:    "M2 12l4-4 3 3 5-6M10.5 5H14v3.5",
+  purchase: "M1.5 2.5h2l1.6 8h7.4L14 5H4.3M6 13.5h.01M12 13.5h.01",
+  collect:  "M3 2h10v12H3zM5.5 5h5M5.5 8h5M5.5 11h3",
+  tax:      "M4 2h6l3 3v9H4zM10 2v3h3M6.5 9h4M6.5 11.5h4",
+  activity: "M1.5 8h2.5l2-5 3 10 2-5h3.5",
+};
+const sbIcon = (k) => <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d={SB_PATH[k] || SB_PATH.home} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" /></svg>;
+const SB_OPEN_KEY = "nonamed.nav.open.v1", SB_MINI_KEY = "nonamed.nav.collapsed.v1";
+const sbRead = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const sbWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
 function Sidebar({ active }) {
   const [cfg, setCfg] = React.useState(readNavCfg);
   const [editOpen, setEditOpen] = React.useState(false);
   const [curTab, setCurTab] = React.useState(() => (window.__nmActiveTab && window.__nmActiveTab.key === active) ? window.__nmActiveTab.tab : null);
+  const [openSet, setOpenSet] = React.useState(() => sbRead(SB_OPEN_KEY, {}));
+  const [mini, setMini] = React.useState(() => !!sbRead(SB_MINI_KEY, false));
   React.useEffect(() => { const fn = () => setCfg(readNavCfg()); window.addEventListener("nonamed:nav", fn); window.addEventListener("storage", fn); return () => { window.removeEventListener("nonamed:nav", fn); window.removeEventListener("storage", fn); }; }, []);
   React.useEffect(() => { const fn = (e) => { if (e.detail && e.detail.key === active) setCurTab(e.detail.tab); }; window.addEventListener("nonamed:tab:state", fn); return () => window.removeEventListener("nonamed:tab:state", fn); }, [active]);
   const [, permTick] = React.useState(0);
@@ -147,31 +166,52 @@ function Sidebar({ active }) {
     const url = NAV[key];
     if (url && !url.startsWith("#")) window.location.href = tab ? url + "?tab=" + encodeURIComponent(tab) : url;
   };
+  const isOpen = (k) => openSet[k] != null ? !!openSet[k] : k === active;
+  const toggle = (k) => { const next = { ...openSet, [k]: !isOpen(k) }; setOpenSet(next); sbWrite(SB_OPEN_KEY, next); };
+  const fold = () => { const v = !mini; setMini(v); sbWrite(SB_MINI_KEY, v); };
+  let ses = {}; try { ses = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {}; } catch (e) {}
+  const coName = ses.company || "회사 미지정", who = [ses.ceo, ses.role].filter(Boolean).join(" · ");
   return (
-    <aside className="sidebar">
-      <a className="sb-logo" href="dashboard.html" title="nonamed" style={{ textDecoration: "none", color: "var(--ink)", font: '700 20px/1 "Inter", sans-serif', letterSpacing: "-.02em" }}>n.</a>
-      <nav className="sb-nav">
-        {menus.map(m => (
-          <React.Fragment key={m.key}>
-          <button
-            className={`sb-item ${active === m.key ? "is-active" : ""} ${m.expand ? "has-sub" : ""}`}
-            type="button"
-            onClick={() => go(m.key)}
-            title={m.label}
-          >
-            <span className="sb-icon">{SHELL_I[m.key]}</span>
-            <span className="sb-label">{m.label}</span>
-          </button>
-          {m.expand ? (
-            <div className="sb-sub">
-              {SUB_MENUS[m.key].map((t, i) => <button key={t} type="button" className={`sb-sub-item ${active === m.key && (curTab ? curTab === t : i === 0) ? "is-active" : ""}`} onClick={() => go(m.key, t)} title={t}>{t}</button>)}
+    <aside className={"nsb" + (mini ? " is-mini" : "")} aria-label="사이드바">
+      <div className="nsb-top">
+        <a className="nsb-logo" href="dashboard.html" aria-label="n. 홈">n.</a>
+        <button type="button" className="nsb-fold" onClick={fold} aria-label={mini ? "사이드바 펼치기" : "사이드바 접기"} title={mini ? "펼치기" : "접기"}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.3" /></svg>
+        </button>
+      </div>
+      <nav className="nsb-nav" aria-label="주 메뉴">
+        {menus.map(m => {
+          const subs = m.expand ? SUB_MENUS[m.key] : null;
+          const open = !!subs && !mini && isOpen(m.key);
+          const on = active === m.key;
+          return (
+            <div key={m.key} className="nsb-grp">
+              <button type="button" className={"nsb-item" + (on ? " is-on" : "")} title={m.label}
+                aria-expanded={subs && !mini ? open : undefined} aria-current={on && !subs ? "page" : undefined}
+                onClick={() => (subs && !mini) ? toggle(m.key) : go(m.key)}>
+                {sbIcon(m.key)}
+                <span className="nsb-lab">{m.label}</span>
+                {subs ? <svg className={"nsb-chev" + (open ? " is-open" : "")} width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg> : null}
+              </button>
+              {open ? (
+                <div className="nsb-subs">
+                  {subs.map((t, i) => {
+                    const cur = on && (curTab ? curTab === t : i === 0);
+                    return <button key={t} type="button" className={"nsb-sub" + (cur ? " is-on" : "")} aria-current={cur ? "page" : undefined} onClick={() => go(m.key, t)}>{t}</button>;
+                  })}
+                </div>
+              ) : null}
             </div>
-          ) : null}
-          </React.Fragment>
-        ))}
+          );
+        })}
       </nav>
-      <button className="sb-cfg" type="button" title="메뉴 위치·이름 설정" onClick={() => setEditOpen(true)}>{SHELL_I.cog}<span className="sb-cfg-label">메뉴 설정</span></button>
-      <button className="sb-plus" type="button" title="새로 만들기">{SHELL_I.plus}</button>
+      <div className="nsb-foot">
+        <span className="nsb-av" aria-hidden="true">{String(coName).trim().slice(0, 1)}</span>
+        <div className="nsb-co"><b>{coName}</b>{who ? <span>{who}</span> : null}</div>
+        <button type="button" className="nsb-cfg" onClick={() => setEditOpen(true)} aria-label="메뉴 설정" title="메뉴 설정">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
+        </button>
+      </div>
       {editOpen ? ReactDOM.createPortal(<NavEditModal onClose={() => setEditOpen(false)} />, document.body) : null}
     </aside>
   );
@@ -197,11 +237,46 @@ function formatPhone(v) {
   return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
 }
 
-Object.assign(window, { NAV, SketchLogo, SHELL_I, SIDE_MENUS, SUB_MENUS, navTab, useNavTab, Sidebar, NavEditModal, readNavCfg, writeNavCfg, applyNavCfg, formatBiz, formatPhone });
+Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, SUB_MENUS, navTab, useNavTab, Sidebar, NavEditModal, readNavCfg, writeNavCfg, applyNavCfg, formatBiz, formatPhone });
 
 /* 공통 셸 스타일 — 버튼/사이드바 라벨 줄바꿈 방지 */
 (() => {
   const css = '.btn-primary,.btn-ghost,.sb-label,.title-add,.period-search{white-space:nowrap;}' +
+    /* 새 사이드바 (전 화면 공통) — 각 화면의 .layout 88px 칸을 사이드바 너비에 맞춤 */
+    '.layout{grid-template-columns:auto minmax(0,1fr)!important;}' +
+    '.nsb{position:sticky;top:0;align-self:start;height:100vh;width:232px;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:16px;background:var(--bg,#F8F8F8);border-right:1px solid rgba(0,0,0,.07);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#111;letter-spacing:-.01em;z-index:6;transition:width .15s;}' +
+    '.nsb-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 10px;flex:none;}' +
+    '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;}' +
+    '.nsb button{font-family:inherit;}' +
+    '.nsb-fold,.nsb-cfg{appearance:none;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;color:#555;display:grid;place-items:center;cursor:pointer;}' +
+    '.nsb-fold:hover,.nsb-cfg:hover{background:rgba(0,0,0,.06);color:#111;}' +
+    '.nsb-nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}' +
+    '.nsb-grp{display:flex;flex-direction:column;}' +
+    '.nsb-item{appearance:none;display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#111;font-size:14px;font-weight:400;text-align:left;cursor:pointer;white-space:nowrap;}' +
+    '.nsb-item:hover{background:rgba(0,0,0,.04);}' +
+    '.nsb-item.is-on{background:#EEEEEE;font-weight:600;}' +
+    '.nsb-item svg{flex:none;}' +
+    '.nsb-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}' +
+    '.nsb-chev{color:#6B6B6B;transition:transform .15s;}.nsb-chev.is-open{transform:rotate(180deg);}' +
+    '.nsb-subs{margin:2px 0 6px 19px;padding-left:14px;border-left:1px solid #E2E2E2;display:flex;flex-direction:column;}' +
+    '.nsb-sub{appearance:none;height:36px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:#444;text-align:left;cursor:pointer;white-space:nowrap;}' +
+    '.nsb-sub:hover{background:rgba(0,0,0,.04);color:#111;}.nsb-sub.is-on{color:#111;font-weight:600;background:#EEEEEE;}' +
+    '.nsb-item:focus-visible,.nsb-sub:focus-visible,.nsb-fold:focus-visible,.nsb-cfg:focus-visible,.nsb-logo:focus-visible{outline:2px solid #111;outline-offset:1px;}' +
+    '.nsb-foot{display:flex;align-items:center;gap:10px;padding:10px;background:#EEEEEE;border-radius:10px;flex:none;}' +
+    '.nsb-av{width:32px;height:32px;flex:none;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;}' +
+    '.nsb-co{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}' +
+    '.nsb-co b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.nsb-co span{font-size:11px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+    /* 접힌 사이드바 (아이콘만) — 직접 접었거나 좁은 화면 */
+    '.nsb.is-mini{width:64px;padding:16px 8px;}' +
+    '.nsb.is-mini .nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}' +
+    '.nsb.is-mini .nsb-item{justify-content:center;padding:0;}' +
+    '.nsb.is-mini .nsb-lab,.nsb.is-mini .nsb-chev,.nsb.is-mini .nsb-co{display:none;}' +
+    '.nsb.is-mini .nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
+    '@media (max-width:760px){' +
+      '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold{display:none;}' +
+      '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' +
+      '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
+    '}' +
     '.btn-primary,.btn-ghost{flex:none;}' +
     '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6862);font:500 10.5px "Noto Sans KR",sans-serif;}' +
     '.sb-cfg:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-cfg svg{width:18px;height:18px;}' +
