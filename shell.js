@@ -777,7 +777,7 @@ function Sidebar(_ref5) {
     return window.matchMedia && window.matchMedia("(max-width:760px)").matches ? SB_POS_KEY.replace(".v1", ".mobile.v1") : SB_POS_KEY;
   }, []);
   var _React$useState17 = React.useState(function () {
-      return sbRead(posKey, posKey === SB_POS_KEY ? "side" : "dock") === "dock" ? "dock" : "side";
+      return sbRead(posKey, "dock") === "side" ? "side" : "dock";
     }),
     _React$useState18 = _slicedToArray(_React$useState17, 2),
     pos = _React$useState18[0],
