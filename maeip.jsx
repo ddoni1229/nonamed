@@ -2471,9 +2471,15 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     <div className="fld-menu" onMouseDown={(e) => e.stopPropagation()}>
       <button type="button" onClick={() => { const hf = hdrFields.find(f => f.key === k); setGridMenu(null); setGridCfgFor({ key: k, initial: hf ? { ...hf } : { label: gLabel(k, label), dflt: (gridMeta[k] || {}).dflt || "" } }); }}>설정</button>
       <button type="button" onClick={() => { setGridMenu(null); addHdrField(); }}>항목 추가</button>
+      {MOBILE_FIXED.includes(k) ? null : <button type="button" onClick={() => { setGridMenu(null); toggleMobile(k); }}>{mobileHidden.includes(k) ? "휴대폰에서 보이기" : "휴대폰에서 숨기기"}</button>}
       <button type="button" className="is-danger" onClick={() => { setGridMenu(null); if (hdrFields.find(f => f.key === k)) removeHdrField(k); else setGridMeta(p => ({ ...p, [k]: { ...(p[k] || {}), hide: true } })); }}>삭제</button>
     </div>
   ) : null;
+  /* 휴대폰 단계별 입력에서만 뺄 항목 (PC에는 그대로 보임) */
+  const [mobileHidden, setMobileHidden] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.mobileHidden.v1")); return Array.isArray(v) ? v : []; } catch (e) { return []; } });
+  useEffect(() => { try { localStorage.setItem("nonamed.purchase.mobileHidden.v1", JSON.stringify(mobileHidden)); } catch (e) {} }, [mobileHidden]);
+  const toggleMobile = (k) => setMobileHidden(p => p.includes(k) ? p.filter(x => x !== k) : [...p, k]);
+  const MOBILE_FIXED = ["partner", "name", "qty", "price"]; // 저장에 꼭 필요 → 휴대폰에서도 항상 보임
   const [hiddenCols, setHiddenCols] = useState(() => {
     try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.entryHidden.v1")); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   });
@@ -2972,7 +2978,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       editId: form.editId,
       date: form.date, partner: form.partner.trim(), mgr: form.mgr.trim() || "—",
       status: hasUnmapped ? "주문" : form.status,
-      lines: valid.map(l => ({ code: l.code, name: l.name.trim(), spec: l.spec.trim(), qty: Number(l.qty), price: Number(l.price), tax: l.tax })),
+      lines: valid.map(l => ({ code: l.code, name: l.name.trim(), spec: l.spec.trim(), qty: Number(l.qty), price: Number(l.price), tax: l.tax, memo: (l.memo || "").trim() })),
+      hdr: form.hdr || {},
     });
   };
 
@@ -3155,6 +3162,11 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                   <button type="button" className="colpop-item" onClick={() => { toggleHide(colPop); setColPop(null); }}>
                     {isHid(colPop) ? "표시하기" : "숨기기"}
                   </button>
+                  {MOBILE_FIXED.includes(colPop) ? null : (
+                    <button type="button" className="colpop-item" onClick={() => { toggleMobile(colPop); setColPop(null); }}>
+                      {mobileHidden.includes(colPop) ? "휴대폰에서 보이기" : "휴대폰에서 숨기기"}
+                    </button>
+                  )}
                   {customCols.find(c => c.key === colPop) ? (
                     <button type="button" className="colpop-item colpop-danger" onClick={() => { onRemoveCol(colPop); setColPop(null); }}>열 삭제</button>
                   ) : null}
@@ -4307,6 +4319,7 @@ function SaveViewModal({ open, title = "화면 저장", code, initialName = "", 
 }
 
 function App() {
+  const narrow = useNarrowScreen();
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const colSettings = useColumnSettings();
 
@@ -4648,14 +4661,14 @@ function App() {
   const handleEntrySave = (data) => {
     if (data.editId) {
       setSalesList(prev => prev.map(s => s.id === data.editId
-        ? stampSaved(mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines))
+        ? stampSaved({ ...mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines), hdr: data.hdr || {} })
         : s));
       setEntryOpen(false);
       return;
     }
     const n = salesList.length + 1;
     const id = "P-26-" + String(1000 + n).slice(1);
-    setSalesList(prev => [stampSaved(mk(id, data.date, data.partner, data.mgr, data.status, data.lines)), ...prev]);
+    setSalesList(prev => [stampSaved({ ...mk(id, data.date, data.partner, data.mgr, data.status, data.lines), hdr: data.hdr || {} }), ...prev]);
     setEntryOpen(false);
   };
 
@@ -4663,8 +4676,8 @@ function App() {
   const openSaleEdit = (sale) => {
     setEntryInitial({
       editId: sale.id,
-      date: sale.date, partner: sale.partner, mgr: sale.mgr, status: sale.status,
-      lines: sale.lines.map(l => ({ code: l.code || "", name: l.name, spec: l.spec, qty: String(l.qty), price: l.price, tax: l.tax, memo: "" })),
+      date: sale.date, partner: sale.partner, mgr: sale.mgr, status: sale.status, hdr: { ...(sale.hdr || {}) },
+      lines: sale.lines.map(l => ({ code: l.code || "", name: l.name, spec: l.spec, qty: String(l.qty), price: l.price, tax: l.tax, memo: l.memo || "" })),
     });
     setEntryOpen(true);
   };
@@ -4888,7 +4901,8 @@ function App() {
         setRange(r); setAppliedRange(r); setPeriod("기본"); setDefCfgOpen(false);
       }} onClose={() => setDefCfgOpen(false)} />
 
-      <SalesEntryModal open={entryOpen} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했습니다. 최근 전표에서 취소할 수 있습니다.`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
+      {entryOpen && narrow ? <MobileEntry ns="purchase" kind="매입" partners={PARTNER_MASTER} items={ITEM_MASTER} mgrs={MGR_MASTER} records={salesList} customCols={entryCols} calcCustom={calcUnifiedCustom} initial={entryInitial} onSave={handleEntrySave} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} /> : null}
+      <SalesEntryModal open={entryOpen && !narrow} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했습니다. 최근 전표에서 취소할 수 있습니다.`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
 
       <MappingModal open={mapOpen} mappings={mappings} onRemove={(key) => setMappings(prev => prev.filter(m => m.key !== key))} onClose={() => setMapOpen(false)} />
 

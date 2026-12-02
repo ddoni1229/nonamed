@@ -2463,3 +2463,379 @@ if (!window.__f8ModalSubmit) {
     if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); }
   }, true);
 }
+
+/* ══════════════════════════════════════════════════════════════
+   휴대폰 전표 입력 (한 단계씩) — 매입·매출 공용
+   ① 거래처 → ② 품목 담기(수량·단가 창) → ③ 확인하고 저장
+   보이는 항목 = PC [화면 설정]에서 보이게 한 항목 (순서·이름 그대로)
+     · 직접 입력 칸 → 입력칸 / 계산·표시 칸 → 작은 글씨 요약
+     · 「휴대폰에서 숨기기」 한 항목은 빠짐 (nonamed.<ns>.mobileHidden.v1)
+     · 거래처·품목·수량·단가는 항상 보임 (저장에 꼭 필요)
+   ══════════════════════════════════════════════════════════════ */
+function useNarrowScreen(px = 760) {
+  const q = "(max-width:" + px + "px)";
+  const [narrow, setNarrow] = React.useState(() => !!(window.matchMedia && window.matchMedia(q).matches));
+  React.useEffect(() => {
+    if (!window.matchMedia) return;
+    const m = window.matchMedia(q), fn = () => setNarrow(m.matches);
+    m.addEventListener ? m.addEventListener("change", fn) : m.addListener(fn);
+    return () => { m.removeEventListener ? m.removeEventListener("change", fn) : m.removeListener(fn); };
+  }, [q]);
+  return narrow;
+}
+
+const ME_BASE_LABELS = { name: "품목명", spec: "규격", unit: "단위", qty: "수량", price: "단가", supply: "공급가액", vat: "부가세", memo: "메모" };
+const meRead = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const meNum = (v) => Number(String(v == null ? "" : v).replace(/[^0-9.-]/g, "")) || 0;
+const meWon = (n) => Math.round(n || 0).toLocaleString("ko-KR");
+const meToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const meMD = (s) => { const p = String(s || "").slice(5, 10).split("-"); return p.length === 2 ? Number(p[0]) + "." + Number(p[1]) : ""; };
+const meIc = (d, w = 16) => <svg width={w} height={w} viewBox="0 0 16 16" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const ME_I = { x: "M4 4l8 8M12 4l-8 8", back: "M10 3L5 8l5 5", search: "M7 12A5 5 0 107 2a5 5 0 000 10zM11 11l3.5 3.5", plus: "M8 3v10M3 8h10", minus: "M3 8h10", chev: "M6 3.5L10.5 8 6 12.5" };
+
+/* PC 입력 화면 설정을 읽어 휴대폰에 보일 항목을 정함 */
+function meConfig(ns, customCols) {
+  const P = "nonamed." + ns + ".";
+  const mobileHidden = meRead(P + "mobileHidden.v1", []);
+  const hiddenCols = meRead(P + "entryHidden.v1", []);
+  const baseLabels = meRead(P + "baseLabels.v1", {});
+  const colOrder = meRead(P + "entryColOrder.v1", null);
+  const hdrFields = meRead(P + "hdrFields.v1", []);
+  const gridMeta = meRead(P + "gridMeta.v1", {});
+  const gridOrder = meRead(P + "gridOrder.v1", null);
+  const custom = (customCols || []).filter(Boolean);
+  const valid = Object.keys(ME_BASE_LABELS).concat(custom.map(c => c.key));
+  const order = (Array.isArray(colOrder) ? colOrder : []).filter(k => valid.includes(k));
+  valid.forEach(k => { if (!order.includes(k)) order.push(k); });
+  const always = ["name", "qty", "price"];
+  const cols = order.filter(k => always.includes(k) || (!hiddenCols.includes(k) && !mobileHidden.includes(k))).map(k => {
+    const cc = custom.find(c => c.key === k);
+    return { key: k, label: baseLabels[k] || ME_BASE_LABELS[k] || (cc && cc.label) || k, custom: cc || null,
+      kind: k === "memo" ? "input" : (k === "qty" || k === "price" || k === "name") ? "core" : (k === "spec" || k === "unit") ? "info" : "calc" };
+  });
+  const gLabel = (k, d) => (gridMeta[k] && gridMeta[k].label) || d;
+  const base = ["date", "partner", "mgr"].concat(hdrFields.map(f => f.key));
+  let gk = base;
+  if (Array.isArray(gridOrder)) { gk = gridOrder.filter(k => base.includes(k)); base.forEach(k => { if (!gk.includes(k)) gk.push(k); }); }
+  const head = gk.filter(k => k === "partner" || (!(gridMeta[k] && gridMeta[k].hide) && !mobileHidden.includes(k))).map(k => {
+    const hf = hdrFields.find(f => f.key === k);
+    return { key: k, label: hf ? hf.label : gLabel(k, k === "date" ? "거래일자" : k === "partner" ? "거래처" : "담당자"), custom: !!hf };
+  });
+  return { cols, head, partnerLabel: gLabel("partner", "거래처") };
+}
+
+function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = [], mgrs = [], records = [], customCols = [], calcCustom, initial, onSave, onClose }) {
+  const cfg = React.useMemo(() => meConfig(ns, customCols), [ns, customCols]);
+  const editing = !!(initial && initial.editId);
+  const [step, setStep] = React.useState(editing ? 3 : 1);
+  const [partner, setPartner] = React.useState((initial && initial.partner) || "");
+  const [lines, setLines] = React.useState(() => ((initial && initial.lines) || []).filter(l => l && String(l.name || "").trim()).map(l => {
+    const it = items.find(x => x.code === l.code) || {};
+    return { code: l.code || "", name: l.name, spec: l.spec || it.spec || "", unit: l.unit || it.unit || "", tax: l.tax || it.tax || "과세", qty: meNum(l.qty), price: meNum(l.price), memo: l.memo || "" };
+  }));
+  const [head, setHead] = React.useState(() => ({ date: (initial && initial.date) || meToday(), mgr: (initial && initial.mgr && initial.mgr !== "—") ? initial.mgr : "", status: (initial && initial.status) || "완료", hdr: { ...((initial && initial.hdr) || {}) } }));
+  const [q, setQ] = React.useState("");
+  const [tab, setTab] = React.useState("freq");
+  const [sheet, setSheet] = React.useState(null); /* { idx|null, line } */
+  const [err, setErr] = React.useState("");
+  React.useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, []);
+  React.useEffect(() => { setQ(""); setErr(""); const el = document.querySelector(".me-body"); if (el) el.scrollTop = 0; }, [step]);
+
+  const live = records.filter(r => r && !r.deleted);
+  const recent = React.useMemo(() => {
+    const seen = {}, out = [];
+    live.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach(r => { if (!r.partner || seen[r.partner]) return; seen[r.partner] = 1; out.push({ name: r.partner, date: r.date, total: r.total }); });
+    return out;
+  }, [records]);
+  const partnerList = React.useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) { const names = recent.map(r => r.name); return recent.slice(0, 12).concat(partners.filter(p => !names.includes(p.name)).slice(0, Math.max(0, 12 - recent.length)).map(p => ({ name: p.name }))); }
+    return partners.filter(p => [p.name, p.ceo, p.phone, p.code].join(" ").toLowerCase().includes(s)).slice(0, 30).map(p => { const r = recent.find(x => x.name === p.name); return r || { name: p.name }; });
+  }, [q, recent, partners]);
+  /* 이 거래처와 거래한 품목: 횟수·마지막 단가·마지막 수량 */
+  const hist = React.useMemo(() => {
+    const o = {};
+    live.filter(r => r.partner === partner).sort((a, b) => String(a.date).localeCompare(String(b.date))).forEach(r => (r.lines || []).forEach(l => {
+      const k = l.code || l.name; if (!k) return;
+      const h = o[k] || (o[k] = { n: 0 }); h.n++; h.price = meNum(l.price); h.qty = meNum(l.qty); h.date = r.date;
+    }));
+    return o;
+  }, [records, partner]);
+  const itemList = React.useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const all = items.filter(it => !s || [it.name, it.code, it.spec].join(" ").toLowerCase().includes(s));
+    if (tab === "freq" && !s) { const f = all.filter(it => hist[it.code] || hist[it.name]).sort((a, b) => (hist[b.code] || hist[b.name]).n - (hist[a.code] || hist[a.name]).n); return f.length ? f : all.slice(0, 30); }
+    return all.slice(0, 60);
+  }, [q, tab, items, hist]);
+  const qtyIn = (it) => lines.filter(l => (l.code && l.code === it.code) || (!l.code && l.name === it.name)).reduce((a, l) => a + l.qty, 0);
+  const lineSupply = (l) => l.qty * l.price, lineVat = (l) => l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0;
+  const supply = lines.reduce((a, l) => a + lineSupply(l), 0), vat = lines.reduce((a, l) => a + lineVat(l), 0);
+
+  const openItem = (it) => {
+    const i = lines.findIndex(l => l.code && l.code === it.code);
+    if (i >= 0) { setSheet({ idx: i, line: { ...lines[i] } }); return; }
+    const h = hist[it.code] || hist[it.name] || {};
+    setSheet({ idx: null, last: h, line: { code: it.code, name: it.name, spec: it.spec || "", unit: it.unit || "", tax: it.tax || "과세", qty: 1, price: h.price != null ? h.price : meNum(kind === "매출" ? (it.sell != null ? it.sell : it.price) : it.price), memo: "" } });
+  };
+  const putLine = () => {
+    const l = sheet.line; if (!(l.qty > 0)) { setErr("수량을 넣어 주세요."); return; }
+    setLines(p => sheet.idx == null ? [...p, l] : p.map((x, i) => i === sheet.idx ? l : x)); setSheet(null); setErr("");
+  };
+  const dropLine = () => { setLines(p => p.filter((_, i) => i !== sheet.idx)); setSheet(null); };
+  const calcOf = (c, l) => {
+    if (c.key === "supply") return meWon(lineSupply(l)); if (c.key === "vat") return l.tax === "과세" ? meWon(lineVat(l)) : "면세";
+    if (c.custom && calcCustom) { try { return calcCustom(c.custom, { 수량: l.qty, 단가: l.price, 금액: lineSupply(l), 공급가액: lineSupply(l), 부가세: lineVat(l) }, { partner, itemName: l.name, itemCode: l.code, itemSpec: l.spec }) || ""; } catch (e) { return ""; } }
+    return "";
+  };
+  const lineInfo = (l) => cfg.cols.filter(c => c.kind === "info" && l[c.key]).map(c => l[c.key]).concat(cfg.cols.filter(c => c.kind === "calc").map(c => { const v = calcOf(c, l); return v ? c.label + " " + v : ""; })).filter(Boolean).join(" · ");
+
+  const save = () => {
+    if (!partner.trim()) { setErr(cfg.partnerLabel + "를 골라 주세요."); setStep(1); return; }
+    if (!lines.length) { setErr("품목을 1개 이상 담아 주세요."); setStep(2); return; }
+    onSave({ editId: initial && initial.editId, date: head.date, partner: partner.trim(), mgr: head.mgr.trim() || "—", status: head.status, hdr: head.hdr,
+      lines: lines.map(l => ({ code: l.code, name: l.name, spec: l.spec, qty: l.qty, price: l.price, tax: l.tax, memo: l.memo || "" })) });
+  };
+  const close = () => { if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫을까요?")) return; onClose(); };
+  const title = editing ? kind + " 수정" : kind + " 입력";
+  const showMemo = cfg.cols.some(c => c.key === "memo");
+
+  return ReactDOM.createPortal(
+    <div className="me-root" role="dialog" aria-modal="true" aria-label={title}>
+      <header className="me-top">
+        {step > 1 ? <button type="button" className="me-ico" onClick={() => setStep(step - 1)} aria-label="이전">{meIc(ME_I.back, 18)}</button>
+          : <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 18)}</button>}
+        <b className="me-title">{title}</b>
+        {step > 1 ? <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 16)}</button> : null}
+        <span className="me-step">{step} / 3</span>
+      </header>
+      <div className="me-prog" aria-hidden="true">{[1, 2, 3].map(n => <span key={n} className={n <= step ? "is-on" : ""} />)}</div>
+
+      <div className="me-body">
+        {step === 1 ? (
+          <>
+            <h1 className="me-h">어느 {cfg.partnerLabel}인가요?</h1>
+            <label className="me-search">{meIc(ME_I.search)}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={cfg.partnerLabel + " 이름 · 대표 · 전화번호"} aria-label={cfg.partnerLabel + " 검색"} /></label>
+            <div className="me-sub"><b>{q.trim() ? "검색 결과" : "최근 거래한 곳"}</b></div>
+            <div className="me-tray">
+              {partnerList.length ? partnerList.map(p => (
+                <button key={p.name} type="button" className={"me-card" + (p.name === partner ? " is-sel" : "")} onClick={() => { setPartner(p.name); setStep(editing ? 3 : 2); }}>
+                  <span className="me-av">{String(p.name).slice(0, 1)}</span>
+                  <span className="me-c-main"><b>{p.name}</b>{p.date ? <em>{meMD(p.date)} · {meWon(p.total)}원</em> : <em>거래 기록 없음</em>}</span>
+                  {meIc(ME_I.chev, 14)}
+                </button>
+              )) : <div className="me-empty">찾는 {cfg.partnerLabel}가 없어요. PC의 거래처 화면에서 먼저 등록해 주세요.</div>}
+            </div>
+          </>
+        ) : null}
+
+        {step === 2 ? (
+          <>
+            <button type="button" className="me-chip" onClick={() => setStep(1)}><span className="me-av is-sm">{partner.slice(0, 1)}</span>{partner}<em>바꾸기</em></button>
+            <h1 className="me-h">품목을 담아 주세요</h1>
+            <label className="me-search">{meIc(ME_I.search)}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="품목명 · 코드 · 규격" aria-label="품목 검색" /></label>
+            <div className="me-seg" role="group" aria-label="목록">
+              <button type="button" className={tab === "freq" ? "is-on" : ""} aria-pressed={tab === "freq"} onClick={() => setTab("freq")}>이 {cfg.partnerLabel} 자주</button>
+              <button type="button" className={tab === "all" ? "is-on" : ""} aria-pressed={tab === "all"} onClick={() => setTab("all")}>전체 품목</button>
+            </div>
+            <div className="me-tray">
+              {itemList.length ? itemList.map(it => {
+                const n = qtyIn(it), h = hist[it.code] || hist[it.name];
+                return (
+                  <button key={it.code || it.name} type="button" className={"me-card" + (n ? " is-sel" : "")} onClick={() => openItem(it)}>
+                    <span className="me-c-main"><b>{it.name}{it.spec ? " " + it.spec : ""}</b><em>{[it.unit, h ? "지난 단가 " + meWon(h.price) : null, it.tax].filter(Boolean).join(" · ")}</em></span>
+                    {n ? <span className="me-qty num">{n}</span> : <span className="me-add" aria-label="담기">{meIc(ME_I.plus, 14)}</span>}
+                  </button>
+                );
+              }) : <div className="me-empty">찾는 품목이 없어요.</div>}
+            </div>
+          </>
+        ) : null}
+
+        {step === 3 ? (
+          <>
+            <h1 className="me-h">확인하고 저장</h1>
+            <div className="me-tray">
+              <button type="button" className="me-card" onClick={() => setStep(1)}>
+                <span className="me-av">{(partner || "?").slice(0, 1)}</span>
+                <span className="me-c-main"><b>{partner || cfg.partnerLabel + " 고르기"}</b></span><em className="me-link">바꾸기</em>
+              </button>
+              {lines.map((l, i) => (
+                <button key={i} type="button" className="me-card is-line" onClick={() => setSheet({ idx: i, line: { ...l } })}>
+                  <span className="me-c-main"><b>{l.name}</b><em className="num">{meWon(l.qty)}{l.unit} × {meWon(l.price)}{l.memo ? " · " + l.memo : ""}</em>{lineInfo(l) ? <em className="num">{lineInfo(l)}</em> : null}</span>
+                  <b className="num">{meWon(lineSupply(l))}</b>
+                </button>
+              ))}
+              <button type="button" className="me-more" onClick={() => setStep(2)}>{meIc(ME_I.plus, 12)} 품목 더 담기</button>
+            </div>
+            <div className="me-form">
+              {cfg.head.filter(h => h.key !== "partner").map(h => h.key === "date" ? (
+                <label key="date" className="me-row"><span>{h.label}</span><input type="date" value={head.date} onChange={(e) => setHead(p => ({ ...p, date: e.target.value }))} /></label>
+              ) : h.key === "mgr" ? (
+                <label key="mgr" className="me-row"><span>{h.label}</span>
+                  <select value={head.mgr} onChange={(e) => setHead(p => ({ ...p, mgr: e.target.value }))}>
+                    <option value="">선택 안 함</option>{mgrs.map(m => <option key={m.name} value={m.name}>{m.name}{m.dept ? " · " + m.dept : ""}</option>)}
+                  </select>
+                </label>
+              ) : (
+                <label key={h.key} className="me-row is-col"><span>{h.label}</span><input value={head.hdr[h.key] || ""} onChange={(e) => { const v = e.target.value; setHead(p => ({ ...p, hdr: { ...p.hdr, [h.key]: v } })); }} placeholder={h.label} /></label>
+              ))}
+              <div className="me-row"><span>상태</span>
+                <div className="me-seg is-sm" role="group" aria-label="상태">{["완료", "주문"].map(s => <button key={s} type="button" className={head.status === s ? "is-on" : ""} aria-pressed={head.status === s} onClick={() => setHead(p => ({ ...p, status: s }))}>{s}</button>)}</div>
+              </div>
+            </div>
+            <div className="me-sum"><span>공급가액</span><b className="num">{meWon(supply)}원</b></div>
+            <div className="me-sum"><span>부가세</span><b className="num">{meWon(vat)}원</b></div>
+          </>
+        ) : null}
+      </div>
+
+      <footer className="me-foot">
+        {err ? <p className="me-err" role="alert">{err}</p> : null}
+        {step === 2 ? (
+          <button type="button" className="me-next" onClick={() => { if (!lines.length) { setErr("품목을 1개 이상 담아 주세요."); return; } setStep(3); }}>
+            <span className="me-cnt num">{lines.length}</span><span className="num me-next-t">{meWon(supply + vat)}원</span><span className="me-next-b">다음</span>
+          </button>
+        ) : step === 3 ? (
+          <>
+            <div className="me-total"><span>합계</span><b className="num">{meWon(supply + vat)}원</b></div>
+            <button type="button" className="me-save" onClick={save}>저장</button>
+          </>
+        ) : null}
+      </footer>
+
+      {sheet ? (
+        <div className="me-sheet-root">
+          <button type="button" className="me-scrim" aria-label="닫기" onClick={() => setSheet(null)} />
+          <section className="me-sheet" role="dialog" aria-label={sheet.line.name + " 담기"}>
+            <span className="me-grip" aria-hidden="true" />
+            <div className="me-sh-head">
+              <div><h2>{sheet.line.name}</h2><span>{[sheet.line.code, sheet.line.spec, sheet.line.unit, sheet.line.tax].filter(Boolean).join(" · ")}</span></div>
+              <button type="button" className="me-ico is-soft" onClick={() => setSheet(null)} aria-label="닫기">{meIc(ME_I.x, 14)}</button>
+            </div>
+            <div className="me-fld">
+              <span>{(cfg.cols.find(c => c.key === "qty") || {}).label || "수량"}</span>
+              <div className="me-stepper">
+                <button type="button" aria-label="하나 빼기" onClick={() => setSheet(s => ({ ...s, line: { ...s.line, qty: Math.max(0, s.line.qty - 1) } }))}>{meIc(ME_I.minus, 18)}</button>
+                <label><input className="num" inputMode="decimal" value={sheet.line.qty === 0 ? "" : String(sheet.line.qty)} onChange={(e) => { const v = meNum(e.target.value); setSheet(s => ({ ...s, line: { ...s.line, qty: v } })); }} aria-label="수량" /><em>{sheet.line.unit}</em></label>
+                <button type="button" className="is-dark" aria-label="하나 더하기" onClick={() => setSheet(s => ({ ...s, line: { ...s.line, qty: s.line.qty + 1 } }))}>{meIc(ME_I.plus, 18)}</button>
+              </div>
+              <div className="me-quick">
+                {[1, 5, 10].map(n => <button key={n} type="button" className="num" onClick={() => setSheet(s => ({ ...s, line: { ...s.line, qty: s.line.qty + n } }))}>+{n}</button>)}
+                {sheet.last && sheet.last.qty ? <button type="button" onClick={() => setSheet(s => ({ ...s, line: { ...s.line, qty: s.last.qty } }))}>지난번 {meWon(sheet.last.qty)}</button> : null}
+              </div>
+            </div>
+            <label className="me-fld">
+              <span>{(cfg.cols.find(c => c.key === "price") || {}).label || "단가"}{sheet.last && sheet.last.price != null ? <em className="num">지난 거래 {meMD(sheet.last.date)} · {meWon(sheet.last.price)}원</em> : null}</span>
+              <span className="me-input"><input className="num" inputMode="numeric" value={sheet.line.price ? meWon(sheet.line.price) : ""} onChange={(e) => { const v = meNum(e.target.value); setSheet(s => ({ ...s, line: { ...s.line, price: v } })); }} /><em>원</em></span>
+            </label>
+            {showMemo ? (
+              <label className="me-fld"><span>{cfg.cols.find(c => c.key === "memo").label}</span>
+                <span className="me-input"><input value={sheet.line.memo || ""} onChange={(e) => { const v = e.target.value; setSheet(s => ({ ...s, line: { ...s.line, memo: v } })); }} placeholder="이 품목에 남길 말" /></span>
+              </label>
+            ) : null}
+            {lineInfo(sheet.line) ? <p className="me-info num">{lineInfo(sheet.line)}</p> : null}
+            <div className="me-amt"><span>금액{sheet.line.tax !== "과세" ? " (면세)" : " (부가세 " + meWon(lineVat(sheet.line)) + "원 별도)"}</span><b className="num">{meWon(lineSupply(sheet.line))}원</b></div>
+            <div className="me-sh-btns">
+              {sheet.idx != null ? <button type="button" className="me-del" onClick={dropLine}>빼기</button> : null}
+              <button type="button" className="me-save" onClick={putLine}>{sheet.idx != null ? "고치기" : "담기"}</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+    </div>, document.body);
+}
+
+(function injectMobileEntryCss() {
+  if (document.getElementById("me-css")) return;
+  const s = document.createElement("style"); s.id = "me-css";
+  s.textContent = `
+.me-root{ position:fixed; inset:0; z-index:90; background:#F8F8F8; color:#111; display:flex; flex-direction:column; font-family:Inter,"Noto Sans KR",system-ui,sans-serif; font-size:14px; letter-spacing:-.01em; }
+.me-root .num{ font-feature-settings:"tnum" 1; }
+.me-root button{ font-family:inherit; color:#111; cursor:pointer; }
+.me-root input,.me-root select{ font-family:inherit; color:#111; }
+.me-root :focus-visible{ outline:2px solid #111; outline-offset:2px; }
+.me-top{ display:flex; align-items:center; gap:4px; padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px; }
+.me-title{ flex:1; font-size:16px; font-weight:600; padding-left:4px; }
+.me-step{ font-size:13px; color:#6B6B6B; padding:0 10px 0 4px; }
+.me-ico{ width:44px; height:44px; flex:none; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; }
+.me-ico.is-soft{ width:40px; height:40px; background:#F3F3F3; }
+.me-prog{ display:flex; gap:4px; padding:0 16px; }
+.me-prog span{ flex:1; height:4px; border-radius:2px; background:#DDDDDD; transition:background .2s; }
+.me-prog span.is-on{ background:#111; }
+.me-body{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:18px 16px 20px; display:flex; flex-direction:column; gap:12px; }
+.me-body > *{ flex-shrink:0; }
+.me-h{ margin:4px 0 0; font-size:24px; font-weight:700; letter-spacing:-.03em; }
+.me-search{ display:flex; align-items:center; gap:10px; background:#EEEEEE; border-radius:12px; padding:0 16px; height:52px; color:#555; }
+.me-search input{ flex:1; min-width:0; border:0; background:transparent; font-size:16px; outline:none; }
+.me-sub{ display:flex; justify-content:space-between; font-size:13px; color:#444; padding-top:4px; }
+.me-tray{ background:#EEEEEE; border-radius:14px; padding:6px; display:flex; flex-direction:column; gap:6px; }
+.me-card{ appearance:none; border:0; background:#fff; border-radius:10px; min-height:64px; padding:10px 14px; display:flex; align-items:center; gap:12px; text-align:left; color:#999; width:100%; }
+.me-card.is-sel{ box-shadow:inset 0 0 0 1.5px #111; }
+.me-card.is-line{ align-items:flex-start; }
+.me-card > b{ color:#111; font-size:15px; white-space:nowrap; }
+.me-c-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.me-c-main b{ font-size:15px; font-weight:600; color:#111; }
+.me-c-main em{ font-style:normal; font-size:12px; color:#6B6B6B; }
+.me-link{ font-style:normal; font-size:13px; color:#6B6B6B; }
+.me-av{ width:40px; height:40px; flex:none; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:14px; font-weight:600; }
+.me-av.is-sm{ width:26px; height:26px; font-size:12px; }
+.me-qty{ height:32px; min-width:32px; padding:0 10px; border-radius:16px; background:#111; color:#fff; font-size:13px; font-weight:600; display:grid; place-items:center; box-sizing:border-box; }
+.me-add{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid #D6D6D6; display:grid; place-items:center; color:#111; }
+.me-empty{ background:#fff; border-radius:10px; padding:18px 14px; font-size:13px; color:#6B6B6B; text-align:center; }
+.me-chip{ align-self:flex-start; display:flex; align-items:center; gap:8px; height:36px; padding:0 12px 0 5px; border-radius:999px; background:#fff; border:1px solid #E2E2E2; font-size:14px; font-weight:600; }
+.me-chip em{ font-style:normal; font-weight:400; font-size:12px; color:#6B6B6B; }
+.me-seg{ display:flex; background:#EEEEEE; border-radius:10px; padding:4px; gap:4px; }
+.me-seg button{ flex:1; height:36px; border:0; border-radius:7px; background:transparent; font-size:13px; }
+.me-seg button.is-on{ background:#fff; font-weight:600; }
+.me-seg.is-sm button{ flex:none; padding:0 18px; font-size:14px; }
+.me-more{ height:44px; border:0; border-radius:10px; background:transparent; display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; color:#444; }
+.me-form{ background:#fff; border-radius:14px; border:1px solid #ECECEC; display:flex; flex-direction:column; }
+.me-row{ min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 10px 6px 16px; font-size:15px; border-bottom:1px solid #F1F1F1; }
+.me-row:last-child{ border-bottom:0; }
+.me-row > span{ color:#6B6B6B; flex:none; }
+.me-row input,.me-row select{ min-width:0; flex:1; text-align:right; border:0; background:transparent; font-size:15px; font-weight:600; outline:none; padding:8px 6px; }
+.me-row select{ appearance:none; -webkit-appearance:none; direction:rtl; }
+.me-row.is-col input{ text-align:right; }
+.me-sum{ display:flex; justify-content:space-between; font-size:14px; color:#555; padding:0 4px; }
+.me-foot{ padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px); border-top:1px solid #ECECEC; background:#F8F8F8; display:flex; flex-direction:column; gap:8px; }
+.me-foot:empty{ display:none; }
+.me-err{ margin:0; font-size:13px; color:#C2410C; font-weight:500; }
+.me-total{ display:flex; justify-content:space-between; align-items:baseline; }
+.me-total span{ font-size:14px; font-weight:600; }.me-total b{ font-size:24px; font-weight:700; letter-spacing:-.02em; }
+.me-save{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; font-size:16px; font-weight:600; flex:none; }
+.me-sh-btns .me-save{ flex:1; }
+.me-next{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; display:flex; align-items:center; padding:0 8px 0 18px; gap:10px; }
+.me-cnt{ background:#F4A27A; color:#111; font-size:13px; font-weight:700; border-radius:6px; padding:2px 8px; }
+.me-next-t{ flex:1; text-align:left; font-size:15px; font-weight:600; color:#fff; }
+.me-next-b{ height:40px; padding:0 16px; border-radius:10px; background:#fff; color:#111; font-size:15px; font-weight:600; display:grid; place-items:center; }
+.me-sheet-root{ position:absolute; inset:0; z-index:2; }
+.me-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); width:100%; }
+.me-sheet{ position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - 40px); overflow-y:auto; background:#fff; border-radius:22px 22px 0 0; padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; flex-direction:column; gap:16px; box-shadow:0 -12px 40px rgba(0,0,0,.18); animation:meUp .2s cubic-bezier(.2,.8,.3,1); }
+@keyframes meUp{ from{ transform:translateY(60px); } }
+.me-grip{ align-self:center; width:40px; height:5px; border-radius:3px; background:#D6D6D6; }
+.me-sh-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.me-sh-head h2{ margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+.me-sh-head span{ font-size:13px; color:#6B6B6B; }
+.me-fld{ display:flex; flex-direction:column; gap:8px; }
+.me-fld > span{ display:flex; justify-content:space-between; align-items:baseline; font-size:13px; font-weight:600; color:#444; }
+.me-fld > span em{ font-style:normal; font-weight:400; font-size:12px; color:#6B6B6B; }
+.me-stepper{ display:flex; align-items:center; gap:10px; }
+.me-stepper > button{ width:60px; height:60px; flex:none; border:0; border-radius:14px; background:#EEEEEE; display:grid; place-items:center; }
+.me-stepper > button.is-dark{ background:#111; color:#fff !important; }
+.me-stepper label{ flex:1; height:60px; border-radius:14px; border:2px solid #111; display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; }
+.me-stepper input{ width:96px; border:0; outline:none; text-align:right; font-size:28px; font-weight:700; background:transparent; }
+.me-stepper em{ font-style:normal; font-size:16px; color:#6B6B6B; }
+.me-quick{ display:flex; gap:6px; }
+.me-quick button{ flex:1; height:40px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:14px; }
+.me-input{ height:52px; border-radius:12px; background:#EEEEEE; display:flex; align-items:center; padding:0 16px; gap:6px; }
+.me-input input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:18px; font-weight:600; }
+.me-input em{ font-style:normal; color:#6B6B6B; }
+.me-info{ margin:0; font-size:12px; color:#6B6B6B; }
+.me-amt{ display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-radius:12px; background:#F8F8F8; }
+.me-amt span{ font-size:13px; color:#6B6B6B; }.me-amt b{ font-size:20px; font-weight:700; }
+.me-sh-btns{ display:flex; gap:8px; }
+.me-del{ height:56px; padding:0 22px; border:1px solid #E2E2E2; border-radius:14px; background:#fff; font-size:15px; }
+`;
+  document.head.appendChild(s);
+})();
+Object.assign(window, { MobileEntry, useNarrowScreen });
