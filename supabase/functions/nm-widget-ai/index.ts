@@ -55,7 +55,10 @@ Deno.serve(async (req) => {
     if (!text) return json({ error: "NM_AI_EMPTY" }, 400);
 
     // 로그인한 사람으로 서버 함수 호출 → 회사 구성원 확인 + 하루 사용 횟수 차감
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    // 공개 키: 화면이 보낸 apikey(publishable) 우선, 없으면 Supabase 기본값
+    const pub = req.headers.get("apikey") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+    if (!req.headers.get("Authorization")) return json({ error: "NM_NO_LOGIN" }, 401);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, pub, {
       global: { headers: { Authorization: req.headers.get("Authorization") || "" } },
     });
     const take = await sb.rpc("nm_ai_take", { p_company: company, p_kind: "widget" });
