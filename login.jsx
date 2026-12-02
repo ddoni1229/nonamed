@@ -907,7 +907,7 @@ function LoginCard() {
   const eyeOff = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12s3.5-6.5 9-6.5c1.8 0 3.3.6 4.6 1.4M21 12s-3.5 6.5-9 6.5c-1.8 0-3.3-.6-4.6-1.4M4 4l16 16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>;
   return (
     <div className="mn-page">
-      <header className="mn-top"><a href="index.html" className="mn-logo" aria-label="nonamed 처음 화면">n.</a></header>
+      <header className="mn-top"><a href="index.html" className="mn-logo" aria-label="nonamed 처음 화면">n.{(() => { try { const c = localStorage.getItem("hana.lastCompany"); return c ? <span className="mn-co">{c}</span> : null; } catch (e) { return null; } })()}</a></header>
 
       <main className={"mn-main" + (mode === "company" && who ? " is-hub" : "")}>
         {signupSeen ? <div hidden={mode !== "signup"} style={{ width: "100%", display: mode === "signup" ? "flex" : "none", justifyContent: "center" }}><SignupCard initialEmail={/@/.test(id) ? id.trim() : ""} onLogin={goLogin} onPrivacy={goPrivacy} onVerified={afterVerify} /></div> : null}
@@ -1432,6 +1432,7 @@ body{ background:#F8F8F8 !important; }
 .mn-opt.is-on small, .mn-opt.is-on span{ color:rgba(255,255,255,.62); }
 .mn-opt.is-on i{ background:#FFFFFF; }
 .mn-opt:focus-visible{ outline:2px solid #111111; outline-offset:2px; }
+.mn-co{ margin-left:8px; font:600 15px/1 Inter,"Noto Sans KR",sans-serif; letter-spacing:0; color:#444; }
 .mn-code{ font-family:Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; }
 .mn-cofields{ display:grid; grid-template-columns:1fr 1fr; gap:14px 14px; }
 .mn-cofields .is-full{ grid-column:1 / -1; }

@@ -117,6 +117,22 @@ function CfgLabel({ on }) {
 }
 window.CfgLabel = CfgLabel;
 
+/* 상호명: 로그인 중이면 세션의 회사, 아니면 이 기기에서 마지막으로 쓴 회사 (로그인 이력) */
+const NM_LAST_CO = "hana.lastCompany";
+function nmCompanyName() {
+  let s = null; try { s = JSON.parse(localStorage.getItem("nonamed.session.v1")); } catch (e) {}
+  const cur = s && s.companyId !== "tpl" && s.company ? String(s.company) : "";
+  try { if (cur && localStorage.getItem(NM_LAST_CO) !== cur) localStorage.setItem(NM_LAST_CO, cur); } catch (e) {}
+  if (cur) return cur;
+  try { return localStorage.getItem(NM_LAST_CO) || ""; } catch (e) { return ""; }
+}
+window.nmCompanyName = nmCompanyName;
+function useCompanyName() {
+  const [n, setN] = React.useState(nmCompanyName);
+  React.useEffect(() => { const f = () => setN(nmCompanyName()); window.addEventListener("nonamed:account", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nonamed:account", f); window.removeEventListener("storage", f); }; }, []);
+  return n;
+}
+
 function SketchLogo({ size = 32 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
@@ -286,6 +302,7 @@ function Sidebar({ active }) {
   const setPosition = (v) => { setPos(v); sbWrite(posKey, v); };
   React.useEffect(() => { document.body.classList.toggle("nm-dock", pos === "dock"); return () => document.body.classList.remove("nm-dock"); }, [pos]);
   const [dockOpen, setDockOpen] = React.useState(null);
+  const brandName = useCompanyName();
   /* 하단 메뉴: 스크롤을 내리는 만큼 따라 내려가고, 멈추면 부드럽게 다시 올라옴 */
   const dockRef = React.useRef(null);
   const dockOpenRef = React.useRef(null); dockOpenRef.current = dockOpen;
@@ -327,6 +344,8 @@ function Sidebar({ active }) {
   if (pos === "dock") return (
     <div className="ndk" ref={dockRef}>
       <nav className="ndk-bar" aria-label="주 메뉴">
+        <a className="ndk-brand" href="dashboard.html" aria-label={"n. 홈" + (brandName ? " · " + brandName : "")}><b>n.</b>{brandName ? <span>{brandName}</span> : null}</a>
+        <span className="ndk-sep" aria-hidden="true" />
         {menus.map(m => {
           const subs = m.expand ? SUB_MENUS[m.key] : null;
           const on = active === m.key, open = dockOpen === m.key;
@@ -361,7 +380,7 @@ function Sidebar({ active }) {
   return (
     <aside className={"nsb" + (mini ? " is-mini" : "")} aria-label="사이드바">
       <div className="nsb-top">
-        <a className="nsb-logo" href="dashboard.html" aria-label="n. 홈">n.</a>
+        <a className="nsb-logo" href="dashboard.html" aria-label={"n. 홈" + (brandName ? " · " + brandName : "")}>n.{brandName && !mini ? <span className="nsb-brandco">{brandName}</span> : null}</a>
         <span className="nsb-tools">
         <button type="button" className="nsb-fold nsb-todock" onClick={() => setPosition("dock")} aria-label="하단 메뉴로" title="하단 메뉴로">{SB_DOCK_ICON}</button>
         <button type="button" className="nsb-fold" onClick={fold} aria-label={mini ? "사이드바 펼치기" : "사이드바 접기"} title={mini ? "펼치기" : "접기"}>
@@ -436,7 +455,13 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.layout{grid-template-columns:auto minmax(0,1fr)!important;}' +
     '.nsb{position:sticky;top:0;align-self:start;height:100vh;width:232px;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:16px;background:var(--bg,#F8F8F8);border-right:1px solid rgba(0,0,0,.07);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#111;letter-spacing:-.01em;z-index:6;transition:width .15s;}' +
     '.nsb-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 10px;flex:none;}' +
-    '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;}' +
+    '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;display:flex;align-items:baseline;gap:8px;min-width:0;}' +
+    '.nsb-brandco{font:600 14px/1.2 Inter,"Noto Sans KR",sans-serif;letter-spacing:0;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}' +
+    '.ndk-brand{display:flex;align-items:baseline;gap:7px;height:44px;padding:0 12px 0 14px;color:#fff;text-decoration:none;white-space:nowrap;line-height:44px;}' +
+    '.ndk-brand b{font:700 20px/44px Inter,sans-serif;letter-spacing:-.04em;}' +
+    '.ndk-brand span{font:500 13px/44px Inter,"Noto Sans KR",sans-serif;color:#D4D4D4;max-width:140px;overflow:hidden;text-overflow:ellipsis;}' +
+    '.ndk-brand:hover span{color:#fff;}' +
+    '@media (max-width:900px){.ndk-brand span{display:none;}.ndk-brand{padding:0 10px;}}' +
     '.nsb button{font-family:inherit;}' +
     '.nsb-fold,.nsb-cfg{appearance:none;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;color:#555;display:grid;place-items:center;cursor:pointer;}' +
     '.nsb-fold:hover,.nsb-cfg:hover{background:rgba(0,0,0,.06);color:#111;}' +
