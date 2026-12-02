@@ -291,6 +291,7 @@ function wFix(sp) {
   s.cols = (Array.isArray(s.cols) ? s.cols : []).filter((c, i, a) => allK.includes(c) && a.indexOf(c) === i);
   if (!s.cols.length) s.cols = (W_COLS[m] || allK.slice(0, 5)).filter(c => allK.includes(c));
   s.link = s.link !== false;
+  s.f8 = !!s.f8;
   if (!Array.isArray(s.links)) s.links = ["입력", "조회"];
   return s;
 }
@@ -457,7 +458,7 @@ function wCompute(sp, data, anchor) {
 function WidgetView({ spec, data, anchor }) {
   if (spec.shape === "btn") {
     const L = wLinks(wFix(spec));
-    return <div className="wg-bigbtns">{L.length ? L.map(([k, h]) => <a key={k} href={h} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{spec.menu} {k}</a>) : <span className="wg-empty">버튼을 골라 주세요</span>}</div>;
+    return <div className="wg-bigbtns">{L.length ? L.map(([k, h]) => <a key={k} href={h} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{spec.menu} {k}{k === "입력" && spec.f8 ? <kbd className="wg-kbd">F8</kbd> : null}</a>) : <span className="wg-empty">버튼을 골라 주세요</span>}</div>;
   }
   const r = wCompute(spec, data, anchor);
   const fmtV = (v) => won(v) + (r.unit === "원" ? "" : r.unit);
@@ -562,7 +563,7 @@ function WidgetLinks({ spec, q }) {
   const L = wLinks(wFix(spec));
   if (!L.length) return null;
   const add = (h) => q && /매출관리|매입관리/.test(h) && !/new=1/.test(h) ? h + (h.includes("?") ? "&" : "?") + "q=" + encodeURIComponent(q) : h;
-  return <div className="wg-links">{L.map(([k, h]) => <a key={k} href={add(h)} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{k}</a>)}</div>;
+  return <div className="wg-links">{L.map(([k, h]) => <a key={k} href={add(h)} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{k}{k === "입력" && spec.f8 ? <kbd className="wg-kbd">F8</kbd> : null}</a>)}</div>;
 }
 
 function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
@@ -658,7 +659,8 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
                   <span className="wm-lbl2">검색창</span>
                   <div className="db-seg" role="group" aria-label="검색창">{[[true, "묶기"], [false, "독립"]].map(([v, l]) => <button key={l} type="button" className={spec.link === v ? "is-on" : ""} aria-pressed={spec.link === v} onClick={() => setSpec({ ...spec, link: v })}>{l}</button>)}</div>
                   <span className="wm-lbl2">버튼</span>
-                  <div className="wm-btns" role="group" aria-label="위젯 버튼">{W_LINK_ORDER.filter(k => (W_LINKS[spec.menu] || {})[k]).map(k => { const on = spec.links.includes(k); return <button key={k} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => setSpec({ ...spec, links: on ? spec.links.filter(x => x !== k) : [...spec.links, k] })}>{k}</button>; })}</div>
+                  <div className="wm-btns" role="group" aria-label="위젯 버튼">{W_LINK_ORDER.filter(k => (W_LINKS[spec.menu] || {})[k]).map(k => { const on = spec.links.includes(k); return <button key={k} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => setSpec({ ...spec, links: on ? spec.links.filter(x => x !== k) : [...spec.links, k], ...(k === "입력" && on ? { f8: false } : {}) })}>{k}</button>; })}</div>
+                  {spec.links.includes("입력") && (W_LINKS[spec.menu] || {}).입력 ? <button type="button" className={"wm-f8" + (spec.f8 ? " is-on" : "")} aria-pressed={spec.f8} title="이 위젯의 입력 버튼을 F8로 열기 (대시보드에서 한 위젯만)" onClick={() => setSpec({ ...spec, f8: !spec.f8 })}><kbd>F8</kbd> 기본값</button> : null}
                 </div>
                 <div className="wm-foot">
                   <span className="wm-lbl2">크기</span>
@@ -706,7 +708,25 @@ function App() {
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
   };
   const anchor = useMemo(() => { const ds = H.SALES.concat(H.PURCH).map(d => d.date).sort(); return ds.length ? dParse(ds[ds.length - 1]) : new Date(); }, []);
-  const put = (sp) => { const i = widgets.findIndex(w => w.id === sp.id); save(i >= 0 ? widgets.map(w => w.id === sp.id ? sp : w) : [...widgets, sp]); setMaker(null); };
+  const put = (sp) => {
+    const base = sp.f8 ? widgets.map(w => w.id === sp.id ? w : { ...w, f8: false }) : widgets;
+    const i = base.findIndex(w => w.id === sp.id);
+    save(i >= 0 ? base.map(w => w.id === sp.id ? sp : w) : [...base, sp]); setMaker(null);
+  };
+  const setF8 = (id) => save(widgets.map(w => ({ ...w, f8: w.id === id ? !w.f8 : false })));
+  /* F8 = 기본값으로 정한 위젯의 [입력] (대시보드 위에 바로) */
+  const wRef = useRef(widgets); wRef.current = widgets;
+  useEffect(() => {
+    const f = (e) => {
+      if (e.key !== "F8" || document.querySelector(".wm-root, .wg-pop, .wg-pop-ov")) return;
+      const w = wRef.current.find(x => x.f8);
+      const L = w ? wLinks(wFix(w)).find(([k]) => k === "입력") : null;
+      if (!L) return;
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent("nm:popup", { detail: { href: L[1], title: "입력" } }));
+    };
+    window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
+  }, []);
   const move = (id, d) => { const i = widgets.findIndex(w => w.id === id), j = i + d; if (j < 0 || j >= widgets.length) return; const a = widgets.slice(); [a[i], a[j]] = [a[j], a[i]]; save(a); };
   const resize = (id, size) => save(widgets.map(w => w.id === id ? { ...w, size } : w));
   const remove = (id) => { if (window.confirm("이 위젯을 지울까요?")) save(widgets.filter(w => w.id !== id)); };
@@ -738,6 +758,7 @@ function App() {
                         <div className="wg-menu" role="menu">
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setMaker({ spec: w }); }}>고치기</button>
                           <div className="wg-menu-sz">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === (w.size || 2) ? "is-on" : ""} onClick={() => resize(w.id, Number(z))}>{W_SIZES[z]}</button>)}</div>
+                          {wLinks(wFix(w)).some(([k]) => k === "입력") ? <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setF8(w.id); }}>{w.f8 ? "F8 기본값 해제" : "입력 버튼을 F8 기본값으로"}</button> : null}
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); toggleLink(w.id); }}>{w.link === false ? "검색창과 묶기" : "검색창과 따로 (독립)"}</button>
                           <button type="button" role="menuitem" disabled={i === 0} onClick={() => { setMenuFor(null); move(w.id, -1); }}>앞으로</button>
                           <button type="button" role="menuitem" disabled={i === widgets.length - 1} onClick={() => { setMenuFor(null); move(w.id, 1); }}>뒤로</button>
@@ -960,6 +981,10 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-links a:hover{ background:#F3F3F3; } .wg-links a.is-main{ background:#111; color:#fff; } .wg-links a.is-main:hover{ background:#2A2A2A; }
 .wm-opts{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .wm-btns{ display:flex; gap:4px; }
+.wm-f8{ height:32px; padding:0 10px; border:1px dashed #CFCFCF; border-radius:8px; background:#fff; font-size:13px; color:#6B6B6B; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.wm-f8.is-on{ border:1px solid #111; color:#111; font-weight:600; }
+.wm-f8 kbd, .wg-kbd{ font:600 10px/1 Inter,sans-serif; padding:3px 5px; border-radius:4px; background:#EEEEEE; color:#111; }
+.wg-kbd{ margin-left:6px; background:rgba(255,255,255,.2); color:inherit; }
 .wm-btns button{ height:32px; padding:0 12px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font-size:13px; cursor:pointer; color:#6B6B6B; }
 .wm-btns button.is-on{ border-color:#111; background:#111; color:#fff; font-weight:600; }
 .wg-plus{ appearance:none; cursor:pointer; min-height:120px; border:2px dashed #D4D4D4; border-radius:12px; background:transparent; color:#6B6B6B; display:grid; place-items:center; }
