@@ -22,7 +22,12 @@
   (function () {
     try {
       var q = new URLSearchParams(location.search);
-      if (q.get("tpl")) {
+      if (q.get("demo")) {
+        /* 기본값 보기: 회사·개인 설정 없이 앱 기본 화면만 (이 탭에서만, 저장 안 함) */
+        tpl = { key: "__default", demo: true, v: 0, label: "기본값", loaded: true };
+        for (var j = sessionStorage.length - 1; j >= 0; j--) { var kk = sessionStorage.key(j); if (kk && kk.indexOf(TPL_PFX) === 0) sessionStorage.removeItem(kk); }
+        sessionStorage.setItem(TPL_KEY, JSON.stringify(tpl));
+      } else if (q.get("tpl")) {
         tpl = { key: q.get("tpl"), v: Number(q.get("v")) || 0, label: q.get("label") || q.get("tpl"), loaded: false };
         for (var i = sessionStorage.length - 1; i >= 0; i--) { var k = sessionStorage.key(i); if (k && k.indexOf(TPL_PFX) === 0) sessionStorage.removeItem(k); }
         sessionStorage.setItem(TPL_KEY, JSON.stringify(tpl));
@@ -52,7 +57,7 @@
       if (!b) {
         b = document.createElement("div"); b.id = "nm-tpl-bar";
         b.setAttribute("style", "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:6px 6px 6px 14px;border-radius:999px;background:#C2410C;color:#fff;font:600 13px Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2)");
-        b.innerHTML = '<span id="nm-tpl-msg" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><a href="admin.html?tplexit=1" style="flex:none;height:30px;padding:0 12px;border-radius:999px;background:#fff;color:#C2410C;display:flex;align-items:center;text-decoration:none">편집 끝내기</a>';
+        b.innerHTML = '<span id="nm-tpl-msg" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><a href="' + (tpl.demo ? "dashboard.html" : "admin.html") + '?tplexit=1" style="flex:none;height:30px;padding:0 12px;border-radius:999px;background:#fff;color:#C2410C;display:flex;align-items:center;text-decoration:none">' + (tpl.demo ? "보기 끝내기" : "편집 끝내기") + '</a>';
         document.body.appendChild(b);
       }
       var m = document.getElementById("nm-tpl-msg"); m.textContent = msg; b.style.background = bad ? "#7F1D1D" : "#C2410C";
@@ -60,7 +65,8 @@
     var showBar = function (msg, bad) { if (document.body) bar(msg, bad); else document.addEventListener("DOMContentLoaded", function () { bar(msg, bad); }); };
     var head = tpl.label + " 템플릿 v" + tpl.v + " 편집 중";
     var fail = function (m) { showBar(head + " · " + m, true); tSave = null; };
-    if (!asb) fail("서버 설정이 없습니다");
+    if (tpl.demo) { showBar("앱 기본값 보기 · 여기서 바꾼 건 저장되지 않아요"); wrS(LS_SESSION, { id: "tpl", ceo: "견본", company: "기본 화면", companyId: "tpl", role: "관리자", keep: true, exp: Date.now() + 864e5 }); wrS(LS_COMP, [{ id: "tpl", name: "기본 화면", invite: "000000", trialEnd: "2099-12-31T00:00:00Z", billing: null, perms: null, owner: "tpl", members: [{ userId: "tpl", name: "견본", role: "관리자" }] }]); }
+    else if (!asb) fail("서버 설정이 없습니다");
     else if (!tpl.loaded) {
       /* 처음 들어올 때: 운영자 확인 → 초안 내용을 이 탭 저장소에 채우고 한 번 새로고침 */
       showBar(head + " · 불러오는 중…");
