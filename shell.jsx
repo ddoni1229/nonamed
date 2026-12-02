@@ -20,8 +20,52 @@
     /* 글씨체 하나로: Inter(영문·숫자) + Noto Sans KR(한글), 숫자는 자릿수 맞춤 */
     "html body,body button,body input,body select,body textarea{font-family:Inter,'Noto Sans KR','Pretendard',system-ui,-apple-system,sans-serif;}" +
     "body table,body .num,body .kpi-n{font-variant-numeric:tabular-nums;}" +
-    "body code,body kbd,body pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}";
+    "body code,body kbd,body pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}" +
+    /* 표 (시안 D): 선 = 가로줄만 · 열 머리 = 흰 바탕 굵은 글씨 + 오른쪽 끝 열 설정 · 줄 선택 = 회색 줄 + 검정 선택 바 */
+    "body .t-row{border-bottom:1px solid #F0F0F0;min-height:44px;transition:background .1s;}" +
+    "body .t-row:hover{background:#F6F6F6;}" +
+    "body .table-card .t-row > *:not(:last-child){border-right:0;}" +
+    "body .table-card:has(.cfg-hint) .t-row > *:not(:last-child){border-right:1px dashed #E2E2E2;}" +
+    "body .t-row.is-checked,body .t-row.is-checked:hover{background:#F3F3F3;}" +
+    "body .t-row.t-head{position:relative;background:#fff;border-bottom:1px solid #E6E6E6;min-height:44px;padding-top:0;padding-bottom:0;padding-right:48px;" +
+      "font-size:13px;font-weight:600;color:#444;text-transform:none;letter-spacing:0;}" +
+    "body .t-row.t-head .tc,body .t-row.t-head .tc-val{font-size:13px!important;font-weight:600;color:#444;text-transform:none;}" +
+    "body .t-row.t-head:hover{background:#fff;}" +
+    "body .cbx{border-radius:4px;}" +
+    "body .cbx.is-on{background:#111;border-color:#111;}" +
+    ".th-cfg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#444;display:grid;place-items:center;cursor:pointer;z-index:2;}" +
+    ".th-cfg:hover{background:#EEEEEE;}.th-cfg.is-on{background:#111;color:#fff;}" +
+    "body .tb-meta:has(.tb-selcnt),body .tb-meta:has(.tb-sel){display:flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:10px;padding:4px 6px 4px 14px;}" +
+    "body .tb-meta .tb-selcnt,body .tb-meta .tb-sel{color:#fff;font-weight:600;border:0;padding-left:0;margin-right:6px;}" +
+    "body .tb-meta:has(.tb-selcnt) .btn-ghost,body .tb-meta:has(.tb-sel) .btn-ghost,body .tb-meta:has(.tb-sel) button{background:transparent;color:#fff;border-color:transparent;}" +
+    "body .tb-meta:has(.tb-selcnt) .btn-ghost:hover,body .tb-meta:has(.tb-sel) button:hover{background:#2A2A2A;}" +
+    "body .tb-meta:has(.tb-selcnt) svg,body .tb-meta:has(.tb-sel) svg{color:#fff;stroke:currentColor;}";
   (document.head || document.documentElement).appendChild(st);
+  /* 표 머리 오른쪽 끝 '열 설정' 버튼: 그 화면의 [화면 설정]을 켜고 끔 */
+  var DOTS = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor"/><rect x="6.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor"/><rect x="11.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor"/></svg>';
+  var cfgBtn = function () {
+    var bs = document.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) { var t = (bs[i].textContent || "").replace(/\s+/g, ""); if (/^(화면설정|설정완료|설정끝내기|설정닫기)/.test(t) && !bs[i].closest(".t-head,.modal-root,[role=dialog]")) return bs[i]; }
+    return null;
+  };
+  var ensure = function () {
+    var hs = document.querySelectorAll(".table-card .t-row.t-head");
+    var b = cfgBtn();
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i], x = h.querySelector(":scope > .th-cfg");
+      if (!b) { if (x) x.remove(); continue; }
+      if (!x) {
+        x = document.createElement("button"); x.type = "button"; x.className = "th-cfg"; x.setAttribute("aria-label", "열 설정"); x.title = "열 설정 (화면 설정)"; x.innerHTML = DOTS;
+        x.addEventListener("click", function (e) { e.stopPropagation(); var c = cfgBtn(); if (c) c.click(); });
+        h.appendChild(x);
+      }
+      var on = /설정완료|설정끝내기|설정닫기/.test((b.textContent || "").replace(/\s+/g, "")) || b.classList.contains("is-on-cfg");
+      x.classList.toggle("is-on", !!on);
+    }
+  };
+  var tmr = 0;
+  var start = function () { new MutationObserver(function () { clearTimeout(tmr); tmr = setTimeout(ensure, 60); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "aria-pressed"] }); ensure(); };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 
 (function () {

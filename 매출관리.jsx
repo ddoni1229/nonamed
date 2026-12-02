@@ -1425,7 +1425,7 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
           <div className="tc-check" onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => { e.preventDefault(); dragSel.current = { val: !on }; if (checked.has(s.id) !== !on) toggle(s.id); }}
             onMouseEnter={() => { if (dragSel.current && checked.has(s.id) !== dragSel.current.val) toggle(s.id); }}>
-            <button type="button" className={`cbx ${on ? "is-on" : ""} ${isRecent(s) ? "cbx-new" : ""}`} aria-label="선택" onClick={() => toggle(s.id)}>
+            <button type="button" className={`cbx ${on ? "is-on" : ""} ${isRecent(s) ? "cbx-new" : ""}`} aria-label="선택" onClick={(e) => { if (e.detail === 0) toggle(s.id); }}>
               {on ? I.check : null}
             </button>
           </div>

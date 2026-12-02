@@ -3029,8 +3029,8 @@ function PeriodView(_ref10) {
       type: "button",
       className: "cbx ".concat(on ? "is-on" : "", " ").concat(isRecent(s) ? "cbx-new" : ""),
       "aria-label": "\uC120\uD0DD",
-      onClick: function onClick() {
-        return toggle(s.id);
+      onClick: function onClick(e) {
+        if (e.detail === 0) toggle(s.id);
       }
     }, on ? I.check : null)), React.createElement("div", {
       className: "tc ck-mono",
