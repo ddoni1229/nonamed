@@ -15,13 +15,13 @@ const json = (body: unknown, status = 200) =>
 const MODEL = "claude-haiku-5-5";
 // 메뉴·칸 목록은 화면이 보내 줌 (body.catalog). 항목이 늘어도 이 함수는 다시 배포할 필요 없음.
 // catalog = { 메뉴: { 기간: bool, 묶기: [칸], 값: [숫자 칸…, "건수"], 조건: ["칸=값"] } } — 자료(금액)는 없음
-type Cat = Record<string, { 기간: boolean; 묶기: string[]; 값: string[]; 조건: string[] }>;
+type Cat = Record<string, { 기간: boolean; 칸: string[]; 묶기: string[]; 값: string[]; 조건: string[] }>;
 const clean = (c: unknown): Cat => {
   const out: Cat = {};
   if (!c || typeof c !== "object") return out;
   for (const [m, v] of Object.entries(c as Record<string, any>).slice(0, 30)) {
     const arr = (x: unknown) => (Array.isArray(x) ? x.map(String).map((s) => s.slice(0, 40)).slice(0, 80) : []);
-    out[String(m).slice(0, 20)] = { 기간: !!v?.기간, 묶기: arr(v?.묶기), 값: arr(v?.값), 조건: arr(v?.조건) };
+    out[String(m).slice(0, 20)] = { 기간: !!v?.기간, 칸: arr(v?.칸), 묶기: arr(v?.묶기), 값: arr(v?.값), 조건: arr(v?.조건) };
   }
   return out;
 };
@@ -38,12 +38,13 @@ const toolFor = (menus: string[]) => ({
       agg: { type: "string", enum: ["합계", "평균", "최대", "최소"], description: "값 계산 방법 (건수면 합계)" },
       filter: { type: "string", description: "조건 — 그 메뉴의 '조건' 목록 중 하나 그대로, 없으면 빈 문자열" },
       top: { type: "integer", enum: [0, 3, 5, 10], description: "상위 몇 개 (0 = 전체). 월·주·일·요일로 묶으면 보통 0" },
-      shape: { type: "string", enum: ["hbar", "vbar", "list", "card"], description: "hbar 가로 막대, vbar 세로 막대(추이), list 목록, card 숫자 하나" },
+      shape: { type: "string", enum: ["table", "hbar", "vbar", "list", "card", "btn"], description: "table 라인별 표(내역·조회), hbar 가로 막대, vbar 세로 막대(추이), list 목록, card 숫자 하나, btn 입력 버튼만" },
+      cols: { type: "array", items: { type: "string" }, description: "table 일 때 보여줄 칸 — 그 메뉴의 '칸' 목록 이름 그대로, 사용자가 적은 순서대로" },
       size: { type: "integer", enum: [1, 2, 4], description: "가로 칸 수 (보통 2, 추이·표는 4, 숫자 카드는 1)" },
       title: { type: "string", description: "위젯 이름, 한국어 20자 안팎" },
       reply: { type: "string", description: "요청을 그대로 못 들어줄 때만 한국어 한 문장. 그 외에는 빈 문자열" },
     },
-    required: ["menu", "period", "group", "value", "agg", "filter", "top", "shape", "size", "title", "reply"],
+    required: ["menu", "period", "group", "value", "agg", "filter", "top", "shape", "cols", "size", "title", "reply"],
   },
 });
 
@@ -74,7 +75,7 @@ Deno.serve(async (req) => {
     const MENUS = clean(body.catalog);
     if (!Object.keys(MENUS).length) return json({ error: "NM_AI_NO_CATALOG" }, 400);
     const catalog = Object.entries(MENUS).map(([m, v]) =>
-      `- ${m}${v.기간 ? " (기간 사용)" : " (기간 없음)"}\n  묶기: ${v.묶기.join(", ")}\n  값: ${v.값.join(", ")}${v.조건.length ? "\n  조건: " + v.조건.join(", ") : ""}`).join("\n");
+      `- ${m}${v.기간 ? " (기간 사용)" : " (기간 없음)"}\n  칸: ${v.칸.join(", ")}\n  묶기: ${v.묶기.join(", ")}\n  값: ${v.값.join(", ")}${v.조건.length ? "\n  조건: " + v.조건.join(", ") : ""}`).join("\n");
     const current = body.current && typeof body.current === "object" ? body.current : null;
     const system = [
       "너는 한국 중소기업 ERP(nonamed) 대시보드의 위젯 설계 도우미다.",
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
       "쓸 수 있는 메뉴와 칸은 아래 목록뿐이다. 목록에 없는 칸이 필요하면 가장 가까운 것으로 만들고 reply 에 한 문장으로 알린다.",
       catalog,
       "묶기의 '건별'은 합치지 않고 전표 한 건씩 보여주는 것(내역·목록·기록). '월·주·일·요일'은 날짜로 묶는 것. 괄호 안은 회사가 바꾼 화면 이름이니 사용자가 그 이름으로 말해도 알아듣고, 답에는 괄호 앞 이름을 쓴다.",
-      "규칙: '내역'·'목록'처럼 한 건씩 보고 싶으면 group 건별 + list + top 10. 날짜로 묶으면 shape 은 vbar, top 은 0. 미수금·미지급금·재고 부족은 list 가 기본. '얼마', '합계', '총' 처럼 숫자 하나면 group 빈 문자열 + card.",
+      "규칙: '내역'·'조회'·'라인별'처럼 줄마다 보고 싶으면 shape table + cols(사용자가 말한 칸 순서) + top 10 — 묶지 않는다. '금액'은 합계금액(또는 금액). 날짜로 묶으면 shape 은 vbar, top 은 0. 미수금·미지급금·재고 부족은 list 가 기본. '얼마', '합계', '총' 처럼 숫자 하나면 group 빈 문자열 + card.",
       "'평균', '가장 큰' 같은 말은 agg 로. '완료된', '면세', '방문' 처럼 조건 목록의 값이 나오면 filter 로.",
       "title 은 화면에 보일 짧은 한국어 이름. 예: '이번 달 거래처별 매출 상위 5'.",
       current ? "지금 위젯 설계도가 있다. 사용자의 말은 이걸 고쳐 달라는 요청이다. 말한 부분만 바꾸고 나머지는 유지한다:\n" + JSON.stringify(current) : "",
