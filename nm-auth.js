@@ -13,7 +13,85 @@
      실제 사이트(github.io, 또는 supabase-config.js 의 liveHosts)가 아니면 서버에 연결하지 않고
      이 브라우저 안에서만 가입·로그인·회사 만들기가 돌아가게 한다. 화면 확인용. */
   var live = /\.github\.io$/.test(location.hostname) || (cfg.liveHosts || []).indexOf(location.hostname) >= 0;
-  if (!live) {
+
+  /* ── 업종 템플릿 편집 모드 (운영자 화면 › [화면에서 편집]) ─────────────────
+     이 탭에서만: localStorage 를 탭 전용 저장소(sessionStorage)로 바꿔 고객 설정과 섞이지 않게 하고,
+     화면 설정을 바꾸면 그 업종 템플릿 '초안'에 바로 저장한다. 데이터는 견본, 서버의 고객 자료는 건드리지 않음. */
+  var TPL_KEY = "nonamed.tpl.v1", TPL_PFX = "tplls:";
+  var tpl = null;
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get("tpl")) {
+        tpl = { key: q.get("tpl"), v: Number(q.get("v")) || 0, label: q.get("label") || q.get("tpl"), loaded: false };
+        for (var i = sessionStorage.length - 1; i >= 0; i--) { var k = sessionStorage.key(i); if (k && k.indexOf(TPL_PFX) === 0) sessionStorage.removeItem(k); }
+        sessionStorage.setItem(TPL_KEY, JSON.stringify(tpl));
+      } else if (q.get("tplexit")) { sessionStorage.removeItem(TPL_KEY); }
+      else tpl = JSON.parse(sessionStorage.getItem(TPL_KEY) || "null");
+    } catch (e) { tpl = null; }
+  })();
+  if (tpl && tpl.key && !isAuthPage) {
+    var realLS = window.localStorage, ss = window.sessionStorage;
+    var keysOf = function () { var out = []; for (var i = 0; i < ss.length; i++) { var k = ss.key(i); if (k && k.indexOf(TPL_PFX) === 0) out.push(k.slice(TPL_PFX.length)); } return out; };
+    var tSave = null, tTimer = null;
+    var shim = {
+      getItem: function (k) { var v = ss.getItem(TPL_PFX + k); return v == null ? null : v; },
+      setItem: function (k, v) { ss.setItem(TPL_PFX + k, String(v)); if (tSave && setKind(String(k))) { clearTimeout(tTimer); tTimer = setTimeout(tSave, 800); } },
+      removeItem: function (k) { ss.removeItem(TPL_PFX + k); if (tSave && setKind(String(k))) { clearTimeout(tTimer); tTimer = setTimeout(tSave, 800); } },
+      key: function (i) { return keysOf()[i] || null; },
+      clear: function () { keysOf().forEach(function (k) { ss.removeItem(TPL_PFX + k); }); },
+      get length() { return keysOf().length; }
+    };
+    try { Object.defineProperty(window, "localStorage", { configurable: true, get: function () { return shim; } }); } catch (e) {}
+    var wrS = function (k, v) { ss.setItem(TPL_PFX + k, JSON.stringify(v)); };
+    wrS(LS_SESSION, { id: "tpl", ceo: "템플릿", email: "", company: tpl.label + " 템플릿 v" + tpl.v, companyId: "tpl", role: "관리자", keep: true, exp: Date.now() + 864e5 });
+    wrS(LS_COMP, [{ id: "tpl", name: tpl.label + " 템플릿 v" + tpl.v, invite: "000000", trialEnd: "2099-12-31T00:00:00Z", billing: null, perms: null, owner: "tpl", members: [{ userId: "tpl", name: "템플릿", role: "관리자" }] }]);
+    var asb = (cfg.url && cfg.anonKey && window.supabase) ? window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "nonamed.admin.auth", storage: realLS } }) : null;
+    var bar = function (msg, bad) {
+      var b = document.getElementById("nm-tpl-bar");
+      if (!b) {
+        b = document.createElement("div"); b.id = "nm-tpl-bar";
+        b.setAttribute("style", "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:6px 6px 6px 14px;border-radius:999px;background:#C2410C;color:#fff;font:600 13px Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2)");
+        b.innerHTML = '<span id="nm-tpl-msg" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><a href="admin.html?tplexit=1" style="flex:none;height:30px;padding:0 12px;border-radius:999px;background:#fff;color:#C2410C;display:flex;align-items:center;text-decoration:none">편집 끝내기</a>';
+        document.body.appendChild(b);
+      }
+      var m = document.getElementById("nm-tpl-msg"); m.textContent = msg; b.style.background = bad ? "#7F1D1D" : "#C2410C";
+    };
+    var showBar = function (msg, bad) { if (document.body) bar(msg, bad); else document.addEventListener("DOMContentLoaded", function () { bar(msg, bad); }); };
+    var head = tpl.label + " 템플릿 v" + tpl.v + " 편집 중";
+    var fail = function (m) { showBar(head + " · " + m, true); tSave = null; };
+    if (!asb) fail("서버 설정이 없습니다");
+    else if (!tpl.loaded) {
+      /* 처음 들어올 때: 운영자 확인 → 초안 내용을 이 탭 저장소에 채우고 한 번 새로고침 */
+      showBar(head + " · 불러오는 중…");
+      (async function () {
+        try {
+          var role = (await asb.rpc("nm_staff_role")).data;
+          if (role !== "owner" && role !== "ops") return fail("운영자 화면에서 2단계 인증까지 로그인한 뒤 다시 열어 주세요");
+          var r = await asb.from("nm_templates").select("status,config").eq("key", tpl.key).eq("version", tpl.v).maybeSingle();
+          if (r.error || !r.data) return fail("템플릿을 찾을 수 없습니다");
+          if (r.data.status !== "draft") return fail("발행·보관된 버전은 고칠 수 없어요. 운영자 화면에서 새 버전을 만들어 주세요");
+          var c = r.data.config || {};
+          Object.keys(c).forEach(function (k) { if (setKind(k)) ss.setItem(TPL_PFX + k, setDec(c[k])); });
+          tpl.loaded = true; ss.setItem(TPL_KEY, JSON.stringify(tpl));
+          location.replace(location.pathname);
+        } catch (e) { fail("불러오지 못했습니다"); }
+      })();
+    } else {
+      showBar(head + " · 바꾸면 자동 저장");
+      tSave = async function () {
+        var conf = {}; keysOf().forEach(function (k) { if (setKind(k)) conf[k] = setEnc(ss.getItem(TPL_PFX + k)); });
+        try {
+          var r = await asb.rpc("nm_admin_save_draft", { p_key: tpl.key, p_version: tpl.v, p_config: conf, p_note: null });
+          if (r.error) throw r.error;
+          showBar(head + " · 저장됨 " + new Date().toTimeString().slice(0, 5));
+        } catch (e) { showBar(head + " · 저장 실패: " + ((e && e.message) || e), true); }
+      };
+      window.addEventListener("pagehide", function () { if (tTimer) { clearTimeout(tTimer); tSave && tSave(); } });
+    }
+  }
+
+  if (!live || (tpl && tpl.key && !isAuthPage)) {
     var P_USERS = "nonamed.preview.users.v1";
     var pRd = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
     var pWr = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -104,7 +182,7 @@
       b.setAttribute("style", "position:fixed;right:12px;top:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:#1F1A14;color:#FBF8F2;font:500 12px 'IBM Plex Sans KR',system-ui,sans-serif;opacity:.88;pointer-events:none");
       document.body.appendChild(b);
     };
-    if (document.body) badge(); else document.addEventListener("DOMContentLoaded", badge);
+    if (!tpl) { if (document.body) badge(); else document.addEventListener("DOMContentLoaded", badge); }
     return;
   }
 

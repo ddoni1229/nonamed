@@ -15,6 +15,8 @@ const AD_ACTION = {
   "template.draft": "템플릿 새 버전", "template.save": "템플릿 저장", "template.delete": "템플릿 초안 삭제", "template.publish": "템플릿 발행",
 };
 
+/* 템플릿 편집 탭에서 [편집 끝내기]로 돌아오면 그 탭의 편집 모드를 끔 */
+try { sessionStorage.removeItem("nonamed.tpl.v1"); for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.indexOf("tplls:") === 0) sessionStorage.removeItem(k); } if (/[?&]tplexit=1/.test(location.search)) history.replaceState(null, "", location.pathname); } catch (e) {}
 const adCfg = window.NM_SUPABASE || {};
 const adSb = (adCfg.url && adCfg.anonKey && window.supabase)
   ? window.supabase.createClient(adCfg.url, adCfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "nonamed.admin.auth" } })
@@ -135,6 +137,11 @@ function AdTemplates({ role, toast }) {
     } catch (x) { setErr(adErr(x)); setRows([]); }
   };
   useEffect(() => { load(); }, []);
+  /* 실제 앱 화면을 템플릿 편집 모드로 열기 — 그 탭에서 바꾼 화면 설정이 이 초안에 자동 저장됨 */
+  const openLive = () => { if (!cur) return; window.open("dashboard.html?tpl=" + encodeURIComponent(cur.key) + "&v=" + cur.version + "&label=" + encodeURIComponent(adKind(cur.key)), "_blank"); toast("새 탭에서 편집하세요. 돌아오면 내용이 새로고침돼요."); };
+  const selRef = useRef(null); selRef.current = sel;
+  const dirtyRef = useRef(false);
+  useEffect(() => { const fn = () => { if (!dirtyRef.current && selRef.current) load(selRef.current); }; window.addEventListener("focus", fn); return () => window.removeEventListener("focus", fn); }, []);
   const pick = (t) => { setSel(t ? { key: t.key, version: t.version } : null); setText(t ? JSON.stringify(t.config || {}, null, 2) : ""); setNote(t ? (t.note || "") : ""); };
 
   const list = (rows || []).filter(r => r.key === kind);
@@ -143,6 +150,7 @@ function AdTemplates({ role, toast }) {
   let parsed = null, jsonErr = "";
   try { parsed = text.trim() ? JSON.parse(text) : {}; if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) { jsonErr = "{ } 모양이어야 합니다."; parsed = null; } } catch (x) { jsonErr = "JSON 형식 오류: " + x.message; }
   const dirty = cur && cur.status === "draft" && (JSON.stringify(cur.config || {}) !== JSON.stringify(parsed || {}) || (cur.note || "") !== note);
+  dirtyRef.current = !!dirty;
 
   const run = async (fn, msg) => { setBusy(true); try { const r = await fn(); toast(msg); return r; } catch (x) { toast(adErr(x), true); return null; } finally { setBusy(false); } };
   const newDraft = () => run(async () => { const v = adChk(await adSb.rpc("nm_admin_new_draft", { p_key: kind, p_from: cur ? cur.version : (live(kind) ? live(kind).version : null) })); await load({ key: kind, version: v }); }, "새 초안을 만들었습니다.");
@@ -180,6 +188,7 @@ function AdTemplates({ role, toast }) {
               <h3 className="ad-h3">v{cur.version} · {AD_STATUS[cur.status]}{cur.status !== "draft" ? " (읽기 전용 — 고치려면 새 버전)" : ""}</h3>
               <div className="ad-acts">
                 {canEdit && cur.status === "draft" ? <button className="ad-btn" onClick={remove} disabled={busy}>초안 삭제</button> : null}
+                {canEdit && cur.status === "draft" ? <button className="ad-btn is-main" onClick={openLive} disabled={busy || dirty}>화면에서 편집</button> : null}
                 {canEdit && cur.status === "draft" ? <button className="ad-btn" onClick={save} disabled={busy || !dirty || !parsed}>저장</button> : null}
                 {role === "owner" && cur.status !== "published" ? <button className="ad-btn is-main" onClick={publish} disabled={busy || !parsed}>발행</button> : null}
               </div>
@@ -198,7 +207,7 @@ function AdTemplates({ role, toast }) {
             <label className="ad-fld"><span>화면 설정 (JSON){parsed ? <span className="ad-muted ad-small" style={{ fontWeight: 400 }}> · {Object.keys(parsed).length}칸</span> : null}</span>
               <textarea className="ad-json" spellCheck={false} value={text} onChange={e => setText(e.target.value)} readOnly={cur.status !== "draft" || !canEdit} rows={16} />
             </label>
-            {jsonErr ? <p className="ad-err">{jsonErr}</p> : <p className="ad-muted ad-small">키 = 화면 설정 저장 이름(예: <code className="ad-code">nonamed.nav.cfg.v1</code> 메뉴, <code className="ad-code">nonamed.purchase.listCols.v1</code> 매입 목록 열). 직접 고치기보다 <b>견본 회사에서 화면을 꾸민 뒤 "회사 화면 가져오기"</b>를 쓰세요. 회사를 만들 때 한 번 복사되고, 이미 만든 회사에는 바뀌지 않습니다. 대시보드 배치는 사람마다 따로라 템플릿에 넣지 않습니다.</p>}
+            {jsonErr ? <p className="ad-err">{jsonErr}</p> : <p className="ad-muted ad-small">키 = 화면 설정 저장 이름(예: <code className="ad-code">nonamed.nav.cfg.v1</code> 메뉴, <code className="ad-code">nonamed.purchase.listCols.v1</code> 매입 목록 열). 직접 고치기보다 <b>[화면에서 편집]</b>으로 실제 화면을 보며 바꾸세요(바꾸면 이 초안에 자동 저장). 회사를 만들 때 한 번 복사되고, 이미 만든 회사에는 바뀌지 않습니다. 대시보드 배치는 사람마다 따로라 템플릿에 넣지 않습니다.</p>}
           </div>
         ) : list.length ? <p className="ad-muted">버전을 누르면 내용을 보고 고칠 수 있습니다.</p> : null}
       </div>

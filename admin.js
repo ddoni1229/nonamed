@@ -62,6 +62,14 @@ var AD_ACTION = {
   "template.delete": "템플릿 초안 삭제",
   "template.publish": "템플릿 발행"
 };
+try {
+  sessionStorage.removeItem("nonamed.tpl.v1");
+  for (var i = sessionStorage.length - 1; i >= 0; i--) {
+    var k = sessionStorage.key(i);
+    if (k && k.indexOf("tplls:") === 0) sessionStorage.removeItem(k);
+  }
+  if (/[?&]tplexit=1/.test(location.search)) history.replaceState(null, "", location.pathname);
+} catch (e) {}
 var adCfg = window.NM_SUPABASE || {};
 var adSb = adCfg.url && adCfg.anonKey && window.supabase ? window.supabase.createClient(adCfg.url, adCfg.anonKey, {
   auth: {
@@ -596,6 +604,23 @@ function AdTemplates(_ref6) {
   useEffect(function () {
     load();
   }, []);
+  var openLive = function openLive() {
+    if (!cur) return;
+    window.open("dashboard.html?tpl=" + encodeURIComponent(cur.key) + "&v=" + cur.version + "&label=" + encodeURIComponent(adKind(cur.key)), "_blank");
+    toast("새 탭에서 편집하세요. 돌아오면 내용이 새로고침돼요.");
+  };
+  var selRef = useRef(null);
+  selRef.current = sel;
+  var dirtyRef = useRef(false);
+  useEffect(function () {
+    var fn = function fn() {
+      if (!dirtyRef.current && selRef.current) load(selRef.current);
+    };
+    window.addEventListener("focus", fn);
+    return function () {
+      return window.removeEventListener("focus", fn);
+    };
+  }, []);
   var pick = function pick(t) {
     setSel(t ? {
       key: t.key,
@@ -627,6 +652,7 @@ function AdTemplates(_ref6) {
     jsonErr = "JSON 형식 오류: " + x.message;
   }
   var dirty = cur && cur.status === "draft" && (JSON.stringify(cur.config || {}) !== JSON.stringify(parsed || {}) || (cur.note || "") !== note);
+  dirtyRef.current = !!dirty;
   var run = function () {
     var _ref9 = _asyncToGenerator(_regenerator().m(function _callee7(fn, msg) {
       var r, _t13;
@@ -827,6 +853,10 @@ function AdTemplates(_ref6) {
     onClick: remove,
     disabled: busy
   }, "\uCD08\uC548 \uC0AD\uC81C") : null, canEdit && cur.status === "draft" ? React.createElement("button", {
+    className: "ad-btn is-main",
+    onClick: openLive,
+    disabled: busy || dirty
+  }, "\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1") : null, canEdit && cur.status === "draft" ? React.createElement("button", {
     className: "ad-btn",
     onClick: save,
     disabled: busy || !dirty || !parsed
@@ -888,7 +918,7 @@ function AdTemplates(_ref6) {
     className: "ad-code"
   }, "nonamed.nav.cfg.v1"), " \uBA54\uB274, ", React.createElement("code", {
     className: "ad-code"
-  }, "nonamed.purchase.listCols.v1"), " \uB9E4\uC785 \uBAA9\uB85D \uC5F4). \uC9C1\uC811 \uACE0\uCE58\uAE30\uBCF4\uB2E4 ", React.createElement("b", null, "\uACAC\uBCF8 \uD68C\uC0AC\uC5D0\uC11C \uD654\uBA74\uC744 \uAFB8\uBBFC \uB4A4 \"\uD68C\uC0AC \uD654\uBA74 \uAC00\uC838\uC624\uAE30\""), "\uB97C \uC4F0\uC138\uC694. \uD68C\uC0AC\uB97C \uB9CC\uB4E4 \uB54C \uD55C \uBC88 \uBCF5\uC0AC\uB418\uACE0, \uC774\uBBF8 \uB9CC\uB4E0 \uD68C\uC0AC\uC5D0\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB300\uC2DC\uBCF4\uB4DC \uBC30\uCE58\uB294 \uC0AC\uB78C\uB9C8\uB2E4 \uB530\uB85C\uB77C \uD15C\uD50C\uB9BF\uC5D0 \uB123\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.")) : list.length ? React.createElement("p", {
+  }, "nonamed.purchase.listCols.v1"), " \uB9E4\uC785 \uBAA9\uB85D \uC5F4). \uC9C1\uC811 \uACE0\uCE58\uAE30\uBCF4\uB2E4 ", React.createElement("b", null, "[\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1]"), "\uC73C\uB85C \uC2E4\uC81C \uD654\uBA74\uC744 \uBCF4\uBA70 \uBC14\uAFB8\uC138\uC694(\uBC14\uAFB8\uBA74 \uC774 \uCD08\uC548\uC5D0 \uC790\uB3D9 \uC800\uC7A5). \uD68C\uC0AC\uB97C \uB9CC\uB4E4 \uB54C \uD55C \uBC88 \uBCF5\uC0AC\uB418\uACE0, \uC774\uBBF8 \uB9CC\uB4E0 \uD68C\uC0AC\uC5D0\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB300\uC2DC\uBCF4\uB4DC \uBC30\uCE58\uB294 \uC0AC\uB78C\uB9C8\uB2E4 \uB530\uB85C\uB77C \uD15C\uD50C\uB9BF\uC5D0 \uB123\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.")) : list.length ? React.createElement("p", {
     className: "ad-muted"
   }, "\uBC84\uC804\uC744 \uB204\uB974\uBA74 \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uACE0\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null));
 }
