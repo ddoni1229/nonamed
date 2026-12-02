@@ -172,8 +172,10 @@ function Sidebar({ active }) {
   const toggle = (k) => { const next = { ...openSet, [k]: !isOpen(k) }; setOpenSet(next); sbWrite(SB_OPEN_KEY, next); };
   const fold = () => { const v = !mini; setMini(v); sbWrite(SB_MINI_KEY, v); };
   /* 메뉴 위치: 왼쪽 사이드바 / 하단 메뉴 (사람별 저장) */
-  const [pos, setPos] = React.useState(() => sbRead(SB_POS_KEY, "side") === "dock" ? "dock" : "side");
-  const setPosition = (v) => { setPos(v); sbWrite(SB_POS_KEY, v); };
+  /* 휴대폰(좁은 화면)은 따로 저장하고 처음엔 하단 메뉴 */
+  const posKey = React.useMemo(() => (window.matchMedia && window.matchMedia("(max-width:760px)").matches) ? SB_POS_KEY.replace(".v1", ".mobile.v1") : SB_POS_KEY, []);
+  const [pos, setPos] = React.useState(() => sbRead(posKey, posKey === SB_POS_KEY ? "side" : "dock") === "dock" ? "dock" : "side");
+  const setPosition = (v) => { setPos(v); sbWrite(posKey, v); };
   React.useEffect(() => { document.body.classList.toggle("nm-dock", pos === "dock"); return () => document.body.classList.remove("nm-dock"); }, [pos]);
   const [dockOpen, setDockOpen] = React.useState(null);
   React.useEffect(() => {

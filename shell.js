@@ -773,15 +773,18 @@ function Sidebar(_ref5) {
     setMini(v);
     sbWrite(SB_MINI_KEY, v);
   };
+  var posKey = React.useMemo(function () {
+    return window.matchMedia && window.matchMedia("(max-width:760px)").matches ? SB_POS_KEY.replace(".v1", ".mobile.v1") : SB_POS_KEY;
+  }, []);
   var _React$useState17 = React.useState(function () {
-      return sbRead(SB_POS_KEY, "side") === "dock" ? "dock" : "side";
+      return sbRead(posKey, posKey === SB_POS_KEY ? "side" : "dock") === "dock" ? "dock" : "side";
     }),
     _React$useState18 = _slicedToArray(_React$useState17, 2),
     pos = _React$useState18[0],
     setPos = _React$useState18[1];
   var setPosition = function setPosition(v) {
     setPos(v);
-    sbWrite(SB_POS_KEY, v);
+    sbWrite(posKey, v);
   };
   React.useEffect(function () {
     document.body.classList.toggle("nm-dock", pos === "dock");
