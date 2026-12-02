@@ -925,21 +925,93 @@ function AdTemplates(_ref6) {
     className: "ad-code"
   }, "nonamed.purchase.listCols.v1"), " \uB9E4\uC785 \uBAA9\uB85D \uC5F4). \uC9C1\uC811 \uACE0\uCE58\uAE30\uBCF4\uB2E4 ", React.createElement("b", null, "[\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1]"), "\uC73C\uB85C \uC2E4\uC81C \uD654\uBA74\uC744 \uBCF4\uBA70 \uBC14\uAFB8\uC138\uC694(\uBC14\uAFB8\uBA74 \uC774 \uCD08\uC548\uC5D0 \uC790\uB3D9 \uC800\uC7A5). \uD68C\uC0AC\uB97C \uB9CC\uB4E4 \uB54C \uD55C \uBC88 \uBCF5\uC0AC\uB418\uACE0, \uC774\uBBF8 \uB9CC\uB4E0 \uD68C\uC0AC\uC5D0\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB300\uC2DC\uBCF4\uB4DC \uBC30\uCE58\uB294 \uC0AC\uB78C\uB9C8\uB2E4 \uB530\uB85C\uB77C \uD15C\uD50C\uB9BF\uC5D0 \uB123\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.")) : list.length ? React.createElement("p", {
     className: "ad-muted"
-  }, "\uBC84\uC804\uC744 \uB204\uB974\uBA74 \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uACE0\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null));
+  }, "\uBC84\uC804\uC744 \uB204\uB974\uBA74 \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uACE0\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null, kind === "default" ? React.createElement(AdChangelog, null) : null));
 }
-function AdCompanies() {
+function AdChangelog() {
   var _useState33 = useState(null),
     _useState34 = _slicedToArray(_useState33, 2),
-    rows = _useState34[0],
-    setRows = _useState34[1];
+    log = _useState34[0],
+    setLog = _useState34[1];
   var _useState35 = useState(""),
     _useState36 = _slicedToArray(_useState35, 2),
     err = _useState36[0],
     setErr = _useState36[1];
-  var _useState37 = useState(""),
+  var _useState37 = useState(false),
     _useState38 = _slicedToArray(_useState37, 2),
-    q = _useState38[0],
-    setQ = _useState38[1];
+    all = _useState38[0],
+    setAll = _useState38[1];
+  useEffect(function () {
+    fetch("changelog.json?t=" + Date.now(), {
+      cache: "no-store"
+    }).then(function (r) {
+      return r.json();
+    }).then(function (j) {
+      return setLog(j.entries || []);
+    })["catch"](function () {
+      setErr("이력을 불러오지 못했습니다.");
+      setLog([]);
+    });
+  }, []);
+  var shown = (log || []).slice(0, all ? 999 : 8);
+  return React.createElement("div", {
+    className: "ad-log"
+  }, React.createElement("div", {
+    className: "ad-bar"
+  }, React.createElement("h3", {
+    className: "ad-h3"
+  }, "\uC571 \uAE30\uBCF8\uAC12 \uBCC0\uACBD \uC774\uB825 ", React.createElement("span", {
+    className: "ad-muted ad-small"
+  }, "\uBAA8\uB4E0 \uD68C\uC0AC \uACF5\uD1B5 \uD654\uBA74 \xB7 Claude\uAC00 \uBC14\uAFC0 \uB54C\uB9C8\uB2E4 \uCD94\uAC00"))), err ? React.createElement("p", {
+    className: "ad-err"
+  }, err) : null, log === null ? React.createElement("p", {
+    className: "ad-muted"
+  }, "\uBD88\uB7EC\uC624\uB294 \uC911\u2026") : !log.length ? React.createElement("p", {
+    className: "ad-empty"
+  }, "\uC774\uB825\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : React.createElement("ol", {
+    className: "ad-log-list"
+  }, shown.map(function (e, i) {
+    return React.createElement("li", {
+      key: i,
+      className: "ad-log-item"
+    }, React.createElement("div", {
+      className: "ad-log-h"
+    }, React.createElement("span", {
+      className: "ad-mono ad-small"
+    }, e.date), React.createElement("span", {
+      className: "ad-tag is-" + (e.area === "고객 화면" ? "published" : e.area === "운영자 화면" ? "draft" : "archived")
+    }, e.area), React.createElement("b", null, e.title)), e.screens && e.screens.length ? React.createElement("div", {
+      className: "ad-log-sc"
+    }, e.screens.map(function (x) {
+      return React.createElement("span", {
+        key: x
+      }, x);
+    })) : null, React.createElement("ul", null, (e.items || []).map(function (t, j) {
+      return React.createElement("li", {
+        key: j
+      }, t);
+    })));
+  })), log && log.length > 8 ? React.createElement("button", {
+    className: "ad-link",
+    onClick: function onClick() {
+      return setAll(function (a) {
+        return !a;
+      });
+    }
+  }, all ? "접기" : "이전 이력 " + (log.length - 8) + "건 더 보기") : null);
+}
+function AdCompanies() {
+  var _useState39 = useState(null),
+    _useState40 = _slicedToArray(_useState39, 2),
+    rows = _useState40[0],
+    setRows = _useState40[1];
+  var _useState41 = useState(""),
+    _useState42 = _slicedToArray(_useState41, 2),
+    err = _useState42[0],
+    setErr = _useState42[1];
+  var _useState43 = useState(""),
+    _useState44 = _slicedToArray(_useState43, 2),
+    q = _useState44[0],
+    setQ = _useState44[1];
   useEffect(function () {
     adSb.rpc("nm_admin_companies").then(function (r) {
       setRows(adChk(r) || []);
@@ -992,14 +1064,14 @@ function AdCompanies() {
 }
 function AdAudit(_ref12) {
   var role = _ref12.role;
-  var _useState39 = useState(null),
-    _useState40 = _slicedToArray(_useState39, 2),
-    rows = _useState40[0],
-    setRows = _useState40[1];
-  var _useState41 = useState(""),
-    _useState42 = _slicedToArray(_useState41, 2),
-    err = _useState42[0],
-    setErr = _useState42[1];
+  var _useState45 = useState(null),
+    _useState46 = _slicedToArray(_useState45, 2),
+    rows = _useState46[0],
+    setRows = _useState46[1];
+  var _useState47 = useState(""),
+    _useState48 = _slicedToArray(_useState47, 2),
+    err = _useState48[0],
+    setErr = _useState48[1];
   useEffect(function () {
     if (role !== "owner") {
       setRows([]);
@@ -1044,14 +1116,14 @@ function AdAudit(_ref12) {
   })))));
 }
 function AdStaff() {
-  var _useState43 = useState(null),
-    _useState44 = _slicedToArray(_useState43, 2),
-    rows = _useState44[0],
-    setRows = _useState44[1];
-  var _useState45 = useState(""),
-    _useState46 = _slicedToArray(_useState45, 2),
-    err = _useState46[0],
-    setErr = _useState46[1];
+  var _useState49 = useState(null),
+    _useState50 = _slicedToArray(_useState49, 2),
+    rows = _useState50[0],
+    setRows = _useState50[1];
+  var _useState51 = useState(""),
+    _useState52 = _slicedToArray(_useState51, 2),
+    err = _useState52[0],
+    setErr = _useState52[1];
   useEffect(function () {
     adSb.from("nm_staff").select("email,role,active,created_at").order("created_at").then(function (r) {
       return setRows(adChk(r) || []);
@@ -1081,35 +1153,35 @@ function AdStaff() {
 var PV_PAGES = [["dashboard.html", "대시보드"], ["매출관리.html", "매출"], ["매입관리.html", "매입"], ["거래처등록.html", "거래처"], ["품목리스트.html", "품목"], ["입출금관리.html", "입출금"], ["세금관리.html", "세금"]];
 function AdPreview(_ref13) {
   var role = _ref13.role;
-  var _useState47 = useState([]),
-    _useState48 = _slicedToArray(_useState47, 2),
-    rows = _useState48[0],
-    setRows = _useState48[1];
-  var _useState49 = useState("__default"),
-    _useState50 = _slicedToArray(_useState49, 2),
-    sel = _useState50[0],
-    setSel = _useState50[1];
-  var _useState51 = useState({}),
-    _useState52 = _slicedToArray(_useState51, 2),
-    ver = _useState52[0],
-    setVer = _useState52[1];
-  var _useState53 = useState("dashboard.html"),
+  var _useState53 = useState([]),
     _useState54 = _slicedToArray(_useState53, 2),
-    page = _useState54[0],
-    setPage = _useState54[1];
-  var _useState55 = useState("pc"),
+    rows = _useState54[0],
+    setRows = _useState54[1];
+  var _useState55 = useState("__default"),
     _useState56 = _slicedToArray(_useState55, 2),
-    dev = _useState56[0],
-    setDev = _useState56[1];
-  var _useState57 = useState(0),
+    sel = _useState56[0],
+    setSel = _useState56[1];
+  var _useState57 = useState({}),
     _useState58 = _slicedToArray(_useState57, 2),
-    nonce = _useState58[0],
-    setNonce = _useState58[1];
-  var boxRef = useRef(null);
-  var _useState59 = useState(900),
+    ver = _useState58[0],
+    setVer = _useState58[1];
+  var _useState59 = useState("dashboard.html"),
     _useState60 = _slicedToArray(_useState59, 2),
-    boxW = _useState60[0],
-    setBoxW = _useState60[1];
+    page = _useState60[0],
+    setPage = _useState60[1];
+  var _useState61 = useState("pc"),
+    _useState62 = _slicedToArray(_useState61, 2),
+    dev = _useState62[0],
+    setDev = _useState62[1];
+  var _useState63 = useState(0),
+    _useState64 = _slicedToArray(_useState63, 2),
+    nonce = _useState64[0],
+    setNonce = _useState64[1];
+  var boxRef = useRef(null);
+  var _useState65 = useState(900),
+    _useState66 = _slicedToArray(_useState65, 2),
+    boxW = _useState66[0],
+    setBoxW = _useState66[1];
   var canEdit = role === "owner" || role === "ops";
   var load = function load() {
     return adSb.from("nm_templates").select("key,version,status").order("version", {
@@ -1311,19 +1383,19 @@ var AD_TABS = [{
 function AdConsole(_ref16) {
   var me = _ref16.me,
     onOut = _ref16.onOut;
-  var _useState61 = useState(function () {
+  var _useState67 = useState(function () {
       var h = location.hash.slice(1);
       return AD_TABS.some(function (t) {
         return t.key === h;
       }) ? h : "pv";
     }),
-    _useState62 = _slicedToArray(_useState61, 2),
-    tab = _useState62[0],
-    setTab = _useState62[1];
-  var _useState63 = useState(null),
-    _useState64 = _slicedToArray(_useState63, 2),
-    msg = _useState64[0],
-    setMsg = _useState64[1];
+    _useState68 = _slicedToArray(_useState67, 2),
+    tab = _useState68[0],
+    setTab = _useState68[1];
+  var _useState69 = useState(null),
+    _useState70 = _slicedToArray(_useState69, 2),
+    msg = _useState70[0],
+    setMsg = _useState70[1];
   var toast = function toast(text, bad) {
     setMsg({
       text: text,
@@ -1383,10 +1455,10 @@ function AdConsole(_ref16) {
   }, msg.text) : null);
 }
 function AdminApp() {
-  var _useState65 = useState(null),
-    _useState66 = _slicedToArray(_useState65, 2),
-    me = _useState66[0],
-    setMe = _useState66[1];
+  var _useState71 = useState(null),
+    _useState72 = _slicedToArray(_useState71, 2),
+    me = _useState72[0],
+    setMe = _useState72[1];
   var out = function () {
     var _ref17 = _asyncToGenerator(_regenerator().m(function _callee10() {
       var _t18;

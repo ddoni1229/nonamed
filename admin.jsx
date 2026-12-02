@@ -210,8 +210,35 @@ function AdTemplates({ role, toast }) {
             {jsonErr ? <p className="ad-err">{jsonErr}</p> : <p className="ad-muted ad-small">키 = 화면 설정 저장 이름(예: <code className="ad-code">nonamed.nav.cfg.v1</code> 메뉴, <code className="ad-code">nonamed.purchase.listCols.v1</code> 매입 목록 열). 직접 고치기보다 <b>[화면에서 편집]</b>으로 실제 화면을 보며 바꾸세요(바꾸면 이 초안에 자동 저장). 회사를 만들 때 한 번 복사되고, 이미 만든 회사에는 바뀌지 않습니다. 대시보드 배치는 사람마다 따로라 템플릿에 넣지 않습니다.</p>}
           </div>
         ) : list.length ? <p className="ad-muted">버전을 누르면 내용을 보고 고칠 수 있습니다.</p> : null}
+        {kind === "default" ? <AdChangelog /> : null}
       </div>
     </section>
+  );
+}
+
+
+/* ───────── 앱 기본값 변경 이력 (changelog.json — Claude가 화면을 바꿀 때마다 추가) ───────── */
+function AdChangelog() {
+  const [log, setLog] = useState(null); const [err, setErr] = useState(""); const [all, setAll] = useState(false);
+  useEffect(() => { fetch("changelog.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => setLog(j.entries || [])).catch(() => { setErr("이력을 불러오지 못했습니다."); setLog([]); }); }, []);
+  const shown = (log || []).slice(0, all ? 999 : 8);
+  return (
+    <div className="ad-log">
+      <div className="ad-bar"><h3 className="ad-h3">앱 기본값 변경 이력 <span className="ad-muted ad-small">모든 회사 공통 화면 · Claude가 바꿀 때마다 추가</span></h3></div>
+      {err ? <p className="ad-err">{err}</p> : null}
+      {log === null ? <p className="ad-muted">불러오는 중…</p> : !log.length ? <p className="ad-empty">이력이 없습니다.</p> : (
+        <ol className="ad-log-list">
+          {shown.map((e, i) => (
+            <li key={i} className="ad-log-item">
+              <div className="ad-log-h"><span className="ad-mono ad-small">{e.date}</span><span className={"ad-tag is-" + (e.area === "고객 화면" ? "published" : e.area === "운영자 화면" ? "draft" : "archived")}>{e.area}</span><b>{e.title}</b></div>
+              {e.screens && e.screens.length ? <div className="ad-log-sc">{e.screens.map(x => <span key={x}>{x}</span>)}</div> : null}
+              <ul>{(e.items || []).map((t, j) => <li key={j}>{t}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      )}
+      {log && log.length > 8 ? <button className="ad-link" onClick={() => setAll(a => !a)}>{all ? "접기" : "이전 이력 " + (log.length - 8) + "건 더 보기"}</button> : null}
+    </div>
   );
 }
 
