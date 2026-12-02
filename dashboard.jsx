@@ -1075,8 +1075,8 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .btn-kbd{ font:600 10px "JetBrains Mono",monospace; opacity:.7; }
 
 .psm-root{ position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:20px; }
-.psm-scrim{ position:absolute; inset:0; background:rgba(31,30,28,.4); backdrop-filter:blur(2px); }
-.psm{ position:relative; width:min(520px,100%); background:var(--card); color:var(--ink); border-radius:20px; padding:26px 28px 22px; box-shadow:0 30px 80px -20px rgba(31,30,28,.45); display:flex; flex-direction:column; gap:14px; }
+.psm-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); backdrop-filter:blur(2px); }
+.psm{ position:relative; width:min(520px,100%); background:var(--card); color:var(--ink); border-radius:20px; padding:26px 28px 22px; box-shadow:0 30px 80px -20px rgba(17,17,17,.45); display:flex; flex-direction:column; gap:14px; }
 .psm h2{ margin:0; font-size:20px; letter-spacing:-.01em; }
 .psm p{ margin:0; font-size:13px; color:var(--ink-2); text-wrap:pretty; }
 .psm-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }

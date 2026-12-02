@@ -83,7 +83,7 @@ function SignupApp() {
       {top}
       <main className="mn-main">
         <div className="mn-card mn-sent" role="status">
-          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4" stroke="#1F1E1C" strokeWidth="1.5"/><path d="M8 14l16 12 16-12" stroke="#1F1E1C" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4" stroke="#111111" strokeWidth="1.5"/><path d="M8 14l16 12 16-12" stroke="#111111" strokeWidth="1.5" strokeLinejoin="round"/></svg>
           <h1 className="mn-h">인증 메일을 보냈어요</h1>
           <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 로그인 화면으로 이동합니다.</p>
           <ol className="mn-steps" aria-label="다음 순서">
@@ -144,7 +144,7 @@ function SignupApp() {
 
 const suCss = `
 .wrap{ position:relative; display:grid; place-items:center; width:100%; }
-.card{ position:relative; z-index:2; background:var(--card); border:1px solid rgba(31,26,20,.55); box-shadow:0 0 0 6px rgba(251,248,242,.7),0 30px 80px -20px rgba(31,26,20,.18),0 8px 24px -8px rgba(31,26,20,.10); display:flex; flex-direction:column; align-items:center; gap:22px; transition:transform .35s ease; }
+.card{ position:relative; z-index:2; background:var(--card); border:1px solid rgba(31,26,20,.55); box-shadow:0 0 0 6px rgba(250,250,250,.7),0 30px 80px -20px rgba(31,26,20,.18),0 8px 24px -8px rgba(31,26,20,.10); display:flex; flex-direction:column; align-items:center; gap:22px; transition:transform .35s ease; }
 .card-rounded{ border-radius:36px; padding:48px 56px 40px; }
 .su-card{ width:min(560px, 94vw); }
 .card.is-success{ transform:scale(.985); }
@@ -209,70 +209,70 @@ const suCss = `
 .submit.is-success{ background:var(--good); }
 .card-foot{ font-size:12px; color:var(--ink-3); display:flex; align-items:center; gap:8px; }
 .card-foot a{ color:var(--ink); text-decoration:none; font-weight:500; } .card-foot a:hover{ text-decoration:underline; text-underline-offset:3px; }
-.success-overlay{ position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:rgba(241,236,227,.72); backdrop-filter:blur(4px); }
+.success-overlay{ position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:rgba(240,240,240,.72); backdrop-filter:blur(4px); }
 .so-inner{ display:flex; flex-direction:column; align-items:center; gap:14px; color:var(--ink-2); font-size:14px; }
 .so-ring{ width:36px; height:36px; border-radius:50%; border:2px solid rgba(31,26,20,.15); border-top-color:var(--good); animation:suSpin .9s linear infinite; } @keyframes suSpin{ to{ transform:rotate(360deg); } }
 @media (max-width:560px){ .card-rounded{ padding:36px 24px 30px; } .su-2col{ grid-template-columns:1fr; } }
 `;
 const MONO_CSS = `
 /* ── 시안 D · 모노 카드 ── */
-body{ background:#F6F5F2 !important; }
-.mn-page{ min-height:100vh; box-sizing:border-box; background:#F6F5F2; color:#1F1E1C; font-family:"Inter","Noto Sans KR",system-ui,sans-serif; padding:32px clamp(20px,4vw,56px) 28px; display:flex; flex-direction:column; gap:24px; word-break:keep-all; }
+body{ background:#F8F8F8 !important; }
+.mn-page{ min-height:100vh; box-sizing:border-box; background:#F8F8F8; color:#111111; font-family:"Inter","Noto Sans KR",system-ui,sans-serif; padding:32px clamp(20px,4vw,56px) 28px; display:flex; flex-direction:column; gap:24px; word-break:keep-all; }
 .mn-top{ display:flex; align-items:center; }
-.mn-logo{ font:700 20px/1 "Inter",sans-serif; letter-spacing:-.02em; color:#1F1E1C; text-decoration:none; }
+.mn-logo{ font:700 20px/1 "Inter",sans-serif; letter-spacing:-.02em; color:#111111; text-decoration:none; }
 .mn-main{ flex:1; display:flex; align-items:center; justify-content:center; padding:16px 0; }
 .mn-card{ width:100%; max-width:420px; background:#FFFFFF; border-radius:12px; padding:40px 36px 32px; box-sizing:border-box; display:flex; flex-direction:column; gap:24px; }
 .mn-h{ margin:0; font:700 24px "Noto Sans KR",sans-serif; letter-spacing:-.02em; }
 .mn-fields{ display:flex; flex-direction:column; gap:14px; }
-.mn-fld{ display:flex; flex-direction:column; gap:6px; font:500 12.5px "Noto Sans KR",sans-serif; color:#4A4843; }
-.mn-in{ height:48px; width:100%; border:1px solid #CFCCC6; border-radius:6px; background:#FFFFFF; padding:0 14px; font:400 15px "Inter","Noto Sans KR",sans-serif; color:#1F1E1C; box-sizing:border-box; }
+.mn-fld{ display:flex; flex-direction:column; gap:6px; font:500 12.5px "Noto Sans KR",sans-serif; color:#444444; }
+.mn-in{ height:48px; width:100%; border:1px solid #CFCCC6; border-radius:6px; background:#FFFFFF; padding:0 14px; font:400 15px "Inter","Noto Sans KR",sans-serif; color:#111111; box-sizing:border-box; }
 .mn-in::placeholder{ color:#9C9890; }
-.mn-in:focus{ outline:none; border-color:#1F1E1C; box-shadow:0 0 0 3px rgba(31,30,28,.08); }
+.mn-in:focus{ outline:none; border-color:#111111; box-shadow:0 0 0 3px rgba(17,17,17,.08); }
 .mn-pw{ position:relative; display:flex; }
 .mn-pw .mn-in{ padding-right:48px; }
-.mn-eye{ position:absolute; right:4px; top:4px; width:40px; height:40px; border:0; background:transparent; cursor:pointer; color:#6B6862; display:grid; place-items:center; border-radius:6px; }
-.mn-eye:hover{ color:#1F1E1C; }
-.mn-hint{ font-size:12.5px; color:#6B6862; }
+.mn-eye{ position:absolute; right:4px; top:4px; width:40px; height:40px; border:0; background:transparent; cursor:pointer; color:#6B6B6B; display:grid; place-items:center; border-radius:6px; }
+.mn-eye:hover{ color:#111111; }
+.mn-hint{ font-size:12.5px; color:#6B6B6B; }
 .mn-hint.is-err{ color:#B5462F; }
 .mn-hint.is-ok{ color:#2F7D4F; }
-.mn-opts{ display:flex; flex-wrap:wrap; gap:18px; font:400 13px "Noto Sans KR",sans-serif; color:#4A4843; }
+.mn-opts{ display:flex; flex-wrap:wrap; gap:18px; font:400 13px "Noto Sans KR",sans-serif; color:#444444; }
 .mn-chk{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
-.mn-chk input{ appearance:none; -webkit-appearance:none; margin:0; width:16px; height:16px; border:1.2px solid #1F1E1C; border-radius:50%; display:inline-grid; place-content:center; cursor:pointer; flex:none; }
-.mn-chk input:checked{ background:#1F1E1C; }
+.mn-chk input{ appearance:none; -webkit-appearance:none; margin:0; width:16px; height:16px; border:1.2px solid #111111; border-radius:50%; display:inline-grid; place-content:center; cursor:pointer; flex:none; }
+.mn-chk input:checked{ background:#111111; }
 .mn-chk input:checked::after{ content:""; width:6px; height:3px; border-left:1.5px solid #FFFFFF; border-bottom:1.5px solid #FFFFFF; transform:translateY(-1px) rotate(-45deg); }
-.mn-chk input:focus-visible{ outline:2px solid #1F1E1C; outline-offset:2px; }
-.mn-btn{ height:48px; border:1px solid #1F1E1C; border-radius:6px; background:#FFFFFF; color:#1F1E1C; font:600 14.5px "Noto Sans KR",sans-serif; cursor:pointer; transition:background .15s,color .15s; }
-.mn-btn:hover:not(:disabled){ background:#1F1E1C; color:#FFFFFF; }
+.mn-chk input:focus-visible{ outline:2px solid #111111; outline-offset:2px; }
+.mn-btn{ height:48px; border:1px solid #111111; border-radius:6px; background:#FFFFFF; color:#111111; font:600 14.5px "Noto Sans KR",sans-serif; cursor:pointer; transition:background .15s,color .15s; }
+.mn-btn:hover:not(:disabled){ background:#111111; color:#FFFFFF; }
 .mn-btn:disabled{ cursor:default; opacity:.85; }
-.mn-btn.is-ok{ background:#1F1E1C; color:#FFFFFF; }
+.mn-btn.is-ok{ background:#111111; color:#FFFFFF; }
 .mn-links{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; font:400 12.5px "Noto Sans KR",sans-serif; }
-.mn-links a{ color:#4A4843; text-decoration:none; }
-.mn-links a.is-strong{ color:#1F1E1C; font-weight:600; }
+.mn-links a{ color:#444444; text-decoration:none; }
+.mn-links a.is-strong{ color:#111111; font-weight:600; }
 .mn-links a:hover{ text-decoration:underline; text-underline-offset:3px; }
 .mn-sep{ width:1px; height:11px; background:#CFCCC6; }
-.mn-foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; font:400 12.5px "Noto Sans KR",sans-serif; color:#6B6862; }
+.mn-foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; font:400 12.5px "Noto Sans KR",sans-serif; color:#6B6B6B; }
 .mn-help{ display:flex; flex-wrap:wrap; gap:8px 20px; }
-.mn-help button{ appearance:none; border:0; background:transparent; padding:4px 0; font:inherit; color:#1F1E1C; cursor:pointer; }
+.mn-help button{ appearance:none; border:0; background:transparent; padding:4px 0; font:inherit; color:#111111; cursor:pointer; }
 .mn-help button:hover{ text-decoration:underline; text-underline-offset:3px; }
-.mn-done{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(246,245,242,.85); font:500 14px "Noto Sans KR",sans-serif; color:#4A4843; }
-.mn-ring{ width:32px; height:32px; border-radius:50%; border:2px solid #E3E0DA; border-top-color:#1F1E1C; animation:mnSpin .9s linear infinite; }
+.mn-done{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(248,248,248,.85); font:500 14px "Noto Sans KR",sans-serif; color:#444444; }
+.mn-ring{ width:32px; height:32px; border-radius:50%; border:2px solid #E2E2E2; border-top-color:#111111; animation:mnSpin .9s linear infinite; }
 @keyframes mnSpin{ to{ transform:rotate(360deg); } }
 @media (max-width:480px){ .mn-card{ padding:32px 22px 26px; } }
 .mn-in.is-err{ border-color:#B5462F; }
-.mn-note{ font:400 12.5px/1.6 "Noto Sans KR",sans-serif; color:#4A4843; background:#F6F5F2; border-radius:6px; padding:10px 12px; }
-.mn-agree{ display:flex; flex-direction:column; gap:6px; font:400 13px "Noto Sans KR",sans-serif; color:#4A4843; }
-.mn-agree a{ color:#1F1E1C; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
-.mn-muted{ color:#6B6862; }
+.mn-note{ font:400 12.5px/1.6 "Noto Sans KR",sans-serif; color:#444444; background:#F8F8F8; border-radius:6px; padding:10px 12px; }
+.mn-agree{ display:flex; flex-direction:column; gap:6px; font:400 13px "Noto Sans KR",sans-serif; color:#444444; }
+.mn-agree a{ color:#111111; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.mn-muted{ color:#6B6B6B; }
 .mn-sent{ align-items:center; text-align:center; }
-.mn-p{ margin:0; font:400 14px/1.75 "Noto Sans KR",sans-serif; color:#4A4843; }
-.mn-p b{ color:#1F1E1C; font-weight:600; }
-.mn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font:400 12px "Noto Sans KR",sans-serif; color:#6B6862; }
+.mn-p{ margin:0; font:400 14px/1.75 "Noto Sans KR",sans-serif; color:#444444; }
+.mn-p b{ color:#111111; font-weight:600; }
+.mn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font:400 12px "Noto Sans KR",sans-serif; color:#6B6B6B; }
 .mn-steps li{ display:flex; align-items:center; gap:6px; }
 .mn-steps i{ font:600 10px "Inter",sans-serif; font-style:normal; width:18px; height:18px; border-radius:50%; border:1.2px solid #9C9890; display:grid; place-items:center; }
-.mn-steps li.is-done i, .mn-steps li.is-on i{ background:#1F1E1C; border-color:#1F1E1C; color:#FFFFFF; }
-.mn-steps li.is-on{ color:#1F1E1C; font-weight:600; }
+.mn-steps li.is-done i, .mn-steps li.is-on i{ background:#111111; border-color:#111111; color:#FFFFFF; }
+.mn-steps li.is-on{ color:#111111; font-weight:600; }
 .mn-sent .mn-btn{ width:100%; }
-.mn-linkbtn{ appearance:none; border:0; background:transparent; padding:2px 0; font:inherit; color:#4A4843; cursor:pointer; }
+.mn-linkbtn{ appearance:none; border:0; background:transparent; padding:2px 0; font:inherit; color:#444444; cursor:pointer; }
 .mn-linkbtn:hover{ text-decoration:underline; text-underline-offset:3px; }
 .mn-linkbtn:disabled{ color:#9C9890; cursor:default; }
 `;

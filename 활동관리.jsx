@@ -389,7 +389,7 @@ const ACT_CSS = `
 .sp-meta{ margin-left:auto; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink-3); } .sp-meta b{ color:var(--ink); }
 .seg{ display:inline-flex; gap:2px; background:var(--bg-2); border-radius:10px; padding:3px; }
 .seg-item{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px "Noto Sans KR",sans-serif; padding:6px 12px; border-radius:8px; }
-.seg-item.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(31,30,28,.08); }
+.seg-item.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(17,17,17,.08); }
 .act-due{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border:1px dashed var(--line); border-radius:12px; background:color-mix(in oklab, var(--accent-soft) 45%, transparent); }
 .act-due-h{ font:700 12px "Noto Sans KR",sans-serif; color:var(--accent-ink); margin-right:4px; }
 .act-due-item{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 10px 4px 8px; font:500 12px "Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; white-space:nowrap; }

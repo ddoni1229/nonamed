@@ -2,6 +2,24 @@
 
 /* 대시보드 위젯에서 띄우는 팝업: ?popup=1 = 입력 창만 대시보드 위에 (나머지 화면은 투명)
    ?popup=2 = 메뉴 화면을 창 안에 (메뉴 바만 숨김). 입력 창이 닫히면 대시보드에 알림 */
+/* 대시보드와 같은 톤 (모든 메뉴 공통): 테두리 대신 회색 판(#EEEEEE) + 흰 카드, 검정 강조, Inter·Noto */
+(function () {
+  var st = document.createElement("style"); st.id = "nm-tone";
+  st.textContent =
+    "body .topbar{background:rgba(248,248,248,.9);border-bottom:0;}" +
+    "body .kpis{background:#EEEEEE;padding:6px;border-radius:12px;gap:6px;}" +
+    "body .kpi{border:0;border-radius:8px;background:#fff;box-shadow:none;padding:16px 20px;}" +
+    "body .kpi::before{display:none;}" +
+    "body .kpi-k{font-family:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:#6B6B6B;}" +
+    "body .kpi-n{font-family:inherit;font-size:22px;font-weight:700;letter-spacing:-.01em;}" +
+    "body .view-tabs{background:#EEEEEE;border:0;border-radius:10px;padding:4px;}" +
+    "body .view-tab{font-family:inherit;font-weight:500;color:#444;padding:8px 18px;border-radius:7px;}" +
+    "body .view-tab.is-on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06);}" +
+    "body .period-bar,body .toolbar,body .summary-bar{border:0;border-radius:12px;}" +
+    "body .table-card{border:0;border-radius:12px;}";
+  (document.head || document.documentElement).appendChild(st);
+})();
+
 (function () {
   var m = /[?&]popup=([12])/.exec(location.search);
   window.NM_POPUP = m ? Number(m[1]) : 0;
@@ -443,34 +461,34 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
       '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
     '}' +
     '.btn-primary,.btn-ghost{flex:none;}' +
-    '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6862);font:500 10.5px "Noto Sans KR",sans-serif;}' +
-    '.sb-cfg:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-cfg svg{width:18px;height:18px;}' +
+    '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6B6B);font:500 10.5px "Noto Sans KR",sans-serif;}' +
+    '.sb-cfg:hover{background:var(--card-2,#FAFAFA);color:var(--ink,#111111);}.sb-cfg svg{width:18px;height:18px;}' +
     '.modal.nav-edit{width:min(560px,94vw);max-width:560px;}' +
     '.nav-edit-body{padding:12px 20px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}' +
-    '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(31,30,28,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' +
-    '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#4A4843);cursor:pointer;white-space:nowrap;}' +
-    '.nav-edit-sub.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);color:#fff;}' +
-    '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(31,30,28,.12));}' +
-    '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' +
-    '.sb-sub-item:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-sub-item.is-active{background:var(--ink,#1F1E1C);color:var(--card,#FFFFFF);}' +
-    '.nav-edit-row.is-over{border-color:var(--accent,#1F1E1C);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#1F1E1C) 25%,transparent);}' +
+    '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(17,17,17,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' +
+    '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(17,17,17,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#444444);cursor:pointer;white-space:nowrap;}' +
+    '.nav-edit-sub.is-on{background:var(--accent,#111111);border-color:var(--accent,#111111);color:#fff;}' +
+    '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(17,17,17,.12));}' +
+    '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);white-space:nowrap;}' +
+    '.sb-sub-item:hover{background:var(--card-2,#FAFAFA);color:var(--ink,#111111);}.sb-sub-item.is-active{background:var(--ink,#111111);color:var(--card,#FFFFFF);}' +
+    '.nav-edit-row.is-over{border-color:var(--accent,#111111);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#111111) 25%,transparent);}' +
     '.nav-edit-row.is-off{opacity:.5;}.nav-edit-row.is-off .nav-edit-name{text-decoration:line-through;}' +
-    '.nav-edit-grip{color:var(--ink-3,#6B6862);font-size:14px;line-height:1;}' +
-    '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(31,30,28,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' +
-    '.nav-edit-chk.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);}' +
-    '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#4A4843);}.nav-edit-ico svg{width:20px;height:20px;}' +
-    '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(31,30,28,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#1F1E1C);}' +
-    '.nav-edit-name:focus{outline:none;border-color:var(--accent,#1F1E1C);}' +
-    '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' +
-    '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;cursor:pointer;color:var(--ink-2,#4A4843);}' +
+    '.nav-edit-grip{color:var(--ink-3,#6B6B6B);font-size:14px;line-height:1;}' +
+    '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(17,17,17,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' +
+    '.nav-edit-chk.is-on{background:var(--accent,#111111);border-color:var(--accent,#111111);}' +
+    '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#444444);}.nav-edit-ico svg{width:20px;height:20px;}' +
+    '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(17,17,17,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#111111);}' +
+    '.nav-edit-name:focus{outline:none;border-color:var(--accent,#111111);}' +
+    '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);white-space:nowrap;}' +
+    '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(17,17,17,.14));background:#fff;cursor:pointer;color:var(--ink-2,#444444);}' +
     '.nav-edit-arrows button:disabled{opacity:.35;cursor:default;}' +
-    '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(31,30,28,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' +
-    '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);}' +
+    '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(17,17,17,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' +
+    '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);}' +
     /* 팝업 상단 부가설명 문구 전 화면 비표시 — 데이터 표시용(.keep)만 유지 */
     '.modal-head .modal-sub:not(.keep),.modal-head .page-sub:not(.keep),.modal-foot .entry-sub:not(.keep){display:none!important;}' +
     /* 입력 항목 바탕글(placeholder) 예시 전 화면 비표시 — 검색창(list-search·조건검색·코드도움)은 유지 */
     '.modal input::placeholder,.modal textarea::placeholder,.aef input::placeholder,.aef textarea::placeholder,.entry-body input::placeholder,.entry-body textarea::placeholder{color:transparent!important;}' +
-    '.modal .list-search input::placeholder,.modal .pick-search input::placeholder,.modal .cc-lookup input::placeholder,.modal .srch-q input::placeholder,.modal .adj-pick input::placeholder,.pick-head input::placeholder,.pick-q input::placeholder,.searchcond input::placeholder,.sc-body input::placeholder{color:var(--ink-3,#6B6862)!important;}';
+    '.modal .list-search input::placeholder,.modal .pick-search input::placeholder,.modal .cc-lookup input::placeholder,.modal .srch-q input::placeholder,.modal .adj-pick input::placeholder,.pick-head input::placeholder,.pick-q input::placeholder,.searchcond input::placeholder,.sc-body input::placeholder{color:var(--ink-3,#6B6B6B)!important;}';
   const el = document.createElement("style");
   el.id = "shell-common-style";
   el.textContent = css;
