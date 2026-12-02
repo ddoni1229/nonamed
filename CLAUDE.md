@@ -22,6 +22,11 @@
 
 - **데이터 저장** — 각 화면 목록은 `usePersistedList(NM_LIST_KEY.x)`(colconfig.jsx)로 localStorage 에 저장. 품목·재고는 `NM_LIST_KEY.품목` 하나를 공유. 매입·매출의 PARTNER_MASTER/ITEM_MASTER 는 `syncMasters()`가 거래처·품목 저장소에서 채움(저장소 비었을 때만 샘플 유지).
 
+## 휴대폰 목록형 규칙 (shell.jsx 공통, 760px 이하)
+- 모든 `.table-card` 표는 휴대폰에서 줄 = 카드. 카드 칸·순서 = 그 화면 [조회] 설정(숨긴 칸 제외). 날짜 묶음 없음.
+- 역할: 제목 = 머리 글자가 거래처명/거래처/품목명/품목/이름/제목/계정과목/적요인 첫 칸(없으면 첫 글자 칸), 금액 = 합계/금액/공급가/잔액… 첫 칸(오른쪽 굵게), 상태 = 상태/결과/발행상태/구분, 숨김 = 체크·No·인쇄·tc-go·빈 값('—').
+- 새 표를 만들 때 `.table-card > .t-scroll > .t-row.t-head / .t-row` 구조와 `.tc-check` 체크 칸을 지키면 자동 적용.
+
 ## 미완료 / 다음 작업
 - 그룹1·2 (코드)/(값) 분리 검증 (품목·거래처).
 - 대시보드(dashboard.jsx/dashdata.js) 샘플 데이터 → 실데이터 연동(BaaS 예정).
