@@ -13,35 +13,39 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const MODEL = "claude-haiku-5-5";
-const MENUS: Record<string, { groups: string[]; values: string[]; period: boolean }> = {
-  매출: { groups: ["거래처", "품목", "담당자", "월", "일"], values: ["합계금액", "공급가액", "수량", "건수"], period: true },
-  매입: { groups: ["거래처", "품목", "담당자", "월", "일"], values: ["합계금액", "공급가액", "수량", "건수"], period: true },
-  입출금: { groups: ["거래처", "구분", "월", "일"], values: ["금액", "건수"], period: true },
-  미수금: { groups: ["거래처"], values: ["금액"], period: false },
-  재고: { groups: ["품목"], values: ["현재고"], period: false },
+// 메뉴·칸 목록은 화면이 보내 줌 (body.catalog). 항목이 늘어도 이 함수는 다시 배포할 필요 없음.
+// catalog = { 메뉴: { 기간: bool, 묶기: [칸], 값: [숫자 칸…, "건수"], 조건: ["칸=값"] } } — 자료(금액)는 없음
+type Cat = Record<string, { 기간: boolean; 묶기: string[]; 값: string[]; 조건: string[] }>;
+const clean = (c: unknown): Cat => {
+  const out: Cat = {};
+  if (!c || typeof c !== "object") return out;
+  for (const [m, v] of Object.entries(c as Record<string, any>).slice(0, 30)) {
+    const arr = (x: unknown) => (Array.isArray(x) ? x.map(String).map((s) => s.slice(0, 40)).slice(0, 80) : []);
+    out[String(m).slice(0, 20)] = { 기간: !!v?.기간, 묶기: arr(v?.묶기), 값: arr(v?.값), 조건: arr(v?.조건) };
+  }
+  return out;
 };
-const ALL_GROUPS = [...new Set(Object.values(MENUS).flatMap((m) => m.groups))];
-const ALL_VALUES = [...new Set(Object.values(MENUS).flatMap((m) => m.values))];
-
-const TOOL = {
+const toolFor = (menus: string[]) => ({
   name: "make_widget",
   description: "대시보드 위젯 설계도를 만든다. 반드시 이 도구를 한 번 호출해 답한다.",
   input_schema: {
     type: "object",
     properties: {
-      menu: { type: "string", enum: Object.keys(MENUS), description: "데이터를 가져올 메뉴" },
-      period: { type: "string", enum: ["오늘", "이번주", "이번달", "올해"], description: "기간 (미수금·재고는 무시됨)" },
-      group: { type: "string", enum: ALL_GROUPS, description: "묶을 칸. 메뉴별로 쓸 수 있는 값만" },
-      value: { type: "string", enum: ALL_VALUES, description: "보여줄 값. 메뉴별로 쓸 수 있는 값만" },
-      top: { type: "integer", enum: [0, 3, 5, 10], description: "상위 몇 개 (0 = 전체). 월·일로 묶으면 보통 0" },
+      menu: { type: "string", enum: menus, description: "데이터를 가져올 메뉴" },
+      period: { type: "string", enum: ["오늘", "이번주", "이번달", "올해"], description: "기간 (기간 없는 메뉴는 무시됨)" },
+      group: { type: "string", description: "묶을 칸 — 그 메뉴의 '묶기' 목록에 있는 이름 그대로(괄호 앞 이름). 묶지 않고 숫자 하나면 빈 문자열" },
+      value: { type: "string", description: "보여줄 값 — 그 메뉴의 '값' 목록에 있는 이름 그대로" },
+      agg: { type: "string", enum: ["합계", "평균", "최대", "최소"], description: "값 계산 방법 (건수면 합계)" },
+      filter: { type: "string", description: "조건 — 그 메뉴의 '조건' 목록 중 하나 그대로, 없으면 빈 문자열" },
+      top: { type: "integer", enum: [0, 3, 5, 10], description: "상위 몇 개 (0 = 전체). 월·주·일·요일로 묶으면 보통 0" },
       shape: { type: "string", enum: ["hbar", "vbar", "list", "card"], description: "hbar 가로 막대, vbar 세로 막대(추이), list 목록, card 숫자 하나" },
       size: { type: "integer", enum: [1, 2, 4], description: "가로 칸 수 (보통 2, 추이·표는 4, 숫자 카드는 1)" },
       title: { type: "string", description: "위젯 이름, 한국어 20자 안팎" },
       reply: { type: "string", description: "요청을 그대로 못 들어줄 때만 한국어 한 문장. 그 외에는 빈 문자열" },
     },
-    required: ["menu", "period", "group", "value", "top", "shape", "size", "title", "reply"],
+    required: ["menu", "period", "group", "value", "agg", "filter", "top", "shape", "size", "title", "reply"],
   },
-};
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -67,15 +71,19 @@ Deno.serve(async (req) => {
       return json({ error: /NM_AI_LIMIT/.test(m) ? "NM_AI_LIMIT" : /NM_NOT_MEMBER/.test(m) ? "NM_NOT_MEMBER" : m }, /NM_AI_LIMIT/.test(m) ? 429 : 403);
     }
 
+    const MENUS = clean(body.catalog);
+    if (!Object.keys(MENUS).length) return json({ error: "NM_AI_NO_CATALOG" }, 400);
     const catalog = Object.entries(MENUS).map(([m, v]) =>
-      `- ${m}: 묶기 [${v.groups.join(", ")}] · 값 [${v.values.join(", ")}]${v.period ? " · 기간 사용" : " · 기간 없음"}`).join("\n");
+      `- ${m}${v.기간 ? " (기간 사용)" : " (기간 없음)"}\n  묶기: ${v.묶기.join(", ")}\n  값: ${v.값.join(", ")}${v.조건.length ? "\n  조건: " + v.조건.join(", ") : ""}`).join("\n");
     const current = body.current && typeof body.current === "object" ? body.current : null;
     const system = [
       "너는 한국 중소기업 ERP(nonamed) 대시보드의 위젯 설계 도우미다.",
       "사용자 요청을 읽고 make_widget 도구를 정확히 한 번 호출한다. 다른 말은 하지 않는다.",
       "쓸 수 있는 메뉴와 칸은 아래 목록뿐이다. 목록에 없는 칸이 필요하면 가장 가까운 것으로 만들고 reply 에 한 문장으로 알린다.",
       catalog,
-      "규칙: 월·일로 묶으면 shape 은 vbar, top 은 0. 미수금·재고는 list 가 기본. '얼마', '합계', '총' 처럼 숫자 하나면 card.",
+      "묶기의 '월·주·일·요일'은 날짜로 묶는 것. 괄호 안은 회사가 바꾼 화면 이름이니 사용자가 그 이름으로 말해도 알아듣고, 답에는 괄호 앞 이름을 쓴다.",
+      "규칙: 날짜로 묶으면 shape 은 vbar, top 은 0. 미수금·미지급금·재고 부족은 list 가 기본. '얼마', '합계', '총' 처럼 숫자 하나면 group 빈 문자열 + card.",
+      "'평균', '가장 큰' 같은 말은 agg 로. '완료된', '면세', '방문' 처럼 조건 목록의 값이 나오면 filter 로.",
       "title 은 화면에 보일 짧은 한국어 이름. 예: '이번 달 거래처별 매출 상위 5'.",
       current ? "지금 위젯 설계도가 있다. 사용자의 말은 이걸 고쳐 달라는 요청이다. 말한 부분만 바꾸고 나머지는 유지한다:\n" + JSON.stringify(current) : "",
     ].filter(Boolean).join("\n");
@@ -83,7 +91,7 @@ Deno.serve(async (req) => {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 600, system, tools: [TOOL], messages: [{ role: "user", content: text }] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 600, system, tools: [toolFor(Object.keys(MENUS))], messages: [{ role: "user", content: text }] }),
     });
     const out = await r.json();
     if (!r.ok) return json({ error: "NM_AI_UPSTREAM", detail: out && out.error && out.error.message }, 502);
@@ -95,11 +103,8 @@ Deno.serve(async (req) => {
       if (m) { try { spec = JSON.parse(m[0]); } catch { spec = null; } }
     }
     if (!spec) return json({ error: "NM_AI_NO_SPEC" }, 502);
-    // 메뉴에 맞지 않는 칸은 바로잡기
-    const M = MENUS[spec.menu] || MENUS["매출"];
-    if (!MENUS[spec.menu]) spec.menu = "매출";
-    if (!M.groups.includes(spec.group)) spec.group = M.groups[0];
-    if (!M.values.includes(spec.value)) spec.value = M.values[0];
+    // 최종 확인은 화면(wFix)이 카탈로그로 다시 함
+    if (!MENUS[spec.menu]) spec.menu = Object.keys(MENUS)[0];
     return json({ spec, left: take.data });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);
