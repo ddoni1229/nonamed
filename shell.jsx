@@ -1,4 +1,26 @@
 /* 공통 셸 — 사이드바 / 로고 / 네비게이션 / 포맷 헬퍼 (모든 화면 공용) */
+
+/* 대시보드 위젯에서 띄우는 팝업: ?popup=1 = 입력 창만 대시보드 위에 (나머지 화면은 투명)
+   ?popup=2 = 메뉴 화면을 창 안에 (메뉴 바만 숨김). 입력 창이 닫히면 대시보드에 알림 */
+(function () {
+  var m = /[?&]popup=([12])/.exec(location.search);
+  window.NM_POPUP = m ? Number(m[1]) : 0;
+  if (!window.NM_POPUP || window.parent === window) return;
+  var root = document.documentElement; root.classList.add("nm-popup", "nm-popup-" + window.NM_POPUP);
+  var st = document.createElement("style");
+  st.textContent = "html.nm-popup .ndk,html.nm-popup .nsb{display:none!important}" +
+    "html.nm-popup-1,html.nm-popup-1 body{background:transparent!important}" +
+    "html.nm-popup-1 body *{visibility:hidden}" +
+    "html.nm-popup-1 [role=dialog],html.nm-popup-1 [role=dialog] *,html.nm-popup-1 .toast,html.nm-popup-1 .toast *{visibility:visible}";
+  (document.head || root).appendChild(st);
+  if (window.NM_POPUP !== 1) return;
+  var had = false, miss = 0, t0 = Date.now();
+  var tick = setInterval(function () {
+    var on = !!document.querySelector("[role=dialog]");
+    if (on) { had = true; miss = 0; return; }
+    if ((had && ++miss >= 2) || (!had && Date.now() - t0 > 10000)) { clearInterval(tick); try { window.parent.postMessage({ nm: "popup-close" }, location.origin); } catch (e) {} }
+  }, 200);
+})();
 const NAV = {
   home:     "dashboard.html",
   partners: "거래처등록.html",

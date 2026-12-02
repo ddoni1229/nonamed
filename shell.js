@@ -16,6 +16,36 @@ function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+(function () {
+  var m = /[?&]popup=([12])/.exec(location.search);
+  window.NM_POPUP = m ? Number(m[1]) : 0;
+  if (!window.NM_POPUP || window.parent === window) return;
+  var root = document.documentElement;
+  root.classList.add("nm-popup", "nm-popup-" + window.NM_POPUP);
+  var st = document.createElement("style");
+  st.textContent = "html.nm-popup .ndk,html.nm-popup .nsb{display:none!important}" + "html.nm-popup-1,html.nm-popup-1 body{background:transparent!important}" + "html.nm-popup-1 body *{visibility:hidden}" + "html.nm-popup-1 [role=dialog],html.nm-popup-1 [role=dialog] *,html.nm-popup-1 .toast,html.nm-popup-1 .toast *{visibility:visible}";
+  (document.head || root).appendChild(st);
+  if (window.NM_POPUP !== 1) return;
+  var had = false,
+    miss = 0,
+    t0 = Date.now();
+  var tick = setInterval(function () {
+    var on = !!document.querySelector("[role=dialog]");
+    if (on) {
+      had = true;
+      miss = 0;
+      return;
+    }
+    if (had && ++miss >= 2 || !had && Date.now() - t0 > 10000) {
+      clearInterval(tick);
+      try {
+        window.parent.postMessage({
+          nm: "popup-close"
+        }, location.origin);
+      } catch (e) {}
+    }
+  }, 200);
+})();
 var NAV = {
   home: "dashboard.html",
   partners: "거래처등록.html",

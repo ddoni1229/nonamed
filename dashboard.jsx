@@ -100,8 +100,6 @@ function DbTop({ q, setQ }) {
         {q ? <button type="button" className="db-clear" onClick={() => setQ("")} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
       </label>
       <div className="db-grow" />
-      <a className="db-btn is-main" href="매출관리.html?new=1">매출 입력</a>
-      <a className="db-btn" href="매입관리.html?new=1">매입 입력</a>
       {window.AccountMenu ? <window.AccountMenu className="db-user" /> : null}
     </header>
   );
@@ -122,7 +120,7 @@ const W_KEY = "nonamed.dash.widgets.v1";
    묶기 = 코드·문자·선택·그룹·주소 + 날짜(월/주/일/요일) · 값 = 숫자 (합계/평균/최대/최소) 또는 건수 · 조건 = 선택 항목 값 */
 const W_BUCKETS = ["월", "주", "일", "요일"];
 const W_AGGS = ["합계", "평균", "최대", "최소"];
-const W_SHAPES = { hbar: "가로 막대", vbar: "세로 막대", list: "목록", card: "숫자 카드" };
+const W_SHAPES = { hbar: "가로 막대", vbar: "세로 막대", list: "목록", card: "숫자 카드", btn: "버튼만" };
 const W_TOPS = { 3: "상위 3", 5: "상위 5", 10: "상위 10", 0: "전체" };
 const W_SIZES = { 1: "1칸", 2: "2칸", 3: "3칸", 4: "4칸" };
 const W_MONEY = /금액|단가|가액|부가세|입고가|판매가|잔액|차변|대변/;
@@ -288,6 +286,7 @@ function wTitle(s) {
   const fv = s.filter ? s.filter.split("=")[1] : "";
   const cond = s.filter === "재고=부족" ? "재고 부족 " : fv ? fv + " " : "";
   if (s.menu === "품목" && s.filter === "재고=부족") return "재고 부족 품목";
+  if (s.shape === "btn") { const L = (s.links || []).filter(k => (W_LINKS[s.menu] || {})[k]); return s.menu + " " + (L.length === 1 ? L[0] : "바로가기"); }
   if (s.group === "건별") return (per + cond + s.menu + " 내역").replace(/\s+/g, " ").trim();
   const by = !s.group || (s.menu === "품목" && s.group === "품목") || (s.menu === "거래처" && s.group === "거래처") ? "" : W_BUCKETS.includes(s.group) ? s.group + "별 " : I.label(s.group) + "별 ";
   const def = { 매출: "합계금액", 매입: "합계금액", 수금: "금액", 지급: "금액", 입출금: "금액", 미수금: "금액", 미지급금: "금액" }[s.menu];
@@ -354,12 +353,13 @@ function wParse(text, cur) {
   if (n) { const v = Number(n[1] || n[2]); o.top = v <= 3 ? 3 : v <= 5 ? 5 : 10; }
   if (/전체|모두|전부/.test(t) && !/전체\s?합/.test(t)) o.top = 0;
   if (o.group === "건별" && !("shape" in o) && !/막대|그래프|차트|카드|숫자/.test(t)) o.shape = "list";
-  if (/목록|리스트|표/.test(t)) o.shape = "list";
+  if (/바로\s?가기|버튼|입력\s?(창|화면|하기)?$|입력\s?버튼/.test(t)) { o.shape = "btn"; o.size = 1; if (/입력/.test(t) && !/조회|현황|상세/.test(t)) o.links = ["입력"]; else { const L = ["입력", "조회", "현황", "상세"].filter(k => t.includes(k)); if (L.length) o.links = L; } }
+  else if (/목록|리스트|표/.test(t)) o.shape = "list";
   else if (/숫자|합계만|카드|총액|얼마/.test(t)) o.shape = "card";
   else if (/세로|추이|흐름|꺾은|월별|일별|주별|요일/.test(t)) o.shape = "vbar";
   else if (/가로|막대|그래프|차트/.test(t)) o.shape = "hbar";
   if (/검색\s?(따로|무시|안\s?따라|독립)|독립/.test(t)) o.link = false; else if (/검색\s?(따라|같이|묶)/.test(t)) o.link = true;
-  if (/크게|넓게|한\s?줄/.test(t)) o.size = 4;
+  if (o.shape === "btn") {} else if (/크게|넓게|한\s?줄/.test(t)) o.size = 4;
   else if (/작게|좁게/.test(t)) o.size = 1;
   if (o.menu && cur && o.menu !== cur.menu) { if (!("group" in o)) o.group = wMenuInfo(o.menu).M.d.group; if (!("value" in o)) o.value = wMenuInfo(o.menu).M.d.value; if (!("filter" in o)) o.filter = ""; }
   return o;
@@ -422,6 +422,10 @@ function wCompute(sp, data, anchor) {
 }
 
 function WidgetView({ spec, data, anchor }) {
+  if (spec.shape === "btn") {
+    const L = wLinks(wFix(spec));
+    return <div className="wg-bigbtns">{L.length ? L.map(([k, h]) => <a key={k} href={h} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{spec.menu} {k}</a>) : <span className="wg-empty">버튼을 골라 주세요</span>}</div>;
+  }
   const r = wCompute(spec, data, anchor);
   const fmtV = (v) => won(v) + (r.unit === "원" ? "" : r.unit);
   const low = r.spec.filter === "재고=부족";
@@ -452,7 +456,7 @@ function WidgetView({ spec, data, anchor }) {
 }
 
 /* 위젯 만들기 / 고치기 창 */
-const W_IDEAS = ["오늘 판매 내역", "이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "재고 부족 품목", "올해 월별 매출 추이", "활동 유형별 건수", "세금계산서 발행대기 거래처", "요일별 매출 평균", "면세 품목 매입 합계"];
+const W_IDEAS = ["매출 입력 버튼", "매입 입력 버튼", "오늘 판매 내역", "이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "재고 부족 품목", "올해 월별 매출 추이", "활동 유형별 건수", "세금계산서 발행대기 거래처", "요일별 매출 평균", "면세 품목 매입 합계"];
 /* AI에게 묻기: 서버(nm-widget-ai)가 있으면 Claude가 설계도를 만들고, 없거나 실패하면 이 화면 안의 해석기로 */
 async function wAsk(text, current) {
   const A = window.nmAuth;
@@ -474,11 +478,43 @@ async function wAsk(text, current) {
   } catch (e) { return { spec: null }; }
 }
 
+/* 입력은 대시보드 위에 바로 띄우고, 조회·현황·상세는 메뉴로 이동 */
+function wOpen(e, k, h) {
+  if (k !== "입력") return;
+  e.preventDefault();
+  window.dispatchEvent(new CustomEvent("nm:popup", { detail: { href: h, title: k } }));
+}
+function EntryPopup({ href, onClose }) {
+  const overlay = /[?&]new=1/.test(href);
+  const keep = new URLSearchParams(location.search), qs = new URLSearchParams();
+  ["demo", "tpl", "tplview", "v", "label"].forEach(k => { if (keep.get(k)) qs.set(k, keep.get(k)); });
+  if (keep.get("demo") || keep.get("tpl") || keep.get("tplview")) qs.set("embed", "1");
+  qs.set("popup", overlay ? "1" : "2");
+  const src = href + (href.includes("?") ? "&" : "?") + qs.toString();
+  useEffect(() => {
+    const m = (e) => { if (e.origin === location.origin && e.data && e.data.nm === "popup-close") onClose(); };
+    const k = (e) => { if (e.key === "Escape" && !overlay) onClose(); };
+    window.addEventListener("message", m); window.addEventListener("keydown", k);
+    return () => { window.removeEventListener("message", m); window.removeEventListener("keydown", k); };
+  }, []);
+  if (overlay) return <iframe className="wg-pop-ov" src={src} title="입력" />;
+  return (
+    <div className="wg-pop" role="dialog" aria-modal="true" aria-label="입력">
+      <button type="button" className="wm-scrim" aria-label="닫기" onClick={onClose} />
+      <section className="wg-pop-box">
+        <button type="button" className="wg-pop-x" onClick={onClose} aria-label="닫기">{ic("M4 4l8 8M12 4l-8 8", 16, 1.6)}</button>
+        <iframe src={src} title="입력" />
+      </section>
+    </div>
+  );
+}
+
 function WidgetLinks({ spec, q }) {
+  if (spec.shape === "btn") return null;
   const L = wLinks(wFix(spec));
   if (!L.length) return null;
   const add = (h) => q && /매출관리|매입관리/.test(h) && !/new=1/.test(h) ? h + (h.includes("?") ? "&" : "?") + "q=" + encodeURIComponent(q) : h;
-  return <div className="wg-links">{L.map(([k, h]) => <a key={k} href={add(h)} className={k === "입력" ? "is-main" : ""}>{k}</a>)}</div>;
+  return <div className="wg-links">{L.map(([k, h]) => <a key={k} href={add(h)} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{k}</a>)}</div>;
 }
 
 function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
@@ -513,7 +549,7 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
   const I = spec ? wMenuInfo(spec.menu) : null;
   const gl = (g) => g === "" ? "묶지 않음" : g === "건별" ? "건별 (내역)" : W_BUCKETS.includes(g) ? g + "별" : I.label(g);
   const fl = (f) => !f ? "없음" : f === "재고=부족" ? "재고 부족" : I.label(f.split("=")[0]) + ": " + f.split("=")[1];
-  const chips = spec ? [
+  const chips = spec && spec.shape === "btn" ? [["menu", "메뉴", Object.keys(W_MENU_DEFS), spec.menu, (v) => v], ["shape", "모양", Object.keys(W_SHAPES), spec.shape, (v) => W_SHAPES[v]]] : spec ? [
     ["menu", "메뉴", Object.keys(W_MENU_DEFS), spec.menu, (v) => v],
     I.M.date ? ["period", "기간", DB_PERIODS, spec.period, (v) => v] : null,
     ["group", "묶기", [""].concat(I.groups), spec.group, gl],
@@ -594,6 +630,8 @@ function App() {
   useEffect(() => { if (!menuFor) return; const f = (e) => { if (!e.target.closest(".wg-menu-w")) setMenuFor(null); }; document.addEventListener("mousedown", f); return () => document.removeEventListener("mousedown", f); }, [menuFor]);
   const data = useMemo(() => H.filterAll(q), [q]);
   const dataAll = useMemo(() => H.filterAll(""), []);
+  const [popup, setPopup] = useState(null);
+  useEffect(() => { const f = (e) => setPopup(e.detail); window.addEventListener("nm:popup", f); return () => window.removeEventListener("nm:popup", f); }, []);
   const toggleLink = (id) => save(widgets.map(w => w.id === id ? { ...w, link: w.link === false } : w));
   /* 드래그로 크기: 오른쪽 아래 손잡이를 끌면 칸 수(1~4)로 맞춰짐 */
   const gridRef = useRef(null);
@@ -664,6 +702,7 @@ function App() {
         </main>
       </div>
       {maker ? <WidgetMaker initial={maker.spec || null} data={data} dataAll={dataAll} anchor={anchor} onSave={put} onClose={() => setMaker(null)} /> : null}
+      {popup ? <EntryPopup href={popup.href} onClose={() => setPopup(null)} /> : null}
       {profileOpen ? <ProfileSetupModal onClose={() => setProfileOpen(false)} /> : null}
     </div>
   );
@@ -850,6 +889,15 @@ function App() {
 .wg-rz-tip{ position:absolute; right:24px; bottom:6px; background:#111; color:#fff; font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; pointer-events:none; }
 body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-q{ display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:#111; color:#fff !important; font-size:11px !important; font-weight:500 !important; vertical-align:2px; }
+.wg-pop-ov{ position:fixed; inset:0; width:100%; height:100%; border:0; z-index:300; background:transparent; color-scheme:normal; }
+.wg-pop{ position:fixed; inset:0; z-index:300; display:grid; place-items:center; }
+.wg-pop-box{ position:relative; width:min(1280px,94vw); height:88vh; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.25); }
+.wg-pop-box iframe{ width:100%; height:100%; border:0; display:block; }
+.wg-pop-x{ position:absolute; right:10px; top:10px; z-index:2; width:36px; height:36px; border:0; border-radius:10px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.15); display:grid; place-items:center; cursor:pointer; }
+@media (max-width:760px){ .wg-pop-box{ width:100vw; height:100dvh; border-radius:0; } }
+.wg-bigbtns{ display:flex; flex-wrap:wrap; gap:8px; }
+.wg-bigbtns a{ flex:1 1 120px; height:56px; border-radius:12px; border:1px solid #111; background:#fff; color:#111; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; text-decoration:none; }
+.wg-bigbtns a.is-main{ background:#111; color:#fff; } .wg-bigbtns a:hover{ opacity:.88; }
 .wg-links{ display:flex; gap:4px; flex-wrap:wrap; padding:2px 6px 4px; }
 .wg-links a{ height:28px; padding:0 10px; border-radius:7px; background:#fff; color:#111; font-size:12px; display:inline-flex; align-items:center; text-decoration:none; }
 .wg-links a:hover{ background:#F3F3F3; } .wg-links a.is-main{ background:#111; color:#fff; } .wg-links a.is-main:hover{ background:#2A2A2A; }
