@@ -238,7 +238,7 @@ const W_GROUP_T = ["코드", "문자", "선택", "그룹", "주소", "전화", "
 function wMenuInfo(menu) {
   const M = W_MENU_DEFS[menu] || W_MENU_DEFS.매출;
   const fields = M.fields();
-  const groups = fields.filter(f => W_GROUP_T.includes(f.t) && !/번호$/.test(f.k)).map(f => f.k).concat(M.date ? W_BUCKETS : []);
+  const groups = (M.date ? ["건별"] : []).concat(fields.filter(f => W_GROUP_T.includes(f.t) && !/번호$/.test(f.k)).map(f => f.k)).concat(M.date ? W_BUCKETS : []);
   const values = fields.filter(f => f.t === "숫자").map(f => f.k).concat(["건수"]);
   const filters = [];
   fields.filter(f => f.t === "선택" && f.opts).forEach(f => f.opts.forEach(o => filters.push(f.k + "=" + o)));
@@ -288,6 +288,7 @@ function wTitle(s) {
   const fv = s.filter ? s.filter.split("=")[1] : "";
   const cond = s.filter === "재고=부족" ? "재고 부족 " : fv ? fv + " " : "";
   if (s.menu === "품목" && s.filter === "재고=부족") return "재고 부족 품목";
+  if (s.group === "건별") return (per + cond + s.menu + " 내역").replace(/\s+/g, " ").trim();
   const by = !s.group || (s.menu === "품목" && s.group === "품목") || (s.menu === "거래처" && s.group === "거래처") ? "" : W_BUCKETS.includes(s.group) ? s.group + "별 " : I.label(s.group) + "별 ";
   const def = { 매출: "합계금액", 매입: "합계금액", 수금: "금액", 지급: "금액", 입출금: "금액", 미수금: "금액", 미지급금: "금액" }[s.menu];
   const val = s.value === def ? "" : " " + I.label(s.value);
@@ -321,7 +322,8 @@ function wParse(text, cur) {
   else if (/이번\s?달|이달|금월|월간/.test(t)) o.period = "이번달";
   /* 묶기: "<항목>별" 우선, 날짜 묶음, 그다음 흔한 말 */
   const byName = I.groups.filter(g => !W_BUCKETS.includes(g)).sort((a, b) => b.length - a.length).find(g => new RegExp("(" + g + "|" + I.label(g) + ")\\s?(별|마다|기준)").test(t));
-  if (/요일/.test(t)) o.group = "요일";
+  if (I.M.date && !byName && (/내역|건별|전표|기록|히스토리|하나씩|한\s?건씩/.test(t) || (/목록|리스트/.test(t) && !/별/.test(t)))) { o.group = "건별"; if (!/상위|\d+\s?(건|개|곳)/.test(t)) o.top = 10; }
+  else if (/요일/.test(t)) o.group = "요일";
   else if (/월별|달별|매월|추이|흐름/.test(t) && I.groups.includes("월")) { o.group = "월"; if (!o.period) o.period = "올해"; }
   else if (/주별|주간별|매주/.test(t) && I.groups.includes("주")) { o.group = "주"; if (!o.period) o.period = "올해"; }
   else if (/일별|날짜별|매일/.test(t) && I.groups.includes("일")) o.group = "일";
@@ -351,6 +353,7 @@ function wParse(text, cur) {
   const n = t.match(/(?:상위|탑|top)\s*(\d+)|(\d+)\s*(?:곳|개|위|명|등)/i);
   if (n) { const v = Number(n[1] || n[2]); o.top = v <= 3 ? 3 : v <= 5 ? 5 : 10; }
   if (/전체|모두|전부/.test(t) && !/전체\s?합/.test(t)) o.top = 0;
+  if (o.group === "건별" && !("shape" in o) && !/막대|그래프|차트|카드|숫자/.test(t)) o.shape = "list";
   if (/목록|리스트|표/.test(t)) o.shape = "list";
   else if (/숫자|합계만|카드|총액|얼마/.test(t)) o.shape = "card";
   else if (/세로|추이|흐름|꺾은|월별|일별|주별|요일/.test(t)) o.shape = "vbar";
@@ -367,6 +370,7 @@ function wBuild(text) {
   const base = { menu: p.menu || "매출", period: "이번달", group: "거래처", value: "합계금액", agg: "합계", filter: "", top: 5, shape: "hbar", size: 2, ...I.M.d };
   if (p.filter === "재고=부족") Object.assign(base, { value: "현재고", shape: "list", top: 0 });
   const s = wFix({ ...base, ...p });
+  if (s.group === "건별" && !("shape" in p)) s.shape = "list";
   if (W_BUCKETS.includes(s.group) && !("shape" in p)) s.shape = "vbar";
   if (W_BUCKETS.includes(s.group) && !("top" in p)) s.top = 0;
   if (s.group === "" && !("shape" in p)) s.shape = "card";
@@ -391,15 +395,24 @@ function wCompute(sp, data, anchor) {
   };
   const g = new Map();
   rows.forEach(r => {
-    const [k, o] = !s.group ? ["전체", ""] : W_BUCKETS.includes(s.group) ? bucket(r.일자) : [String(r[s.group] == null || r[s.group] === "" ? "(없음)" : r[s.group]), ""];
-    let e = g.get(k); if (!e) { e = { k, o, n: 0, sum: 0, max: -Infinity, min: Infinity, docs: new Set(), sub: "", r: 0 }; g.set(k, e); }
+    let id, k, o;
+    if (s.group === "건별") { id = r._doc || r.전표번호 || r.활동번호 || ("#" + rows.indexOf(r)); k = r.거래처 || r.제목 || r.품목 || id; o = String(r.일자 || "") + id; }
+    else { [k, o] = !s.group ? ["전체", ""] : W_BUCKETS.includes(s.group) ? bucket(r.일자) : [String(r[s.group] == null || r[s.group] === "" ? "(없음)" : r[s.group]), ""]; id = k; }
+    let e = g.get(id); if (!e) { e = { id, k, o, n: 0, sum: 0, max: -Infinity, min: Infinity, docs: new Set(), sub: "", r: 0, first: r }; g.set(id, e); }
     const v = s.value === "건수" ? 0 : Number(r[s.value]) || 0;
     e.n++; e.sum += v; e.max = Math.max(e.max, v); e.min = Math.min(e.min, v); e.docs.add(r._doc || e.n + ":" + k);
     if (s.filter === "재고=부족") { e.sub = "안전재고 " + won(r.안전재고); e.r = (r.현재고 || 0) / (r.안전재고 || 1); }
   });
-  const out = [...g.values()].map(e => ({ k: e.k, o: e.o, sub: e.sub, r: e.r,
+  const subOf = (e) => {
+    const r = e.first, d = String(r.일자 || "").slice(5).replace("-", "/");
+    const tag = ["유형", "구분", "사유", "증감", "발행상태", "결과", "상태"].map(f => r[f]).filter(Boolean)[0] || "";
+    const what = r.품목 && r.거래처 ? r.품목 + (e.n > 1 ? " 외 " + (e.n - 1) + "건" : "") : (r.적요 || r.메모 || (r.제목 && r.거래처 ? r.거래처 : "") || "");
+    return [d, tag, what].filter(Boolean).join(" · ");
+  };
+  const out = [...g.values()].map(e => ({ id: e.id, k: e.k, o: e.o, sub: s.group === "건별" ? subOf(e) : e.sub, r: e.r,
     v: s.value === "건수" ? e.docs.size : s.agg === "평균" ? Math.round(e.sum / (e.n || 1)) : s.agg === "최대" ? e.max : s.agg === "최소" ? e.min : e.sum }));
-  if (W_BUCKETS.includes(s.group)) out.sort((a, b) => String(a.o).localeCompare(String(b.o)));
+  if (s.group === "건별") out.sort((a, b) => String(b.o).localeCompare(String(a.o)));
+  else if (W_BUCKETS.includes(s.group)) out.sort((a, b) => String(a.o).localeCompare(String(b.o)));
   else if (s.filter === "재고=부족") out.sort((a, b) => a.r - b.r);
   else out.sort((a, b) => b.v - a.v);
   const list = s.top && s.group ? out.slice(0, s.top) : out;
@@ -420,11 +433,11 @@ function WidgetView({ spec, data, anchor }) {
     return <div className="wg-card"><span>{lbl}</span><b className="num">{big}</b><em>{r.spec.group ? (W_BUCKETS.includes(r.spec.group) ? r.spec.group : r.info.label(r.spec.group)) + " " + r.rows.length + (W_BUCKETS.includes(r.spec.group) ? "칸" : "곳") : r.spec.menu}{r.info.M.date ? " · " + r.spec.period : ""}</em></div>;
   }
   if (r.spec.shape === "list") return (
-    <ol className="wg-list">{r.rows.map((x, i) => <li key={x.k}><span className="num wg-i">{i + 1}</span><span className="wg-n">{x.k}{x.sub ? <em>{x.sub}</em> : null}</span><b className="num">{fmtV(x.v)}</b></li>)}</ol>
+    <ol className="wg-list">{r.rows.map((x, i) => <li key={x.id || x.k}><span className="num wg-i">{i + 1}</span><span className="wg-n">{x.k}{x.sub ? <em>{x.sub}</em> : null}</span><b className="num">{fmtV(x.v)}</b></li>)}</ol>
   );
   if (r.spec.shape === "vbar") return (
     <div className="wg-vbar">{r.rows.map(x => (
-      <div key={x.k} className="wg-vcol" title={x.k + " " + fmtV(x.v)}>
+      <div key={x.id || x.k} className="wg-vcol" title={x.k + " " + fmtV(x.v)}>
         <span className="num wg-vv">{H.short(x.v)}</span>
         <span className="wg-vb" style={{ height: Math.max(2, x.v / r.max * 150) + "px" }} />
         <span className="wg-vk">{x.k}</span>
@@ -433,13 +446,13 @@ function WidgetView({ spec, data, anchor }) {
   );
   return (
     <div className="wg-hbar">{r.rows.map(x => (
-      <div key={x.k} className="wg-hrow"><span className="wg-hk">{x.k}</span><span className="wg-ht"><span style={{ width: (x.v / r.max * 100) + "%" }} /></span><b className="num">{fmtV(x.v)}</b></div>
+      <div key={x.id || x.k} className="wg-hrow"><span className="wg-hk">{x.k}</span><span className="wg-ht"><span style={{ width: (x.v / r.max * 100) + "%" }} /></span><b className="num">{fmtV(x.v)}</b></div>
     ))}</div>
   );
 }
 
 /* 위젯 만들기 / 고치기 창 */
-const W_IDEAS = ["이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "재고 부족 품목", "올해 월별 매출 추이", "활동 유형별 건수", "세금계산서 발행대기 거래처", "요일별 매출 평균", "면세 품목 매입 합계"];
+const W_IDEAS = ["오늘 판매 내역", "이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "재고 부족 품목", "올해 월별 매출 추이", "활동 유형별 건수", "세금계산서 발행대기 거래처", "요일별 매출 평균", "면세 품목 매입 합계"];
 /* AI에게 묻기: 서버(nm-widget-ai)가 있으면 Claude가 설계도를 만들고, 없거나 실패하면 이 화면 안의 해석기로 */
 async function wAsk(text, current) {
   const A = window.nmAuth;
@@ -498,7 +511,7 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
   };
   const undo = () => { if (!hist.length) return; setSpec(hist[hist.length - 1]); setHist(h => h.slice(0, -1)); };
   const I = spec ? wMenuInfo(spec.menu) : null;
-  const gl = (g) => g === "" ? "묶지 않음" : W_BUCKETS.includes(g) ? g + "별" : I.label(g);
+  const gl = (g) => g === "" ? "묶지 않음" : g === "건별" ? "건별 (내역)" : W_BUCKETS.includes(g) ? g + "별" : I.label(g);
   const fl = (f) => !f ? "없음" : f === "재고=부족" ? "재고 부족" : I.label(f.split("=")[0]) + ": " + f.split("=")[1];
   const chips = spec ? [
     ["menu", "메뉴", Object.keys(W_MENU_DEFS), spec.menu, (v) => v],
@@ -507,7 +520,7 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
     ["value", "값", I.values, spec.value, (v) => I.label(v)],
     spec.value !== "건수" ? ["agg", "계산", W_AGGS, spec.agg, (v) => v] : null,
     I.filters.length ? ["filter", "조건", [""].concat(I.filters), spec.filter, fl] : null,
-    spec.group ? ["top", "개수", Object.keys(W_TOPS).map(Number).sort((a, b) => (a || 99) - (b || 99)), spec.top, (v) => W_TOPS[v]] : null,
+    spec.group ? ["top", "개수", Object.keys(W_TOPS).map(Number).sort((a, b) => (a || 99) - (b || 99)), spec.top, (v) => spec.group === "건별" && v ? "최근 " + v : W_TOPS[v]] : null,
     ["shape", "모양", Object.keys(W_SHAPES), spec.shape, (v) => W_SHAPES[v]],
   ].filter(Boolean) : [];
   return (
