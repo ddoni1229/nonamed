@@ -123,7 +123,7 @@ const W_KEY = "nonamed.dash.widgets.v1";
    묶기 = 코드·문자·선택·그룹·주소 + 날짜(월/주/일/요일) · 값 = 숫자 (합계/평균/최대/최소) 또는 건수 · 조건 = 선택 항목 값 */
 const W_BUCKETS = ["월", "주", "일", "요일"];
 const W_AGGS = ["합계", "평균", "최대", "최소"];
-const W_SHAPES = { table: "표 (라인별)", hbar: "가로 막대", vbar: "세로 막대", list: "목록", card: "숫자 카드", btn: "버튼만" };
+const W_SHAPES = { table: "표 (라인별)", hbar: "가로 막대", vbar: "세로 막대", list: "목록", card: "숫자 카드", calendar: "달력", btn: "버튼만" };
 /* 표(라인별 내역) 기본 칸 */
 const W_COLS = {
   매출: ["일자", "거래처", "품목", "수량", "단가", "합계금액"], 매입: ["일자", "거래처", "품목", "수량", "단가", "합계금액"],
@@ -286,6 +286,7 @@ function wFix(sp) {
   if (!(String(s.top) in W_TOPS)) s.top = 5;
   s.top = Number(s.top);
   if (!W_SHAPES[s.shape]) s.shape = "hbar";
+  if (s.shape === "calendar" && !I.M.date) s.shape = "list";
   if (!W_SIZES[s.size]) s.size = 2;
   s.size = Number(s.size);
   const allK = I.fields.map(f => f.k);
@@ -301,6 +302,7 @@ function wTitle(s) {
   const I = wMenuInfo(s.menu);
   if (s.shape === "btn") { const L = (s.links || []).filter(k => (W_LINKS[s.menu] || {})[k]); return s.menu + " " + (L.length === 1 ? L[0] : "바로가기"); }
   if (s.menu === "품목" && s.filter === "재고=부족") return "재고 부족";
+  if (s.shape === "calendar") return s.menu + " 달력";
   if (s.shape === "table" || s.group === "건별") return s.menu + " 내역";
   const def = { 매출: "합계금액", 매입: "합계금액", 수금: "금액", 지급: "금액", 입출금: "금액", 미수금: "금액", 미지급금: "금액", 재고조정: "수량", 활동: "건수", 세금: "부가세" }[s.menu];
   const val = s.value === def || s.value === "건수" && s.menu === "활동" ? "" : " " + (s.value === "건수" ? "건수" : I.label(s.value));
@@ -316,7 +318,7 @@ function wTitle(s) {
 const W_PER_TAG = { 오늘: "오늘", 이번주: "이번 주", 이번달: "이번 달", 올해: "올해" };
 function wTag(sp) {
   const s = wFix(sp), I = wMenuInfo(s.menu), t = [];
-  if (I.M.date && s.shape !== "btn") t.push(W_BUCKETS.includes(s.group) ? s.group + "별 · " + W_PER_TAG[s.period] : W_PER_TAG[s.period]);
+  if (I.M.date && s.shape !== "btn" && s.shape !== "calendar") t.push(W_BUCKETS.includes(s.group) ? s.group + "별 · " + W_PER_TAG[s.period] : W_PER_TAG[s.period]);
   if (s.filter && s.filter !== "재고=부족") t.push(s.filter.split("=")[1]);
   return t.join(" · ");
 }
@@ -353,9 +355,10 @@ function wParse(text, cur) {
     const f = I.fields.find(x => x.k === w || x.label === w) || (syn[w] && I.fields.find(x => x.k === syn[w]));
     if (f && !colHits.includes(f.k)) colHits.push(f.k);
   });
-  const wantRows = /내역|라인|건별|전표|기록|히스토리|하나씩|한\s?건씩|조회|표/.test(t) || colHits.length >= 3 || (/목록|리스트/.test(t) && !/별/.test(t) && I.M.date);
+  if (/달력|캘린더|일정표|스케줄|월간\s?일정/.test(t)) { o.shape = "calendar"; o.period = "이번달"; if (!o.menu && /일정|약속|방문|미팅/.test(t)) o.menu = "활동"; }
+  const wantRows = o.shape === "calendar" ? false : /내역|라인|건별|전표|기록|히스토리|하나씩|한\s?건씩|조회|표/.test(t) || colHits.length >= 3 || (/목록|리스트/.test(t) && !/별/.test(t) && I.M.date);
   if (wantRows && !byName && !/요일|월별|주별|일별/.test(t)) { o.shape = "table"; if (colHits.length >= 2) o.cols = I.M.date && !colHits.includes("일자") ? ["일자"].concat(colHits) : colHits; if (!/상위|\d+\s?(건|개|곳|줄)/.test(t)) o.top = /전체|전부|모두/.test(t) ? 0 : 10; }
-  if (o.shape === "table") {}
+  if (o.shape === "table" || o.shape === "calendar") {}
   else if (/요일/.test(t)) o.group = "요일";
   else if (/월별|달별|매월|추이|흐름/.test(t) && I.groups.includes("월")) { o.group = "월"; if (!o.period) o.period = "올해"; }
   else if (/주별|주간별|매주/.test(t) && I.groups.includes("주")) { o.group = "주"; if (!o.period) o.period = "올해"; }
@@ -387,7 +390,7 @@ function wParse(text, cur) {
   if (n) { const v = Number(n[1] || n[2]); o.top = v <= 3 ? 3 : v <= 5 ? 5 : 10; }
   if (/전체|모두|전부/.test(t) && !/전체\s?합/.test(t)) o.top = 0;
 
-  if (o.shape === "table") {}
+  if (o.shape === "table" || o.shape === "calendar") {}
   else if (/바로\s?가기|버튼|입력\s?(창|화면|하기)?$|입력\s?버튼/.test(t)) { o.shape = "btn"; o.size = 1; if (/입력/.test(t) && !/조회|현황|상세/.test(t)) o.links = ["입력"]; else { const L = ["입력", "조회", "현황", "상세"].filter(k => t.includes(k)); if (L.length) o.links = L; } }
   else if (/목록|리스트|표/.test(t)) o.shape = "list";
   else if (/숫자|합계만|카드|총액|얼마/.test(t)) o.shape = "card";
@@ -407,6 +410,7 @@ function wBuild(text) {
   const s = wFix({ ...base, ...p });
   if (s.group === "건별" && !("shape" in p)) s.shape = "list";
   if (s.shape === "table" && !("top" in p)) s.top = 10;
+  if (p.shape === "calendar") { const mn = p.menu || "매출"; if (!("value" in p)) s.value = mn === "활동" ? "건수" : s.value; if (!("size" in p)) s.size = 2; }
   if (W_BUCKETS.includes(s.group) && !("shape" in p)) s.shape = "vbar";
   if (W_BUCKETS.includes(s.group) && !("top" in p)) s.top = 0;
   if (s.group === "" && !("shape" in p)) s.shape = "card";
@@ -484,11 +488,59 @@ function wCompute(sp, data, anchor) {
   return { rows: list, unit, total, cur, prev, prevBy, max: Math.max(1, ...list.map(r => r.v), ...(prevBy ? Object.values(prevBy) : [])), spec: s, info: I };
 }
 
+/* 달력: 이번 달 칸마다 그날 값, 날짜를 누르면 그날 내역 */
+function WidgetCalendar({ spec, data, anchor }) {
+  const s = wFix(spec), I = wMenuInfo(s.menu);
+  const [off, setOff] = useState(0);
+  const base = new Date(anchor.getFullYear(), anchor.getMonth() + off, 1);
+  const y = base.getFullYear(), m = base.getMonth(), days = new Date(y, m + 1, 0).getDate(), lead = base.getDay();
+  const ym = y + "-" + String(m + 1).padStart(2, "0");
+  let rows = I.M.rows(data).filter(r => String(r.일자 || "").slice(0, 7) === ym);
+  if (s.filter && s.filter !== "재고=부족") { const [f, v] = s.filter.split("="); rows = rows.filter(r => String(r[f]) === v); }
+  const by = {};
+  rows.forEach(r => { const d = Number(String(r.일자).slice(8, 10)); (by[d] = by[d] || []).push(r); });
+  const val = (rr) => s.value === "건수" ? new Set(rr.map((r, i) => r._doc || i)).size : rr.reduce((a, r) => a + (Number(r[s.value]) || 0), 0);
+  const todayKey = dKey(anchor), max = Math.max(1, ...Object.values(by).map(val));
+  const [sel, setSel] = useState(null);
+  const pick = sel && by[sel] ? by[sel] : null;
+  const name = (r) => r.거래처 || r.제목 || r.품목 || r.전표번호 || "";
+  const docs = pick ? Object.values(pick.reduce((a, r) => { const k = r._doc || name(r) + Math.random(); (a[k] = a[k] || { n: name(r), v: 0, c: 0, sub: r.유형 || r.상태 || r.구분 || "" }); a[k].v += s.value === "건수" ? 0 : Number(r[s.value]) || 0; a[k].c++; return a; }, {})) : [];
+  const fmt = (v) => s.value === "건수" ? v + "건" : H.short(v);
+  return (
+    <div className="wg-cal">
+      <div className="wg-cal-nav"><button type="button" onClick={() => { setOff(off - 1); setSel(null); }} aria-label="이전 달">‹</button><b className="num">{y}년 {m + 1}월</b><button type="button" onClick={() => { setOff(off + 1); setSel(null); }} aria-label="다음 달">›</button>{off ? <button type="button" className="wg-cal-today" onClick={() => { setOff(0); setSel(null); }}>이번 달</button> : null}<span className="db-grow" /><span className="num wg-cal-sum">{s.value === "건수" ? "합계 " : "합계 "}{s.value === "건수" ? val(rows) + "건" : won(val(rows)) + "원"}</span></div>
+      <div className="wg-cal-grid" role="grid" aria-label={y + "년 " + (m + 1) + "월"}>
+        {["일", "월", "화", "수", "목", "금", "토"].map((d, i) => <span key={d} className={"wg-cal-dow" + (i === 0 ? " is-sun" : "")}>{d}</span>)}
+        {Array.from({ length: lead }, (_, i) => <span key={"b" + i} />)}
+        {Array.from({ length: days }, (_, i) => {
+          const d = i + 1, rr = by[d], v = rr ? val(rr) : 0, key = ym + "-" + String(d).padStart(2, "0");
+          const dow = (lead + i) % 7;
+          return (
+            <button key={d} type="button" role="gridcell" aria-selected={sel === d} className={"wg-cal-d" + (key === todayKey ? " is-today" : "") + (sel === d ? " is-sel" : "") + (rr ? " has" : "") + (dow === 0 ? " is-sun" : "")} onClick={() => setSel(sel === d ? null : d)}>
+              <span className="num wg-cal-n">{d}</span>
+              {rr ? <span className="num wg-cal-v">{fmt(v)}</span> : null}
+              {rr ? <span className="wg-cal-bar" style={{ width: Math.max(12, v / max * 100) + "%" }} /> : null}
+            </button>
+          );
+        })}
+      </div>
+      {pick ? (
+        <div className="wg-cal-day">
+          <div className="wg-cal-dh"><b>{m + 1}월 {sel}일</b><span className="num">{fmt(val(pick))}</span></div>
+          {docs.slice(0, 6).map((x, i) => <div key={i} className="wg-cal-row"><span>{x.n}{x.sub ? <em>{x.sub}</em> : null}</span><b className="num">{s.value === "건수" ? x.c + "건" : won(x.v)}</b></div>)}
+          {docs.length > 6 ? <div className="wg-cal-more">외 {docs.length - 6}건</div> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function WidgetView({ spec, data, anchor }) {
   if (spec.shape === "btn") {
     const L = wLinks(wFix(spec));
     return <div className="wg-bigbtns">{L.length ? L.map(([k, h]) => <a key={k} href={h} className={k === "입력" ? "is-main" : ""} onClick={(e) => wOpen(e, k, h)}>{spec.menu} {k}{k === "입력" && spec.f8 ? <kbd className="wg-kbd">F8</kbd> : null}</a>) : <span className="wg-empty">버튼을 골라 주세요</span>}</div>;
   }
+  if (wFix(spec).shape === "calendar") return <WidgetCalendar spec={spec} data={data} anchor={anchor} />;
   const r = wCompute(spec, data, anchor);
   const fmtV = (v) => won(v) + (r.unit === "원" ? "" : r.unit);
   if (r.table) {
@@ -556,7 +608,7 @@ function WidgetView({ spec, data, anchor }) {
 }
 
 /* 위젯 만들기 / 고치기 창 */
-const W_IDEAS = ["매출 입력 버튼", "매입 입력 버튼", "오늘 판매 내역 일자/거래처/품목/수량/금액", "이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "재고 부족 품목", "올해 월별 매출 추이", "활동 유형별 건수", "세금계산서 발행대기 거래처", "요일별 매출 평균", "면세 품목 매입 합계"];
+const W_IDEAS = ["매출 입력 버튼", "매입 입력 버튼", "오늘 판매 내역 일자/거래처/품목/수량/금액", "이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "재고 부족 품목", "올해 월별 매출 추이", "활동 유형별 건수", "세금계산서 발행대기 거래처", "이번 달 매출 달력", "활동 일정 달력", "요일별 매출 평균", "면세 품목 매입 합계"];
 /* AI에게 묻기: 서버(nm-widget-ai)가 있으면 Claude가 설계도를 만들고, 없거나 실패하면 이 화면 안의 해석기로 */
 async function wAsk(text, current) {
   const A = window.nmAuth;
@@ -1088,6 +1140,30 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-add-btn{ height:34px !important; padding:0 12px !important; background:#fff !important; color:#111 !important; border:1px solid #D9D8D3 !important; border-radius:8px !important; font-size:13px !important; font-weight:500 !important; }
 .wg-add-btn:hover{ background:#F1F0EC !important; }
 .wg-grid{ gap:12px !important; }
+.wg-cal{ display:flex; flex-direction:column; gap:8px; }
+.wg-cal-nav{ display:flex; align-items:center; gap:6px; font-size:13px; }
+.wg-cal-nav button{ height:26px; min-width:26px; padding:0 6px; border:1px solid #E6E5E1; border-radius:6px; background:#fff; color:#333; font-size:14px; cursor:pointer; }
+.wg-cal-nav button:hover{ background:#F1F0EC; }
+.wg-cal-nav .wg-cal-today{ font-size:12px; }
+.wg-cal-sum{ font-size:12px; color:#6B6A66; }
+.wg-cal-grid{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+.wg-cal-dow{ font-size:11px; color:#9A9892; text-align:center; padding:2px 0; } .wg-cal-dow.is-sun{ color:#B4501F; }
+.wg-cal-d{ position:relative; min-height:52px; border:1px solid #F1F0EC; border-radius:6px; background:#fff; padding:4px 5px 6px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; cursor:pointer; text-align:left; overflow:hidden; }
+.wg-cal-d:hover{ border-color:#CFCDC6; }
+.wg-cal-d.has{ background:#FAFAF8; }
+.wg-cal-n{ font-size:11px; color:#55534E; } .wg-cal-d.is-sun .wg-cal-n{ color:#B4501F; }
+.wg-cal-v{ font-size:11px; font-weight:600; color:#141414; white-space:nowrap; }
+.wg-cal-bar{ position:absolute; left:5px; bottom:4px; height:3px; border-radius:2px; background:#141414; max-width:calc(100% - 10px); opacity:.85; }
+.wg-cal-d.is-today{ border-color:#141414; }
+.wg-cal-d.is-today .wg-cal-n{ font-weight:700; color:#141414; }
+.wg-cal-d.is-sel{ background:#141414; border-color:#141414; }
+.wg-cal-d.is-sel .wg-cal-n, .wg-cal-d.is-sel .wg-cal-v{ color:#fff; } .wg-cal-d.is-sel .wg-cal-bar{ background:#fff; }
+.wg-cal-day{ border-top:1px solid #EFEEEA; padding-top:8px; display:flex; flex-direction:column; }
+.wg-cal-dh{ display:flex; justify-content:space-between; font-size:13px; padding-bottom:4px; }
+.wg-cal-row{ display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:6px 0; border-bottom:1px solid #F3F2EE; }
+.wg-cal-row em{ font-style:normal; font-size:11px; color:#9A9892; margin-left:6px; }
+.wg-cal-more{ font-size:12px; color:#9A9892; padding-top:4px; }
+@media (max-width:760px){ .wg-cal-d{ min-height:44px; } .wg-cal-v{ font-size:10px; } }
 .wg-bigbtns{ display:flex; flex-wrap:wrap; gap:8px; }
 .wg-bigbtns a{ flex:1 1 120px; height:56px; border-radius:12px; border:1px solid #111; background:#fff; color:#111; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; text-decoration:none; }
 .wg-bigbtns a.is-main{ background:#111; color:#fff; } .wg-bigbtns a:hover{ opacity:.88; }

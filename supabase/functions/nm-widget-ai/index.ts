@@ -38,7 +38,7 @@ const toolFor = (menus: string[]) => ({
       agg: { type: "string", enum: ["합계", "평균", "최대", "최소"], description: "값 계산 방법 (건수면 합계)" },
       filter: { type: "string", description: "조건 — 그 메뉴의 '조건' 목록 중 하나 그대로, 없으면 빈 문자열" },
       top: { type: "integer", enum: [0, 3, 5, 10], description: "상위 몇 개 (0 = 전체). 월·주·일·요일로 묶으면 보통 0" },
-      shape: { type: "string", enum: ["table", "hbar", "vbar", "list", "card", "btn"], description: "table 라인별 표(내역·조회), hbar 가로 막대, vbar 세로 막대(추이), list 목록, card 숫자 하나, btn 입력 버튼만" },
+      shape: { type: "string", enum: ["table", "hbar", "vbar", "list", "card", "calendar", "btn"], description: "table 라인별 표(내역·조회), hbar 가로 막대, vbar 세로 막대(추이), list 목록, card 숫자 하나, calendar 달력(날짜별 값·일정), btn 입력 버튼만" },
       cols: { type: "array", items: { type: "string" }, description: "table 일 때 보여줄 칸 — 그 메뉴의 '칸' 목록 이름 그대로, 사용자가 적은 순서대로" },
       size: { type: "integer", enum: [1, 2, 4], description: "가로 칸 수 (보통 2, 추이·표는 4, 숫자 카드는 1)" },
       title: { type: "string", description: "위젯 이름, 한국어 20자 안팎" },
