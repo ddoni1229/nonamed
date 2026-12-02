@@ -1044,10 +1044,10 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-th .wg-links{ padding:0; gap:2px; opacity:.0; transition:opacity .15s; }
 .wg:hover .wg-th .wg-links, .wg:focus-within .wg-th .wg-links, .wm-prev .wg-th .wg-links{ opacity:1; }
 @media (hover:none){ .wg-th .wg-links{ opacity:1; } }
-.wg-th .wg-links a{ height:26px; padding:0 8px; background:transparent; color:#55534E; font-size:12px; border-radius:6px; }
-.wg-th .wg-links a:hover{ background:#F1F0EC; color:#111; }
-.wg-th .wg-links a.is-main{ background:#111; color:#fff; }
-.wg-th .wg-links a.is-main:hover{ background:#2A2A2A; }
+.wg-th .wg-links a{ height:26px; padding:0 8px; background:transparent; color:#55534E !important; font-size:12px; border-radius:6px; text-decoration:none !important; }
+.wg-th .wg-links a:hover{ background:#F1F0EC; color:#111 !important; }
+.wg-th .wg-links a.is-main{ background:#111; color:#fff !important; font-weight:600; }
+.wg-th .wg-links a.is-main:hover{ background:#2A2A2A; color:#fff !important; }
 .wg .wg-dots{ width:28px; height:28px; opacity:.4; transition:opacity .15s; }
 .wg:hover .wg-dots, .wg-dots[aria-expanded="true"]{ opacity:1; }
 .wg .wg-q{ margin-left:0 !important; }
