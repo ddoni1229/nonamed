@@ -1723,13 +1723,13 @@ function CommonTopBar({ crumb }) {
 .pick-ico svg{ width:18px; height:18px; }
 .cc-lookup-btn svg{ width:16px; height:16px; }
 .sc-chips{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
-.sc-chips-k{ font:500 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); }
-.sc-chip{ display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; background:var(--accent-soft,#EEEEEE); color:var(--accent-ink,#111111); font:400 11.5px "Noto Sans KR",sans-serif; }
+.sc-chips-k{ font:500 11.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); }
+.sc-chip{ display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; background:var(--accent-soft,#EEEEEE); color:var(--accent-ink,#111111); font:400 11.5px Inter,"Noto Sans KR",sans-serif; }
 .sc-chip b{ font-weight:600; opacity:.7; }
-.sc-chip-clear{ padding:4px 9px; border-radius:999px; border:1px solid var(--line,rgba(17,17,17,.14)); background:transparent; color:var(--ink-2,#444444); font:400 11.5px "Noto Sans KR",sans-serif; cursor:pointer; }
+.sc-chip-clear{ padding:4px 9px; border-radius:999px; border:1px solid var(--line,rgba(17,17,17,.14)); background:transparent; color:var(--ink-2,#444444); font:400 11.5px Inter,"Noto Sans KR",sans-serif; cursor:pointer; }
 .sc-chip-clear:hover{ background:var(--card-2,#FAFAFA); }
 .sc-head-act{ display:flex; align-items:center; gap:8px; }
-.sc-cfg-btn{ display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:10px; border:1px solid var(--line,rgba(17,17,17,.12)); background:var(--card-2,#FAFAFA); color:var(--ink-2,#444444); font:500 12px "Noto Sans KR",sans-serif; cursor:pointer; white-space:nowrap; }
+.sc-cfg-btn{ display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:10px; border:1px solid var(--line,rgba(17,17,17,.12)); background:var(--card-2,#FAFAFA); color:var(--ink-2,#444444); font:500 12px Inter,"Noto Sans KR",sans-serif; cursor:pointer; white-space:nowrap; }
 .sc-cfg-btn:hover{ background:#fff; }
 .sc-cfg-btn.is-on{ background:var(--accent,#111111); border-color:transparent; color:#fff; }
 .sc-cfg-btn.is-on .btn-kbd{ background:rgba(255,255,255,.22); color:#fff; border-color:transparent; }
@@ -1742,27 +1742,27 @@ function CommonTopBar({ crumb }) {
 .sc-chk{ position:absolute; left:10px; top:13px; width:16px; height:16px; border-radius:5px; border:1.5px solid var(--line,rgba(17,17,17,.2)); background:#fff; display:grid; place-items:center; color:#fff; }
 .sc-cfg-item:not(.is-off) .sc-chk{ background:var(--accent,#111111); border-color:var(--accent,#111111); }
 .sc-chk svg{ width:11px; height:11px; }
-.sc-empty{ padding:22px 4px 8px; text-align:center; font:400 12.5px "Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); }
+.sc-empty{ padding:22px 4px 8px; text-align:center; font:400 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); }
 .modal-root{ position:fixed; inset:0; z-index:80; display:grid; place-items:center; }
 .modal-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.35); backdrop-filter:blur(2px); }
 .modal{ position:relative; z-index:1; background:var(--card,#FFFFFF); border:1px solid var(--line,rgba(17,17,17,.12)); border-radius:18px; box-shadow:0 30px 80px -20px rgba(17,17,17,.25); max-height:90vh; display:flex; flex-direction:column; overflow:hidden; }
 .modal-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:20px 26px 14px; border-bottom:1px solid var(--line-soft,rgba(17,17,17,.06)); }
-.modal-title{ margin:0; font:700 18px "Noto Sans KR",sans-serif; color:var(--ink,#111111); }
+.modal-title{ margin:0; font:700 18px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#111111); }
 .modal-sub{ margin-top:4px; font-size:12px; color:var(--ink-3,#6B6B6B); }
 .modal-close{ appearance:none; border:0; background:transparent; width:32px; height:32px; border-radius:8px; display:grid; place-items:center; color:var(--ink-3,#6B6B6B); cursor:pointer; font-size:16px; }
 .modal-close:hover{ background:var(--bg-2,#EEEEEE); color:var(--ink,#111111); }
 .modal-close svg{ width:20px; height:20px; }
 .modal-foot{ padding:14px 26px 18px; border-top:1px solid var(--line-soft,rgba(17,17,17,.06)); background:var(--card-2,#FAFAFA); display:flex; align-items:center; justify-content:space-between; gap:14px; }
-.ff-left{ display:flex; align-items:center; gap:8px; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
+.ff-left{ display:flex; align-items:center; gap:8px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); }
 .modal .btn-ghost, .modal .btn-primary{ white-space:nowrap; }
 .ff-right{ display:flex; align-items:center; gap:8px; }
-.modal .btn-ghost{ appearance:none; cursor:pointer; border:1px solid var(--line,rgba(17,17,17,.12)); background:var(--card,#FFFFFF); color:var(--ink-2,#444444); font:600 13px "Noto Sans KR",sans-serif; border-radius:10px; padding:9px 16px; }
+.modal .btn-ghost{ appearance:none; cursor:pointer; border:1px solid var(--line,rgba(17,17,17,.12)); background:var(--card,#FFFFFF); color:var(--ink-2,#444444); font:600 13px Inter,"Noto Sans KR",sans-serif; border-radius:10px; padding:9px 16px; }
 .modal .btn-ghost:hover{ background:var(--bg-2,#EEEEEE); }
-.btn-kbd{ font:500 10px "JetBrains Mono",monospace; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); border-radius:5px; padding:1px 5px; margin-left:6px; }
+.btn-kbd{ font:500 10px Inter,"Noto Sans KR",sans-serif; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); border-radius:5px; padding:1px 5px; margin-left:6px; }
 
 .ctb{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .ctb-search{ display:flex; align-items:center; gap:8px; flex:1; max-width:340px; color:var(--ink-3,#8a8177); }
-.ctb-search input{ border:0; outline:0; background:transparent; font:400 13.5px "Noto Sans KR",sans-serif; color:var(--ink,#33291f); width:100%; }
+.ctb-search input{ border:0; outline:0; background:transparent; font:400 13.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#33291f); width:100%; }
 .ctb-right{ display:flex; align-items:center; gap:4px; }
 .ctb-sep{ width:1px; height:20px; background:var(--line,#E2E2E2); margin:0 8px; }
 .ctb-ic{ position:relative; appearance:none; border:0; background:transparent; width:32px; height:32px; border-radius:8px; display:grid; place-items:center; color:var(--ink-2,#5c5245); cursor:pointer; }
@@ -1776,9 +1776,9 @@ function CommonTopBar({ crumb }) {
 
 .active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }
 
-.active-view-code{ font:600 11px "JetBrains Mono",monospace; }
+.active-view-code{ font:600 11px Inter,"Noto Sans KR",sans-serif; }
 
-.active-view-name{ font:600 13px "Noto Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.active-view-name{ font:600 13px Inter,"Noto Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 .active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }
 
@@ -1790,7 +1790,7 @@ function CommonTopBar({ crumb }) {
 
 .active-view-menu .vpm-pick{ width:100%; }
 
-.active-view-clear{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "Noto Sans KR",sans-serif; padding:7px; border-radius:8px; }
+.active-view-clear{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:7px; border-radius:8px; }
 
 .active-view-clear:hover{ background:var(--card-2); color:var(--ink); }
 
@@ -1804,7 +1804,7 @@ function CommonTopBar({ crumb }) {
 
 .vpm-btn{ max-width:260px; }
 
-.vpm-btn .vpm-code{ font:600 11px "JetBrains Mono",monospace; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
+.vpm-btn .vpm-code{ font:600 11px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
 
 .vpm-btn .vpm-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:120px; }
 
@@ -1820,7 +1820,7 @@ function CommonTopBar({ crumb }) {
 
 .vpm-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:60; width:300px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(17,17,17,.3); padding:6px; }
 
-.vpm-menu-h{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); padding:6px 8px 4px; }
+.vpm-menu-h{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); padding:6px 8px 4px; }
 
 .vpm-list{ display:flex; flex-direction:column; gap:1px; max-height:280px; overflow-y:auto; }
 
@@ -1834,7 +1834,7 @@ function CommonTopBar({ crumb }) {
 
 .vpm-pick{ flex:1; min-width:0; appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; padding:6px 6px; text-align:left; }
 
-.vpm-pick .vpm-code{ flex:none; font:600 11px "JetBrains Mono",monospace; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
+.vpm-pick .vpm-code{ flex:none; font:600 11px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
 
 .vpm-item.is-on .vpm-pick .vpm-code{ background:var(--card); }
 
@@ -1842,7 +1842,7 @@ function CommonTopBar({ crumb }) {
 
 .vpm-dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
 
-.vpm-mini{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px "Noto Sans KR",sans-serif; padding:4px 6px; border-radius:6px; flex:none; }
+.vpm-mini{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px Inter,"Noto Sans KR",sans-serif; padding:4px 6px; border-radius:6px; flex:none; }
 
 .vpm-mini:hover{ background:var(--bg-2); color:var(--ink); }
 
@@ -1852,13 +1852,13 @@ function CommonTopBar({ crumb }) {
 
 .vpm-mini.vpm-del svg{ width:12px; height:12px; }
 
-.vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px "Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
+.vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px Inter,"Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
 
 .vpm-new:hover{ background:var(--accent-soft); }
 
 .toast-host{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
 
-.toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px "Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
+.toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px Inter,"Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 
 .toast.is-in{ opacity:1; transform:translateY(0); }
 
@@ -1872,7 +1872,7 @@ function CommonTopBar({ crumb }) {
 
 .confirm-body{ padding:26px 26px 8px; }
 
-.confirm-title{ margin:0 0 8px; font:700 17px "Noto Sans KR",sans-serif; color:var(--ink); }
+.confirm-title{ margin:0 0 8px; font:700 17px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 
 .confirm-msg{ margin:0; font-size:13.5px; line-height:1.65; color:var(--ink-2); word-break:keep-all; }
 
@@ -1880,11 +1880,11 @@ function CommonTopBar({ crumb }) {
 .user-co{ display:inline-block; margin-right:6px; padding:1px 7px; border-radius:6px; background:var(--card-2,#F3F3F3); color:var(--ink-2); font-size:11px; font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }
 .nm-doclist{ padding:6px 22px 10px; max-height:56vh; overflow:auto; display:flex; flex-direction:column; gap:4px; }
 .nm-doclist-h,.nm-doclist-row{ display:grid; grid-template-columns:52px 110px 96px minmax(0,1fr) minmax(0,1.4fr) 64px; gap:10px; align-items:center; padding:8px 10px; font-size:12.5px; }
-.nm-doclist-h{ color:var(--ink-3); font-size:11px; letter-spacing:.04em; border-bottom:1px solid var(--line-soft,rgba(17,17,17,.08)); }
+.nm-doclist-h{ color:var(--ink-3); font-size:11px; letter-spacing:0; border-bottom:1px solid var(--line-soft,rgba(17,17,17,.08)); }
 .nm-doclist-row{ appearance:none; border:1px solid transparent; background:var(--card-2,#FAFAFA); border-radius:10px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; }
 .nm-doclist-row:hover{ border-color:var(--accent); background:#fff; }
 .nm-doclist-row > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.nm-doc-kind{ font:700 11px "Noto Sans KR",sans-serif; padding:2px 8px; border-radius:999px; text-align:center; background:var(--ink); color:#fff; }
+.nm-doc-kind{ font:700 11px Inter,"Noto Sans KR",sans-serif; padding:2px 8px; border-radius:999px; text-align:center; background:var(--ink); color:#fff; }
 .nm-doc-kind.k-매출{ background:var(--accent); } .nm-doc-kind.k-조정{ background:var(--ink-3); }
 .btn-primary.btn-danger *{ color:#fff; }
 
@@ -1898,7 +1898,7 @@ function CommonTopBar({ crumb }) {
 
 .addcol-existing{ width:220px; flex:none; border-left:1px solid var(--line-soft); background:var(--card-2); padding:16px 14px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
 
-.ae-h{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
+.ae-h{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
 
 .ae-empty{ font-size:12.5px; color:var(--ink-3); padding:8px 0; }
 
@@ -1908,7 +1908,7 @@ function CommonTopBar({ crumb }) {
 
 .ae-item.is-cur{ border-color:var(--accent); background:var(--accent-soft); }
 
-.ae-code{ font:600 10px "JetBrains Mono",monospace; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 6px; white-space:nowrap; }
+.ae-code{ font:600 10px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 6px; white-space:nowrap; }
 
 .ae-item.is-cur .ae-code{ background:var(--card); }
 
@@ -1918,16 +1918,16 @@ function CommonTopBar({ crumb }) {
 
 @media (max-width: 600px){ .addcol-cols{ flex-direction:column; } .addcol-existing{ width:auto; border-left:0; border-top:1px solid var(--line-soft); max-height:160px; } }
 
-.addcol-code-badge{ display:inline-flex; align-items:center; flex-wrap:wrap; white-space:nowrap; font-family:"JetBrains Mono", monospace; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
+.addcol-code-badge{ display:inline-flex; align-items:center; flex-wrap:wrap; white-space:nowrap; font-family:Inter,"Noto Sans KR",sans-serif; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
 
 .addcol-slot-tag{ display:inline-block; white-space:nowrap; margin-left:8px; padding:2px 7px; border-radius:5px; background:rgba(0,0,0,.06); color:var(--ink-3); font-size:10.5px; }
-.modal-title-input{ display:block; width:100%; appearance:none; border:0; border-bottom:1.5px solid var(--line); background:transparent; outline:none; font-family:"Noto Sans KR", serif; font-weight:700; font-size:20px; letter-spacing:-.015em; color:var(--ink); padding:2px 0 5px; }
+.modal-title-input{ display:block; width:100%; appearance:none; border:0; border-bottom:1.5px solid var(--line); background:transparent; outline:none; font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size:20px; letter-spacing:-.015em; color:var(--ink); padding:2px 0 5px; }
 
 .modal-title-input:focus{ border-bottom-color:var(--accent); }
 
 .modal-title-input::placeholder{ color:var(--ink-3); font-weight:400; }
 
-.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; font-family:"JetBrains Mono", monospace; }
+.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; font-family:Inter,"Noto Sans KR",sans-serif; }
 
 .cfg-hint{ padding:8px 12px; margin-bottom:6px; background:color-mix(in oklab, var(--accent-soft) 40%, var(--card-2)); border:1px solid color-mix(in oklab, var(--accent) 25%, transparent); border-radius:9px; font-size:12px; color:var(--accent-ink); display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
 
@@ -1935,13 +1935,13 @@ function CommonTopBar({ crumb }) {
 
 .cfg-hidden{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px; }
 
-.cfg-hidden-lb{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
+.cfg-hidden-lb{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
 
-.cfg-hidden-chip{ appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 11.5px "Noto Sans KR",sans-serif; padding:3px 9px; border-radius:999px; }
+.cfg-hidden-chip{ appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 11.5px Inter,"Noto Sans KR",sans-serif; padding:3px 9px; border-radius:999px; }
 
 .cfg-hidden-chip:hover{ background:var(--accent-soft); }
 
-.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px "Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; }
+.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px Inter,"Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; }
 
 .cfg-reset:hover{ background:var(--accent); color:#fff; }
 
@@ -1949,13 +1949,13 @@ function CommonTopBar({ crumb }) {
 
 .cfg-addchips{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:10px; }
 
-.cfg-addchips-lbl{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
+.cfg-addchips-lbl{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
 
 .colpop-scrim{ position:fixed; inset:0; z-index:45; }
 
 .colpop{ position:absolute; top:42px; left:50%; transform:translateX(-50%); z-index:46; max-width:calc(100% - 12px); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(17,17,17,.28); padding:6px; min-width:180px; display:flex; flex-direction:column; gap:2px; }
 
-.colpop-head{ font-size:11px; letter-spacing:.06em; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:6px 10px 4px; display:flex; align-items:center; gap:6px; }
+.colpop-head{ font-size:11px; letter-spacing:0; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding:6px 10px 4px; display:flex; align-items:center; gap:6px; }
 
 .colpop-sw{ width:12px; height:12px; border-radius:3px; background:var(--accent); border:1px solid var(--accent-ink); flex:none; }
 
@@ -1963,7 +1963,7 @@ function CommonTopBar({ crumb }) {
 
 .colpop-set:hover{ background:var(--accent); color:#fff; }
 
-.colpop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
+.colpop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
 
 .colpop-item svg{ width:15px; height:15px; }
 
@@ -1971,7 +1971,7 @@ function CommonTopBar({ crumb }) {
 
 .colpop-danger{ color:var(--bad); }
 
-.colpop-sub{ font-size:10.5px; letter-spacing:.06em; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:7px 12px 2px; }
+.colpop-sub{ font-size:10.5px; letter-spacing:0; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding:7px 12px 2px; }
 
 .colpop-plus{ color:var(--accent); font-weight:700; margin-right:7px; }
 
@@ -1981,7 +1981,7 @@ function CommonTopBar({ crumb }) {
 
 .colpop-danger:hover{ background:color-mix(in oklab, var(--bad) 10%, var(--card)); }
 
-.addcol-main{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; transition:all .12s; }
+.addcol-main{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px Inter,"Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; transition:all .12s; }
 
 .addcol-main svg{ width:14px; height:14px; }
 
@@ -1989,7 +1989,7 @@ function CommonTopBar({ crumb }) {
 
 .addcol-tools{ display:flex; align-items:center; gap:10px; }
 
-.addcol-link{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "Noto Sans KR",sans-serif; padding:0; transition:color .12s; }
+.addcol-link{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:0; transition:color .12s; }
 
 .addcol-link:hover{ color:var(--accent-ink); }
 
@@ -1999,23 +1999,23 @@ function CommonTopBar({ crumb }) {
 
 .field-chips{ display:flex; flex-wrap:wrap; gap:8px; }
 .slotpick{ position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 18px 44px rgba(0,0,0,.16); padding:12px; max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-.slotpick-grp{ font:600 11.5px "Noto Sans KR",sans-serif; letter-spacing:.04em; color:var(--ink-3); text-transform:uppercase; margin-top:2px; }
-.pickrow{ appearance:none; width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:transparent; border:0; border-top:1px solid var(--line-soft); padding:10px 12px; font:500 13.5px "Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
+.slotpick-grp{ font:600 11.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; color:var(--ink-3); text-transform:uppercase; margin-top:2px; }
+.pickrow{ appearance:none; width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:transparent; border:0; border-top:1px solid var(--line-soft); padding:10px 12px; font:500 13.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
 .pickrow.is-on{ background:var(--accent-soft); font-weight:600; }
-.pk-allchk{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:600 10.5px "Noto Sans KR",sans-serif; padding:3px 7px; border-radius:999px; text-transform:none; letter-spacing:0; }
+.pk-allchk{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:600 10.5px Inter,"Noto Sans KR",sans-serif; padding:3px 7px; border-radius:999px; text-transform:none; letter-spacing:0; }
 .pk-allchk:hover{ border-color:var(--accent); color:var(--accent-ink); }
 .pickrow:hover:not(:disabled){ background:var(--accent-soft); }
 
-.field-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:8px 14px; border-radius:999px; transition:all .12s; }
+.field-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:8px 14px; border-radius:999px; transition:all .12s; }
 
 .field-chip:hover{ border-color:var(--accent); background:var(--accent-soft); }
 .fx-tool{ margin-top:8px; display:flex; flex-direction:column; gap:6px; padding:8px; background:var(--card-2); border:1px solid var(--line-soft); border-radius:9px; }
 .fx-row{ display:flex; flex-wrap:wrap; gap:5px; }
-.fx-chip{ appearance:none; cursor:pointer; border:1px solid color-mix(in oklab, var(--accent) 35%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 12px "Noto Sans KR",sans-serif; padding:5px 10px; border-radius:7px; }
+.fx-chip{ appearance:none; cursor:pointer; border:1px solid color-mix(in oklab, var(--accent) 35%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 12px Inter,"Noto Sans KR",sans-serif; padding:5px 10px; border-radius:7px; }
 .fx-chip:hover{ background:var(--accent-soft); }
-.fx-op{ appearance:none; cursor:pointer; width:32px; height:30px; display:grid; place-items:center; border:1px solid var(--line); background:var(--card); color:var(--ink); font:700 14px "JetBrains Mono",monospace; border-radius:7px; }
+.fx-op{ appearance:none; cursor:pointer; width:32px; height:30px; display:grid; place-items:center; border:1px solid var(--line); background:var(--card); color:var(--ink); font:700 14px Inter,"Noto Sans KR",sans-serif; border-radius:7px; }
 .fx-op:hover{ border-color:var(--accent); color:var(--accent-ink); }
-.fx-op.fx-clear{ width:auto; padding:0 10px; font:500 12px "Noto Sans KR",sans-serif; color:var(--ink-3); }
+.fx-op.fx-clear{ width:auto; padding:0 10px; font:500 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); }
 .fx-hint{ font-size:11px; color:var(--ink-3); }
 .cc-lookup{ position:relative; display:flex; align-items:center; }
 .cc-lookup .fld-input{ padding-right:64px; }
@@ -2026,15 +2026,15 @@ function CommonTopBar({ crumb }) {
 .cc-lookup-clear:hover{ color:var(--bad); }
 .cc-lookup-scrim{ position:fixed; inset:0; z-index:110; }
 .cc-acc-pop{ position:absolute; top:100%; left:0; right:0; z-index:120; margin-top:4px; background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.14); padding:6px; display:flex; flex-direction:column; gap:4px; }
-.cc-acc-q{ border:1px solid var(--line); border-radius:6px; padding:6px 9px; font:400 13px "Noto Sans KR",sans-serif; outline:0; }
+.cc-acc-q{ border:1px solid var(--line); border-radius:6px; padding:6px 9px; font:400 13px Inter,"Noto Sans KR",sans-serif; outline:0; }
 .cc-acc-q:focus{ border-color:var(--accent); }
 .cc-acc-list{ max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:1px; }
-.cc-acc-item{ appearance:none; border:0; background:transparent; text-align:left; padding:6px 9px; border-radius:6px; font:400 13px "Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:10px; }
+.cc-acc-item{ appearance:none; border:0; background:transparent; text-align:left; padding:6px 9px; border-radius:6px; font:400 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:10px; }
 .cc-acc-item:hover{ background:var(--card-2); color:var(--accent-ink); }
-.cc-acc-code{ font:500 11.5px "JetBrains Mono",monospace; color:var(--ink-3); flex:none; width:34px; }
+.cc-acc-code{ font:500 11.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); flex:none; width:34px; }
 .cc-pick-root{ position:fixed; inset:0; z-index:140; display:grid; place-items:center; background:rgba(17,17,17,.32); padding:24px; }
 /* ── 공통 코드도움 팝업 (useCcLookup UI) — 화면별 .pick-* 정의가 없을 때의 기본값 ── */
-.cc-codechip{ flex:none; margin-left:6px; margin-right:34px; padding:1px 6px; border-radius:6px; background:var(--accent-soft,#EEEEEE); color:var(--accent-ink,#111111); font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:600; white-space:nowrap; }
+.cc-codechip{ flex:none; margin-left:6px; margin-right:34px; padding:1px 6px; border-radius:6px; background:var(--accent-soft,#EEEEEE); color:var(--accent-ink,#111111); font-family:Inter,"Noto Sans KR",sans-serif; font-size:10.5px; font-weight:600; white-space:nowrap; }
 .cc-sug{ position:fixed; z-index:120; background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.12); max-height:220px; overflow-y:auto; display:flex; flex-direction:column; padding:4px; }
 .cc-sug-item{ text-align:left; padding:7px 10px; border:0; background:none; border-radius:6px; font-size:13px; color:var(--ink); cursor:pointer; }
 .cc-sug-item:hover{ background:var(--card-2); }
@@ -2047,7 +2047,7 @@ function CommonTopBar({ crumb }) {
 .pick-search input{ flex:1; border:0; outline:0; background:transparent; font-size:15px; color:var(--ink); }
 .pick-table{ display:flex; flex-direction:column; overflow:hidden; flex:1; min-height:0; }
 .pick-trow{ display:grid; align-items:center; gap:10px; padding:10px 18px; }
-.pick-thead{ background:var(--card-2); border-bottom:1px solid var(--line); font-size:11px; letter-spacing:.04em; color:var(--ink-3); }
+.pick-thead{ background:var(--card-2); border-bottom:1px solid var(--line); font-size:11px; letter-spacing:0; color:var(--ink-3); }
 .pick-tbody{ overflow-y:auto; flex:1; }
 .pick-opt{ appearance:none; cursor:pointer; border:0; background:transparent; width:100%; text-align:left; border-bottom:1px solid var(--line); font-size:13.5px; color:var(--ink-2); }
 .pick-opt:hover{ background:var(--card-2); }
@@ -2059,11 +2059,11 @@ function CommonTopBar({ crumb }) {
 .pick-new{ appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font-size:13px; font-weight:600; padding:8px 16px; border-radius:9px; }
 .cc-pick{ width:min(460px,100%); max-height:70vh; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 30px 80px -20px rgba(17,17,17,.35); display:flex; flex-direction:column; gap:8px; padding:14px; }
 .cc-pick-head{ display:flex; align-items:center; justify-content:space-between; }
-.cc-pick-title{ font:700 15px "Noto Sans KR",serif; color:var(--ink); }
+.cc-pick-title{ font:700 15px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 .cc-pick-grid{ display:grid; grid-template-columns:70px 1fr; gap:10px; align-items:center; }
-.cc-pick-h{ font:600 11px "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); padding:4px 10px; border-bottom:1px solid var(--line-soft); }
+.cc-pick-h{ font:600 11px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); padding:4px 10px; border-bottom:1px solid var(--line-soft); }
 .cc-pick-list{ overflow-y:auto; display:flex; flex-direction:column; gap:1px; }
-.cc-pick-row{ appearance:none; border:0; background:transparent; text-align:left; padding:8px 10px; border-radius:7px; font:400 13.5px "Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; }
+.cc-pick-row{ appearance:none; border:0; background:transparent; text-align:left; padding:8px 10px; border-radius:7px; font:400 13.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; }
 .cc-pick-row:hover{ background:var(--accent-soft); color:var(--accent-ink); }
 
 .field-chip.is-on{ background:var(--accent); color:#fff; border-color:transparent; }
@@ -2080,12 +2080,12 @@ function CommonTopBar({ crumb }) {
 .modal-entry:has(.entry-grid.is-cfg){ background: color-mix(in oklab, var(--accent) 7%, var(--card)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent), 0 24px 60px rgba(15,23,42,.22); }
 .entry-grid .fld{ position:relative; }
 .fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:124px; }
-.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
+.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
 .fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }
 .fld-menu button.is-danger{ color:var(--bad); }
 .gm-hid{ grid-column:1 / -1; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.gm-hid-lbl{ font:600 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
-.gm-chip{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px "Noto Sans KR",sans-serif; border-radius:999px; padding:3px 10px; }
+.gm-hid-lbl{ font:600 11.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); }
+.gm-chip{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,"Noto Sans KR",sans-serif; border-radius:999px; padding:3px 10px; }
 .gm-chip:hover{ border-color:var(--accent); color:var(--accent-ink); }
 .is-on-cfg{ border-color: color-mix(in oklab, var(--accent) 55%, var(--line)) !important; color: var(--accent-ink) !important; background: var(--accent-soft) !important; }
 .th-drag{ cursor: grab; user-select: none; position: relative; }
@@ -2096,13 +2096,13 @@ function CommonTopBar({ crumb }) {
 .th-resize::after{ content: ""; position: absolute; right: 5px; top: 4px; bottom: 4px; width: 2px; background: transparent; border-radius: 2px; }
 .th-resize:hover::after{ background: var(--accent); }
 .cfg-hint{ position: relative; z-index: 4; padding: 9px 13px; margin-bottom: 10px; display:flex; align-items:center; gap:10px; background: color-mix(in oklab, var(--accent-soft) 40%, var(--card-2)); border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent); border-radius: 10px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
-.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; white-space:nowrap; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px "Noto Sans KR",sans-serif; padding:4px 10px; border-radius:999px; }
+.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; white-space:nowrap; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px Inter,"Noto Sans KR",sans-serif; padding:4px 10px; border-radius:999px; }
 .cfg-reset:hover{ background:var(--accent); color:#fff; }
 .table-card.is-cfg-mode{ background: color-mix(in oklab, var(--accent-soft) 20%, var(--card)); transition: background .2s; }
 .pfp-group{ margin-bottom:14px; }
-.pfp-cat{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:7px; }
+.pfp-cat{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); margin-bottom:7px; }
 .pfp-chips{ display:flex; flex-wrap:wrap; gap:8px; }
-.rs-cfg-add{ appearance:none; cursor:pointer; width:100%; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12px "Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
+.rs-cfg-add{ appearance:none; cursor:pointer; width:100%; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12px Inter,"Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
 .rs-cfg-add:hover{ background:var(--accent-soft); }
 .rs-info{ display:flex; flex-direction:column; gap:1px; padding:8px 6px; }
 .rs-info-row{ display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; }
@@ -2112,7 +2112,7 @@ function CommonTopBar({ crumb }) {
 .rs-info-rm{ flex:none; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:20px; height:20px; display:grid; place-items:center; border-radius:5px; }
 .rs-info-rm:hover{ background:var(--bad); color:#fff; }
 .rs-info-rm svg{ width:11px; height:11px; }
-.rs-sec-h{ padding:9px 14px 4px; font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
+.rs-sec-h{ padding:9px 14px 4px; font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
 .rs-panels{ display:flex; flex-direction:row; flex-wrap:nowrap; align-items:flex-start; gap:8px; padding:8px; overflow-x:auto; }
 .rs-col{ width:210px; flex:none; position:relative; }
 .rs-col-rz{ position:absolute; top:0; right:-3px; bottom:0; width:8px; cursor:col-resize; z-index:5; }
@@ -2132,12 +2132,12 @@ function CommonTopBar({ crumb }) {
 .entry-zones-top{ margin-bottom:12px; }
 .entry-zones-bottom{ margin-top:12px; }
 .rs-panel-grip{ color:var(--ink-3); font-size:13px; letter-spacing:-1px; }
-.rs-panel-t{ flex:1; min-width:0; font:600 12.5px "Noto Sans KR",sans-serif; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rs-panel-t{ flex:1; min-width:0; font:600 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rs-panel-name{ appearance:none; border:0; background:transparent; cursor:pointer; display:flex; align-items:center; gap:4px; text-align:left; }
 .rs-panel-name:hover{ color:var(--accent-ink); }
 .rs-panel-caret{ display:grid; place-items:center; color:var(--ink-3); flex:none; }
 .rs-panel-caret svg{ width:13px; height:13px; }
-.rs-panel-mini{ flex:none; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px "Noto Sans KR",sans-serif; padding:3px 6px; border-radius:6px; }
+.rs-panel-mini{ flex:none; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px Inter,"Noto Sans KR",sans-serif; padding:3px 6px; border-radius:6px; }
 .rs-panel-mini:hover{ background:var(--bg-2); color:var(--ink); }
 .rs-panel-mini.rs-panel-del{ width:22px; display:grid; place-items:center; }
 .rs-panel-mini.rs-panel-del:hover{ background:var(--bad); color:#fff; }
@@ -2157,11 +2157,11 @@ function CommonTopBar({ crumb }) {
 .win-tool.is-on{ background:var(--accent); color:#fff; border-color:transparent; }
 .win-tool.is-on:hover{ background:var(--accent); color:#fff; }
 .enter-cfg{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; margin-bottom:8px; background:var(--card-2); border:1px solid var(--line-soft); border-radius:10px; }
-.enter-cfg-lbl{ font:600 12px "Noto Sans KR",sans-serif; color:var(--ink-2); }
+.enter-cfg-lbl{ font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); }
 .enter-chips{ display:flex; flex-wrap:wrap; gap:6px; }
-.enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px "Noto Sans KR",sans-serif; color:var(--ink); }
+.enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 .enter-chip:active{ cursor:grabbing; }
-.enter-chip .enter-num{ display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font:700 10.5px "JetBrains Mono",monospace; }
+.enter-chip .enter-num{ display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font:700 10.5px Inter,"Noto Sans KR",sans-serif; }
 .enter-cfg-hint{ font-size:11px; color:var(--ink-3); }
 .cfs-rows{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
 .cfs-row{ appearance:none; cursor:pointer; text-align:left; display:flex; align-items:center; gap:11px; padding:11px 13px; border:1px solid var(--line); border-radius:11px; background:var(--card); }
@@ -2222,8 +2222,8 @@ function HotkeyBar({ extra = [] }) {
 }
 const CC_HOTKEY_CSS = `
 .hk-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:8px 2px 0; }
-.hk-item{ display:inline-flex; align-items:center; gap:5px; font:400 11.5px "Noto Sans KR",sans-serif; color:var(--ink-3); }
-.hk-key{ font:600 10.5px "JetBrains Mono",monospace; background:var(--card-2); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:1px 5px; color:var(--ink-2); }
+.hk-item{ display:inline-flex; align-items:center; gap:5px; font:400 11.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); }
+.hk-key{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; background:var(--card-2); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:1px 5px; color:var(--ink-2); }
 `;
 
 

@@ -1258,16 +1258,16 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; appearance:none; }
 .active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }
 .active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }
-.active-view-code{ font:600 11px "JetBrains Mono",monospace; }
-.active-view-name{ font:600 13px "Noto Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.active-view-code{ font:600 11px Inter,"Noto Sans KR",sans-serif; }
+.active-view-name{ font:600 13px Inter,"Noto Sans KR",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }
 .active-view-caret svg{ width:14px; height:14px; }
 .active-view-wrap{ position:relative; display:inline-block; }
 .active-view-menu{ left:0; right:auto; }
 .active-view-menu .vpm-pick{ width:100%; }
-.active-view-clear{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "Noto Sans KR",sans-serif; padding:7px; border-radius:8px; }
+.active-view-clear{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:7px; border-radius:8px; }
 .active-view-clear:hover{ background:var(--card-2); color:var(--ink); }
-.page-title{ font-family:"Noto Sans KR","Noto Sans KR",serif; font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0; }
+.page-title{ font-family:"Noto Sans KR",Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0; }
 .page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }
 .page-sub b{ color: var(--ink); font-weight:600; }
 .page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
@@ -1277,7 +1277,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; cursor:pointer; border:0;
   display:inline-flex; align-items:center; gap:8px;
   background: var(--ink); color: var(--card);
-  font: 500 14px "Noto Sans KR", sans-serif;
+  font: 500 14px Inter,"Noto Sans KR",sans-serif;
   padding: 0 16px; height: 40px; border-radius: 10px;
   transition: background .15s, transform .12s;
 }
@@ -1287,7 +1287,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; cursor:pointer;
   background: var(--card); color: var(--ink-2);
   border: 1px solid var(--line);
-  font: 500 13.5px "Noto Sans KR", sans-serif;
+  font: 500 13.5px Inter,"Noto Sans KR",sans-serif;
   padding: 0 14px; height: 40px; border-radius: 10px;
   display:inline-flex; align-items:center; gap:7px;
   transition: background .15s, color .15s, border-color .15s;
@@ -1296,15 +1296,15 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .btn-ghost svg{ width:16px; height:16px; }
 .btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }
 .detail-actionbar{ display:flex; align-items:center; gap:10px; padding:9px 12px; margin-bottom:8px; background:color-mix(in oklab, var(--accent-soft) 40%, var(--card-2)); border:1px solid color-mix(in oklab, var(--accent) 25%, transparent); border-radius:10px; }
-.detail-selcnt{ font:600 12.5px "Noto Sans KR",sans-serif; color:var(--accent-ink); }
+.detail-selcnt{ font:600 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); }
 .dab-div{ width:1px; height:20px; background:var(--line); }
-.dab-src{ appearance:none; cursor:pointer; height:32px; padding:0 26px 0 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink); }
-.dab-batch{ width:110px; height:32px; box-sizing:border-box; text-align:right; font:600 13px "JetBrains Mono",monospace; border:1px solid var(--line); border-radius:8px; padding:0 8px; outline:none; }
+.dab-src{ appearance:none; cursor:pointer; height:32px; padding:0 26px 0 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
+.dab-batch{ width:110px; height:32px; box-sizing:border-box; text-align:right; font:600 13px Inter,"Noto Sans KR",sans-serif; border:1px solid var(--line); border-radius:8px; padding:0 8px; outline:none; }
 .dab-batch:focus{ border-color:var(--accent); }
 .btn-link{
   appearance:none; cursor:pointer; border:0; background:transparent;
   color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
-  font: 500 13px "Noto Sans KR", sans-serif; margin-left: 8px;
+  font: 500 13px Inter,"Noto Sans KR",sans-serif; margin-left: 8px;
 }
 
 /* KPI */
@@ -1319,9 +1319,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .kpi.t-up::before{ background: var(--good); opacity: .8; }
 .kpi.t-warn::before{ background: var(--warn); opacity: .8; }
 .kpi.t-flat::before{ background: var(--ink-3); opacity: .5; }
-.kpi-k{ font-family:"JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.kpi-k{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 11px; letter-spacing:0; text-transform: uppercase; color: var(--ink-3); }
 .kpi-v{ display: flex; align-items: baseline; gap: 5px; }
-.kpi-n{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 27px; letter-spacing: -.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi-n{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight: 700; font-size: 27px; letter-spacing: -.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .kpi-u{ font-size: 13px; color: var(--ink-2); font-weight: 500; }
 .kpi-d{ font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
 .kpi-dot{ width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
@@ -1331,7 +1331,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 /* Primary view tabs */
 .view-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 .hist-strip{ display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
-.hist-label{ font-size:11px; color:var(--ink-3); font-family:"JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; flex:none; }
+.hist-label{ font-size:11px; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; flex:none; }
 .hist-items{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
 .hist-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:10px; padding:5px 11px; display:flex; align-items:center; gap:8px; white-space:nowrap; flex:none; transition:border-color .12s, background .12s; }
 .hist-chip:hover{ border-color:rgba(17,17,17,.3); background:var(--card-2); }
@@ -1345,9 +1345,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .paylist-tb td{ padding:7px 8px; border-bottom:1px solid var(--line-soft); color:var(--ink); }
 .paylist-src{ font-size:10.5px; color:var(--ink-3); background:var(--bg-2); border-radius:5px; padding:2px 6px; }
 .paylist-src.is-manual{ color:var(--accent-ink); background:color-mix(in oklab, var(--accent) 14%, transparent); }
-.hc-date{ font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); }
+.hc-date{ font-family:Inter,"Noto Sans KR",sans-serif; font-size:11px; color:var(--ink-3); }
 .hc-partner{ font-size:12.5px; font-weight:600; color:var(--ink); }
-.hc-amt{ font-family:"JetBrains Mono",monospace; font-size:11.5px; color:var(--accent-ink); }
+.hc-amt{ font-family:Inter,"Noto Sans KR",sans-serif; font-size:11.5px; color:var(--accent-ink); }
 .view-tabs{
   display:inline-flex; gap: 4px;
   background: var(--card); border: 1px solid var(--line);
@@ -1356,7 +1356,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 }
 .view-tab{
   appearance:none; cursor:pointer; border:0; background: transparent;
-  font: 600 14px "Noto Sans KR", sans-serif; color: var(--ink-2);
+  font: 600 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink-2);
   padding: 9px 22px; border-radius: 9px; transition: background .12s, color .12s;
 }
 .view-tab:hover{ color: var(--ink); }
@@ -1364,7 +1364,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .view-tab.is-disabled{ opacity:.4; cursor:not-allowed; }
 
 /* Period bar */
-.period-search{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px "Noto Sans KR",sans-serif; padding:8px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
+.period-search{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px Inter,"Noto Sans KR",sans-serif; padding:8px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
 .period-search:hover{ background:var(--accent-ink); }
 .period-search svg{ width:15px; height:15px; }
 .period-bar{
@@ -1386,15 +1386,15 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   min-height: 56px; box-sizing: border-box;
 }
 .sm-info{ display:flex; align-items:baseline; gap: 14px; flex-wrap: wrap; }
-.sm-period{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 18px; color: var(--ink); }
+.sm-period{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 18px; color: var(--ink); }
 .recv{ display:flex; flex-direction:column; gap: 14px; }
 .recv-sales{ display:flex; flex-wrap:wrap; gap:4px; }
-.recv-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background: var(--bg-2); color: var(--ink-2); font: 500 11px "JetBrains Mono", monospace; padding: 2px 8px; border-radius: 999px; }
+.recv-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background: var(--bg-2); color: var(--ink-2); font: 500 11px Inter,"Noto Sans KR",sans-serif; padding: 2px 8px; border-radius: 999px; }
 .recv-chip:hover{ background: var(--accent); color:#fff; border-color: transparent; }
 .sm-meta{ font-size: 13.5px; color: var(--ink-2); }
 .sm-meta b{ color: var(--ink); }
-.sm-sec-h{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 17px; color: var(--ink); margin-top: 8px; display:flex; align-items:baseline; gap: 10px; }
-.sm-sec-meta{ font-family:"Noto Sans KR", sans-serif; font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
+.sm-sec-h{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 17px; color: var(--ink); margin-top: 8px; display:flex; align-items:baseline; gap: 10px; }
+.sm-sec-meta{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
 .sm-line{ font-size: 13.5px; color: var(--ink-2); padding: 0 2px; }
 .sm-line b{ color: var(--ink); }
 .sum-subtab{ margin-left: 4px; }
@@ -1412,7 +1412,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .a4wrap{ display:flex; flex-direction:column; gap: 10px; }
 .a4bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .a4orient{ display:inline-flex; gap:2px; background: var(--bg-2); border-radius: 9px; padding: 3px; }
-.a4o-btn{ appearance:none; cursor:pointer; border:0; background:transparent; color: var(--ink-2); font: 500 13px "Noto Sans KR", sans-serif; padding: 6px 14px; border-radius: 7px; }
+.a4o-btn{ appearance:none; cursor:pointer; border:0; background:transparent; color: var(--ink-2); font: 500 13px Inter,"Noto Sans KR",sans-serif; padding: 6px 14px; border-radius: 7px; }
 .a4o-btn.is-on{ background: var(--ink); color: var(--card); }
 .a4hint{ font-size: 13px; color: var(--ink-3); }
 .a4scroll{ overflow:auto; }
@@ -1428,23 +1428,23 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .is-on-tab{ background: var(--ink); color: var(--card); border-color: var(--ink); }
 .kan-h{ display:flex; align-items:center; justify-content:flex-start; gap: 8px; }
 .kan-h .kan-cnt{ margin-left:auto; }
-.kan-partner{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 17px; color: var(--ink); }
-.kan-cnt{ font-family:"JetBrains Mono", monospace; font-size: 11.5px; color: var(--ink-3); white-space:nowrap; }
-.kan-total{ font-family:"JetBrains Mono", monospace; font-weight: 600; color: var(--accent-ink); font-size: 14px; }
-.kan-sub{ font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; padding-bottom: 8px; border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
+.kan-partner{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 17px; color: var(--ink); }
+.kan-cnt{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 11.5px; color: var(--ink-3); white-space:nowrap; }
+.kan-total{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight: 600; color: var(--accent-ink); font-size: 14px; }
+.kan-sub{ font-size: 11.5px; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding-bottom: 8px; border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
 .kan-items{ display:flex; flex-direction:column; }
 .kan-item{ display:grid; grid-template-columns: 1fr 44px; align-items:center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; }
 .kan-item:last-child{ border-bottom: 0; }
 .ki-name{ color: var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ki-spec{ color: var(--ink-3); font-size: 11.5px; margin-left: 6px; }
-.ki-qty{ text-align: right; font-family:"JetBrains Mono", monospace; color: var(--ink-2); }
-.ki-amt{ text-align: right; font-family:"JetBrains Mono", monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ki-qty{ text-align: right; font-family:Inter,"Noto Sans KR",sans-serif; color: var(--ink-2); }
+.ki-amt{ text-align: right; font-family:Inter,"Noto Sans KR",sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
 .daterange{ display:flex; align-items:center; gap:8px; }
 .dr-input{
   appearance:none; outline:0;
   background: var(--bg-2); border: 1px solid transparent;
   border-radius: 9px; padding: 0 12px; height: 38px;
-  font: 500 13px "JetBrains Mono", monospace; color: var(--ink);
+  font: 500 13px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
   transition: border-color .15s, background .15s;
   min-width: 148px; width: 148px; flex: none;
 }
@@ -1455,20 +1455,20 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .dr-apply.is-disabled{ opacity: .45; cursor: not-allowed; }
 .dr-input.is-dirty{ border-color: var(--accent); background: var(--accent-soft); }
 .dr-apply.is-dirty{ background: var(--accent); color: #fff; border-color: transparent; }
-.dr-apply{ appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 12.5px "Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex:none; }
+.dr-apply{ appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 12.5px Inter,"Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex:none; }
 .dr-apply:hover{ background:var(--accent-ink); }
-.dr-savedef{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:500 12px "Noto Sans KR",sans-serif; padding:7px 12px; border-radius:9px; }
+.dr-savedef{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:7px 12px; border-radius:9px; }
 .dr-savedef:hover{ background:var(--card-2); color:var(--ink); }
 .defrange-row{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink); }
-.dr-num{ width:56px; text-align:center; appearance:none; outline:0; background:var(--bg-2); border:1px solid transparent; border-radius:9px; height:38px; font:600 14px "JetBrains Mono",monospace; color:var(--ink); }
+.dr-num{ width:56px; text-align:center; appearance:none; outline:0; background:var(--bg-2); border:1px solid transparent; border-radius:9px; height:38px; font:600 14px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 .dr-num:focus{ background:#fff; border-color:var(--ink); }
 .defrange-sep{ color:var(--ink-3); margin:0 4px; }
-.defrange-preview{ margin-top:14px; font-family:"JetBrains Mono",monospace; font-size:13px; color:var(--accent-ink); background:var(--accent-soft); border-radius:9px; padding:9px 12px; text-align:center; }
+.defrange-preview{ margin-top:14px; font-family:Inter,"Noto Sans KR",sans-serif; font-size:13px; color:var(--accent-ink); background:var(--accent-soft); border-radius:9px; padding:9px 12px; text-align:center; }
 .dr-apply svg{ width:14px; height:14px; }
-.dr-val{ font-family:"JetBrains Mono",monospace; font-size:13px; color:var(--ink); }
-.detail-price-inp{ width:100%; box-sizing:border-box; text-align:right; font:600 13px "JetBrains Mono",monospace; color:var(--accent-ink); background:#fff; border:1px solid var(--accent); border-radius:7px; padding:5px 8px; outline:none; }
+.dr-val{ font-family:Inter,"Noto Sans KR",sans-serif; font-size:13px; color:var(--ink); }
+.detail-price-inp{ width:100%; box-sizing:border-box; text-align:right; font:600 13px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:#fff; border:1px solid var(--accent); border-radius:7px; padding:5px 8px; outline:none; }
 .t-row.is-editing{ background:color-mix(in oklab, var(--accent-soft) 45%, var(--card)); }
-.edit-badge{ margin-left:7px; font:700 10.5px "Noto Sans KR",sans-serif; color:#fff; background:var(--accent); border-radius:999px; padding:2px 8px; }
+.edit-badge{ margin-left:7px; font:700 10.5px Inter,"Noto Sans KR",sans-serif; color:#fff; background:var(--accent); border-radius:999px; padding:2px 8px; }
 .dr-clear{
   appearance:none; cursor:pointer; border:0;
   width: 32px; height: 32px; border-radius: 8px;
@@ -1500,12 +1500,12 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ls-icon svg{ width:18px; height:18px; }
 .list-search input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  height:100%; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
+  height:100%; font: 500 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
 }
 .list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }
 .tb-meta{ margin-left: auto; display:flex; align-items:center; gap:8px; font-size: 13px; color: var(--ink-2); }
 .tb-meta b{ color: var(--ink); font-weight: 600; }
-.tb-total{ font-family:"JetBrains Mono", monospace; color: var(--accent-ink); }
+.tb-total{ font-family:Inter,"Noto Sans KR",sans-serif; color: var(--accent-ink); }
 .tb-order{ color: var(--ink-3); }
 .tb-selcnt{ font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
 .btn-ghost.btn-danger{ color: var(--bad); }
@@ -1526,7 +1526,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .seg-item{
   appearance:none; cursor:pointer; border:0;
   background: transparent; color: var(--ink-2);
-  font: 500 13px "Noto Sans KR", sans-serif;
+  font: 500 13px Inter,"Noto Sans KR",sans-serif;
   padding: 7px 14px; border-radius: 7px;
   transition: background .12s, color .12s;
 }
@@ -1544,27 +1544,27 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vc:last-child{ border-right: 0; }
 .vc.c{ justify-content:center; text-align:center; }
 .vc.r{ justify-content:flex-end; text-align:right; font-variant-numeric: tabular-nums; }
-.vch-head .vc{ background: var(--card-2); font: 600 11.5px "JetBrains Mono",monospace; letter-spacing:.05em; color: var(--ink-2); min-height: 32px; white-space:nowrap; }
+.vch-head .vc{ background: var(--card-2); font: 600 11.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; color: var(--ink-2); min-height: 32px; white-space:nowrap; }
 .vch-foot .vc{ background: var(--card-2); font-weight: 600; border-top: 1.5px solid var(--line); min-height: 34px; white-space:nowrap; }
-.vc-no{ color: var(--ink-3); font-family:"JetBrains Mono",monospace; font-size: 12px; }
+.vc-no{ color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12px; }
 .vc-kind{ font-weight: 600; font-size: 12.5px; color: var(--ink-3); white-space:nowrap; }
 .vc-kind.is-in{ color: var(--good); }
 .vc-kind.is-out{ color: var(--bad); }
 .vc-in{ padding: 0; }
-.vc-in input{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; min-height:36px; padding: 0 8px; font: 500 13.5px "Noto Sans KR",sans-serif; color: var(--ink); }
+.vc-in input{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; min-height:36px; padding: 0 8px; font: 500 13.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink); }
 .vc-in input.r{ text-align:right; font-variant-numeric: tabular-nums; }
 .vc-in input:focus{ background: #fff; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .vc-in input::placeholder{ color: rgba(17,17,17,.28); font-weight: 400; }
 .vc-in.vc-blocked{ background: repeating-linear-gradient(45deg, var(--bg-2), var(--bg-2) 4px, transparent 4px, transparent 9px); }
 .vc-in.vc-bad{ box-shadow: inset 0 0 0 2px var(--bad); background: color-mix(in oklab, var(--bad) 8%, #fff); }
 .vc-in input:disabled{ cursor: not-allowed; background: transparent; }
-.vc-sel{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; min-height:36px; padding: 0 8px; font: 500 12.5px "Noto Sans KR",sans-serif; color: var(--ink); cursor:pointer; }
+.vc-sel{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; min-height:36px; padding: 0 8px; font: 500 12.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink); cursor:pointer; }
 .vc-sel:focus{ background:#fff; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.jr-btn{ appearance:none; border:1px solid var(--line); background:#fff; border-radius:6px; width:100%; height:28px; display:flex; align-items:center; justify-content:center; font:500 13px "Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; }
+.jr-btn{ appearance:none; border:1px solid var(--line); background:#fff; border-radius:6px; width:100%; height:28px; display:flex; align-items:center; justify-content:center; font:500 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; }
 .jr-btn:hover{ border-color:var(--accent); color:var(--accent); }
 .jr-btn.is-open{ border-color:var(--accent); color:var(--accent); background:var(--card-2); }
 .jr-panel{ background:#fff; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); padding:12px 16px 14px; min-width:var(--row-min); box-sizing:border-box; }
-.jr-title{ font:600 12.5px "Noto Sans KR",sans-serif; color:var(--ink-2); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.jr-title{ font:600 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
 .jr-title::after{ content:""; flex:1; height:1px; background:var(--line-soft); }
 .jr-grid{ display:grid; grid-template-columns:80px minmax(200px,1fr) minmax(120px,18%) minmax(120px,18%); gap:0; align-items:stretch; font-size:13.5px; color:var(--ink); background:#fff; border:1px solid var(--line); border-top:0; }
 .jr-grid > div{ padding:8px 14px; border-right:1px solid var(--line-soft); display:flex; align-items:center; }
@@ -1574,13 +1574,13 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .jr-grid:last-of-type{ border-bottom-left-radius:8px; border-bottom-right-radius:8px; }
 .jr-grid.jr-head{ background:var(--bg-2); font-weight:700; color:var(--ink-2); font-size:12px; border-top:1px solid var(--line); }
 .jr-grid .r{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
-.jr-side{ display:inline-block; padding:2px 9px; border-radius:5px; font:700 11.5px "Noto Sans KR",sans-serif; }
+.jr-side{ display:inline-block; padding:2px 9px; border-radius:5px; font:700 11.5px Inter,"Noto Sans KR",sans-serif; }
 .jr-side.is-dr{ background:oklch(0.55 0.13 150); color:#fff; }
 .jr-side.is-cr{ background:oklch(0.55 0.16 25); color:#fff; }
 .status-chip.s-대체{ background:oklch(0.93 0.03 250); color:oklch(0.42 0.1 250); }
-.srch-code{ flex:none; margin: 0 0 0 8px; padding:2px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent-ink); font:600 11.5px "JetBrains Mono", monospace; white-space:nowrap; }
+.srch-code{ flex:none; margin: 0 0 0 8px; padding:2px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent-ink); font:600 11.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
 .vc-pop{ position:absolute; top:calc(100% + 2px); left:0; min-width: 200px; z-index: 5; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px -10px rgba(17,17,17,.28); padding: 4px; display:flex; flex-direction:column; }
-.vc-pop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; font: 500 12.5px "Noto Sans KR",sans-serif; color: var(--ink); padding: 7px 10px; border-radius: 7px; white-space:nowrap; }
+.vc-pop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; font: 500 12.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink); padding: 7px 10px; border-radius: 7px; white-space:nowrap; }
 .vc-pop-item:hover, .vc-pop-item.is-hi{ background: var(--accent-soft); color: var(--accent-ink); }
 .vc-pop-item.is-cur{ font-weight: 700; } .vc-pop-item.is-cur::after{ content:" ✓"; color: var(--accent); }
 /* picker overlay (거래처 검색 팝업) */
@@ -1589,14 +1589,14 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .pick-box{ position: relative; width: min(540px, 100%); max-height: 70vh; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 40px 80px -20px rgba(17,17,17,.4); display: flex; flex-direction: column; overflow: hidden; }
 .pick-box-lg{ width: min(680px, 100%); }
 .pick-head{ display:flex; align-items:center; justify-content:space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--line-soft); }
-.pick-head h3{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 18px; margin: 0; }
+.pick-head h3{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 18px; margin: 0; }
 .pick-search{ display:flex; align-items:center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
 .pick-ico{ width: 20px; height: 20px; color: var(--ink-3); display:grid; place-items:center; }
 .pick-ico svg{ width: 20px; height: 20px; }
-.pick-search input{ flex:1; appearance:none; border:0; outline:0; background:transparent; font: 500 15px "Noto Sans KR", sans-serif; color: var(--ink); }
+.pick-search input{ flex:1; appearance:none; border:0; outline:0; background:transparent; font: 500 15px Inter,"Noto Sans KR",sans-serif; color: var(--ink); }
 .pick-table{ display:flex; flex-direction:column; overflow:hidden; flex:1; min-height: 0; }
 .pick-trow{ display:grid; align-items:center; gap: 10px; padding: 9px 16px; }
-.pick-thead{ background: var(--card-2); border-bottom: 1px solid var(--line); font-family:"JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .04em; color: var(--ink-3); }
+.pick-thead{ background: var(--card-2); border-bottom: 1px solid var(--line); font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10.5px; letter-spacing:0; color: var(--ink-3); }
 .pick-tbody{ overflow-y: auto; flex:1; }
 .pick-empty{ padding: 30px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
 .pick-opt{ appearance:none; cursor:pointer; border:0; background:transparent; width:100%; text-align:left; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; color: var(--ink-2); }
@@ -1604,17 +1604,17 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .pk-cell{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-cell.is-right{ text-align: right; justify-self: end; }
 .pk-cell.is-strong{ font-weight: 600; color: var(--ink); }
-.pk-cell.is-mono{ font-family:"JetBrains Mono", monospace; font-size: 12.5px; }
+.pk-cell.is-mono{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12.5px; }
 .pick-foot{ padding: 10px 20px; border-top: 1px solid var(--line-soft); background: var(--card-2); display:flex; align-items:center; justify-content:space-between; gap: 12px; }
-.pick-foot-cnt{ font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; white-space:nowrap; }
-.pick-new{ appearance:none; cursor:pointer; border:0; background: var(--accent); color:#fff; font: 600 13px "Noto Sans KR", sans-serif; padding: 8px 16px; border-radius: 9px; white-space:nowrap; }
+.pick-foot-cnt{ font-size: 11.5px; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
+.pick-new{ appearance:none; cursor:pointer; border:0; background: var(--accent); color:#fff; font: 600 13px Inter,"Noto Sans KR",sans-serif; padding: 8px 16px; border-radius: 9px; white-space:nowrap; }
 .pick-new:hover{ background: color-mix(in oklab, var(--accent) 88%, black); }
-.cm-head{ font-size: 11.5px; letter-spacing:.05em; color: var(--ink-3); font-family:"JetBrains Mono",monospace; padding: 0 2px 2px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.cm-head{ font-size: 11.5px; letter-spacing:0; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding: 0 2px 2px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
 .cm-row .fld-input{ height: 36px; font-size: 13.5px; }
 .cm-del{ appearance:none; cursor:pointer; border:0; background:transparent; color: var(--ink-3); width: 28px; height: 28px; border-radius: 8px; display:grid; place-items:center; }
 .cm-del svg{ width: 14px; height: 14px; }
 .cm-del:hover{ background: color-mix(in oklab, var(--bad) 10%, var(--card)); color: var(--bad); }
-.cm-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color: var(--ink-2); font: 600 12.5px "Noto Sans KR",sans-serif; border-radius: 10px; padding: 8px 14px; display:inline-flex; align-items:center; gap:6px; margin-top: 4px; white-space:nowrap; }
+.cm-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color: var(--ink-2); font: 600 12.5px Inter,"Noto Sans KR",sans-serif; border-radius: 10px; padding: 8px 14px; display:inline-flex; align-items:center; gap:6px; margin-top: 4px; white-space:nowrap; }
 .cm-add svg{ width: 14px; height: 14px; }
 .cm-add:hover{ border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
 .seg-item:hover{ color: var(--ink); }
@@ -1633,7 +1633,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   align-items: center; gap: 12px;
   padding: var(--row-pad);
   border-bottom: 1px solid var(--line-soft);
-  font: 500 14px "Noto Sans KR", sans-serif;
+  font: 500 14px Inter,"Noto Sans KR",sans-serif;
   transition: background .12s; outline: 0;
 }
 .t-row:hover{ background: var(--card-2); }
@@ -1641,8 +1641,8 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }
 .t-row.t-head{
   background: var(--card-2);
-  font-family:"JetBrains Mono", monospace;
-  font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+  font-family:Inter,"Noto Sans KR",sans-serif;
+  font-size:10.5px; letter-spacing:0; text-transform:uppercase;
   color: var(--ink-3); cursor: default; padding: 11px 18px;
 }
 .t-row.t-head:hover{ background: var(--card-2); }
@@ -1664,7 +1664,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   font-weight: 600;
 }
 .t-row.t-foot:hover{ background: var(--card-2); }
-.foot-label{ font-family:"JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em; color: var(--ink-2); text-transform: uppercase; }
+.foot-label{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 11px; letter-spacing:0; color: var(--ink-2); text-transform: uppercase; }
 
 .tc{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; }
@@ -1673,7 +1673,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .table-card .t-row .tc[style*="text-align: right"]{ justify-content: flex-end; }
 .table-card .t-row .tc[style*="text-align: center"]{ justify-content: center; }
 .tc-val{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ck-mono{ font-family:"JetBrains Mono", monospace; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ck-mono{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .ck-name .ln-text{ font-weight: 600; color: var(--ink); }
 .recv-row:hover{ background: var(--card-2); }
 .ck-check{ display:flex; align-items:center; justify-content:center; }
@@ -1706,25 +1706,25 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ld-a4.is-edit .ld-block{ cursor:grab; outline:1.5px dashed color-mix(in oklab, var(--accent) 55%, transparent); outline-offset:4px; }
 .ld-a4.is-edit .ld-block:active{ cursor:grabbing; }
 .lb-resize{ position:absolute; right:-8px; top:0; bottom:0; width:14px; cursor:col-resize; }
-.lb-hide{ position:absolute; top:-24px; right:0; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:600 10.5px "Noto Sans KR",sans-serif; border-radius:6px; padding:2px 8px; cursor:pointer; z-index:2; }
+.lb-hide{ position:absolute; top:-24px; right:0; appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:600 10.5px Inter,"Noto Sans KR",sans-serif; border-radius:6px; padding:2px 8px; cursor:pointer; z-index:2; }
 .lb-hide:hover{ background:var(--bad); color:#fff; border-color:var(--bad); }
-.ld-textbox textarea{ width:100%; min-height:60px; border:1px dashed var(--line); border-radius:6px; font:400 13px "Noto Sans KR",sans-serif; padding:6px 8px; background:#fff; color:#1b2437; resize:vertical; }
+.ld-textbox textarea{ width:100%; min-height:60px; border:1px dashed var(--line); border-radius:6px; font:400 13px Inter,"Noto Sans KR",sans-serif; padding:6px 8px; background:#fff; color:#1b2437; resize:vertical; }
 .ld-textview{ font-size:13px; white-space:pre-wrap; color:#1b2437; }
 .ld-ribbon{ display:flex; align-items:stretch; gap:0; margin-bottom:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 6px; flex-wrap:wrap; }
 .ld-rb-group{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 12px; border-right:1px solid var(--line-soft); }
 .ld-rb-group:last-of-type{ border-right:0; }
 .ld-rb-row{ display:flex; align-items:center; gap:4px; }
 .ld-rb-lbl{ font-size:10px; color:var(--ink-3); }
-.ld-rb-btn{ appearance:none; cursor:pointer; border:1px solid transparent; background:transparent; color:var(--ink); font:600 12.5px "Noto Sans KR",sans-serif; padding:4px 8px; border-radius:6px; }
+.ld-rb-btn{ appearance:none; cursor:pointer; border:1px solid transparent; background:transparent; color:var(--ink); font:600 12.5px Inter,"Noto Sans KR",sans-serif; padding:4px 8px; border-radius:6px; }
 .ld-rb-btn:hover{ background:var(--card-2); }
 .ld-rb-btn.is-on{ background:var(--accent-soft); border-color:color-mix(in oklab, var(--accent) 45%, var(--line)); color:var(--accent-ink); }
 .ld-rb-btn:disabled{ opacity:.4; cursor:not-allowed; }
-.ld-rb-size{ appearance:auto; border:1px solid var(--line); border-radius:6px; background:var(--card); font:500 12px "Noto Sans KR",sans-serif; padding:3px 6px; }
+.ld-rb-size{ appearance:auto; border:1px solid var(--line); border-radius:6px; background:var(--card); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:3px 6px; }
 .ld-rb-sw{ appearance:none; cursor:pointer; width:18px; height:18px; border-radius:5px; border:2px solid transparent; }
 .ld-rb-sw.is-on{ border-color:var(--ink); }
 .ld-rb-sw:disabled{ opacity:.4; cursor:not-allowed; }
 .ld-rb-div{ width:1px; align-self:stretch; background:var(--line-soft); margin:0 4px; }
-.ld-rb-hl{ width:auto; padding:0 5px; font:700 11px "Noto Sans KR",sans-serif; color:#1b2437; border:1px solid var(--line); display:grid; place-items:center; height:18px; border-radius:5px; }
+.ld-rb-hl{ width:auto; padding:0 5px; font:700 11px Inter,"Noto Sans KR",sans-serif; color:#1b2437; border:1px solid var(--line); display:grid; place-items:center; height:18px; border-radius:5px; }
 .ld-datafld{ font-size:13px; background:#fff; }
 .ld-df-k{ color:#68738a; font-size:11px; margin-right:4px; }
 .ld-df-v{ color:#1b2437; }
@@ -1736,7 +1736,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ld-tx-c{ text-align:center; }
 .ld-dt-add{ margin-top:4px; }
 .ld-cellmenu{ position:absolute; z-index:30; max-height:320px; overflow-y:auto; }
-.ld-cm-g{ padding:6px 10px 2px; font:600 10px "JetBrains Mono",monospace; letter-spacing:.08em; color:var(--ink-3); text-transform:uppercase; }
+.ld-cm-g{ padding:6px 10px 2px; font:600 10px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; color:var(--ink-3); text-transform:uppercase; }
 .ld-cm-v{ float:right; color:var(--ink-3); font-size:10.5px; margin-left:8px; }
 .ld-cellbind{ display:inline-block; background:#E3EBFA; border:1px dashed #2c4a7c; border-radius:5px; padding:2px 6px; font-size:12px; color:#1b2437; }
 .ld-instb td.is-cellsel{ background:#DCE8FB; }
@@ -1744,23 +1744,23 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .ld-cm-sub{ padding-left:26px; font-size:12px; }
 .ld-ck-row{ display:flex; align-items:center; gap:7px; font-size:13px; color:#1b2437; cursor:pointer; }
 .ld-ck-row input[type="checkbox"]{ width:15px; height:15px; accent-color:#2C4A7C; }
-.ld-ck-lbl{ border:1px dashed var(--line); border-radius:5px; font:400 12.5px "Noto Sans KR",sans-serif; padding:2px 6px; background:#fff; color:#1b2437; min-width:60px; }
+.ld-ck-lbl{ border:1px dashed var(--line); border-radius:5px; font:400 12.5px Inter,"Noto Sans KR",sans-serif; padding:2px 6px; background:#fff; color:#1b2437; min-width:60px; }
 .ld-a4 .ld-block.is-sel{ outline:2px solid var(--accent); outline-offset:4px; }
 .ld-a4 .ld-block.has-size .ld-title{ font-size:inherit; letter-spacing:8px; }
 .ld-a4 .ld-block.has-size table{ font-size:inherit; }
 .ld-instb{ width:100%; border-collapse:collapse; }
 .ld-instb td{ border:1px solid #2c4a7c; padding:2px; }
-.ld-instb td input{ width:100%; border:0; outline:0; background:transparent; font:400 12px "Noto Sans KR",sans-serif; padding:3px 5px; color:#1b2437; }
+.ld-instb td input{ width:100%; border:0; outline:0; background:transparent; font:400 12px Inter,"Noto Sans KR",sans-serif; padding:3px 5px; color:#1b2437; }
 .ld-a4:not(.is-edit) .ld-instb td{ padding:4px 6px; font-size:12px; }
 .ld-tbtools{ position:absolute; top:-24px; left:0; display:flex; gap:4px; }
-.ld-tbtools button{ appearance:none; border:1px solid var(--line); background:var(--card); font:600 10.5px "Noto Sans KR",sans-serif; border-radius:6px; padding:2px 7px; cursor:pointer; }
+.ld-tbtools button{ appearance:none; border:1px solid var(--line); background:var(--card); font:600 10.5px Inter,"Noto Sans KR",sans-serif; border-radius:6px; padding:2px 7px; cursor:pointer; }
 .ld-tbtools button:hover{ background:var(--accent-soft); }
 .ld-instb{ table-layout:fixed; }
 .ld-tbrz{ position:absolute; right:-4px; top:0; bottom:0; width:8px; cursor:col-resize; z-index:2; }
 .ld-tbrz:hover{ background:color-mix(in oklab, var(--accent) 35%, transparent); }
 .ck-text{ color: var(--ink-2); }
 .ck-price, .ck-total{
-  font-family:"JetBrains Mono", monospace;
+  font-family:Inter,"Noto Sans KR",sans-serif;
   text-align: right; font-variant-numeric: tabular-nums;
   color: var(--ink); font-weight: 500;
 }
@@ -1777,7 +1777,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .status-chip{
   display: inline-grid; place-items:center;
   padding: 3px 10px; border-radius: 999px;
-  font-size: 10.5px; letter-spacing: .04em; font-weight: 600;
+  font-size: 10.5px; letter-spacing:0; font-weight: 600;
 }
 .status-chip-btn{ appearance:none; cursor:pointer; border:0; font: inherit; font-weight: 600; }
 .status-chip-btn:hover{ filter: brightness(.94); }
@@ -1798,7 +1798,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .status-pick{
   appearance:none; cursor:pointer; border:1px solid var(--line);
   background: var(--card); color: var(--ink-2);
-  font: 500 12px "Noto Sans KR", sans-serif;
+  font: 500 12px Inter,"Noto Sans KR",sans-serif;
   padding: 5px 11px; border-radius: 999px;
   transition: background .12s, color .12s, border-color .12s;
 }
@@ -1812,7 +1812,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .is-colhidden{ opacity:.4; }
 .vpm{ position:relative; display:inline-block; }
 .vpm-btn{ max-width:260px; }
-.vpm-btn .vpm-code{ font:600 11px "JetBrains Mono",monospace; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
+.vpm-btn .vpm-code{ font:600 11px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
 .vpm-btn .vpm-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:120px; }
 .vpm-btn.is-disabled{ opacity:.45; cursor:not-allowed; }
 .vpm-btn.is-on{ border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); }
@@ -1820,33 +1820,33 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vpm-caret svg{ width:15px; height:15px; }
 .vpm-scrim{ position:fixed; inset:0; z-index:59; }
 .vpm-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:60; width:300px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(17,17,17,.3); padding:6px; }
-.vpm-menu-h{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); padding:6px 8px 4px; }
+.vpm-menu-h{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); padding:6px 8px 4px; }
 .vpm-list{ display:flex; flex-direction:column; gap:1px; max-height:280px; overflow-y:auto; }
 .vpm-empty{ font-size:12.5px; color:var(--ink-3); text-align:center; padding:16px 8px; line-height:1.6; }
 .vpm-item{ display:flex; align-items:center; gap:2px; border-radius:8px; padding:2px; }
 .vpm-item.is-on{ background:var(--accent-soft); }
 .vpm-item:hover{ background:var(--card-2); }
 .vpm-pick{ flex:1; min-width:0; appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; padding:6px 6px; text-align:left; }
-.vpm-pick .vpm-code{ flex:none; font:600 11px "JetBrains Mono",monospace; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
+.vpm-pick .vpm-code{ flex:none; font:600 11px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px; }
 .vpm-item.is-on .vpm-pick .vpm-code{ background:var(--card); }
 .vpm-pick .vpm-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--ink); }
 .vpm-dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
-.vpm-mini{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px "Noto Sans KR",sans-serif; padding:4px 6px; border-radius:6px; flex:none; }
+.vpm-mini{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 11px Inter,"Noto Sans KR",sans-serif; padding:4px 6px; border-radius:6px; flex:none; }
 .vpm-mini:hover{ background:var(--bg-2); color:var(--ink); }
 .vpm-mini.vpm-del{ width:24px; display:grid; place-items:center; }
 .vpm-mini.vpm-del:hover{ background:var(--bad); color:#fff; }
 .vpm-mini.vpm-del svg{ width:12px; height:12px; }
-.vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px "Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
+.vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px Inter,"Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
 .vpm-new:hover{ background:var(--accent-soft); }
 .toast-host{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
-.toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px "Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
+.toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px Inter,"Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 .toast.is-in{ opacity:1; transform:translateY(0); }
 .toast-ic{ display:grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:12px; flex:none; }
 .toast-ok .toast-ic{ background:var(--ok, #1F8A5B); color:#fff; }
 .toast-info .toast-ic{ background:var(--accent); color:#fff; }
 .modal-confirm{ width:min(440px,94vw); max-width:none; }
 .confirm-body{ padding:26px 26px 8px; }
-.confirm-title{ margin:0 0 8px; font:700 17px "Noto Sans KR",sans-serif; color:var(--ink); }
+.confirm-title{ margin:0 0 8px; font:700 17px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 .confirm-msg{ margin:0; font-size:13.5px; line-height:1.65; color:var(--ink-2); word-break:keep-all; }
 .btn-primary.btn-danger{ background:var(--bad); border-color:var(--bad); }
 .btn-primary.btn-danger:hover{ filter:brightness(.94); }
@@ -1854,12 +1854,12 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .addcol-cols{ display:flex; align-items:stretch; }
 .addcol-cols .ni-body{ flex:1; min-width:0; }
 .addcol-existing{ width:220px; flex:none; border-left:1px solid var(--line-soft); background:var(--card-2); padding:16px 14px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
-.ae-h{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
+.ae-h{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
 .ae-empty{ font-size:12.5px; color:var(--ink-3); padding:8px 0; }
 .ae-list{ display:flex; flex-direction:column; gap:6px; }
 .ae-item{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:7px; padding:7px 9px; background:var(--card); border:1px solid var(--line); border-radius:9px; }
 .ae-item.is-cur{ border-color:var(--accent); background:var(--accent-soft); }
-.ae-code{ font:600 10px "JetBrains Mono",monospace; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 6px; white-space:nowrap; }
+.ae-code{ font:600 10px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 6px; white-space:nowrap; }
 .ae-item.is-cur .ae-code{ background:var(--card); }
 .ae-name{ font-size:12.5px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ae-type{ font-size:10.5px; color:var(--ink-3); white-space:nowrap; }
@@ -1879,7 +1879,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cbx.cbx-new.is-on{ background: var(--accent); border-color: var(--accent); }
 .t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }
 .tc-check{ position: relative; }
-.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px "Noto Sans KR", sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); padding: 1.5px 5px; border-radius: 999px; }
+.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,"Noto Sans KR",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); padding: 1.5px 5px; border-radius: 999px; }
 .cbx svg{ width:12px; height:12px; }
 .t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }
 
@@ -1914,55 +1914,55 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
   padding: 22px 26px 18px; border-bottom: 1px solid var(--line-soft);
 }
-.modal-title{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 22px; letter-spacing:-.015em; margin: 0; }
-.addcol-code-badge{ display:inline-block; font-family:"JetBrains Mono", monospace; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
-.modal-title-input{ display:block; width:100%; appearance:none; border:0; border-bottom:1.5px solid var(--line); background:transparent; outline:none; font-family:"Noto Sans KR", serif; font-weight:700; font-size:20px; letter-spacing:-.015em; color:var(--ink); padding:2px 0 5px; }
+.modal-title{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 22px; letter-spacing:-.015em; margin: 0; }
+.addcol-code-badge{ display:inline-block; font-family:Inter,"Noto Sans KR",sans-serif; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
+.modal-title-input{ display:block; width:100%; appearance:none; border:0; border-bottom:1.5px solid var(--line); background:transparent; outline:none; font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size:20px; letter-spacing:-.015em; color:var(--ink); padding:2px 0 5px; }
 .modal-title-input:focus{ border-bottom-color:var(--accent); }
 .modal-title-input::placeholder{ color:var(--ink-3); font-weight:400; }
-.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; font-family:"JetBrains Mono", monospace; }
+.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; font-family:Inter,"Noto Sans KR",sans-serif; }
 .modal-head-actions{ display:flex; align-items:center; gap: 6px; }
 .cfg-wrap{ position:relative; }
 .cfg-hint{ padding:8px 12px; margin-bottom:6px; background:color-mix(in oklab, var(--accent-soft) 40%, var(--card-2)); border:1px solid color-mix(in oklab, var(--accent) 25%, transparent); border-radius:9px; font-size:12px; color:var(--accent-ink); display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
 .cfg-hint-txt{ flex:1; min-width:200px; }
 .cfg-hidden{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px; }
-.cfg-hidden-lb{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
-.cfg-hidden-chip{ appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 11.5px "Noto Sans KR",sans-serif; padding:3px 9px; border-radius:999px; }
+.cfg-hidden-lb{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
+.cfg-hidden-chip{ appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:var(--card); color:var(--accent-ink); font:600 11.5px Inter,"Noto Sans KR",sans-serif; padding:3px 9px; border-radius:999px; }
 .cfg-hidden-chip:hover{ background:var(--accent-soft); }
-.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px "Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; }
+.cfg-reset{ appearance:none; cursor:pointer; margin-left:auto; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11px Inter,"Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; }
 .cfg-reset:hover{ background:var(--accent); color:#fff; }
 .enter-cfg{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; margin-bottom:8px; background:var(--card-2); border:1px solid var(--line-soft); border-radius:10px; }
-.enter-cfg-lbl{ font:600 12px "Noto Sans KR",sans-serif; color:var(--ink-2); }
+.enter-cfg-lbl{ font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); }
 .enter-chips{ display:flex; flex-wrap:wrap; gap:6px; }
-.enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px "Noto Sans KR",sans-serif; color:var(--ink); }
+.enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 .enter-chip:active{ cursor:grabbing; }
-.enter-chip .enter-num{ display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font:700 10.5px "JetBrains Mono",monospace; }
+.enter-chip .enter-num{ display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font:700 10.5px Inter,"Noto Sans KR",sans-serif; }
 .enter-cfg-hint{ font-size:11px; color:var(--ink-3); }
 .cfg-reset svg{ width:12px; height:12px; vertical-align:-1px; }
 .cfg-addchips{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:10px; }
-.cfg-addchips-lbl{ font:600 10.5px "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
-.cfg-addchip{ appearance:none; cursor:pointer; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11.5px "Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; transition:background .12s, color .12s; }
+.cfg-addchips-lbl{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); }
+.cfg-addchip{ appearance:none; cursor:pointer; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink); font:600 11.5px Inter,"Noto Sans KR",sans-serif; padding:3px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; transition:background .12s, color .12s; }
 .cfg-addchip:hover{ background:var(--accent); color:#fff; }
 .cfg-addchip-plus{ font-weight:700; }
 .eltab-head.is-cfg .th-col{ cursor:pointer; position:relative; }
 .eltab-head.is-cfg .th-col:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--card-2)); outline:1px dashed var(--accent); }
 .colpop-scrim{ position:fixed; inset:0; z-index:45; }
 .colpop{ position:absolute; top:42px; left:50%; transform:translateX(-50%); z-index:46; max-width:calc(100% - 12px); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(17,17,17,.28); padding:6px; min-width:180px; display:flex; flex-direction:column; gap:2px; }
-.colpop-head{ font-size:11px; letter-spacing:.06em; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:6px 10px 4px; display:flex; align-items:center; gap:6px; }
+.colpop-head{ font-size:11px; letter-spacing:0; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding:6px 10px 4px; display:flex; align-items:center; gap:6px; }
 .colpop-sw{ width:12px; height:12px; border-radius:3px; background:var(--accent); border:1px solid var(--accent-ink); flex:none; }
 .colpop-set{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent-soft); color:var(--accent-ink); font-weight:600; font-size:11px; padding:3px 10px; border-radius:999px; }
 .colpop-set:hover{ background:var(--accent); color:#fff; }
-.colpop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
+.colpop-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
 .colpop-item svg{ width:15px; height:15px; }
 .colpop-item:hover{ background:var(--card-2); }
 .colpop-danger{ color:var(--bad); }
-.colpop-sub{ font-size:10.5px; letter-spacing:.06em; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:7px 12px 2px; }
+.colpop-sub{ font-size:10.5px; letter-spacing:0; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding:7px 12px 2px; }
 .colpop-plus{ color:var(--accent); font-weight:700; margin-right:7px; }
 .colpop-reset-item{ color:var(--ink-2); border-top:1px solid var(--line-soft); margin-top:2px; }
 .colpop-reset-item svg{ width:13px; height:13px; margin-right:2px; }
 .colpop-danger:hover{ background:color-mix(in oklab, var(--bad) 10%, var(--card)); }
 .cfg-scrim{ position:fixed; inset:0; z-index:40; }
 .cfg-menu{ position:absolute; top:calc(100% + 6px); right:0; z-index:41; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -12px rgba(17,17,17,.28); padding:6px; min-width:200px; display:flex; flex-direction:column; gap:2px; }
-.cfg-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
+.cfg-item{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
 .cfg-item svg{ width:15px; height:15px; }
 .cfg-item:hover{ background:var(--card-2); }
 .cfg-item:disabled{ opacity:.4; cursor:default; }
@@ -1970,9 +1970,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cfg-danger{ color:var(--bad); }
 .cfg-danger:hover{ background:color-mix(in oklab, var(--bad) 10%, var(--card)); }
 .cfg-divider{ height:1px; background:var(--line); margin:4px 2px; }
-.cfg-title{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); font-family:"JetBrains Mono",monospace; padding:6px 10px 4px; }
+.cfg-title{ font-size:10.5px; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; padding:6px 10px 4px; }
 .cfg-collist{ display:flex; flex-direction:column; gap:1px; max-height:260px; overflow-y:auto; }
-.cfg-col{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:7px 10px; border-radius:8px; display:flex; align-items:center; gap:9px; }
+.cfg-col{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:7px 10px; border-radius:8px; display:flex; align-items:center; gap:9px; }
 .cfg-col:hover{ background:var(--card-2); }
 .cfg-check{ width:18px; height:18px; border-radius:5px; border:1.5px solid var(--line); display:grid; place-items:center; color:#fff; flex:none; }
 .cfg-check.is-on{ background:var(--accent); border-color:transparent; }
@@ -1982,7 +1982,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .cfg-col-del{ width:18px; height:18px; border-radius:4px; display:grid; place-items:center; color:var(--ink-3); }
 .cfg-col-del:hover{ background:var(--bad); color:#fff; }
 .cfg-col-del svg{ width:12px; height:12px; }
-.pin-btn-inline{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink-2); font:500 13px "Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; }
+.pin-btn-inline{ appearance:none; cursor:pointer; border:0; background:transparent; text-align:left; color:var(--ink-2); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:9px 12px; border-radius:8px; }
 .pin-btn-inline:hover{ background:var(--card-2); color:var(--ink); }
 .pin-btn-inline.is-on{ color:var(--accent-ink); font-weight:600; }
 .modal-close{
@@ -1999,7 +1999,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   display:flex; align-items:center; gap:16px; flex-wrap: wrap;
 }
 .ff-left{ display:flex; align-items:center; gap:10px; }
-.ff-k{ font-size: 12px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform: uppercase; }
 .ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }
 .ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }
 
@@ -2010,9 +2010,9 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   background: var(--bg-2); border-radius: 12px; padding: 16px 18px;
 }
 .dm-item{ display:flex; flex-direction:column; gap: 4px; }
-.dm-k{ font-family:"JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.dm-k{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10.5px; letter-spacing:0; text-transform: uppercase; color: var(--ink-3); }
 .dm-v{ font-size: 14px; color: var(--ink-2); }
-.dm-strong{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 17px; color: var(--ink); }
+.dm-strong{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight: 700; font-size: 17px; color: var(--ink); }
 
 .detail-lines{ display:flex; flex-direction:column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .dl-row{
@@ -2026,12 +2026,12 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .dl-row:last-child{ border-bottom: 0; }
 .dl-head{
   background: var(--card-2);
-  font-family:"JetBrains Mono", monospace; font-size: 10px;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
+  font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10px;
+  letter-spacing:0; text-transform: uppercase; color: var(--ink-3);
 }
 .dl-name{ font-weight: 600; color: var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .dl-spec{ color: var(--ink-3); font-size: 12.5px; }
-.dl-qty, .dl-price, .dl-amt{ text-align: right; font-family:"JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.dl-qty, .dl-price, .dl-amt{ text-align: right; font-family:Inter,"Noto Sans KR",sans-serif; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .dl-amt{ color: var(--ink); font-weight: 500; }
 .dl-tax{ text-align:center; }
 .tax-mini{
@@ -2047,10 +2047,10 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   align-self: flex-end; width: min(320px, 100%);
 }
 .dt-row{ display:flex; align-items:center; justify-content:space-between; font-size: 13.5px; color: var(--ink-2); }
-.dt-v{ font-family:"JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--ink); }
+.dt-v{ font-family:Inter,"Noto Sans KR",sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
 .dt-grand{ border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 2px; }
 .dt-grand .dt-k{ font-weight: 700; color: var(--ink); font-size: 15px; }
-.dt-grand .dt-v{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 19px; color: var(--accent-ink); }
+.dt-grand .dt-v{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight: 700; font-size: 19px; color: var(--accent-ink); }
 
 /* Column settings */
 .col-list{ padding: 8px 26px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; }
@@ -2064,7 +2064,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .col-handle svg{ width: 18px; height: 18px; }
 .col-name{ font-size: 14.5px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
 .col-row:not(.is-on) .col-name{ color: var(--ink-3); }
-.col-lock{ font-family:"JetBrains Mono", monospace; font-size: 10px; letter-spacing: .08em; background: rgba(17,17,17,.06); color: var(--ink-3); padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+.col-lock{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10px; letter-spacing:0; background: rgba(17,17,17,.06); color: var(--ink-3); padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
 .col-order{ display:flex; gap: 2px; }
 .iconbtn{
   appearance:none; cursor:pointer; border:0;
@@ -2107,7 +2107,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .pin-btn{
   appearance:none; cursor:pointer; border:1px solid var(--line);
   background: var(--card); color: var(--ink-2);
-  font: 500 12.5px "Noto Sans KR", sans-serif;
+  font: 500 12.5px Inter,"Noto Sans KR",sans-serif;
   padding: 6px 11px; border-radius: 8px;
   display:inline-flex; align-items:center; gap:6px;
 }
@@ -2126,7 +2126,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .entry-grid.is-cfg .fld:active{ cursor:grabbing; }
 .entry-grid.is-cfg .fld .fld-label::before{ content:"↕ "; color:var(--ink-3); }
 .hdr-rm svg{ width:11px; height:11px; }
-.hdr-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "Noto Sans KR",sans-serif; border-radius:9px; display:inline-flex; align-items:center; gap:5px; align-self:end; height:40px; padding:0 14px; }
+.hdr-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px Inter,"Noto Sans KR",sans-serif; border-radius:9px; display:inline-flex; align-items:center; gap:5px; align-self:end; height:40px; padding:0 14px; }
 .hdr-add svg{ width:14px; height:14px; }
 .hdr-add:hover{ border-color:var(--accent); color:var(--accent-ink); background:color-mix(in oklab, var(--accent-soft) 30%, transparent); }
 .fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }
@@ -2136,12 +2136,12 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; outline:0; width:100%;
   background: var(--bg-2); border: 1px solid transparent; border-radius: 10px;
   padding: 0 12px; height: 40px;
-  font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
+  font: 500 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
   transition: border-color .15s, background .15s;
 }
 .fld-input:focus{ background:#fff; border-color: var(--ink); }
 .fld-input::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }
-.fld-input.is-mono{ font-family:"JetBrains Mono", monospace; }
+.fld-input.is-mono{ font-family:Inter,"Noto Sans KR",sans-serif; }
 .fld-input.is-right{ text-align: right; }
 
 /* line item grid table */
@@ -2159,7 +2159,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .eltab-row:last-child{ border-bottom: 0; }
 .eltab-head{
   background: var(--card-2);
-  font-family:"JetBrains Mono", monospace; font-size: 11px;
+  font-family:Inter,"Noto Sans KR",sans-serif; font-size: 11px;
   letter-spacing: .03em; color: var(--ink-3);
 }
 .eltab-head > div:not(.el-cust-h){ padding: 9px 10px; display:flex; align-items:center; border-right: 1px solid var(--line-soft); }
@@ -2176,7 +2176,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   min-width: 22px; height: 22px; padding: 0 5px;
   background: var(--card); border: 1px solid var(--line);
   border-radius: 6px;
-  font-family:"JetBrains Mono", monospace; font-size: 11.5px; color: var(--ink-2);
+  font-family:Inter,"Noto Sans KR",sans-serif; font-size: 11.5px; color: var(--ink-2);
 }
 .el-rm{
   appearance:none; cursor:pointer; border:0; background:transparent;
@@ -2190,11 +2190,11 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-inp{
   appearance:none; outline:0; border:0; background: transparent;
   padding: 0 10px; height: 42px; width: 100%;
-  font: 500 13.5px "Noto Sans KR", sans-serif; color: var(--ink);
+  font: 500 13.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
   border-right: 1px solid var(--line-soft);
 }
 .el-inp:focus{ background: color-mix(in oklab, var(--accent-soft) 30%, #fff); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.el-inp.is-mono{ font-family:"JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+.el-inp.is-mono{ font-family:Inter,"Noto Sans KR",sans-serif; font-variant-numeric: tabular-nums; }
 .el-inp.is-right{ text-align: right; }
 .el-inp::placeholder{ color: rgba(17,17,17,.26); font-weight: 400; }
 .el-memo.el-inp{ border-right: 0; }
@@ -2219,19 +2219,19 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-cust-rm:hover{ background:var(--bad); color:#fff; }
 .el-cust-rm svg{ width:11px; height:11px; }
 .el-cust-inp{ border-left:1px solid var(--line-soft); border-right:0; }
-.el-cell.el-cust{ color:var(--accent-ink); font-family:"JetBrains Mono",monospace; justify-content:flex-end; border-left:1px solid var(--line-soft); border-right:0; background:color-mix(in oklab, var(--accent-soft) 18%, transparent); }
+.el-cell.el-cust{ color:var(--accent-ink); font-family:Inter,"Noto Sans KR",sans-serif; justify-content:flex-end; border-left:1px solid var(--line-soft); border-right:0; background:color-mix(in oklab, var(--accent-soft) 18%, transparent); }
 .eltab-foot .el-cust, .eltab-foot > div:nth-child(n+11){ border-left:1px solid var(--line-soft); }
 .eltab-addcol{ margin-top:10px; display:flex; gap:12px; align-items:center; }
-.addcol-main{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px "Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; transition:all .12s; }
+.addcol-main{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px Inter,"Noto Sans KR",sans-serif; padding:7px 14px; border-radius:9px; display:inline-flex; align-items:center; gap:5px; transition:all .12s; }
 .addcol-main svg{ width:14px; height:14px; }
 .addcol-main:hover{ border-color:var(--accent); color:var(--accent-ink); background:color-mix(in oklab, var(--accent-soft) 30%, transparent); }
 .addcol-tools{ display:flex; align-items:center; gap:10px; }
-.addcol-link{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px "Noto Sans KR",sans-serif; padding:0; transition:color .12s; }
+.addcol-link{ appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:0; transition:color .12s; }
 .addcol-link:hover{ color:var(--accent-ink); }
 .addcol-link-muted:hover{ color:var(--bad); }
 .addcol-sep{ width:1px; height:11px; background:var(--line); }
 .field-chips{ display:flex; flex-wrap:wrap; gap:8px; }
-.field-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink); font:500 13px "Noto Sans KR",sans-serif; padding:8px 14px; border-radius:999px; transition:all .12s; }
+.field-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; padding:8px 14px; border-radius:999px; transition:all .12s; }
 .field-chip:hover{ border-color:var(--accent); background:var(--accent-soft); }
 .field-chip.is-on{ background:var(--accent); color:#fff; border-color:transparent; }
 .addcol-divider{ display:flex; align-items:center; gap:12px; margin:18px 0 6px; color:var(--ink-3); font-size:12px; }
@@ -2241,8 +2241,8 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-no[draggable]:hover .el-numbox{ background:var(--accent); color:#fff; border-color:transparent; }
 .el-inp.is-formula{ color: var(--accent-ink); font-style: italic; }
 .el-recent{ position:absolute; left:4px; bottom:-2px; transform:translateY(100%); z-index:16; display:flex; align-items:center; gap:3px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:3px 5px; box-shadow:0 8px 20px -10px rgba(17,17,17,.25); }
-.er-lbl{ font-size:9.5px; color:var(--accent-ink); font-weight:700; font-family:"JetBrains Mono",monospace; padding:0 2px; }
-.er-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); color:var(--ink); font:500 11px "JetBrains Mono",monospace; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+.er-lbl{ font-size:9.5px; color:var(--accent-ink); font-weight:700; font-family:Inter,"Noto Sans KR",sans-serif; padding:0 2px; }
+.er-chip{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); color:var(--ink); font:500 11px Inter,"Noto Sans KR",sans-serif; padding:2px 7px; border-radius:999px; white-space:nowrap; }
 .er-chip:hover{ background:var(--accent); color:#fff; border-color:transparent; }
 .entry-main{ display:flex; gap:14px; align-items:stretch; }
 .entry-main .eltab{ flex:1; min-width:0; }
@@ -2256,29 +2256,29 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .rs-hide svg{ width:15px; height:15px; }
 .rs-hide-abs{ position:absolute; top:10px; right:10px; }
 .rs-toggle{ display:flex; gap:3px; margin-top:9px; background:var(--bg-2); border-radius:8px; padding:3px; }
-.rs-toggle button{ flex:1; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:500 11.5px "Noto Sans KR",sans-serif; padding:5px 4px; border-radius:6px; }
+.rs-toggle button{ flex:1; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:500 11.5px Inter,"Noto Sans KR",sans-serif; padding:5px 4px; border-radius:6px; }
 .rs-toggle button.is-on{ background:var(--card); color:var(--ink); box-shadow:0 1px 0 rgba(17,17,17,.04); font-weight:600; }
-.recside-show{ flex:none; align-self:stretch; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); writing-mode:vertical-rl; padding:10px 6px; border-radius:10px; font:500 12px "Noto Sans KR",sans-serif; letter-spacing:.1em; }
+.recside-show{ flex:none; align-self:stretch; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); writing-mode:vertical-rl; padding:10px 6px; border-radius:10px; font:500 12px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; }
 .recside-show:hover{ background:var(--card-2); color:var(--ink); }
-.rs-title{ font-family:"Noto Sans KR",serif; font-weight:700; font-size:16px; color:var(--ink); }
-.rs-sub{ font-size:11px; color:var(--ink-3); font-family:"JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
+.rs-title{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size:16px; color:var(--ink); }
+.rs-sub{ font-size:11px; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform:uppercase; margin-top:2px; }
 .rs-stats{ display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line-soft); }
 .rs-stat{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:11px 6px; border-right:1px solid var(--line-soft); }
 .rs-stat:last-child{ border-right:0; }
 .rs-stat span{ font-size:10.5px; color:var(--ink-3); }
-.rs-stat b{ font-family:"JetBrains Mono",monospace; font-size:14px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.rs-stat b{ font-family:Inter,"Noto Sans KR",sans-serif; font-size:14px; color:var(--ink); font-variant-numeric:tabular-nums; }
 .rs-stat:first-child b{ color:var(--accent-ink); }
 .rs-list{ flex:1; display:flex; flex-direction:column; overflow-y:auto; padding:6px; gap:4px; }
 .rs-row{ appearance:none; cursor:pointer; border:1px solid transparent; background:var(--card-2); border-radius:9px; padding:9px 11px; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; gap:2px 8px; text-align:left; transition:border-color .12s, background .12s; }
 .rs-row:hover{ border-color:var(--accent); background:color-mix(in oklab,var(--accent-soft) 40%,var(--card)); }
-.rs-date{ grid-row:1; font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); }
+.rs-date{ grid-row:1; font-family:Inter,"Noto Sans KR",sans-serif; font-size:11px; color:var(--ink-3); }
 .rs-partner{ grid-row:2; font-size:13px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rs-price{ grid-column:2; grid-row:1 / 3; align-self:center; font-family:"JetBrains Mono",monospace; font-weight:700; font-size:15px; color:var(--accent-ink); font-variant-numeric:tabular-nums; }
+.rs-price{ grid-column:2; grid-row:1 / 3; align-self:center; font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size:15px; color:var(--accent-ink); font-variant-numeric:tabular-nums; }
 .rs-won{ font-size:10px; color:var(--ink-3); font-weight:400; margin-left:2px; }
 .rs-foot{ padding:8px 14px; border-top:1px solid var(--line-soft); font-size:11px; color:var(--ink-3); text-align:center; background:var(--card-2); }
 @media (max-width: 860px){ .entry-main{ flex-direction:column; } .recside{ width:auto; } }
 .el-namewrap{ position: relative; display:flex; align-items:center; border-right: 1px solid var(--line-soft); }
-.el-codechip{ flex:none; margin-left:6px; padding:1px 6px; border-radius:6px; background: var(--accent-soft); color: var(--accent-ink); font:600 10.5px "JetBrains Mono", monospace; white-space:nowrap; }
+.el-codechip{ flex:none; margin-left:6px; padding:1px 6px; border-radius:6px; background: var(--accent-soft); color: var(--accent-ink); font:600 10.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
 .el-namewrap .el-inp{ border-right: 0; padding-right: 26px; }
 .el-namewrap.is-nocode{ background: color-mix(in oklab, var(--bad, #d64545) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--bad, #d64545) 55%, transparent); border-radius: 6px; }
 .el-codechip-miss{ background: color-mix(in oklab, var(--bad, #d64545) 16%, transparent) !important; color: var(--bad, #d64545) !important; }
@@ -2291,11 +2291,11 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .entry-status-seg{ margin-right: 4px; }
 .entry-status-seg .seg-item:disabled{ opacity:.4; cursor:not-allowed; }
 .entry-status-note{ font-size:11px; color:#B4232A; font-weight:600; align-self:center; }
-.el-reco-lbl{ font-size: 10px; color: var(--accent-ink); font-weight: 700; font-family:"JetBrains Mono", monospace; padding: 0 2px; }
+.el-reco-lbl{ font-size: 10px; color: var(--accent-ink); font-weight: 700; font-family:Inter,"Noto Sans KR",sans-serif; padding: 0 2px; }
 .el-reco{
   appearance:none; cursor:pointer; border:1px solid var(--line);
   background: var(--bg-2); color: var(--ink);
-  font: 500 12px "Noto Sans KR", sans-serif;
+  font: 500 12px Inter,"Noto Sans KR",sans-serif;
   padding: 4px 9px; border-radius: 999px; white-space: nowrap;
 }
 .el-reco:hover{ background: var(--accent); color:#fff; border-color: transparent; }
@@ -2323,13 +2323,13 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   font-size: 13px; color: var(--ink-2);
 }
 .el-pop-opt:hover{ background: var(--card-2); }
-.ep-code{ font-family:"JetBrains Mono", monospace; font-size: 12px; color: var(--ink-3); }
+.ep-code{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12px; color: var(--ink-3); }
 .ep-name{ font-weight: 600; color: var(--ink); }
 .ep-spec{ font-size: 12px; color: var(--ink-3); }
-.ep-price{ font-family:"JetBrains Mono", monospace; font-size: 12px; text-align: right; color: var(--accent-ink); }
+.ep-price{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12px; text-align: right; color: var(--accent-ink); }
 .el-cell{
   display:flex; align-items:center; justify-content: flex-end; padding: 0 10px;
-  font: 500 13.5px "JetBrains Mono", monospace; color: var(--accent-ink);
+  font: 500 13.5px Inter,"Noto Sans KR",sans-serif; color: var(--accent-ink);
   font-variant-numeric: tabular-nums; border-right: 1px solid var(--line-soft);
 }
 .el-vat{ cursor: pointer; color: var(--ink-2); }
@@ -2341,7 +2341,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; cursor:pointer; border:0;
   width: 100%; padding: 11px 10px; text-align: center;
   background: var(--bg-2); color: var(--ink-3);
-  font: 500 12.5px "Noto Sans KR", sans-serif;
+  font: 500 12.5px Inter,"Noto Sans KR",sans-serif;
   border-bottom: 1px solid var(--line-soft);
   border-top: 1px dashed var(--line);
 }
@@ -2358,7 +2358,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .eltab-row.row-reco .el-cell.el-cust,
 .eltab-row.row-reco .el-cust-inp{ filter: blur(2.5px); opacity:.5; pointer-events:none; user-select:none; }
 .eltab-foot{ background: var(--card-2); }
-.eltab-foot > div{ display:flex; align-items:center; padding: 11px 10px; font: 700 13.5px "JetBrains Mono", monospace; color: var(--ink); border-right: 1px solid var(--line-soft); }
+.eltab-foot > div{ display:flex; align-items:center; padding: 11px 10px; font: 700 13.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink); border-right: 1px solid var(--line-soft); }
 .eltab-foot > div:last-child{ border-right: 0; }
 .eltab-foot .is-right{ justify-content: flex-end; }
 .eltab-foot .el-memo{ color: var(--accent-ink); }
@@ -2377,10 +2377,10 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .srch-input:focus-within{ background:#fff; border-color: var(--ink); }
 .srch-input input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  height:100%; padding: 0 12px; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink);
+  height:100%; padding: 0 12px; font: 500 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
 }
 .srch-input input::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }
-.srch-code{ flex:none; margin: 0 4px 0 10px; padding:2px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent-ink); font:600 11.5px "JetBrains Mono", monospace; white-space:nowrap; }
+.srch-code{ flex:none; margin: 0 4px 0 10px; padding:2px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent-ink); font:600 11.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
 .srch-btn{
   appearance:none; cursor:pointer; border:0; background:transparent;
   width: 38px; height: 100%; display:grid; place-items:center; color: var(--ink-3); flex:none;
@@ -2396,7 +2396,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .srch-opt{
   appearance:none; cursor:pointer; border:0; background:transparent;
   width: 100%; text-align: left; padding: 9px 12px; border-radius: 7px;
-  font: 500 13.5px "Noto Sans KR", sans-serif; color: var(--ink-2);
+  font: 500 13.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink-2);
 }
 .srch-opt:hover, .srch-opt.is-hi{ background: var(--card-2); color: var(--ink); }
 
@@ -2411,13 +2411,13 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   animation: modalIn .2s cubic-bezier(.2,.7,.3,1);
 }
 .pick-head{ display:flex; align-items:center; justify-content:space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--line-soft); }
-.pick-head h3{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 18px; margin: 0; }
+.pick-head h3{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 18px; margin: 0; }
 .pick-search{ display:flex; align-items:center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line-soft); }
 .pick-ico{ width: 20px; height: 20px; color: var(--ink-3); display:grid; place-items:center; }
 .pick-ico svg{ width: 20px; height: 20px; }
 .pick-search input{
   flex:1; appearance:none; border:0; outline:0; background:transparent;
-  font: 500 15px "Noto Sans KR", sans-serif; color: var(--ink);
+  font: 500 15px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
 }
 .pick-list{ overflow-y: auto; flex:1; padding: 6px; }
 .pick-empty{ padding: 30px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
@@ -2428,19 +2428,19 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   font-size: 14px; color: var(--ink-2);
 }
 .pick-opt:hover, .pick-opt.is-hi{ background: var(--card-2); }
-.pick-opt .po-code{ font-family:"JetBrains Mono", monospace; font-size: 12px; color: var(--ink-3); }
+.pick-opt .po-code{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12px; color: var(--ink-3); }
 .pick-opt .po-name{ font-weight: 600; color: var(--ink); }
 .pick-opt .po-spec{ font-size: 12.5px; color: var(--ink-3); }
-.pick-opt .po-price{ font-family:"JetBrains Mono", monospace; font-size: 12.5px; color: var(--accent-ink); }
-.pick-foot{ padding: 10px 20px; border-top: 1px solid var(--line-soft); background: var(--card-2); font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; }
-.entry-total{ font-family:"Noto Sans KR", serif; font-weight: 700; font-size: 17px; color: var(--accent-ink); }
+.pick-opt .po-price{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12.5px; color: var(--accent-ink); }
+.pick-foot{ padding: 10px 20px; border-top: 1px solid var(--line-soft); background: var(--card-2); font-size: 11.5px; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; }
+.entry-total{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight: 700; font-size: 17px; color: var(--accent-ink); }
 .date3{ display:flex; align-items:center; gap: 6px; }
 .date-slash{ color: var(--ink-3); }
 .date-sel{
   appearance:none; outline:0; cursor:pointer;
   background: var(--bg-2); border: 1px solid transparent; border-radius: 9px;
   height: 40px; padding: 0 24px 0 12px;
-  font: 500 14px "JetBrains Mono", monospace; color: var(--ink);
+  font: 500 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%238B8273' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 7px center;
 }
@@ -2450,7 +2450,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   appearance:none; outline:0;
   background: var(--bg-2); border: 1px solid transparent; border-radius: 9px;
   height: 40px; width: 52px; padding: 0 8px; text-align:center;
-  font: 500 14px "JetBrains Mono", monospace; color: var(--ink);
+  font: 500 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink);
   transition: border-color .15s, background .15s;
 }
 .date-txt-y{ width: 68px; }
@@ -2469,19 +2469,19 @@ input.date-day{ background-color:#F3F3F3; border-color: color-mix(in oklab, var(
 .pick-box-lg{ width: min(680px, 100%); }
 .pick-table{ display:flex; flex-direction:column; overflow:hidden; flex:1; min-height: 0; }
 .pick-trow{ display:grid; align-items:center; gap: 10px; padding: 9px 16px; }
-.pick-thead{ background: var(--card-2); border-bottom: 1px solid var(--line); font-family:"JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .04em; color: var(--ink-3); }
+.pick-thead{ background: var(--card-2); border-bottom: 1px solid var(--line); font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10.5px; letter-spacing:0; color: var(--ink-3); }
 .pick-tbody{ overflow-y: auto; flex:1; }
 .pick-opt{ appearance:none; cursor:pointer; border:0; background:transparent; width:100%; text-align:left; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; color: var(--ink-2); }
 .pick-opt:hover, .pick-opt.is-hi{ background: var(--card-2); }
 .pk-cell{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-cell.is-right{ text-align: right; justify-self: end; }
 .pk-cell.is-strong{ font-weight: 600; color: var(--ink); }
-.pk-cell.is-mono{ font-family:"JetBrains Mono", monospace; font-size: 12.5px; }
+.pk-cell.is-mono{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12.5px; }
 .pick-foot{ display:flex; align-items:center; justify-content:space-between; gap: 12px; }
-.pick-foot-cnt{ font-size: 11.5px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; white-space:nowrap; }
+.pick-foot-cnt{ font-size: 11.5px; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
 .pick-new{
   appearance:none; cursor:pointer; border:0;
-  background: var(--accent); color:#fff; font: 600 13px "Noto Sans KR", sans-serif;
+  background: var(--accent); color:#fff; font: 600 13px Inter,"Noto Sans KR",sans-serif;
   padding: 8px 16px; border-radius: 9px;
 }
 .pick-new:hover{ background: color-mix(in oklab, var(--accent) 88%, black); }
@@ -2491,17 +2491,17 @@ input.date-day{ background-color:#F3F3F3; border-color: color-mix(in oklab, var(
 .ni-full{ padding: 18px 26px 6px; max-height: 62vh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
 .ni-full .fset{ border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ni-full .fset-wide{ grid-column: 1 / -1; }
-.fset-h{ font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+.fset-h{ font: 600 11px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; text-transform: uppercase; color: var(--ink-3); margin: 0; }
 .fset-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
-.fld-area{ appearance: none; outline: 0; width: 100%; background: var(--bg-2); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font: 500 13.5px "Noto Sans KR", sans-serif; color: var(--ink); resize: vertical; }
+.fld-area{ appearance: none; outline: 0; width: 100%; background: var(--bg-2); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font: 500 13.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink); resize: vertical; }
 .fld-area:focus{ background: #fff; border-color: var(--ink); }
-.margin-display{ display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 10px; background: var(--bg-2); font: 500 13px "JetBrains Mono", monospace; color: var(--ink-2); }
+.margin-display{ display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 10px; background: var(--bg-2); font: 500 13px Inter,"Noto Sans KR",sans-serif; color: var(--ink-2); }
 .margin-display.is-warn{ color: var(--bad); background: #FBEAE5; }
 
 .ni-grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; }
-.entry-sub{ font-size: 12px; color: var(--ink-3); font-family:"JetBrains Mono", monospace; }
+.entry-sub{ font-size: 12px; color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; }
 .el-reco-map{ background: color-mix(in oklab, var(--accent) 14%, var(--card)); border-color: color-mix(in oklab, var(--accent) 40%, transparent); color: var(--accent-ink); font-weight: 600; }
-.el-reco-spec{ margin-left:5px; font-size:10.5px; color:var(--ink-3); font-family:"JetBrains Mono",monospace; }
+.el-reco-spec{ margin-left:5px; font-size:10.5px; color:var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; }
 .el-reco-map:hover{ background: var(--accent); color: #fff; border-color: transparent; }
 
 /* 매입처별 자주 쓰는 품목 매핑 모달 */
@@ -2512,19 +2512,19 @@ input.date-day{ background-color:#F3F3F3; border-color: color-mix(in oklab, var(
   padding: 0 14px; height: 42px; flex: none;
 }
 .map-search:focus-within{ background:#fff; border-color: var(--ink); }
-.map-search input{ flex:1; appearance:none; border:0; outline:0; background:transparent; height:100%; font: 500 14px "Noto Sans KR", sans-serif; color: var(--ink); }
+.map-search input{ flex:1; appearance:none; border:0; outline:0; background:transparent; height:100%; font: 500 14px Inter,"Noto Sans KR",sans-serif; color: var(--ink); }
 .map-search .ls-icon{ width:18px; height:18px; color: var(--ink-3); }
 .map-body{ padding: 16px 26px 8px; overflow-y: auto; flex: 1; display:flex; flex-direction:column; gap: 18px; }
 .map-empty{ padding: 50px 20px; text-align:center; color: var(--ink-2); font-size: 14px; line-height: 1.7; }
 .map-empty-sub{ font-size: 12.5px; color: var(--ink-3); }
 .map-empty b{ color: var(--accent-ink); }
 .map-group-h{ display:flex; align-items:center; gap: 8px; margin-bottom: 8px; }
-.mg-partner{ font-family:"Noto Sans KR", serif; font-weight:700; font-size: 15px; color: var(--ink); }
+.mg-partner{ font-family:Inter,"Noto Sans KR",sans-serif; font-weight:700; font-size: 15px; color: var(--ink); }
 .mg-cnt{ font-size: 11px; color: var(--ink-3); background: var(--bg-2); padding: 2px 8px; border-radius: 999px; }
 .map-list{ display:flex; flex-direction:column; gap: 4px; }
 .map-table{ display:flex; flex-direction:column; }
 .map-trow{ display:grid; grid-template-columns: minmax(90px,1fr) minmax(110px,1.2fr) minmax(110px,1.2fr) 80px 60px 30px; align-items:center; gap:10px; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
-.map-thead{ font-family:"JetBrains Mono", monospace; font-size: 10.5px; letter-spacing:.04em; color: var(--ink-3); background: var(--card-2); border-radius: 8px; position: sticky; top: 0; }
+.map-thead{ font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10.5px; letter-spacing:0; color: var(--ink-3); background: var(--card-2); border-radius: 8px; position: sticky; top: 0; }
 .map-group-row{ display:flex; align-items:center; gap: 8px; padding: 12px 10px 4px; }
 .mt-partner{ color: var(--ink-2); }
 .mt-raw{ font-weight: 600; color: var(--ink); }
@@ -2538,7 +2538,7 @@ input.date-day{ background-color:#F3F3F3; border-color: color-mix(in oklab, var(
   display:inline-grid; place-items:center; min-width: 22px; height: 18px; padding: 0 5px;
   margin-left: 7px; border-radius: 5px;
   background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.28);
-  font-family:"JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .02em;
+  font-family:Inter,"Noto Sans KR",sans-serif; font-size: 10.5px; letter-spacing: .02em;
 }
 .modal-sub b{ color: var(--ink); font-weight: 600; }
 

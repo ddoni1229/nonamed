@@ -733,7 +733,7 @@ function App() {
                   <div className="db-th">
                     <h2>{w.title}{w.link !== false && data.q ? <span className="wg-q" title="검색창과 묶임">{data.q}</span> : null}</h2>
                     <div className="wg-menu-w">
-                      <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}>{ic("M3.5 8h.01M8 8h.01M12.5 8h.01", 16, 2.4)}</button>
+                      <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}><NmDots size={16} /></button>
                       {menuFor === w.id ? (
                         <div className="wg-menu" role="menu">
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setMaker({ spec: w }); }}>고치기</button>
@@ -965,7 +965,7 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-plus:hover{ border-color:#111; color:#111; background:#fff; }
 .wg-body{ padding:16px 18px; min-height:120px; }
 .wg-menu-w{ position:relative; }
-.wg-dots{ width:32px; height:32px; border:0; border-radius:8px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#444; }
+.wg-dots{ width:32px; height:32px; border:0; border-radius:8px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#3A3A3A; }
 .wg-dots:hover{ background:#E2E2E2; }
 .wg-menu{ position:absolute; right:0; top:36px; z-index:20; min-width:170px; background:#fff; border-radius:12px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.16); display:flex; flex-direction:column; gap:2px; }
 .wg-menu > button{ height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; text-align:left; font-size:14px; cursor:pointer; color:#111; }
@@ -1068,11 +1068,11 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .modal-close{ border:0; width:36px; height:36px; border-radius:10px; background:transparent; cursor:pointer; color:#444; }
 .modal-close:hover{ background:#EEEEEE; }
 .modal-foot{ padding:14px 24px; border-top:1px solid #F0F0F0; background:#FAFAFA; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
-.btn-primary,.btn-ghost{ appearance:none; cursor:pointer; height:40px; padding:0 16px; border-radius:10px; display:inline-flex; align-items:center; gap:8px; font:500 13.5px "Noto Sans KR",sans-serif; white-space:nowrap; }
+.btn-primary,.btn-ghost{ appearance:none; cursor:pointer; height:40px; padding:0 16px; border-radius:10px; display:inline-flex; align-items:center; gap:8px; font:500 13.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
 .btn-primary{ border:0; background:#111; color:#fff; }
 .btn-ghost{ border:1px solid rgba(0,0,0,.14); background:#fff; color:#333; }
 .btn-ghost:hover{ background:#F4F4F4; }
-.btn-kbd{ font:600 10px "JetBrains Mono",monospace; opacity:.7; }
+.btn-kbd{ font:600 10px Inter,"Noto Sans KR",sans-serif; opacity:.7; }
 
 .psm-root{ position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:20px; }
 .psm-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); backdrop-filter:blur(2px); }
@@ -1081,14 +1081,14 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .psm p{ margin:0; font-size:13px; color:var(--ink-2); text-wrap:pretty; }
 .psm-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .psm-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2); }
-.psm-fld input{ height:42px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:#fff; font:500 14px "Noto Sans KR",sans-serif; color:var(--ink); outline:none; }
+.psm-fld input{ height:42px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:#fff; font:500 14px Inter,"Noto Sans KR",sans-serif; color:var(--ink); outline:none; }
 .psm-fld input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
-.psm-fld input.is-mono{ font-family:"JetBrains Mono",monospace; }
+.psm-fld input.is-mono{ font-family:Inter,"Noto Sans KR",sans-serif; }
 .psm-err{ font-size:12px; color:#B5462F; }
 .psm-foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
-.psm-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink); font:600 13.5px "Noto Sans KR",sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+.psm-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink); font:600 13.5px Inter,"Noto Sans KR",sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
 .psm-btn.is-pri{ background:var(--ink); border-color:var(--ink); color:var(--card); }
-.psm-btn kbd{ font:600 10px "JetBrains Mono",monospace; opacity:.7; }
+.psm-btn kbd{ font:600 10px Inter,"Noto Sans KR",sans-serif; opacity:.7; }
 @media (max-width:560px){ .psm-grid{ grid-template-columns:1fr; } }`;
   document.head.appendChild(s);
 })();

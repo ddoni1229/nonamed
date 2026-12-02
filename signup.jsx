@@ -149,11 +149,11 @@ const suCss = `
 .su-card{ width:min(560px, 94vw); }
 .card.is-success{ transform:scale(.985); }
 .card-brand{ display:flex; align-items:center; gap:12px; }
-.card-brand-text .cb-title{ font-weight:700; font-size:18px; letter-spacing:-0.01em; font-family:"Gowun Batang","IBM Plex Sans KR",serif; }
-.card-brand-text .cb-sub{ font-family:"JetBrains Mono",monospace; font-size:9.5px; letter-spacing:.16em; color:var(--ink-3); margin-top:2px; }
+.card-brand-text .cb-title{ font-weight:700; font-size:18px; letter-spacing:-0.01em; font-family:Inter,"Noto Sans KR",sans-serif; }
+.card-brand-text .cb-sub{ font-family:Inter,"Noto Sans KR",sans-serif; font-size:9.5px; letter-spacing:0; color:var(--ink-3); margin-top:2px; }
 .su-steps{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--ink-3); }
 .su-step{ display:flex; align-items:center; gap:6px; }
-.su-step i{ font-style:normal; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; border:1.2px solid var(--ink-3); font:600 10px "JetBrains Mono",monospace; }
+.su-step i{ font-style:normal; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; border:1.2px solid var(--ink-3); font:600 10px Inter,"Noto Sans KR",sans-serif; }
 .su-step.is-on{ color:var(--ink); font-weight:600; } .su-step.is-on i{ background:var(--ink); border-color:var(--ink); color:#fff; }
 .su-step.is-done i{ background:var(--accent); border-color:var(--accent); color:#fff; }
 .su-step-line{ width:36px; height:1px; background:rgba(31,26,20,.2); }
@@ -170,26 +170,26 @@ const suCss = `
 .su-note{ font-size:12px; color:var(--ink-2); padding:2px 8px 0; line-height:1.55; }
 .su-sent{ text-align:center; gap:16px; }
 .su-mail{ color:var(--ink); }
-.su-h{ margin:0; font:700 22px/1.3 "Gowun Batang","IBM Plex Sans KR",serif; letter-spacing:-.01em; }
+.su-h{ margin:0; font:700 22px/1.3 Inter,"Noto Sans KR",sans-serif; letter-spacing:-.01em; }
 .su-p{ margin:0; font-size:14px; line-height:1.7; color:var(--ink-2); }
 .su-p b{ color:var(--ink); font-weight:600; }
 .su-flow{ list-style:none; margin:4px 0 0; padding:0; display:flex; gap:14px; font-size:12px; color:var(--ink-2); flex-wrap:wrap; justify-content:center; }
 .su-flow li{ display:flex; align-items:center; gap:6px; }
-.su-flow i{ font-style:normal; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; border:1.2px solid var(--ink-3); font:600 10px "JetBrains Mono",monospace; }
+.su-flow i{ font-style:normal; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; border:1.2px solid var(--ink-3); font:600 10px Inter,"Noto Sans KR",sans-serif; }
 .su-flow li.is-done i{ background:var(--accent); border-color:var(--accent); color:#fff; }
 .su-flow li.is-on{ color:var(--ink); font-weight:600; } .su-flow li.is-on i{ background:var(--ink); border-color:var(--ink); color:#fff; }
 .su-fake{ flex:none; width:100%; max-width:320px; background:var(--accent); }
 .su-fake:hover{ background:#c4664a; }
 .su-sent-links{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-3); flex-wrap:wrap; justify-content:center; }
-.su-link{ appearance:none; border:0; background:transparent; padding:4px 2px; font:500 12.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.su-link{ appearance:none; border:0; background:transparent; padding:4px 2px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .su-link:disabled{ color:var(--ink-3); cursor:default; }
 .su-invite{ max-width:380px; padding:10px 14px; border-radius:14px; background:#fff; border:1px solid rgba(31,26,20,.12); }
 .field{ position:relative; display:flex; align-items:center; border-radius:999px; background:rgba(31,26,20,.04); border:1px solid transparent; transition:background .2s,border-color .2s,box-shadow .2s; padding:0 14px 0 16px; height:48px; }
 .field.is-focus{ background:#fff; border-color:var(--ink); box-shadow:0 0 0 4px rgba(31,26,20,.06); }
 .field.is-err{ border-color:var(--bad); }
 .field-label{ position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--ink-3); pointer-events:none; white-space:nowrap; transition:transform .18s,font-size .18s,color .18s,top .18s; }
-.field.is-focus .field-label,.field.is-filled .field-label{ top:9px; transform:none; font-size:10px; color:var(--ink-2); letter-spacing:.04em; font-weight:500; }
-.field input{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; padding:14px 0 0; font:500 14.5px "IBM Plex Sans KR",sans-serif; color:var(--ink); min-width:0; }
+.field.is-focus .field-label,.field.is-filled .field-label{ top:9px; transform:none; font-size:10px; color:var(--ink-2); letter-spacing:0; font-weight:500; }
+.field input{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; padding:14px 0 0; font:500 14.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); min-width:0; }
 .field-eye{ appearance:none; border:0; background:transparent; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; color:var(--ink-3); cursor:pointer; flex-shrink:0; }
 .field-eye:hover{ background:rgba(31,26,20,.08); color:var(--ink); }
 .hint{ display:flex; align-items:center; gap:8px; font-size:12px; padding:0 8px; }
@@ -201,9 +201,9 @@ const suCss = `
 .check.on .check-box{ background:var(--ink); border-color:var(--ink); }
 .check a{ color:var(--ink); font-weight:500; text-decoration:underline; text-underline-offset:3px; }
 .su-actions{ display:flex; align-items:center; gap:12px; width:100%; max-width:380px; }
-.su-back{ appearance:none; border:0; background:transparent; color:var(--ink-2); font:500 13px "IBM Plex Sans KR",sans-serif; cursor:pointer; padding:8px 6px; white-space:nowrap; }
+.su-back{ appearance:none; border:0; background:transparent; color:var(--ink-2); font:500 13px Inter,"Noto Sans KR",sans-serif; cursor:pointer; padding:8px 6px; white-space:nowrap; }
 .su-back:hover{ color:var(--ink); }
-.submit{ appearance:none; border:0; cursor:pointer; flex:1; height:52px; border-radius:999px; background:var(--ink); color:#fff; font:600 15px "IBM Plex Sans KR",sans-serif; display:flex; align-items:center; justify-content:center; gap:10px; position:relative; overflow:hidden; transition:transform .12s,background .2s; }
+.submit{ appearance:none; border:0; cursor:pointer; flex:1; height:52px; border-radius:999px; background:var(--ink); color:#fff; font:600 15px Inter,"Noto Sans KR",sans-serif; display:flex; align-items:center; justify-content:center; gap:10px; position:relative; overflow:hidden; transition:transform .12s,background .2s; }
 .submit:hover{ background:#2a241c; transform:translateY(-1px); } .submit:disabled{ cursor:default; }
 .submit.is-loading .submit-arrow{ animation:suPulse 1s ease-in-out infinite; } @keyframes suPulse{ 0%,100%{opacity:.4} 50%{opacity:1} }
 .submit.is-success{ background:var(--good); }
@@ -219,13 +219,13 @@ const MONO_CSS = `
 body{ background:#F8F8F8 !important; }
 .mn-page{ min-height:100vh; box-sizing:border-box; background:#F8F8F8; color:#111111; font-family:"Inter","Noto Sans KR",system-ui,sans-serif; padding:32px clamp(20px,4vw,56px) 28px; display:flex; flex-direction:column; gap:24px; word-break:keep-all; }
 .mn-top{ display:flex; align-items:center; }
-.mn-logo{ font:700 20px/1 "Inter",sans-serif; letter-spacing:-.02em; color:#111111; text-decoration:none; }
+.mn-logo{ font:700 20px/1 Inter,"Noto Sans KR",sans-serif; letter-spacing:-.02em; color:#111111; text-decoration:none; }
 .mn-main{ flex:1; display:flex; align-items:center; justify-content:center; padding:16px 0; }
 .mn-card{ width:100%; max-width:420px; background:#FFFFFF; border-radius:12px; padding:40px 36px 32px; box-sizing:border-box; display:flex; flex-direction:column; gap:24px; }
-.mn-h{ margin:0; font:700 24px "Noto Sans KR",sans-serif; letter-spacing:-.02em; }
+.mn-h{ margin:0; font:700 24px Inter,"Noto Sans KR",sans-serif; letter-spacing:-.02em; }
 .mn-fields{ display:flex; flex-direction:column; gap:14px; }
-.mn-fld{ display:flex; flex-direction:column; gap:6px; font:500 12.5px "Noto Sans KR",sans-serif; color:#444444; }
-.mn-in{ height:48px; width:100%; border:1px solid #CFCCC6; border-radius:6px; background:#FFFFFF; padding:0 14px; font:400 15px "Inter","Noto Sans KR",sans-serif; color:#111111; box-sizing:border-box; }
+.mn-fld{ display:flex; flex-direction:column; gap:6px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:#444444; }
+.mn-in{ height:48px; width:100%; border:1px solid #CFCCC6; border-radius:6px; background:#FFFFFF; padding:0 14px; font:400 15px "Inter",Inter,"Noto Sans KR",sans-serif; color:#111111; box-sizing:border-box; }
 .mn-in::placeholder{ color:#9C9890; }
 .mn-in:focus{ outline:none; border-color:#111111; box-shadow:0 0 0 3px rgba(17,17,17,.08); }
 .mn-pw{ position:relative; display:flex; }
@@ -235,40 +235,40 @@ body{ background:#F8F8F8 !important; }
 .mn-hint{ font-size:12.5px; color:#6B6B6B; }
 .mn-hint.is-err{ color:#B5462F; }
 .mn-hint.is-ok{ color:#2F7D4F; }
-.mn-opts{ display:flex; flex-wrap:wrap; gap:18px; font:400 13px "Noto Sans KR",sans-serif; color:#444444; }
+.mn-opts{ display:flex; flex-wrap:wrap; gap:18px; font:400 13px Inter,"Noto Sans KR",sans-serif; color:#444444; }
 .mn-chk{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
 .mn-chk input{ appearance:none; -webkit-appearance:none; margin:0; width:16px; height:16px; border:1.2px solid #111111; border-radius:50%; display:inline-grid; place-content:center; cursor:pointer; flex:none; }
 .mn-chk input:checked{ background:#111111; }
 .mn-chk input:checked::after{ content:""; width:6px; height:3px; border-left:1.5px solid #FFFFFF; border-bottom:1.5px solid #FFFFFF; transform:translateY(-1px) rotate(-45deg); }
 .mn-chk input:focus-visible{ outline:2px solid #111111; outline-offset:2px; }
-.mn-btn{ height:48px; border:1px solid #111111; border-radius:6px; background:#FFFFFF; color:#111111; font:600 14.5px "Noto Sans KR",sans-serif; cursor:pointer; transition:background .15s,color .15s; }
+.mn-btn{ height:48px; border:1px solid #111111; border-radius:6px; background:#FFFFFF; color:#111111; font:600 14.5px Inter,"Noto Sans KR",sans-serif; cursor:pointer; transition:background .15s,color .15s; }
 .mn-btn:hover:not(:disabled){ background:#111111; color:#FFFFFF; }
 .mn-btn:disabled{ cursor:default; opacity:.85; }
 .mn-btn.is-ok{ background:#111111; color:#FFFFFF; }
-.mn-links{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; font:400 12.5px "Noto Sans KR",sans-serif; }
+.mn-links{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; font:400 12.5px Inter,"Noto Sans KR",sans-serif; }
 .mn-links a{ color:#444444; text-decoration:none; }
 .mn-links a.is-strong{ color:#111111; font-weight:600; }
 .mn-links a:hover{ text-decoration:underline; text-underline-offset:3px; }
 .mn-sep{ width:1px; height:11px; background:#CFCCC6; }
-.mn-foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; font:400 12.5px "Noto Sans KR",sans-serif; color:#6B6B6B; }
+.mn-foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; font:400 12.5px Inter,"Noto Sans KR",sans-serif; color:#6B6B6B; }
 .mn-help{ display:flex; flex-wrap:wrap; gap:8px 20px; }
 .mn-help button{ appearance:none; border:0; background:transparent; padding:4px 0; font:inherit; color:#111111; cursor:pointer; }
 .mn-help button:hover{ text-decoration:underline; text-underline-offset:3px; }
-.mn-done{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(248,248,248,.85); font:500 14px "Noto Sans KR",sans-serif; color:#444444; }
+.mn-done{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(248,248,248,.85); font:500 14px Inter,"Noto Sans KR",sans-serif; color:#444444; }
 .mn-ring{ width:32px; height:32px; border-radius:50%; border:2px solid #E2E2E2; border-top-color:#111111; animation:mnSpin .9s linear infinite; }
 @keyframes mnSpin{ to{ transform:rotate(360deg); } }
 @media (max-width:480px){ .mn-card{ padding:32px 22px 26px; } }
 .mn-in.is-err{ border-color:#B5462F; }
-.mn-note{ font:400 12.5px/1.6 "Noto Sans KR",sans-serif; color:#444444; background:#F8F8F8; border-radius:6px; padding:10px 12px; }
-.mn-agree{ display:flex; flex-direction:column; gap:6px; font:400 13px "Noto Sans KR",sans-serif; color:#444444; }
+.mn-note{ font:400 12.5px/1.6 Inter,"Noto Sans KR",sans-serif; color:#444444; background:#F8F8F8; border-radius:6px; padding:10px 12px; }
+.mn-agree{ display:flex; flex-direction:column; gap:6px; font:400 13px Inter,"Noto Sans KR",sans-serif; color:#444444; }
 .mn-agree a{ color:#111111; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .mn-muted{ color:#6B6B6B; }
 .mn-sent{ align-items:center; text-align:center; }
-.mn-p{ margin:0; font:400 14px/1.75 "Noto Sans KR",sans-serif; color:#444444; }
+.mn-p{ margin:0; font:400 14px/1.75 Inter,"Noto Sans KR",sans-serif; color:#444444; }
 .mn-p b{ color:#111111; font-weight:600; }
-.mn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font:400 12px "Noto Sans KR",sans-serif; color:#6B6B6B; }
+.mn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font:400 12px Inter,"Noto Sans KR",sans-serif; color:#6B6B6B; }
 .mn-steps li{ display:flex; align-items:center; gap:6px; }
-.mn-steps i{ font:600 10px "Inter",sans-serif; font-style:normal; width:18px; height:18px; border-radius:50%; border:1.2px solid #9C9890; display:grid; place-items:center; }
+.mn-steps i{ font:600 10px Inter,"Noto Sans KR",sans-serif; font-style:normal; width:18px; height:18px; border-radius:50%; border:1.2px solid #9C9890; display:grid; place-items:center; }
 .mn-steps li.is-done i, .mn-steps li.is-on i{ background:#111111; border-color:#111111; color:#FFFFFF; }
 .mn-steps li.is-on{ color:#111111; font-weight:600; }
 .mn-sent .mn-btn{ width:100%; }

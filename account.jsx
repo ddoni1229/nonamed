@@ -369,12 +369,12 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
   const s = document.createElement("style"); s.id = "account-css";
   s.textContent = `
 .ac-trial{ margin-top:6px; align-self:flex-start; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--accent,#111111) 16%, #fff); color:var(--ink,#111111); font-weight:600; font-size:11px; }
-.ac-trial.is-ok{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); font-family:"JetBrains Mono",monospace; font-weight:500; }
+.ac-trial.is-ok{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); font-family:Inter,"Noto Sans KR",sans-serif; font-weight:500; }
 .ac-plan{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:var(--ink,#111111); color:var(--card,#FFFFFF); }
 .ac-plan > div{ display:flex; flex-direction:column; gap:2px; }
 .ac-plan b{ font-size:14px; } .ac-plan span{ font-size:11.5px; opacity:.7; }
 .ac-plan-p{ align-items:flex-end; } .ac-plan-p b{ font-size:22px; letter-spacing:-.01em; }
-.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px "Noto Sans KR",sans-serif; color:var(--ink-2,#444444); }
+.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2,#444444); }
 .ac-agree-box{ width:18px; height:18px; flex:none; border-radius:5px; border:1.5px solid rgba(17,17,17,.3); display:grid; place-items:center; font-size:11px; color:#fff; }
 .ac-agree.is-on .ac-agree-box{ background:var(--ink,#111111); border-color:var(--ink,#111111); }
 .ac-menu-wrap{ position:relative; display:inline-flex; }
@@ -383,11 +383,11 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:80; min-width:230px; background:var(--card,#FFFFFF); border:1px solid var(--line,rgba(17,17,17,.12)); border-radius:14px; box-shadow:0 18px 40px -12px rgba(17,17,17,.3); padding:6px; display:flex; flex-direction:column; }
 .ac-menu-h{ display:flex; flex-direction:column; gap:2px; padding:10px 12px 10px; border-bottom:1px solid var(--line,rgba(17,17,17,.1)); margin-bottom:4px; font-size:11.5px; color:var(--ink-3,#6B6B6B); }
 .ac-menu-h b{ font-size:14px; color:var(--ink,#111111); }
-.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px "Noto Sans KR",sans-serif; color:var(--ink,#111111); cursor:pointer; }
+.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#111111); cursor:pointer; }
 .ac-menu > button:hover{ background:var(--card-2,#F3F3F3); }
 .ac-menu > button.is-danger{ color:#B5462F; }
 .ac-menu-sep{ height:1px; background:var(--line,rgba(17,17,17,.1)); margin:4px 6px; }
-.ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:"Noto Sans KR",sans-serif; }
+.ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:Inter,"Noto Sans KR",sans-serif; }
 .ac-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); backdrop-filter:blur(2px); }
 .ac-modal{ position:relative; margin:auto; flex:none; max-width:100%; background:var(--card,#FFFFFF); color:var(--ink,#111111); border-radius:20px; box-shadow:0 30px 80px -20px rgba(17,17,17,.45); display:flex; flex-direction:column; }
 .ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }
@@ -405,27 +405,27 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .ac-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#444444); }
 .ac-fld.is-full, .is-full{ grid-column:1/-1; }
-.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:11px; background:#fff; font:500 14px "Noto Sans KR",sans-serif; color:var(--ink,#111111); outline:none; }
+.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:11px; background:#fff; font:500 14px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#111111); outline:none; }
 .ac-inp:focus{ border-color:var(--accent,#111111); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#111111) 22%, transparent); }
 .ac-inp:disabled{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }
-.ac-code-inp{ font-size:20px; letter-spacing:.18em; text-align:center; height:52px; }
-.is-mono{ font-family:"JetBrains Mono",monospace; }
+.ac-code-inp{ font-size:20px; letter-spacing:0; text-align:center; height:52px; }
+.is-mono{ font-family:Inter,"Noto Sans KR",sans-serif; }
 .ac-note{ font-size:12px; color:var(--ink-3,#6B6B6B); }
 .ac-err{ font-size:12.5px; color:#B5462F; }
 .ac-flash{ font-size:12.5px; color:#2F7D4F; }
-.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(17,17,17,.16)); background:#fff; color:var(--ink,#111111); font:600 13.5px "Noto Sans KR",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
+.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(17,17,17,.16)); background:#fff; color:var(--ink,#111111); font:600 13.5px Inter,"Noto Sans KR",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
 .ac-btn:hover{ border-color:rgba(17,17,17,.32); }
 .ac-btn.is-pri{ background:var(--ink,#111111); border-color:var(--ink,#111111); color:var(--card,#FFFFFF); }
 .ac-btn.is-sm{ height:32px; padding:0 12px; font-size:12.5px; }
 .ac-btn.is-ghost{ background:transparent; }
 .ac-btn.is-danger{ color:#B5462F; }
-.ac-btn kbd{ font:600 10px "JetBrains Mono",monospace; opacity:.7; }
+.ac-btn kbd{ font:600 10px Inter,"Noto Sans KR",sans-serif; opacity:.7; }
 .ac-tabs{ display:inline-flex; gap:4px; background:var(--card-2,#F3F3F3); border-radius:11px; padding:4px; align-self:flex-start; }
-.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px "Noto Sans KR",sans-serif; color:var(--ink-2,#444444); cursor:pointer; }
+.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2,#444444); cursor:pointer; }
 .ac-tab.is-on{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }
 .ac-invite{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:color-mix(in oklab, var(--accent,#111111) 10%, #fff); border:1px dashed color-mix(in oklab, var(--accent,#111111) 45%, transparent); }
 .ac-invite-k{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6B6B); }
-.ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:.14em; }
+.ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:0; }
 .ac-invite-a{ display:flex; gap:6px; }
 .ac-mem-list{ display:flex; flex-direction:column; gap:6px; }
 .ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); }
@@ -435,7 +435,7 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-mem-n em{ font-style:normal; color:var(--ink-3,#6B6B6B); font-weight:500; }
 .ac-mem-n i{ font-style:normal; margin-left:6px; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }
 .ac-mem-n span{ font-size:11px; color:var(--ink-3,#6B6B6B); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ac-sel{ height:32px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:9px; padding:0 8px; font:500 12.5px "Noto Sans KR",sans-serif; background:#fff; color:var(--ink,#111111); }
+.ac-sel{ height:32px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:9px; padding:0 8px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; background:#fff; color:var(--ink,#111111); }
 .ac-role{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); white-space:nowrap; }
 .ac-role.r-관리자{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }
 .ac-role.r-일반{ background:color-mix(in oklab, var(--accent,#111111) 18%, #fff); color:var(--ink,#111111); }
@@ -448,7 +448,7 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-perm-r{ padding:8px 12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); border-radius:12px; }
 .ac-perm-r b{ font-size:13px; }
 .ac-seg{ display:inline-flex; background:var(--card-2,#F3F3F3); border-radius:9px; padding:3px; gap:2px; }
-.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px "Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); cursor:pointer; }
+.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); cursor:pointer; }
 .ac-seg-b:disabled{ cursor:default; }
 .ac-seg-b.is-on.lv-입력{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }
 .ac-seg-b.is-on.lv-조회{ background:#fff; color:var(--ink,#111111); box-shadow:0 1px 3px rgba(17,17,17,.15); }
@@ -458,7 +458,7 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-lv.lv-숨김{ background:#F4DDD5; color:#9A3B26; }
 .ac-row-r{ display:flex; justify-content:flex-end; }
 body[data-perm="view"] .title-add, body[data-perm="view"] .btn-danger, body[data-perm="view"] .bulk-del, body[data-perm="view"] [data-perm-edit], body[data-perm="view"] .pick-new{ display:none !important; }
-body[data-perm="view"] .main::before{ content:"조회 권한 — 보기만 가능합니다"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#111111); color:var(--card,#FFFFFF); font:600 12px "Noto Sans KR",sans-serif; box-shadow:0 8px 20px -8px rgba(17,17,17,.4); pointer-events:none; }
+body[data-perm="view"] .main::before{ content:"조회 권한 — 보기만 가능합니다"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#111111); color:var(--card,#FFFFFF); font:600 12px Inter,"Noto Sans KR",sans-serif; box-shadow:0 8px 20px -8px rgba(17,17,17,.4); pointer-events:none; }
 @media (max-width:560px){ .ac-choice, .ac-grid{ grid-template-columns:1fr; } .ac-mem{ grid-template-columns:34px minmax(0,1fr); } .ac-perm-h, .ac-perm-r{ grid-template-columns:1fr; } }
 `;
   document.head.appendChild(s);

@@ -16,7 +16,11 @@
     "body .view-tab{font-family:inherit;font-weight:500;color:#444;padding:8px 18px;border-radius:7px;}" +
     "body .view-tab.is-on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06);}" +
     "body .period-bar,body .toolbar,body .summary-bar{border:0;border-radius:12px;}" +
-    "body .table-card{border:0;border-radius:12px;}";
+    "body .table-card{border:0;border-radius:12px;}" +
+    /* 글씨체 하나로: Inter(영문·숫자) + Noto Sans KR(한글), 숫자는 자릿수 맞춤 */
+    "html body,body button,body input,body select,body textarea{font-family:Inter,'Noto Sans KR','Pretendard',system-ui,-apple-system,sans-serif;}" +
+    "body table,body .num,body .kpi-n{font-variant-numeric:tabular-nums;}" +
+    "body code,body kbd,body pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}";
   (document.head || document.documentElement).appendChild(st);
 })();
 
@@ -48,6 +52,18 @@ const NAV = {
   collect:  "입출금관리.html",
   tax:      "세금관리.html",
 };
+
+/* 옵션(더보기) 아이콘 — 모든 화면 공통: 작은 네모 점 3개 */
+function NmDots({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{ display: "block" }}>
+      <rect x="1.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor" />
+      <rect x="6.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor" />
+      <rect x="11.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor" />
+    </svg>
+  );
+}
+window.NmDots = NmDots;
 
 function SketchLogo({ size = 32 }) {
   return (
@@ -461,15 +477,15 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
       '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
     '}' +
     '.btn-primary,.btn-ghost{flex:none;}' +
-    '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6B6B);font:500 10.5px "Noto Sans KR",sans-serif;}' +
+    '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6B6B);font:500 10.5px Inter,"Noto Sans KR",sans-serif;}' +
     '.sb-cfg:hover{background:var(--card-2,#FAFAFA);color:var(--ink,#111111);}.sb-cfg svg{width:18px;height:18px;}' +
     '.modal.nav-edit{width:min(560px,94vw);max-width:560px;}' +
     '.nav-edit-body{padding:12px 20px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}' +
     '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(17,17,17,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' +
-    '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(17,17,17,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#444444);cursor:pointer;white-space:nowrap;}' +
+    '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(17,17,17,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px Inter,"Noto Sans KR",sans-serif;color:var(--ink-2,#444444);cursor:pointer;white-space:nowrap;}' +
     '.nav-edit-sub.is-on{background:var(--accent,#111111);border-color:var(--accent,#111111);color:#fff;}' +
     '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(17,17,17,.12));}' +
-    '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);white-space:nowrap;}' +
+    '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px Inter,"Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);white-space:nowrap;}' +
     '.sb-sub-item:hover{background:var(--card-2,#FAFAFA);color:var(--ink,#111111);}.sb-sub-item.is-active{background:var(--ink,#111111);color:var(--card,#FFFFFF);}' +
     '.nav-edit-row.is-over{border-color:var(--accent,#111111);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#111111) 25%,transparent);}' +
     '.nav-edit-row.is-off{opacity:.5;}.nav-edit-row.is-off .nav-edit-name{text-decoration:line-through;}' +
@@ -477,13 +493,13 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(17,17,17,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' +
     '.nav-edit-chk.is-on{background:var(--accent,#111111);border-color:var(--accent,#111111);}' +
     '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#444444);}.nav-edit-ico svg{width:20px;height:20px;}' +
-    '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(17,17,17,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#111111);}' +
+    '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(17,17,17,.14));border-radius:8px;background:#fff;font:500 13.5px Inter,"Noto Sans KR",sans-serif;color:var(--ink,#111111);}' +
     '.nav-edit-name:focus{outline:none;border-color:var(--accent,#111111);}' +
-    '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);white-space:nowrap;}' +
+    '.nav-edit-orig{font:400 11.5px Inter,"Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);white-space:nowrap;}' +
     '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(17,17,17,.14));background:#fff;cursor:pointer;color:var(--ink-2,#444444);}' +
     '.nav-edit-arrows button:disabled{opacity:.35;cursor:default;}' +
     '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(17,17,17,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' +
-    '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);}' +
+    '.modal-sub{margin-top:4px;font:400 12.5px Inter,"Noto Sans KR",sans-serif;color:var(--ink-3,#6B6B6B);}' +
     /* 팝업 상단 부가설명 문구 전 화면 비표시 — 데이터 표시용(.keep)만 유지 */
     '.modal-head .modal-sub:not(.keep),.modal-head .page-sub:not(.keep),.modal-foot .entry-sub:not(.keep){display:none!important;}' +
     /* 입력 항목 바탕글(placeholder) 예시 전 화면 비표시 — 검색창(list-search·조건검색·코드도움)은 유지 */
