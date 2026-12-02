@@ -458,7 +458,7 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;display:flex;align-items:baseline;gap:8px;min-width:0;}' +
     '.nsb-brandco{font:600 14px/1.2 Inter,"Noto Sans KR",sans-serif;letter-spacing:0;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}' +
     '.ndk-brand{display:flex;align-items:baseline;gap:7px;height:44px;padding:0 12px 0 14px;color:#fff;text-decoration:none;white-space:nowrap;line-height:44px;}' +
-    '.ndk-brand b{font:700 20px/44px Inter,sans-serif;letter-spacing:-.04em;}' +
+    '.ndk-brand b{font:700 20px/44px Inter,sans-serif;letter-spacing:-.04em;color:#fff!important;}' +
     '.ndk-brand span{font:500 13px/44px Inter,"Noto Sans KR",sans-serif;color:#D4D4D4;max-width:140px;overflow:hidden;text-overflow:ellipsis;}' +
     '.ndk-brand:hover span{color:#fff;}' +
     '@media (max-width:900px){.ndk-brand span{display:none;}.ndk-brand{padding:0 10px;}}' +

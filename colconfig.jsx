@@ -1693,13 +1693,12 @@ function CommonTopBar({ crumb }) {
   const ic = (d) => <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d={d} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
   return (
     <header className="topbar ctb">
+      <div className="ctb-left">{window.AccountMenu ? <window.AccountMenu /> : null}</div>
       <form className="ctb-search" onSubmit={(e) => e.preventDefault()}>
         <svg viewBox="0 0 24 24" fill="none" width="15" height="15"><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.6"/><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
         <input placeholder={crumb ? crumb + " 검색" : "검색"} />
       </form>
       <div className="ctb-right">
-        {window.AccountMenu ? <window.AccountMenu /> : null}
-        <span className="ctb-sep"></span>
         <button className="ctb-ic" type="button" title="전체화면">{ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")}</button>
         <button className="ctb-ic has-dot" type="button" title="메시지">{ic("M4 6h16v12H4zM4 7l8 6 8-6")}</button>
         <button className="ctb-ic has-dot" type="button" title="알림">{ic("M18 16H6c1.2-1.2 1.8-2 1.8-6a4.2 4.2 0 018.4 0c0 4 .6 4.8 1.8 6zM10.5 19a1.8 1.8 0 003 0")}</button>
@@ -1761,7 +1760,9 @@ function CommonTopBar({ crumb }) {
 .btn-kbd{ font:500 10px Inter,"Noto Sans KR",sans-serif; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); border-radius:5px; padding:1px 5px; margin-left:6px; }
 
 .ctb{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
-.ctb-search{ display:flex; align-items:center; gap:8px; flex:1; max-width:340px; color:var(--ink-3,#8a8177); }
+.ctb-left{ display:flex; align-items:center; }
+.ctb-left .ac-menu{ left:0; right:auto; }
+.ctb-search{ display:flex; align-items:center; gap:8px; flex:1; max-width:340px; margin-left:auto; color:var(--ink-3,#8a8177); }
 .ctb-search input{ border:0; outline:0; background:transparent; font:400 13.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#33291f); width:100%; }
 .ctb-right{ display:flex; align-items:center; gap:4px; }
 .ctb-sep{ width:1px; height:20px; background:var(--line,#E2E2E2); margin:0 8px; }

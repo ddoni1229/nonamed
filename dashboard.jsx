@@ -96,14 +96,14 @@ function DbTop({ q, setQ }) {
   }, []);
   return (
     <header className="db-top">
+      {window.AccountMenu ? <window.AccountMenu className="db-user" /> : null}
+      <div className="db-grow" />
       <label className="db-search">
         {ic(IC.search, 15)}
         <span className="db-sr">통합 검색</span>
         <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setQ(String(e.target.value).trim()); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색 후 Enter" autoComplete="off" spellCheck={false} />
         {q || txt ? <button type="button" className="db-clear" onClick={() => { setTxt(""); setQ(""); }} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
       </label>
-      <div className="db-grow" />
-      {window.AccountMenu ? <window.AccountMenu className="db-user" /> : null}
     </header>
   );
 }
@@ -789,6 +789,7 @@ function App() {
 .db-btn:hover{ background:#F2F2F2; }.db-btn.is-main:hover{ background:#2A2A2A; }
 .db-user{ appearance:none; height:42px; display:inline-flex; align-items:center; gap:8px; padding:0 10px 0 5px; border:0; border-radius:10px; background:transparent; color:#111; cursor:pointer; font-size:13px; }
 .db-user:hover{ background:#EEEEEE; }
+.db-top .ac-menu{ left:0; right:auto; }
 .db-user .user-av{ width:32px; height:32px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:13px; font-weight:600; }
 .db-user .user-name{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.25; font-weight:600; }
 .db-user .ac-co{ font-size:11px; font-weight:400; color:#6B6B6B; }
