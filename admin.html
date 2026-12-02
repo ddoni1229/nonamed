@@ -87,6 +87,18 @@
   .ad-import{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;background:var(--bg);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-2)}
   .ad-import select{font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:200px;flex:1;max-width:360px}
   .ad-json{font-size:12.5px;line-height:1.55;resize:vertical;min-height:240px;tab-size:2}
+  .ad-pv{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+  .ad-pv-main{min-width:0;display:flex;flex-direction:column;gap:10px}
+  .ad-pv-ctl{display:flex;align-items:center;gap:10px}
+  .ad-sel{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
+  .ad-seg{display:flex;background:var(--bg-2);border-radius:9px;padding:3px;gap:3px}
+  .ad-seg button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink-3)}
+  .ad-seg button.is-on{background:#fff;color:var(--ink)}
+  .ad-pv-pages{display:flex;gap:4px;flex-wrap:wrap}
+  .ad-pv-box{background:var(--bg-2);border-radius:12px;padding:16px;display:flex;justify-content:center;min-height:200px}
+  .ad-pv-frame{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);background:#fff}
+  .ad-pv-frame iframe{border:0;display:block;transform-origin:0 0;position:absolute;left:0;top:0}
+  @media (max-width:760px){.ad-pv{grid-template-columns:1fr}.ad-pv .ad-kinds{position:static;flex-direction:row;overflow-x:auto}}
   .ad-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100% - 32px)}
   .ad-toast.is-bad{background:var(--bad)}
 
@@ -104,10 +116,10 @@
 <body>
   <div id="app"></div>
 
-  <script src="vendor/react.production.min.js?v=2612022020"></script>
-  <script src="vendor/react-dom.production.min.js?v=2612022020"></script>
-  <script src="vendor/supabase.js?v=2612022020"></script>
-  <script src="supabase-config.js?v=2612022020"></script>
-  <script src="admin.js?v=2612022020"></script>
+  <script src="vendor/react.production.min.js?v=2612022022"></script>
+  <script src="vendor/react-dom.production.min.js?v=2612022022"></script>
+  <script src="vendor/supabase.js?v=2612022022"></script>
+  <script src="supabase-config.js?v=2612022022"></script>
+  <script src="admin.js?v=2612022022"></script>
 </body>
 </html>

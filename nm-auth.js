@@ -24,11 +24,12 @@
       var q = new URLSearchParams(location.search);
       if (q.get("demo")) {
         /* 기본값 보기: 회사·개인 설정 없이 앱 기본 화면만 (이 탭에서만, 저장 안 함) */
-        tpl = { key: "__default", demo: true, v: 0, label: "기본값", loaded: true };
+        tpl = { key: "__default", demo: true, v: 0, label: "기본값", loaded: true, embed: q.get("embed") === "1" };
         for (var j = sessionStorage.length - 1; j >= 0; j--) { var kk = sessionStorage.key(j); if (kk && kk.indexOf(TPL_PFX) === 0) sessionStorage.removeItem(kk); }
         sessionStorage.setItem(TPL_KEY, JSON.stringify(tpl));
-      } else if (q.get("tpl")) {
-        tpl = { key: q.get("tpl"), v: Number(q.get("v")) || 0, label: q.get("label") || q.get("tpl"), loaded: false };
+      } else if (q.get("tpl") || q.get("tplview")) {
+        /* tpl = 초안 편집(자동 저장) / tplview = 보기만(발행본도 가능) */
+        tpl = { key: q.get("tpl") || q.get("tplview"), view: !q.get("tpl"), embed: q.get("embed") === "1", v: Number(q.get("v")) || 0, label: q.get("label") || q.get("tpl") || q.get("tplview"), loaded: false };
         for (var i = sessionStorage.length - 1; i >= 0; i--) { var k = sessionStorage.key(i); if (k && k.indexOf(TPL_PFX) === 0) sessionStorage.removeItem(k); }
         sessionStorage.setItem(TPL_KEY, JSON.stringify(tpl));
       } else if (q.get("tplexit")) { sessionStorage.removeItem(TPL_KEY); }
@@ -62,8 +63,8 @@
       }
       var m = document.getElementById("nm-tpl-msg"); m.textContent = msg; b.style.background = bad ? "#7F1D1D" : "#C2410C";
     };
-    var showBar = function (msg, bad) { if (document.body) bar(msg, bad); else document.addEventListener("DOMContentLoaded", function () { bar(msg, bad); }); };
-    var head = tpl.label + " 템플릿 v" + tpl.v + " 편집 중";
+    var showBar = function (msg, bad) { if (tpl.embed && !bad) return; if (document.body) bar(msg, bad); else document.addEventListener("DOMContentLoaded", function () { bar(msg, bad); }); };
+    var head = tpl.label + " 템플릿 v" + tpl.v + (tpl.view ? " 보기" : " 편집 중");
     var fail = function (m) { showBar(head + " · " + m, true); tSave = null; };
     if (tpl.demo) { showBar("앱 기본값 보기 · 여기서 바꾼 건 저장되지 않아요"); wrS(LS_SESSION, { id: "tpl", ceo: "견본", company: "기본 화면", companyId: "tpl", role: "관리자", keep: true, exp: Date.now() + 864e5 }); wrS(LS_COMP, [{ id: "tpl", name: "기본 화면", invite: "000000", trialEnd: "2099-12-31T00:00:00Z", billing: null, perms: null, owner: "tpl", members: [{ userId: "tpl", name: "견본", role: "관리자" }] }]); }
     else if (!asb) fail("서버 설정이 없습니다");
@@ -76,7 +77,7 @@
           if (role !== "owner" && role !== "ops") return fail("운영자 화면에서 2단계 인증까지 로그인한 뒤 다시 열어 주세요");
           var r = await asb.from("nm_templates").select("status,config").eq("key", tpl.key).eq("version", tpl.v).maybeSingle();
           if (r.error || !r.data) return fail("템플릿을 찾을 수 없습니다");
-          if (r.data.status !== "draft") return fail("발행·보관된 버전은 고칠 수 없어요. 운영자 화면에서 새 버전을 만들어 주세요");
+          if (!tpl.view && r.data.status !== "draft") return fail("발행·보관된 버전은 고칠 수 없어요. 운영자 화면에서 새 버전을 만들어 주세요");
           var c = r.data.config || {};
           Object.keys(c).forEach(function (k) { if (setKind(k)) ss.setItem(TPL_PFX + k, setDec(c[k])); });
           tpl.loaded = true; ss.setItem(TPL_KEY, JSON.stringify(tpl));
@@ -84,7 +85,8 @@
         } catch (e) { fail("불러오지 못했습니다"); }
       })();
     } else {
-      showBar(head + " · 바꾸면 자동 저장");
+      showBar(head + (tpl.view ? " · 여기서 바꾼 건 저장되지 않아요" : " · 바꾸면 자동 저장"));
+      if (tpl.view) tSave = null; else
       tSave = async function () {
         var conf = {}; keysOf().forEach(function (k) { if (setKind(k)) conf[k] = setEnc(ss.getItem(TPL_PFX + k)); });
         try {

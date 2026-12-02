@@ -285,10 +285,93 @@ function AdStaff() {
   );
 }
 
+
+/* ───────── 화면 미리보기 (기본값 · 업종별) ───────── */
+const PV_PAGES = [["dashboard.html", "대시보드"], ["매출관리.html", "매출"], ["매입관리.html", "매입"], ["거래처등록.html", "거래처"], ["품목리스트.html", "품목"], ["입출금관리.html", "입출금"], ["세금관리.html", "세금"]];
+function AdPreview({ role }) {
+  const [rows, setRows] = useState([]);
+  const [sel, setSel] = useState("__default");
+  const [ver, setVer] = useState({});
+  const [page, setPage] = useState("dashboard.html");
+  const [dev, setDev] = useState("pc");
+  const [nonce, setNonce] = useState(0);
+  const boxRef = useRef(null);
+  const [boxW, setBoxW] = useState(900);
+  const canEdit = role === "owner" || role === "ops";
+  const load = () => adSb.from("nm_templates").select("key,version,status").order("version", { ascending: false }).then(r => setRows(adChk(r) || [])).catch(() => setRows([]));
+  useEffect(() => { load(); }, []);
+  useEffect(() => { const fn = () => { load(); setNonce(n => n + 1); }; window.addEventListener("focus", fn); return () => window.removeEventListener("focus", fn); }, []);
+  useEffect(() => {
+    const el = boxRef.current; if (!el) return;
+    const ro = new ResizeObserver(() => setBoxW(el.clientWidth)); ro.observe(el); setBoxW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const versOf = (k) => rows.filter(r => r.key === k);
+  const defVer = (k) => { const vs = versOf(k); const p = vs.find(r => r.status === "published"); return p ? p.version : vs[0] ? vs[0].version : null; };
+  const curVer = sel === "__default" ? null : (ver[sel] != null ? ver[sel] : defVer(sel));
+  const curRow = rows.find(r => r.key === sel && r.version === curVer);
+  const label = sel === "__default" ? "기본값" : adKind(sel);
+  const src = sel === "__default" || curVer == null
+    ? page + "?demo=1&embed=1&n=" + nonce
+    : page + "?tplview=" + encodeURIComponent(sel) + "&v=" + curVer + "&label=" + encodeURIComponent(label) + "&embed=1&n=" + nonce;
+  const W = dev === "pc" ? 1280 : 390, Hh = dev === "pc" ? 800 : 844;
+  const scale = Math.min(1, (boxW - 34) / W);
+  const openTab = () => window.open(src.replace("&embed=1", ""), "_blank");
+  const edit = () => window.open(page + "?tpl=" + encodeURIComponent(sel) + "&v=" + curVer + "&label=" + encodeURIComponent(label), "_blank");
+  return (
+    <section className="ad-pv">
+      <aside className="ad-kinds" aria-label="미리볼 화면">
+        <button className={"ad-kind" + (sel === "__default" ? " is-on" : "")} onClick={() => setSel("__default")}>
+          <b>기본값</b><span className="ad-mono">모든 회사</span><em>앱 기본 화면 (Claude가 만드는 화면)</em>
+        </button>
+        {AD_KINDS.filter(k => k.key !== "default" || versOf("default").length).map(k => {
+          const vs = versOf(k.key), d = defVer(k.key), p = vs.find(r => r.status === "published");
+          return (
+            <button key={k.key} className={"ad-kind" + (sel === k.key ? " is-on" : "")} onClick={() => setSel(k.key)}>
+              <b>{k.label}</b><span className="ad-mono">{k.key}</span>
+              <em>{p ? "v" + p.version + " 발행 중" : d != null ? "초안 v" + d + "만 있음" : "템플릿 없음 → 기본값과 같음"}</em>
+            </button>
+          );
+        })}
+      </aside>
+      <div className="ad-pv-main">
+        <div className="ad-bar">
+          <div className="ad-pv-ctl">
+            <h2 className="ad-h2">{label}</h2>
+            {sel !== "__default" && versOf(sel).length ? (
+              <select className="ad-sel" value={curVer == null ? "" : curVer} onChange={e => setVer(v => ({ ...v, [sel]: Number(e.target.value) }))} aria-label="버전">
+                {versOf(sel).map(r => <option key={r.version} value={r.version}>v{r.version} · {AD_STATUS[r.status]}</option>)}
+              </select>
+            ) : null}
+          </div>
+          <div className="ad-acts">
+            <div className="ad-seg" role="group" aria-label="기기">
+              <button className={dev === "pc" ? "is-on" : ""} aria-pressed={dev === "pc"} onClick={() => setDev("pc")}>PC</button>
+              <button className={dev === "m" ? "is-on" : ""} aria-pressed={dev === "m"} onClick={() => setDev("m")}>휴대폰</button>
+            </div>
+            <button className="ad-btn" onClick={() => setNonce(n => n + 1)}>새로고침</button>
+            <button className="ad-btn" onClick={openTab}>새 탭에서 크게</button>
+            {canEdit && curRow && curRow.status === "draft" ? <button className="ad-btn is-main" onClick={edit}>화면에서 편집</button> : null}
+          </div>
+        </div>
+        <nav className="ad-pv-pages" aria-label="화면">
+          {PV_PAGES.map(([f, n]) => <button key={f} className={"ad-tab" + (page === f ? " is-on" : "")} onClick={() => setPage(f)}>{n}</button>)}
+        </nav>
+        <p className="ad-muted ad-small">{sel === "__default" ? "모든 회사의 기본 화면이에요. 업종 템플릿이 없거나 비어 있으면 이 화면으로 시작해요." : curVer == null ? "이 업종은 템플릿이 없어서 기본값과 같은 화면으로 시작해요." : "이 업종으로 가입하면 이 화면으로 시작해요" + (curRow && curRow.status !== "published" ? " (발행해야 적용돼요)" : "") + "."} 데이터는 견본이고, 미리보기 안에서 바꾼 건 저장되지 않아요. 다른 탭에서 편집하고 돌아오면 자동으로 새로고침돼요.</p>
+        <div className="ad-pv-box" ref={boxRef}>
+          <div className="ad-pv-frame" style={{ width: W * scale, height: Hh * scale }}>
+            <iframe key={src + dev} title={label + " 화면 미리보기"} src={src} style={{ width: W, height: Hh, transform: "scale(" + scale + ")" }} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ───────── 콘솔 ───────── */
-const AD_TABS = [{ key: "tpl", label: "업종 템플릿" }, { key: "co", label: "회사" }, { key: "audit", label: "감사 기록" }, { key: "staff", label: "운영자" }];
+const AD_TABS = [{ key: "pv", label: "화면 미리보기" }, { key: "tpl", label: "업종 템플릿" }, { key: "co", label: "회사" }, { key: "audit", label: "감사 기록" }, { key: "staff", label: "운영자" }];
 function AdConsole({ me, onOut }) {
-  const [tab, setTab] = useState(() => { const h = location.hash.slice(1); return AD_TABS.some(t => t.key === h) ? h : "tpl"; });
+  const [tab, setTab] = useState(() => { const h = location.hash.slice(1); return AD_TABS.some(t => t.key === h) ? h : "pv"; });
   const [msg, setMsg] = useState(null);
   const toast = (text, bad) => { setMsg({ text, bad, at: Date.now() }); };
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3200); return () => clearTimeout(t); }, [msg]);
@@ -301,7 +384,7 @@ function AdConsole({ me, onOut }) {
         <div className="ad-me"><span>{me.email}</span><em>{AD_ROLE[me.role] || me.role}</em><button className="ad-btn" onClick={onOut}>로그아웃</button></div>
       </header>
       <main className="ad-main">
-        {tab === "tpl" ? <AdTemplates role={me.role} toast={toast} /> : tab === "co" ? <AdCompanies /> : tab === "audit" ? <AdAudit role={me.role} /> : <AdStaff />}
+        {tab === "pv" ? <AdPreview role={me.role} /> : tab === "tpl" ? <AdTemplates role={me.role} toast={toast} /> : tab === "co" ? <AdCompanies /> : tab === "audit" ? <AdAudit role={me.role} /> : <AdStaff />}
       </main>
       {msg ? <div className={"ad-toast" + (msg.bad ? " is-bad" : "")} role="status">{msg.text}</div> : null}
     </div>

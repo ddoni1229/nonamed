@@ -1,5 +1,10 @@
 "use strict";
 
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
@@ -1073,7 +1078,224 @@ function AdStaff() {
     }, React.createElement("td", null, s.email), React.createElement("td", null, AD_ROLE[s.role] || s.role), React.createElement("td", null, s.active ? "사용" : "중지"), React.createElement("td", null, adDate(s.created_at)));
   }))));
 }
+var PV_PAGES = [["dashboard.html", "대시보드"], ["매출관리.html", "매출"], ["매입관리.html", "매입"], ["거래처등록.html", "거래처"], ["품목리스트.html", "품목"], ["입출금관리.html", "입출금"], ["세금관리.html", "세금"]];
+function AdPreview(_ref13) {
+  var role = _ref13.role;
+  var _useState47 = useState([]),
+    _useState48 = _slicedToArray(_useState47, 2),
+    rows = _useState48[0],
+    setRows = _useState48[1];
+  var _useState49 = useState("__default"),
+    _useState50 = _slicedToArray(_useState49, 2),
+    sel = _useState50[0],
+    setSel = _useState50[1];
+  var _useState51 = useState({}),
+    _useState52 = _slicedToArray(_useState51, 2),
+    ver = _useState52[0],
+    setVer = _useState52[1];
+  var _useState53 = useState("dashboard.html"),
+    _useState54 = _slicedToArray(_useState53, 2),
+    page = _useState54[0],
+    setPage = _useState54[1];
+  var _useState55 = useState("pc"),
+    _useState56 = _slicedToArray(_useState55, 2),
+    dev = _useState56[0],
+    setDev = _useState56[1];
+  var _useState57 = useState(0),
+    _useState58 = _slicedToArray(_useState57, 2),
+    nonce = _useState58[0],
+    setNonce = _useState58[1];
+  var boxRef = useRef(null);
+  var _useState59 = useState(900),
+    _useState60 = _slicedToArray(_useState59, 2),
+    boxW = _useState60[0],
+    setBoxW = _useState60[1];
+  var canEdit = role === "owner" || role === "ops";
+  var load = function load() {
+    return adSb.from("nm_templates").select("key,version,status").order("version", {
+      ascending: false
+    }).then(function (r) {
+      return setRows(adChk(r) || []);
+    })["catch"](function () {
+      return setRows([]);
+    });
+  };
+  useEffect(function () {
+    load();
+  }, []);
+  useEffect(function () {
+    var fn = function fn() {
+      load();
+      setNonce(function (n) {
+        return n + 1;
+      });
+    };
+    window.addEventListener("focus", fn);
+    return function () {
+      return window.removeEventListener("focus", fn);
+    };
+  }, []);
+  useEffect(function () {
+    var el = boxRef.current;
+    if (!el) return;
+    var ro = new ResizeObserver(function () {
+      return setBoxW(el.clientWidth);
+    });
+    ro.observe(el);
+    setBoxW(el.clientWidth);
+    return function () {
+      return ro.disconnect();
+    };
+  }, []);
+  var versOf = function versOf(k) {
+    return rows.filter(function (r) {
+      return r.key === k;
+    });
+  };
+  var defVer = function defVer(k) {
+    var vs = versOf(k);
+    var p = vs.find(function (r) {
+      return r.status === "published";
+    });
+    return p ? p.version : vs[0] ? vs[0].version : null;
+  };
+  var curVer = sel === "__default" ? null : ver[sel] != null ? ver[sel] : defVer(sel);
+  var curRow = rows.find(function (r) {
+    return r.key === sel && r.version === curVer;
+  });
+  var label = sel === "__default" ? "기본값" : adKind(sel);
+  var src = sel === "__default" || curVer == null ? page + "?demo=1&embed=1&n=" + nonce : page + "?tplview=" + encodeURIComponent(sel) + "&v=" + curVer + "&label=" + encodeURIComponent(label) + "&embed=1&n=" + nonce;
+  var W = dev === "pc" ? 1280 : 390,
+    Hh = dev === "pc" ? 800 : 844;
+  var scale = Math.min(1, (boxW - 34) / W);
+  var openTab = function openTab() {
+    return window.open(src.replace("&embed=1", ""), "_blank");
+  };
+  var edit = function edit() {
+    return window.open(page + "?tpl=" + encodeURIComponent(sel) + "&v=" + curVer + "&label=" + encodeURIComponent(label), "_blank");
+  };
+  return React.createElement("section", {
+    className: "ad-pv"
+  }, React.createElement("aside", {
+    className: "ad-kinds",
+    "aria-label": "\uBBF8\uB9AC\uBCFC \uD654\uBA74"
+  }, React.createElement("button", {
+    className: "ad-kind" + (sel === "__default" ? " is-on" : ""),
+    onClick: function onClick() {
+      return setSel("__default");
+    }
+  }, React.createElement("b", null, "\uAE30\uBCF8\uAC12"), React.createElement("span", {
+    className: "ad-mono"
+  }, "\uBAA8\uB4E0 \uD68C\uC0AC"), React.createElement("em", null, "\uC571 \uAE30\uBCF8 \uD654\uBA74 (Claude\uAC00 \uB9CC\uB4DC\uB294 \uD654\uBA74)")), AD_KINDS.filter(function (k) {
+    return k.key !== "default" || versOf("default").length;
+  }).map(function (k) {
+    var vs = versOf(k.key),
+      d = defVer(k.key),
+      p = vs.find(function (r) {
+        return r.status === "published";
+      });
+    return React.createElement("button", {
+      key: k.key,
+      className: "ad-kind" + (sel === k.key ? " is-on" : ""),
+      onClick: function onClick() {
+        return setSel(k.key);
+      }
+    }, React.createElement("b", null, k.label), React.createElement("span", {
+      className: "ad-mono"
+    }, k.key), React.createElement("em", null, p ? "v" + p.version + " 발행 중" : d != null ? "초안 v" + d + "만 있음" : "템플릿 없음 → 기본값과 같음"));
+  })), React.createElement("div", {
+    className: "ad-pv-main"
+  }, React.createElement("div", {
+    className: "ad-bar"
+  }, React.createElement("div", {
+    className: "ad-pv-ctl"
+  }, React.createElement("h2", {
+    className: "ad-h2"
+  }, label), sel !== "__default" && versOf(sel).length ? React.createElement("select", {
+    className: "ad-sel",
+    value: curVer == null ? "" : curVer,
+    onChange: function onChange(e) {
+      return setVer(function (v) {
+        return _objectSpread(_objectSpread({}, v), {}, _defineProperty({}, sel, Number(e.target.value)));
+      });
+    },
+    "aria-label": "\uBC84\uC804"
+  }, versOf(sel).map(function (r) {
+    return React.createElement("option", {
+      key: r.version,
+      value: r.version
+    }, "v", r.version, " \xB7 ", AD_STATUS[r.status]);
+  })) : null), React.createElement("div", {
+    className: "ad-acts"
+  }, React.createElement("div", {
+    className: "ad-seg",
+    role: "group",
+    "aria-label": "\uAE30\uAE30"
+  }, React.createElement("button", {
+    className: dev === "pc" ? "is-on" : "",
+    "aria-pressed": dev === "pc",
+    onClick: function onClick() {
+      return setDev("pc");
+    }
+  }, "PC"), React.createElement("button", {
+    className: dev === "m" ? "is-on" : "",
+    "aria-pressed": dev === "m",
+    onClick: function onClick() {
+      return setDev("m");
+    }
+  }, "\uD734\uB300\uD3F0")), React.createElement("button", {
+    className: "ad-btn",
+    onClick: function onClick() {
+      return setNonce(function (n) {
+        return n + 1;
+      });
+    }
+  }, "\uC0C8\uB85C\uACE0\uCE68"), React.createElement("button", {
+    className: "ad-btn",
+    onClick: openTab
+  }, "\uC0C8 \uD0ED\uC5D0\uC11C \uD06C\uAC8C"), canEdit && curRow && curRow.status === "draft" ? React.createElement("button", {
+    className: "ad-btn is-main",
+    onClick: edit
+  }, "\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1") : null)), React.createElement("nav", {
+    className: "ad-pv-pages",
+    "aria-label": "\uD654\uBA74"
+  }, PV_PAGES.map(function (_ref14) {
+    var _ref15 = _slicedToArray(_ref14, 2),
+      f = _ref15[0],
+      n = _ref15[1];
+    return React.createElement("button", {
+      key: f,
+      className: "ad-tab" + (page === f ? " is-on" : ""),
+      onClick: function onClick() {
+        return setPage(f);
+      }
+    }, n);
+  })), React.createElement("p", {
+    className: "ad-muted ad-small"
+  }, sel === "__default" ? "모든 회사의 기본 화면이에요. 업종 템플릿이 없거나 비어 있으면 이 화면으로 시작해요." : curVer == null ? "이 업종은 템플릿이 없어서 기본값과 같은 화면으로 시작해요." : "이 업종으로 가입하면 이 화면으로 시작해요" + (curRow && curRow.status !== "published" ? " (발행해야 적용돼요)" : "") + ".", " \uB370\uC774\uD130\uB294 \uACAC\uBCF8\uC774\uACE0, \uBBF8\uB9AC\uBCF4\uAE30 \uC548\uC5D0\uC11C \uBC14\uAFBC \uAC74 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC544\uC694. \uB2E4\uB978 \uD0ED\uC5D0\uC11C \uD3B8\uC9D1\uD558\uACE0 \uB3CC\uC544\uC624\uBA74 \uC790\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uB3FC\uC694."), React.createElement("div", {
+    className: "ad-pv-box",
+    ref: boxRef
+  }, React.createElement("div", {
+    className: "ad-pv-frame",
+    style: {
+      width: W * scale,
+      height: Hh * scale
+    }
+  }, React.createElement("iframe", {
+    key: src + dev,
+    title: label + " 화면 미리보기",
+    src: src,
+    style: {
+      width: W,
+      height: Hh,
+      transform: "scale(" + scale + ")"
+    }
+  })))));
+}
 var AD_TABS = [{
+  key: "pv",
+  label: "화면 미리보기"
+}, {
   key: "tpl",
   label: "업종 템플릿"
 }, {
@@ -1086,22 +1308,22 @@ var AD_TABS = [{
   key: "staff",
   label: "운영자"
 }];
-function AdConsole(_ref13) {
-  var me = _ref13.me,
-    onOut = _ref13.onOut;
-  var _useState47 = useState(function () {
+function AdConsole(_ref16) {
+  var me = _ref16.me,
+    onOut = _ref16.onOut;
+  var _useState61 = useState(function () {
       var h = location.hash.slice(1);
       return AD_TABS.some(function (t) {
         return t.key === h;
-      }) ? h : "tpl";
+      }) ? h : "pv";
     }),
-    _useState48 = _slicedToArray(_useState47, 2),
-    tab = _useState48[0],
-    setTab = _useState48[1];
-  var _useState49 = useState(null),
-    _useState50 = _slicedToArray(_useState49, 2),
-    msg = _useState50[0],
-    setMsg = _useState50[1];
+    _useState62 = _slicedToArray(_useState61, 2),
+    tab = _useState62[0],
+    setTab = _useState62[1];
+  var _useState63 = useState(null),
+    _useState64 = _slicedToArray(_useState63, 2),
+    msg = _useState64[0],
+    setMsg = _useState64[1];
   var toast = function toast(text, bad) {
     setMsg({
       text: text,
@@ -1148,7 +1370,9 @@ function AdConsole(_ref13) {
     onClick: onOut
   }, "\uB85C\uADF8\uC544\uC6C3"))), React.createElement("main", {
     className: "ad-main"
-  }, tab === "tpl" ? React.createElement(AdTemplates, {
+  }, tab === "pv" ? React.createElement(AdPreview, {
+    role: me.role
+  }) : tab === "tpl" ? React.createElement(AdTemplates, {
     role: me.role,
     toast: toast
   }) : tab === "co" ? React.createElement(AdCompanies, null) : tab === "audit" ? React.createElement(AdAudit, {
@@ -1159,12 +1383,12 @@ function AdConsole(_ref13) {
   }, msg.text) : null);
 }
 function AdminApp() {
-  var _useState51 = useState(null),
-    _useState52 = _slicedToArray(_useState51, 2),
-    me = _useState52[0],
-    setMe = _useState52[1];
+  var _useState65 = useState(null),
+    _useState66 = _slicedToArray(_useState65, 2),
+    me = _useState66[0],
+    setMe = _useState66[1];
   var out = function () {
-    var _ref14 = _asyncToGenerator(_regenerator().m(function _callee10() {
+    var _ref17 = _asyncToGenerator(_regenerator().m(function _callee10() {
       var _t18;
       return _regenerator().w(function (_context10) {
         while (1) switch (_context10.p = _context10.n) {
@@ -1189,7 +1413,7 @@ function AdminApp() {
       }, _callee10, null, [[0, 2]]);
     }));
     return function out() {
-      return _ref14.apply(this, arguments);
+      return _ref17.apply(this, arguments);
     };
   }();
   return me ? React.createElement(AdConsole, {
