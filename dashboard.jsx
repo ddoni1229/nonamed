@@ -181,10 +181,11 @@ function wDerived(data) {
   return { tax, act, adj };
 }
 function wBalance(docs, cash, kind) {
-  const m = {};
+  const m = {}, last = {};
+  cash.filter(c => c.kind === kind).forEach(c => { if (!last[c.partner] || c.date > last[c.partner]) last[c.partner] = c.date; });
   docs.forEach(d => { m[d.partner] = (m[d.partner] || 0) + d.total; });
   cash.filter(c => c.kind === kind).forEach(c => { m[c.partner] = (m[c.partner] || 0) - c.amount; });
-  return Object.entries(m).filter(([, v]) => v > 0).map(([k, v]) => ({ 거래처: k, 금액: v }));
+  return Object.entries(m).filter(([, v]) => v > 0).map(([k, v]) => ({ 거래처: k, 금액: v, _last: last[k] || "" }));
 }
 function wDocRows(docs, ns) {
   const ex = wDocExtras(ns), out = [];
@@ -296,20 +297,28 @@ function wFix(sp) {
   return s;
 }
 function wTitle(s) {
+  /* 사람이 붙인 것 같은 짧은 이름. 기간·조건은 이름 옆 작은 꼬리표(wTag)로 */
   const I = wMenuInfo(s.menu);
-  const per = !I.M.date ? "" : s.period === "이번달" ? "이번 달 " : s.period === "이번주" ? "이번 주 " : s.period + " ";
-  const fv = s.filter ? s.filter.split("=")[1] : "";
-  const cond = s.filter === "재고=부족" ? "재고 부족 " : fv ? fv + " " : "";
-  if (s.menu === "품목" && s.filter === "재고=부족") return "재고 부족 품목";
   if (s.shape === "btn") { const L = (s.links || []).filter(k => (W_LINKS[s.menu] || {})[k]); return s.menu + " " + (L.length === 1 ? L[0] : "바로가기"); }
-  if (s.shape === "table") return (per + cond + s.menu + " 내역").replace(/\s+/g, " ").trim();
-  if (s.group === "건별") return (per + cond + s.menu + " 내역").replace(/\s+/g, " ").trim();
-  const by = !s.group || (s.menu === "품목" && s.group === "품목") || (s.menu === "거래처" && s.group === "거래처") ? "" : W_BUCKETS.includes(s.group) ? s.group + "별 " : I.label(s.group) + "별 ";
-  const def = { 매출: "합계금액", 매입: "합계금액", 수금: "금액", 지급: "금액", 입출금: "금액", 미수금: "금액", 미지급금: "금액" }[s.menu];
-  const val = s.value === def ? "" : " " + I.label(s.value);
+  if (s.menu === "품목" && s.filter === "재고=부족") return "재고 부족";
+  if (s.shape === "table" || s.group === "건별") return s.menu + " 내역";
+  const def = { 매출: "합계금액", 매입: "합계금액", 수금: "금액", 지급: "금액", 입출금: "금액", 미수금: "금액", 미지급금: "금액", 재고조정: "수량", 활동: "건수", 세금: "부가세" }[s.menu];
+  const val = s.value === def || s.value === "건수" && s.menu === "활동" ? "" : " " + (s.value === "건수" ? "건수" : I.label(s.value));
   const agg = s.agg && s.agg !== "합계" ? " " + s.agg : "";
-  const top = s.top && s.group && !W_BUCKETS.includes(s.group) ? " 상위 " + s.top : "";
-  return (per + cond + by + s.menu + val + agg + top).replace(/\s+/g, " ").trim();
+  if (!s.group) return s.menu + val + agg;
+  if (s.group === "요일") return "요일별 " + s.menu + val + agg;
+  if (W_BUCKETS.includes(s.group)) return s.menu + val + " 추이";
+  if ((s.menu === "미수금" || s.menu === "미지급금") && s.group === "거래처") return s.menu;
+  const by = (s.menu === "품목" && s.group === "품목") || (s.menu === "거래처" && s.group === "거래처") ? "" : I.label(s.group) + "별 ";
+  const top = s.top && (s.shape === "hbar" || s.shape === "list" || s.shape === "vbar") ? " TOP" + s.top : "";
+  return (by + s.menu + val + agg + top).trim();
+}
+const W_PER_TAG = { 오늘: "오늘", 이번주: "이번 주", 이번달: "이번 달", 올해: "올해" };
+function wTag(sp) {
+  const s = wFix(sp), I = wMenuInfo(s.menu), t = [];
+  if (I.M.date && s.shape !== "btn") t.push(W_BUCKETS.includes(s.group) ? s.group + "별 · " + W_PER_TAG[s.period] : W_PER_TAG[s.period]);
+  if (s.filter && s.filter !== "재고=부족") t.push(s.filter.split("=")[1]);
+  return t.join(" · ");
 }
 
 /* 문장 → 설계도 (찾은 것만. '고쳐 달라고 하기'는 지금 설계도에 덮어씀) */
@@ -401,6 +410,7 @@ function wBuild(text) {
   if (W_BUCKETS.includes(s.group) && !("shape" in p)) s.shape = "vbar";
   if (W_BUCKETS.includes(s.group) && !("top" in p)) s.top = 0;
   if (s.group === "" && !("shape" in p)) s.shape = "card";
+  if (s.shape === "card" && !("group" in p) && !s.filter) s.group = "";
   return { ...s, title: wTitle(s) };
 }
 
@@ -419,6 +429,15 @@ function wCompute(sp, data, anchor) {
     const sums = {}; cols.filter(c => c.num).forEach(c => { sums[c.k] = sorted.reduce((a, r) => a + (Number(r[c.k]) || 0), 0); });
     return { table: true, rows: list, all: sorted.length, cols, sums, spec: s, info: I, unit: "", total: 0, max: 1 };
   }
+  /* 지난 기간 (비교용) */
+  const prevRows = (() => {
+    if (!I.M.date || s.shape === "table") return null;
+    const pr = periodRange(s.period, anchor);
+    let rr = I.M.rows(data).filter(r => inRange(r.일자, pr[2], pr[3]));
+    if (s.filter && s.filter !== "재고=부족") { const [f, v] = s.filter.split("="); rr = rr.filter(r => String(r[f]) === v); }
+    return rr;
+  })();
+  const sumOf = (rr) => s.value === "건수" ? new Set(rr.map((r, i) => r._doc || i)).size : rr.reduce((a, r) => a + (Number(r[s.value]) || 0), 0);
   const bucket = (d) => {
     const k = String(d || "").slice(0, 10); if (!k) return ["-", "-"];
     if (s.group === "월") return [Number(k.slice(5, 7)) + "월", k.slice(0, 7)];
@@ -436,6 +455,10 @@ function wCompute(sp, data, anchor) {
     const v = s.value === "건수" ? 0 : Number(r[s.value]) || 0;
     e.n++; e.sum += v; e.max = Math.max(e.max, v); e.min = Math.min(e.min, v); e.docs.add(r._doc || e.n + ":" + k);
     if (s.filter === "재고=부족") { e.sub = "안전재고 " + won(r.안전재고); e.r = (r.현재고 || 0) / (r.안전재고 || 1); }
+    if ("_last" in r && (s.menu === "미수금" || s.menu === "미지급금")) {
+      if (!r._last) { e.sub = (s.menu === "미수금" ? "입금" : "지급") + " 기록 없음"; e.warn = true; }
+      else { const dd = Math.round((anchor - dParse(r._last)) / 864e5); e.sub = "마지막 " + (s.menu === "미수금" ? "입금" : "지급") + " " + dd + "일 전"; e.warn = dd >= 30; }
+    }
   });
   const subOf = (e) => {
     const r = e.first, d = String(r.일자 || "").slice(5).replace("-", "/");
@@ -443,7 +466,7 @@ function wCompute(sp, data, anchor) {
     const what = r.품목 && r.거래처 ? r.품목 + (e.n > 1 ? " 외 " + (e.n - 1) + "건" : "") : (r.적요 || r.메모 || (r.제목 && r.거래처 ? r.거래처 : "") || "");
     return [d, tag, what].filter(Boolean).join(" · ");
   };
-  const out = [...g.values()].map(e => ({ id: e.id, k: e.k, o: e.o, sub: s.group === "건별" ? subOf(e) : e.sub, r: e.r,
+  const out = [...g.values()].map(e => ({ id: e.id, k: e.k, o: e.o, sub: s.group === "건별" ? subOf(e) : e.sub, r: e.r, warn: e.warn,
     v: s.value === "건수" ? e.docs.size : s.agg === "평균" ? Math.round(e.sum / (e.n || 1)) : s.agg === "최대" ? e.max : s.agg === "최소" ? e.min : e.sum }));
   if (s.group === "건별") out.sort((a, b) => String(b.o).localeCompare(String(a.o)));
   else if (W_BUCKETS.includes(s.group)) out.sort((a, b) => String(a.o).localeCompare(String(b.o)));
@@ -452,7 +475,13 @@ function wCompute(sp, data, anchor) {
   const list = s.top && s.group ? out.slice(0, s.top) : out;
   const unit = s.value === "건수" ? "건" : W_MONEY.test(s.value) || W_MONEY.test(I.label(s.value)) ? "원" : s.value === "수량" ? "개" : "";
   const total = s.value === "건수" ? new Set(rows.map((r, i) => r._doc || i)).size : list.reduce((a, r) => a + r.v, 0);
-  return { rows: list, unit, total, max: Math.max(1, ...list.map(r => r.v)), spec: s, info: I };
+  let prev = null, prevBy = null;
+  if (prevRows) {
+    prev = sumOf(prevRows);
+    if (s.group === "월" && s.period === "올해") { prevBy = {}; prevRows.forEach(r => { const k = Number(String(r.일자).slice(5, 7)) + "월"; prevBy[k] = (prevBy[k] || 0) + (s.value === "건수" ? 1 : Number(r[s.value]) || 0); }); }
+  }
+  const cur = sumOf(rows);
+  return { rows: list, unit, total, cur, prev, prevBy, max: Math.max(1, ...list.map(r => r.v), ...(prevBy ? Object.values(prevBy) : [])), spec: s, info: I };
 }
 
 function WidgetView({ spec, data, anchor }) {
@@ -469,7 +498,7 @@ function WidgetView({ spec, data, anchor }) {
       <div className="wg-tbl-w">
         <table className="wg-tbl">
           <thead><tr>{r.cols.map(c => <th key={c.k} className={c.num ? "is-n" : ""}>{c.label}</th>)}</tr></thead>
-          <tbody>{r.rows.map((x, i) => <tr key={i}>{r.cols.map(c => <td key={c.k} className={c.num ? "is-n num" : ""}>{cell(c, x[c.k])}</td>)}</tr>)}</tbody>
+          <tbody>{r.rows.map((x, i) => <tr key={i}>{r.cols.map(c => <td key={c.k} className={c.num ? "is-n num" : ""}>{/^(상태|결과|발행상태)$/.test(c.k) && x[c.k] ? <span className={"wg-pill " + (/완료|발행완료|전송마감/.test(x[c.k]) ? "is-good" : /주문|대기|재연락|진행/.test(x[c.k]) ? "is-bad" : "")}>{x[c.k]}</span> : cell(c, x[c.k])}</td>)}</tr>)}</tbody>
           {r.cols.some(c => c.num) ? <tfoot><tr>{r.cols.map((c, i) => <td key={c.k} className={c.num ? "is-n num" : ""}>{c.num && !/단가|가$/.test(c.k) ? won(r.sums[c.k]) : i === 0 ? "합계 " + r.all + "줄" : ""}</td>)}</tr></tfoot> : null}
         </table>
         {r.all > r.rows.length ? <div className="wg-tbl-more">최근 {r.rows.length}줄 · 전체 {r.all}줄</div> : null}
@@ -477,28 +506,51 @@ function WidgetView({ spec, data, anchor }) {
     );
   }
   const low = r.spec.filter === "재고=부족";
+  const PREV_LBL = { 오늘: "어제보다", 이번주: "지난주보다", 이번달: "지난달보다", 올해: "작년보다" };
+  const goodUp = ["매출", "수금", "입출금", "활동"].includes(r.spec.menu);
+  const delta = (cur, prev) => {
+    if (prev == null) return null;
+    if (!prev) return cur ? <em className="wg-delta">{PREV_LBL[r.spec.period].replace("보다", "")} 자료 없음</em> : null;
+    const pct = (cur - prev) / prev * 100, up = pct >= 0;
+    return <em className={"wg-delta " + (Math.abs(pct) < 0.05 ? "" : (up === goodUp ? "is-good" : "is-bad"))}>{up ? "▲" : "▼"} {Math.abs(pct).toFixed(1)}%  {PREV_LBL[r.spec.period]}</em>;
+  };
   if (!r.rows.length) return <div className="wg-empty">{low ? "부족한 품목이 없어요" : r.info.M.date ? "해당 기간에 자료가 없어요" : "자료가 없어요"}</div>;
   if (r.spec.shape === "card") {
     const one = !r.spec.group || r.rows.length === 1;
     const big = low ? r.rows.length + "개" : one ? fmtV(r.rows[0].v) : fmtV(r.spec.agg === "합계" || r.spec.value === "건수" ? r.total : r.rows[0].v);
     const lbl = low ? "부족 품목" : one ? (r.spec.value === "건수" ? "건수" : r.info.label(r.spec.value) + (r.spec.agg !== "합계" ? " " + r.spec.agg : "")) : (r.spec.agg === "합계" || r.spec.value === "건수" ? "합계" : "1위 " + r.rows[0].k);
-    return <div className="wg-card"><span>{lbl}</span><b className="num">{big}</b><em>{r.spec.group ? (W_BUCKETS.includes(r.spec.group) ? r.spec.group : r.info.label(r.spec.group)) + " " + r.rows.length + (W_BUCKETS.includes(r.spec.group) ? "칸" : "곳") : r.spec.menu}{r.info.M.date ? " · " + r.spec.period : ""}</em></div>;
+    const unitTxt = low ? "" : r.unit === "원" ? "원" : "";
+    const showDelta = !low && (one || r.spec.agg === "합계" || r.spec.value === "건수") && r.spec.agg === "합계";
+    return <div className="wg-card"><span>{lbl}</span><b className="num">{low ? big : String(big).replace(/(원|개|건)$/, "")}<small>{low ? "" : unitTxt || (String(big).match(/(개|건)$/) || [""])[0]}</small></b>{showDelta ? delta(r.cur, r.prev) : null}{!showDelta || r.prev == null ? <em>{r.spec.group ? (W_BUCKETS.includes(r.spec.group) ? r.spec.group : r.info.label(r.spec.group)) + " " + r.rows.length + (W_BUCKETS.includes(r.spec.group) ? "칸" : "곳") : r.spec.menu}</em> : null}</div>;
   }
   if (r.spec.shape === "list") return (
-    <ol className="wg-list">{r.rows.map((x, i) => <li key={x.id || x.k}><span className="num wg-i">{i + 1}</span><span className="wg-n">{x.k}{x.sub ? <em>{x.sub}</em> : null}</span><b className="num">{fmtV(x.v)}</b></li>)}</ol>
+    <ol className="wg-list">{r.rows.map((x, i) => <li key={x.id || x.k}><span className="num wg-i">{i + 1}</span><span className="wg-n">{x.k}{x.sub ? <em className={x.warn ? "is-warn" : ""}>{x.sub}</em> : null}</span><b className="num">{fmtV(x.v)}</b></li>)}</ol>
   );
-  if (r.spec.shape === "vbar") return (
-    <div className="wg-vbar">{r.rows.map(x => (
-      <div key={x.id || x.k} className="wg-vcol" title={x.k + " " + fmtV(x.v)}>
-        <span className="num wg-vv">{H.short(x.v)}</span>
-        <span className="wg-vb" style={{ height: Math.max(2, x.v / r.max * 150) + "px" }} />
-        <span className="wg-vk">{x.k}</span>
+  if (r.spec.shape === "vbar") {
+    const top = niceMax(r.max), ticks = [top, top / 2, 0];
+    const last = r.rows.length - 1;
+    return (
+      <div className="wg-chart">
+        <div className="wg-ax num">{ticks.map(t => <span key={t}>{t ? H.short(t) : "0"}</span>)}</div>
+        <div className="wg-plot">
+          {r.prevBy ? <div className="wg-legend"><span><i className="is-cur" />올해</span><span><i />작년</span></div> : null}
+          {r.rows.map((x, i) => (
+            <div key={x.id || x.k} className={"wg-vcol" + (i === last ? " is-last" : "")} title={x.k + " " + fmtV(x.v) + (r.prevBy && r.prevBy[x.k] ? " · 작년 " + fmtV(r.prevBy[x.k]) : "")}>
+              {i === last ? <span className="num wg-vtip" style={{ bottom: "calc(" + (x.v / top * 100) + "% + 4px)" }}>{H.short(x.v)}</span> : null}
+              <div className="wg-vpair">
+                {r.prevBy ? <span className="wg-vb is-prev" style={{ height: ((r.prevBy[x.k] || 0) / top * 100) + "%" }} /> : null}
+                <span className="wg-vb" style={{ height: Math.max(0.5, x.v / top * 100) + "%" }} />
+              </div>
+              <span className="wg-vk">{x.k}</span>
+            </div>
+          ))}
+        </div>
       </div>
-    ))}</div>
-  );
+    );
+  }
   return (
     <div className="wg-hbar">{r.rows.map(x => (
-      <div key={x.id || x.k} className="wg-hrow"><span className="wg-hk">{x.k}</span><span className="wg-ht"><span style={{ width: (x.v / r.max * 100) + "%" }} /></span><b className="num">{fmtV(x.v)}</b></div>
+      <div key={x.id || x.k} className="wg-hrow"><div className="wg-hl"><span className="wg-hk">{x.k}</span><b className="num">{fmtV(x.v)}</b></div><span className="wg-ht"><span style={{ width: (x.v / r.max * 100) + "%" }} /></span></div>
     ))}</div>
   );
 }
@@ -554,6 +606,16 @@ function EntryPopup({ href, onClose }) {
         <button type="button" className="wg-pop-x" onClick={onClose} aria-label="닫기">{ic("M4 4l8 8M12 4l-8 8", 16, 1.6)}</button>
         <iframe src={src} title="입력" />
       </section>
+    </div>
+  );
+}
+
+function WidgetHead({ spec, q, children }) {
+  const tag = wTag(spec);
+  return (
+    <div className="db-th wg-th">
+      <h2>{spec.title}{tag ? <span className="wg-tag">{tag}</span> : null}{q ? <span className="wg-q" title="검색창과 묶임">{q}</span> : null}</h2>
+      <div className="wg-th-r"><WidgetLinks spec={spec} q={q} />{children}</div>
     </div>
   );
 }
@@ -644,10 +706,9 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
                     </div>
                   ))}
                 </div>
-                <section className={"db-tray wm-prev" + (busy ? " is-busy" : "")}>
-                  <div className="db-th"><h2>{spec.title}</h2></div>
+                <section className={"db-tray wg wm-prev" + (busy ? " is-busy" : "")}>
+                  <WidgetHead spec={spec} q={spec.link ? data.q : ""} />
                   <div className="db-card wg-body"><WidgetView spec={spec} data={spec.link ? data : dataAll} anchor={anchor} /></div>
-                  <WidgetLinks spec={spec} q={spec.link ? data.q : ""} />
                 </section>
                 <label className="wm-fix">
                   {ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 14, 1.4)}
@@ -738,7 +799,7 @@ function App() {
         <DbTop q={q} setQ={setQ} />
         <main className="db-content">
           <div className="db-head">
-            <div className="db-title"><h1>대시보드</h1>{data.q ? <span>검색: {data.q} <button type="button" className="db-clear" onClick={() => setQ("")} aria-label="검색 해제">✕</button></span> : null}</div>
+            <div className="db-title"><div className="db-when">{(() => { const n = new Date(); return (n.getMonth() + 1) + "월 " + n.getDate() + "일 " + "일월화수목금토"[n.getDay()] + "요일 · " + (n.getHours() < 12 ? "오전 " : "오후 ") + ((n.getHours() % 12) || 12) + ":" + String(n.getMinutes()).padStart(2, "0") + " 기준"; })()}</div><h1>대시보드</h1>{data.q ? <span>검색: {data.q} <button type="button" className="db-clear" onClick={() => setQ("")} aria-label="검색 해제">✕</button></span> : null}</div>
             {widgets.length ? <button type="button" className="wg-add-btn" onClick={() => setMaker({})}>{ic("M8 3v10M3 8h10", 14, 1.8)} 위젯</button> : null}
           </div>
           {!widgets.length ? (
@@ -750,8 +811,7 @@ function App() {
             <div className="wg-grid" ref={gridRef}>
               {widgets.map((w, i) => (
                 <section key={w.id} className={"db-tray wg is-" + (drag && drag.id === w.id ? drag.size : (w.size || 2)) + (drag && drag.id === w.id ? " is-drag" : "")} aria-label={w.title}>
-                  <div className="db-th">
-                    <h2>{w.title}{w.link !== false && data.q ? <span className="wg-q" title="검색창과 묶임">{data.q}</span> : null}</h2>
+                  <WidgetHead spec={w} q={w.link !== false ? data.q : ""}>
                     <div className="wg-menu-w">
                       <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}><NmDots size={16} /></button>
                       {menuFor === w.id ? (
@@ -766,9 +826,8 @@ function App() {
                         </div>
                       ) : null}
                     </div>
-                  </div>
+                  </WidgetHead>
                   <div className="db-card wg-body"><WidgetView spec={w} data={w.link === false ? dataAll : data} anchor={anchor} /></div>
-                  <WidgetLinks spec={w} q={w.link === false ? "" : data.q} />
                   <span className="wg-rz" role="separator" aria-label={w.title + " 크기 조절 (끌기)"} title="끌어서 크기 조절" onPointerDown={(e) => startResize(e, w)} />
                   {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.size}칸</span> : null}
                 </section>
@@ -973,6 +1032,62 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-pop-box iframe{ width:100%; height:100%; border:0; display:block; }
 .wg-pop-x{ position:absolute; right:10px; top:10px; z-index:2; width:36px; height:36px; border:0; border-radius:10px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.15); display:grid; place-items:center; cursor:pointer; }
 @media (max-width:760px){ .wg-pop-box{ width:100vw; height:100dvh; border-radius:0; } }
+/* ── 위젯 모양: '업무 화면' 톤 (AI 티 안 나게) ──
+   흰 카드 + 얇은 테두리, 짧은 이름 + 기간 꼬리표, 숫자엔 비교, 색은 의미(좋음 초록·주의 주황)에만, 버튼은 조용히 */
+.wg{ background:#fff !important; border:1px solid #E6E5E1; border-radius:10px !important; padding:14px 18px 14px !important; gap:10px !important; }
+.wg .db-card{ background:transparent; border-radius:0; }
+.wg .wg-body{ padding:0 !important; min-height:0; }
+.wg-th{ padding:0 !important; flex-wrap:nowrap !important; min-height:28px; }
+.wg-th h2{ display:flex; align-items:center; gap:8px; min-width:0; font-size:14px !important; font-weight:600; white-space:nowrap; overflow:hidden; }
+.wg-tag{ flex:none; font-size:11px !important; font-weight:500 !important; color:#6B6A66 !important; background:#F1F0EC; border-radius:4px; padding:2px 6px; margin:0 !important; }
+.wg-th-r{ display:flex; align-items:center; gap:4px; flex:none; }
+.wg-th .wg-links{ padding:0; gap:2px; opacity:.0; transition:opacity .15s; }
+.wg:hover .wg-th .wg-links, .wg:focus-within .wg-th .wg-links, .wm-prev .wg-th .wg-links{ opacity:1; }
+@media (hover:none){ .wg-th .wg-links{ opacity:1; } }
+.wg-th .wg-links a{ height:26px; padding:0 8px; background:transparent; color:#55534E; font-size:12px; border-radius:6px; }
+.wg-th .wg-links a:hover{ background:#F1F0EC; color:#111; }
+.wg-th .wg-links a.is-main{ background:#111; color:#fff; }
+.wg-th .wg-links a.is-main:hover{ background:#2A2A2A; }
+.wg .wg-dots{ width:28px; height:28px; opacity:.4; transition:opacity .15s; }
+.wg:hover .wg-dots, .wg-dots[aria-expanded="true"]{ opacity:1; }
+.wg .wg-q{ margin-left:0 !important; }
+.wg-card b{ font-size:26px !important; font-weight:700 !important; letter-spacing:-.01em !important; display:flex; align-items:baseline; gap:2px; }
+.wg-card b small{ font-size:13px; font-weight:500; color:#6B6A66; }
+.wg-card > span{ font-size:12px !important; color:#6B6A66 !important; }
+.wg-delta{ font-style:normal; font-size:12px; color:#6B6A66; white-space:pre; }
+.wg-delta.is-good{ color:#1F7A4D; } .wg-delta.is-bad{ color:#B4501F; }
+.wg-list li{ padding:9px 0 !important; border-bottom:1px solid #F1F0EC !important; }
+.wg-i{ color:#9A9892 !important; font-size:11px !important; }
+.wg-n em.is-warn{ color:#B4501F !important; font-weight:600; }
+.wg-hbar{ gap:10px !important; }
+.wg-hrow{ display:flex !important; flex-direction:column; align-items:stretch !important; gap:4px; }
+.wg-hl{ display:flex; justify-content:space-between; gap:10px; font-size:12px; }
+.wg-hl .wg-hk{ font-weight:500; }
+.wg-hl b{ font-weight:600; }
+.wg-ht{ display:block; width:100%; height:6px !important; border-radius:3px !important; background:#F1F0EC !important; }
+.wg-ht span{ border-radius:3px !important; }
+.wg-chart{ display:grid; grid-template-columns:auto 1fr; gap:8px; height:220px; }
+.wg-ax{ display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; font-size:10px; color:#9A9892; padding-bottom:20px; }
+.wg-plot{ position:relative; display:flex; align-items:stretch; gap:8px; padding-bottom:20px; overflow-x:auto;
+  background:linear-gradient(#EFEEEA,#EFEEEA) 0 0/100% 1px no-repeat, linear-gradient(#EFEEEA,#EFEEEA) 0 calc(50% - 10px)/100% 1px no-repeat, linear-gradient(#E4E2DC,#E4E2DC) 0 calc(100% - 20px)/100% 1px no-repeat; }
+.wg-legend{ position:absolute; right:0; top:-4px; display:flex; gap:10px; font-size:11px; color:#55534E; z-index:1; background:#fff; padding:0 0 0 6px; }
+.wg-legend span{ display:flex; align-items:center; gap:4px; } .wg-legend i{ width:9px; height:9px; border-radius:2px; background:#CFCDC6; } .wg-legend i.is-cur{ background:#141414; }
+.wg-plot .wg-vcol{ position:relative; flex:1; min-width:22px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0; }
+.wg-vpair{ display:flex; align-items:flex-end; justify-content:center; gap:2px; width:100%; height:100%; }
+.wg-plot .wg-vb{ width:42%; max-width:18px; min-width:4px; border-radius:2px 2px 0 0; background:#3A3936; }
+.wg-plot .wg-vb.is-prev{ background:#CFCDC6; }
+.wg-plot .is-last .wg-vb:not(.is-prev){ background:#141414; }
+.wg-plot .wg-vk{ position:absolute; bottom:-18px; font-size:10px; color:#9A9892; }
+.wg-plot .is-last .wg-vk{ color:#141414; font-weight:600; }
+.wg-vtip{ position:absolute; z-index:1; font-size:10px; font-weight:600; background:#141414; color:#fff; border-radius:4px; padding:2px 5px; white-space:nowrap; }
+.wg-pill{ font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; background:#F1F0EC; color:#55534E; }
+.wg-pill.is-good{ background:#E6F2EB; color:#1F7A4D; } .wg-pill.is-bad{ background:#FBEDE4; color:#B4501F; }
+.wg-tbl th{ font-weight:500 !important; color:#9A9892 !important; font-size:11px !important; }
+.db-when{ font-size:12px; color:#6B6A66; width:100%; }
+.db-title{ flex-direction:column; align-items:flex-start !important; gap:2px !important; }
+.wg-add-btn{ height:34px !important; padding:0 12px !important; background:#fff !important; color:#111 !important; border:1px solid #D9D8D3 !important; border-radius:8px !important; font-size:13px !important; font-weight:500 !important; }
+.wg-add-btn:hover{ background:#F1F0EC !important; }
+.wg-grid{ gap:12px !important; }
 .wg-bigbtns{ display:flex; flex-wrap:wrap; gap:8px; }
 .wg-bigbtns a{ flex:1 1 120px; height:56px; border-radius:12px; border:1px solid #111; background:#fff; color:#111; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; text-decoration:none; }
 .wg-bigbtns a.is-main{ background:#111; color:#fff; } .wg-bigbtns a:hover{ opacity:.88; }
