@@ -228,6 +228,13 @@ function DbTop(_ref2) {
   var q = _ref2.q,
     setQ = _ref2.setQ;
   var ref = useRef(null);
+  var _useState5 = useState(q),
+    _useState6 = _slicedToArray(_useState5, 2),
+    txt = _useState6[0],
+    setTxt = _useState6[1];
+  useEffect(function () {
+    setTxt(q);
+  }, [q]);
   useEffect(function () {
     var fn = function fn(e) {
       var a = document.activeElement,
@@ -255,18 +262,28 @@ function DbTop(_ref2) {
     className: "db-sr"
   }, "\uD1B5\uD569 \uAC80\uC0C9"), React.createElement("input", {
     ref: ref,
-    value: q,
+    value: txt,
     onChange: function onChange(e) {
-      return setQ(e.target.value);
+      return setTxt(e.target.value);
     },
-    placeholder: "\uAC70\uB798\uCC98 \xB7 \uD488\uBAA9 \uAC80\uC0C9",
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setQ(String(e.target.value).trim());
+      } else if (e.key === "Escape") {
+        setTxt(q);
+      }
+    },
+    enterKeyHint: "search",
+    placeholder: "\uAC70\uB798\uCC98 \xB7 \uD488\uBAA9 \uAC80\uC0C9 \uD6C4 Enter",
     autoComplete: "off",
     spellCheck: false
-  }), q ? React.createElement("button", {
+  }), q || txt ? React.createElement("button", {
     type: "button",
     className: "db-clear",
     onClick: function onClick() {
-      return setQ("");
+      setTxt("");
+      setQ("");
     },
     "aria-label": "\uAC80\uC0C9\uC5B4 \uC9C0\uC6B0\uAE30"
   }, "\u2715") : React.createElement("kbd", null, "Ctrl K")), React.createElement("div", {
@@ -1563,30 +1580,30 @@ function WidgetMaker(_ref18) {
     anchor = _ref18.anchor,
     onSave = _ref18.onSave,
     onClose = _ref18.onClose;
-  var _useState5 = useState(initial ? "" : ""),
-    _useState6 = _slicedToArray(_useState5, 2),
-    ask = _useState6[0],
-    setAsk = _useState6[1];
-  var _useState7 = useState(initial || null),
+  var _useState7 = useState(initial ? "" : ""),
     _useState8 = _slicedToArray(_useState7, 2),
-    spec = _useState8[0],
-    setSpec = _useState8[1];
-  var _useState9 = useState(!!(initial && initial.title && initial.title !== wTitle(wFix(initial)))),
+    ask = _useState8[0],
+    setAsk = _useState8[1];
+  var _useState9 = useState(initial || null),
     _useState0 = _slicedToArray(_useState9, 2),
-    titleEdited = _useState0[0],
-    setTitleEdited = _useState0[1];
-  var _useState1 = useState([]),
+    spec = _useState0[0],
+    setSpec = _useState0[1];
+  var _useState1 = useState(!!(initial && initial.title && initial.title !== wTitle(wFix(initial)))),
     _useState10 = _slicedToArray(_useState1, 2),
-    hist = _useState10[0],
-    setHist = _useState10[1];
-  var _useState11 = useState(null),
+    titleEdited = _useState10[0],
+    setTitleEdited = _useState10[1];
+  var _useState11 = useState([]),
     _useState12 = _slicedToArray(_useState11, 2),
-    open = _useState12[0],
-    setOpen = _useState12[1];
-  var _useState13 = useState(""),
+    hist = _useState12[0],
+    setHist = _useState12[1];
+  var _useState13 = useState(null),
     _useState14 = _slicedToArray(_useState13, 2),
-    fix = _useState14[0],
-    setFix = _useState14[1];
+    open = _useState14[0],
+    setOpen = _useState14[1];
+  var _useState15 = useState(""),
+    _useState16 = _slicedToArray(_useState15, 2),
+    fix = _useState16[0],
+    setFix = _useState16[1];
   var askRef = useRef(null);
   useEffect(function () {
     var k = function k(e) {
@@ -1611,14 +1628,14 @@ function WidgetMaker(_ref18) {
       title: titleEdited ? next.title : wTitle(f)
     }));
   };
-  var _useState15 = useState(""),
-    _useState16 = _slicedToArray(_useState15, 2),
-    busy = _useState16[0],
-    setBusy = _useState16[1];
   var _useState17 = useState(""),
     _useState18 = _slicedToArray(_useState17, 2),
-    note = _useState18[0],
-    setNote = _useState18[1];
+    busy = _useState18[0],
+    setBusy = _useState18[1];
+  var _useState19 = useState(""),
+    _useState20 = _slicedToArray(_useState19, 2),
+    note = _useState20[0],
+    setNote = _useState20[1];
   var make = function () {
     var _ref19 = _asyncToGenerator(_regenerator().m(function _callee(text) {
       var r, b;
@@ -2009,7 +2026,7 @@ function WidgetMaker(_ref18) {
   }, initial ? "저장" : "대시보드에 추가")))))));
 }
 function App() {
-  var _useState19 = useState(function () {
+  var _useState21 = useState(function () {
       try {
         var s = JSON.parse(localStorage.getItem("nonamed.session.v1"));
         return !!(s && s.needsProfile);
@@ -2017,29 +2034,29 @@ function App() {
         return false;
       }
     }),
-    _useState20 = _slicedToArray(_useState19, 2),
-    profileOpen = _useState20[0],
-    setProfileOpen = _useState20[1];
-  var _useState21 = useState(""),
     _useState22 = _slicedToArray(_useState21, 2),
-    q = _useState22[0],
-    setQ = _useState22[1];
-  var _useState23 = useState(wRead),
+    profileOpen = _useState22[0],
+    setProfileOpen = _useState22[1];
+  var _useState23 = useState(""),
     _useState24 = _slicedToArray(_useState23, 2),
-    widgets = _useState24[0],
-    setWidgets = _useState24[1];
+    q = _useState24[0],
+    setQ = _useState24[1];
+  var _useState25 = useState(wRead),
+    _useState26 = _slicedToArray(_useState25, 2),
+    widgets = _useState26[0],
+    setWidgets = _useState26[1];
   var save = function save(next) {
     setWidgets(next);
     wWrite(next);
   };
-  var _useState25 = useState(null),
-    _useState26 = _slicedToArray(_useState25, 2),
-    maker = _useState26[0],
-    setMaker = _useState26[1];
   var _useState27 = useState(null),
     _useState28 = _slicedToArray(_useState27, 2),
-    menuFor = _useState28[0],
-    setMenuFor = _useState28[1];
+    maker = _useState28[0],
+    setMaker = _useState28[1];
+  var _useState29 = useState(null),
+    _useState30 = _slicedToArray(_useState29, 2),
+    menuFor = _useState30[0],
+    setMenuFor = _useState30[1];
   useEffect(function () {
     if (!menuFor) return;
     var f = function f(e) {
@@ -2056,10 +2073,10 @@ function App() {
   var dataAll = useMemo(function () {
     return H.filterAll("");
   }, []);
-  var _useState29 = useState(null),
-    _useState30 = _slicedToArray(_useState29, 2),
-    popup = _useState30[0],
-    setPopup = _useState30[1];
+  var _useState31 = useState(null),
+    _useState32 = _slicedToArray(_useState31, 2),
+    popup = _useState32[0],
+    setPopup = _useState32[1];
   useEffect(function () {
     var f = function f(e) {
       return setPopup(e.detail);
@@ -2077,10 +2094,10 @@ function App() {
     }));
   };
   var gridRef = useRef(null);
-  var _useState31 = useState(null),
-    _useState32 = _slicedToArray(_useState31, 2),
-    drag = _useState32[0],
-    setDrag = _useState32[1];
+  var _useState33 = useState(null),
+    _useState34 = _slicedToArray(_useState33, 2),
+    drag = _useState34[0],
+    setDrag = _useState34[1];
   var startResize = function startResize(e, w) {
     e.preventDefault();
     var sec = e.currentTarget.closest(".wg"),

@@ -82,6 +82,9 @@ function ProfileSetupModal({ onClose }) {
 /* ── 상단: 검색 · 입력 버튼 · 계정 ───────────── */
 function DbTop({ q, setQ }) {
   const ref = useRef(null);
+  /* 입력 중에는 그대로, 엔터를 눌러야 위젯에 반영 */
+  const [txt, setTxt] = useState(q);
+  useEffect(() => { setTxt(q); }, [q]);
   useEffect(() => {
     const fn = (e) => {
       const a = document.activeElement, typing = a && /input|textarea|select/i.test(a.tagName);
@@ -96,8 +99,8 @@ function DbTop({ q, setQ }) {
       <label className="db-search">
         {ic(IC.search, 15)}
         <span className="db-sr">통합 검색</span>
-        <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="거래처 · 품목 검색" autoComplete="off" spellCheck={false} />
-        {q ? <button type="button" className="db-clear" onClick={() => setQ("")} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
+        <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setQ(String(e.target.value).trim()); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색 후 Enter" autoComplete="off" spellCheck={false} />
+        {q || txt ? <button type="button" className="db-clear" onClick={() => { setTxt(""); setQ(""); }} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
       </label>
       <div className="db-grow" />
       {window.AccountMenu ? <window.AccountMenu className="db-user" /> : null}
