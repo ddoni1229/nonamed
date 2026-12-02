@@ -155,7 +155,7 @@
     if (/^nonamed\.sb\.auth|^nonamed\.admin\.auth/.test(k)) return null;
     if (/^nonamed\.(activity\.docs|activity\.seedPurged|sales\.inbox|purchase\.inbox)\b/.test(k)) return null;
     if (/\.(winW|winPos|winLock|entryW|entryPos)$/.test(k)) return null;                            // 창 크기·위치
-    if (/^nonamed\.dash\./.test(k) || /^nonamed\.nav\.(open|collapsed)\./.test(k) || /\.(activeViewByView|kpiOpen)\.v1$/.test(k) || /\.enterSeq$/.test(k)) return "user";
+    if (/^nonamed\.dash\./.test(k) || /^nonamed\.nav\.(open|collapsed|pos)\./.test(k) || /\.(activeViewByView|kpiOpen)\.v1$/.test(k) || /\.enterSeq$/.test(k)) return "user";
     return "company";
   }
   function setEnc(raw) { try { var v = JSON.parse(raw); if (JSON.stringify(v) === raw) return v; } catch (e) {} return { $raw: raw }; }

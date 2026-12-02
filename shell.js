@@ -629,7 +629,46 @@ var sbIcon = function sbIcon(k) {
   }));
 };
 var SB_OPEN_KEY = "nonamed.nav.open.v1",
-  SB_MINI_KEY = "nonamed.nav.collapsed.v1";
+  SB_MINI_KEY = "nonamed.nav.collapsed.v1",
+  SB_POS_KEY = "nonamed.nav.pos.v1";
+var SB_DOCK_ICON = React.createElement("svg", {
+  width: "16",
+  height: "16",
+  viewBox: "0 0 16 16",
+  "aria-hidden": "true"
+}, React.createElement("rect", {
+  x: "2",
+  y: "2.5",
+  width: "12",
+  height: "11",
+  rx: "2",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: "1.3"
+}), React.createElement("path", {
+  d: "M2 10.5h12",
+  stroke: "currentColor",
+  strokeWidth: "1.3"
+}));
+var SB_SIDE_ICON = React.createElement("svg", {
+  width: "16",
+  height: "16",
+  viewBox: "0 0 16 16",
+  "aria-hidden": "true"
+}, React.createElement("rect", {
+  x: "2",
+  y: "2.5",
+  width: "12",
+  height: "11",
+  rx: "2",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: "1.3"
+}), React.createElement("path", {
+  d: "M6 2.5v11",
+  stroke: "currentColor",
+  strokeWidth: "1.3"
+}));
 var sbRead = function sbRead(k, d) {
   try {
     var v = JSON.parse(localStorage.getItem(k));
@@ -734,12 +773,130 @@ function Sidebar(_ref5) {
     setMini(v);
     sbWrite(SB_MINI_KEY, v);
   };
+  var _React$useState17 = React.useState(function () {
+      return sbRead(SB_POS_KEY, "side") === "dock" ? "dock" : "side";
+    }),
+    _React$useState18 = _slicedToArray(_React$useState17, 2),
+    pos = _React$useState18[0],
+    setPos = _React$useState18[1];
+  var setPosition = function setPosition(v) {
+    setPos(v);
+    sbWrite(SB_POS_KEY, v);
+  };
+  React.useEffect(function () {
+    document.body.classList.toggle("nm-dock", pos === "dock");
+    return function () {
+      return document.body.classList.remove("nm-dock");
+    };
+  }, [pos]);
+  var _React$useState19 = React.useState(null),
+    _React$useState20 = _slicedToArray(_React$useState19, 2),
+    dockOpen = _React$useState20[0],
+    setDockOpen = _React$useState20[1];
+  React.useEffect(function () {
+    if (!dockOpen) return;
+    var out = function out(e) {
+      if (!e.target.closest(".ndk-cell")) setDockOpen(null);
+    };
+    var esc = function esc(e) {
+      if (e.key === "Escape") setDockOpen(null);
+    };
+    document.addEventListener("mousedown", out);
+    document.addEventListener("keydown", esc);
+    return function () {
+      document.removeEventListener("mousedown", out);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [dockOpen]);
   var ses = {};
   try {
     ses = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {};
   } catch (e) {}
   var coName = ses.company || "회사 미지정",
     who = [ses.ceo, ses.role].filter(Boolean).join(" · ");
+  if (pos === "dock") return React.createElement("div", {
+    className: "ndk"
+  }, React.createElement("nav", {
+    className: "ndk-bar",
+    "aria-label": "\uC8FC \uBA54\uB274"
+  }, menus.map(function (m) {
+    var subs = m.expand ? SUB_MENUS[m.key] : null;
+    var on = active === m.key,
+      open = dockOpen === m.key;
+    return React.createElement("div", {
+      key: m.key,
+      className: "ndk-cell"
+    }, open ? React.createElement("div", {
+      className: "ndk-pop",
+      role: "menu",
+      "aria-label": m.label
+    }, React.createElement("span", {
+      className: "ndk-pop-h"
+    }, m.label), subs.map(function (t, i) {
+      var cur = on && (curTab ? curTab === t : i === 0);
+      return React.createElement("button", {
+        key: t,
+        type: "button",
+        role: "menuitem",
+        className: "ndk-sub" + (cur ? " is-on" : ""),
+        onClick: function onClick() {
+          setDockOpen(null);
+          go(m.key, t);
+        }
+      }, t);
+    })) : null, React.createElement("button", {
+      type: "button",
+      className: "ndk-item" + (on ? " is-on" : open ? " is-open" : ""),
+      title: m.label,
+      "aria-expanded": subs ? open : undefined,
+      "aria-current": on && !subs ? "page" : undefined,
+      onClick: function onClick() {
+        return subs ? setDockOpen(open ? null : m.key) : go(m.key);
+      }
+    }, sbIcon(m.key), React.createElement("span", {
+      className: "ndk-lab"
+    }, m.label)));
+  }), React.createElement("span", {
+    className: "ndk-sep",
+    "aria-hidden": "true"
+  }), React.createElement("button", {
+    type: "button",
+    className: "ndk-item ndk-tool",
+    onClick: function onClick() {
+      return setEditOpen(true);
+    },
+    "aria-label": "\uBA54\uB274 \uC124\uC815",
+    title: "\uBA54\uB274 \uC124\uC815"
+  }, React.createElement("svg", {
+    width: "16",
+    height: "16",
+    viewBox: "0 0 16 16",
+    "aria-hidden": "true"
+  }, React.createElement("circle", {
+    cx: "8",
+    cy: "8",
+    r: "2.2",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.3"
+  }), React.createElement("path", {
+    d: "M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4",
+    stroke: "currentColor",
+    strokeWidth: "1.3",
+    strokeLinecap: "round"
+  }))), React.createElement("button", {
+    type: "button",
+    className: "ndk-item ndk-tool",
+    onClick: function onClick() {
+      return setPosition("side");
+    },
+    "aria-label": "\uC67C\uCABD \uC0AC\uC774\uB4DC\uBC14\uB85C",
+    title: "\uC67C\uCABD \uC0AC\uC774\uB4DC\uBC14\uB85C"
+  }, SB_SIDE_ICON)), editOpen ? ReactDOM.createPortal(React.createElement(NavEditModal, {
+    onClose: function onClose() {
+      return setEditOpen(false);
+    }
+  }), document.body) : null);
   return React.createElement("aside", {
     className: "nsb" + (mini ? " is-mini" : ""),
     "aria-label": "\uC0AC\uC774\uB4DC\uBC14"
@@ -749,7 +906,17 @@ function Sidebar(_ref5) {
     className: "nsb-logo",
     href: "dashboard.html",
     "aria-label": "n. \uD648"
-  }, "n."), React.createElement("button", {
+  }, "n."), React.createElement("span", {
+    className: "nsb-tools"
+  }, React.createElement("button", {
+    type: "button",
+    className: "nsb-fold nsb-todock",
+    onClick: function onClick() {
+      return setPosition("dock");
+    },
+    "aria-label": "\uD558\uB2E8 \uBA54\uB274\uB85C",
+    title: "\uD558\uB2E8 \uBA54\uB274\uB85C"
+  }, SB_DOCK_ICON), React.createElement("button", {
     type: "button",
     className: "nsb-fold",
     onClick: fold,
@@ -773,7 +940,7 @@ function Sidebar(_ref5) {
     d: "M6 2.5v11",
     stroke: "currentColor",
     strokeWidth: "1.3"
-  })))), React.createElement("nav", {
+  }))))), React.createElement("nav", {
     className: "nsb-nav",
     "aria-label": "\uC8FC \uBA54\uB274"
   }, menus.map(function (m) {
@@ -895,7 +1062,7 @@ Object.assign(window, {
   formatPhone: formatPhone
 });
 (function () {
-  var css = '.btn-primary,.btn-ghost,.sb-label,.title-add,.period-search{white-space:nowrap;}' + '.layout{grid-template-columns:auto minmax(0,1fr)!important;}' + '.nsb{position:sticky;top:0;align-self:start;height:100vh;width:232px;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:16px;background:var(--bg,#F8F8F8);border-right:1px solid rgba(0,0,0,.07);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#111;letter-spacing:-.01em;z-index:6;transition:width .15s;}' + '.nsb-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 10px;flex:none;}' + '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;}' + '.nsb button{font-family:inherit;}' + '.nsb-fold,.nsb-cfg{appearance:none;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;color:#555;display:grid;place-items:center;cursor:pointer;}' + '.nsb-fold:hover,.nsb-cfg:hover{background:rgba(0,0,0,.06);color:#111;}' + '.nsb-nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}' + '.nsb-grp{display:flex;flex-direction:column;}' + '.nsb-item{appearance:none;display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#111;font-size:14px;font-weight:400;text-align:left;cursor:pointer;white-space:nowrap;}' + '.nsb-item:hover{background:rgba(0,0,0,.04);}' + '.nsb-item.is-on{background:#EEEEEE;font-weight:600;}' + '.nsb-item svg{flex:none;}' + '.nsb-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}' + '.nsb-chev{color:#6B6B6B;transition:transform .15s;}.nsb-chev.is-open{transform:rotate(180deg);}' + '.nsb-subs{margin:2px 0 6px 19px;padding-left:14px;border-left:1px solid #E2E2E2;display:flex;flex-direction:column;}' + '.nsb-sub{appearance:none;height:36px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:#444;text-align:left;cursor:pointer;white-space:nowrap;}' + '.nsb-sub:hover{background:rgba(0,0,0,.04);color:#111;}.nsb-sub.is-on{color:#111;font-weight:600;background:#EEEEEE;}' + '.nsb-item:focus-visible,.nsb-sub:focus-visible,.nsb-fold:focus-visible,.nsb-cfg:focus-visible,.nsb-logo:focus-visible{outline:2px solid #111;outline-offset:1px;}' + '.nsb-foot{display:flex;align-items:center;gap:10px;padding:10px;background:#EEEEEE;border-radius:10px;flex:none;}' + '.nsb-av{width:32px;height:32px;flex:none;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;}' + '.nsb-co{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}' + '.nsb-co b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.nsb-co span{font-size:11px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' + '.nsb.is-mini{width:64px;padding:16px 8px;}' + '.nsb.is-mini .nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}' + '.nsb.is-mini .nsb-item{justify-content:center;padding:0;}' + '.nsb.is-mini .nsb-lab,.nsb.is-mini .nsb-chev,.nsb.is-mini .nsb-co{display:none;}' + '.nsb.is-mini .nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' + '@media (max-width:760px){' + '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold{display:none;}' + '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' + '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' + '}' + '.btn-primary,.btn-ghost{flex:none;}' + '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6862);font:500 10.5px "Noto Sans KR",sans-serif;}' + '.sb-cfg:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-cfg svg{width:18px;height:18px;}' + '.modal.nav-edit{width:min(560px,94vw);max-width:560px;}' + '.nav-edit-body{padding:12px 20px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}' + '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(31,30,28,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' + '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#4A4843);cursor:pointer;white-space:nowrap;}' + '.nav-edit-sub.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);color:#fff;}' + '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(31,30,28,.12));}' + '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.sb-sub-item:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-sub-item.is-active{background:var(--ink,#1F1E1C);color:var(--card,#FFFFFF);}' + '.nav-edit-row.is-over{border-color:var(--accent,#1F1E1C);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#1F1E1C) 25%,transparent);}' + '.nav-edit-row.is-off{opacity:.5;}.nav-edit-row.is-off .nav-edit-name{text-decoration:line-through;}' + '.nav-edit-grip{color:var(--ink-3,#6B6862);font-size:14px;line-height:1;}' + '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(31,30,28,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' + '.nav-edit-chk.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);}' + '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#4A4843);}.nav-edit-ico svg{width:20px;height:20px;}' + '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(31,30,28,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#1F1E1C);}' + '.nav-edit-name:focus{outline:none;border-color:var(--accent,#1F1E1C);}' + '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;cursor:pointer;color:var(--ink-2,#4A4843);}' + '.nav-edit-arrows button:disabled{opacity:.35;cursor:default;}' + '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(31,30,28,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' + '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);}' + '.modal-head .modal-sub:not(.keep),.modal-head .page-sub:not(.keep),.modal-foot .entry-sub:not(.keep){display:none!important;}' + '.modal input::placeholder,.modal textarea::placeholder,.aef input::placeholder,.aef textarea::placeholder,.entry-body input::placeholder,.entry-body textarea::placeholder{color:transparent!important;}' + '.modal .list-search input::placeholder,.modal .pick-search input::placeholder,.modal .cc-lookup input::placeholder,.modal .srch-q input::placeholder,.modal .adj-pick input::placeholder,.pick-head input::placeholder,.pick-q input::placeholder,.searchcond input::placeholder,.sc-body input::placeholder{color:var(--ink-3,#6B6862)!important;}';
+  var css = '.btn-primary,.btn-ghost,.sb-label,.title-add,.period-search{white-space:nowrap;}' + '.layout{grid-template-columns:auto minmax(0,1fr)!important;}' + '.nsb{position:sticky;top:0;align-self:start;height:100vh;width:232px;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:16px;background:var(--bg,#F8F8F8);border-right:1px solid rgba(0,0,0,.07);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#111;letter-spacing:-.01em;z-index:6;transition:width .15s;}' + '.nsb-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 10px;flex:none;}' + '.nsb-logo{font:700 24px/1 Inter,sans-serif;letter-spacing:-.04em;color:#111;text-decoration:none;}' + '.nsb button{font-family:inherit;}' + '.nsb-fold,.nsb-cfg{appearance:none;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;color:#555;display:grid;place-items:center;cursor:pointer;}' + '.nsb-fold:hover,.nsb-cfg:hover{background:rgba(0,0,0,.06);color:#111;}' + '.nsb-nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}' + '.nsb-grp{display:flex;flex-direction:column;}' + '.nsb-item{appearance:none;display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#111;font-size:14px;font-weight:400;text-align:left;cursor:pointer;white-space:nowrap;}' + '.nsb-item:hover{background:rgba(0,0,0,.04);}' + '.nsb-item.is-on{background:#EEEEEE;font-weight:600;}' + '.nsb-item svg{flex:none;}' + '.nsb-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}' + '.nsb-chev{color:#6B6B6B;transition:transform .15s;}.nsb-chev.is-open{transform:rotate(180deg);}' + '.nsb-subs{margin:2px 0 6px 19px;padding-left:14px;border-left:1px solid #E2E2E2;display:flex;flex-direction:column;}' + '.nsb-sub{appearance:none;height:36px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:#444;text-align:left;cursor:pointer;white-space:nowrap;}' + '.nsb-sub:hover{background:rgba(0,0,0,.04);color:#111;}.nsb-sub.is-on{color:#111;font-weight:600;background:#EEEEEE;}' + '.nsb-item:focus-visible,.nsb-sub:focus-visible,.nsb-fold:focus-visible,.nsb-cfg:focus-visible,.nsb-logo:focus-visible{outline:2px solid #111;outline-offset:1px;}' + '.nsb-foot{display:flex;align-items:center;gap:10px;padding:10px;background:#EEEEEE;border-radius:10px;flex:none;}' + '.nsb-av{width:32px;height:32px;flex:none;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;}' + '.nsb-co{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}' + '.nsb-co b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.nsb-co span{font-size:11px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' + '.nsb.is-mini{width:64px;padding:16px 8px;}' + '.nsb.is-mini .nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}' + '.nsb.is-mini .nsb-item{justify-content:center;padding:0;}' + '.nsb.is-mini .nsb-lab,.nsb.is-mini .nsb-chev,.nsb.is-mini .nsb-co{display:none;}' + '.nsb.is-mini .nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' + '.nsb-tools{display:flex;gap:2px;}' + '.nsb.is-mini .nsb-tools{flex-direction:column;}' + 'body.nm-dock .layout{grid-template-columns:minmax(0,1fr)!important;padding-bottom:96px;}' + '.ndk{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:40;font-family:Inter,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;}' + '.ndk-bar{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;border-radius:16px;padding:6px;background:#111;box-shadow:0 12px 32px rgba(0,0,0,.18);max-width:100%;}' + '.ndk-cell{position:relative;}' + '.ndk-item{appearance:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:#D4D4D4;font:400 14px Inter,"Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap;}' + '.ndk-item:hover{background:#2A2A2A;color:#fff;}' + '.ndk-item.is-open{background:#2A2A2A;color:#fff;font-weight:500;}' + '.ndk-item.is-on{background:#fff;color:#111;font-weight:600;}' + '.ndk-item svg{flex:none;}' + '.ndk-tool{padding:0;width:44px;justify-content:center;}' + '.ndk-sep{width:1px;height:24px;background:#3A3A3A;margin:0 6px;}' + '.ndk-item:focus-visible,.ndk-sub:focus-visible{outline:2px solid #F28A55;outline-offset:1px;}' + '.ndk-pop{position:absolute;bottom:54px;left:0;min-width:168px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:2px;}' + '.ndk-pop-h{font-size:11px;color:#6B6B6B;padding:6px 10px 4px;}' + '.ndk-sub{appearance:none;height:38px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:8px;font:400 14px Inter,"Noto Sans KR",sans-serif;color:#111;background:#F8F8F8;text-align:left;cursor:pointer;white-space:nowrap;}' + '.ndk-sub:hover{background:#EEEEEE;}.ndk-sub.is-on{font-weight:600;background:#EEEEEE;}' + '@media (max-width:900px){.ndk-lab{display:none;}.ndk-item{padding:0;width:44px;justify-content:center;}.ndk{bottom:12px;}}' + '@media (max-width:520px){.ndk{padding:0 8px;}.ndk-bar{gap:0;padding:4px;flex-wrap:nowrap;}.ndk-item,.ndk-tool{width:38px;height:42px;}.ndk-sep{display:none;}.ndk-cell:nth-last-child(-n+5) .ndk-pop{left:auto;right:0;}}' + '@media (max-width:760px){' + '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold:not(.nsb-todock){display:none;}' + '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' + '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' + '}' + '.btn-primary,.btn-ghost{flex:none;}' + '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6862);font:500 10.5px "Noto Sans KR",sans-serif;}' + '.sb-cfg:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-cfg svg{width:18px;height:18px;}' + '.modal.nav-edit{width:min(560px,94vw);max-width:560px;}' + '.nav-edit-body{padding:12px 20px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}' + '.nav-edit-row{display:grid;grid-template-columns:18px 22px 22px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(31,30,28,.12));border-radius:12px;background:var(--card,#FFFFFF);cursor:grab;}' + '.nav-edit-sub{appearance:none;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;border-radius:7px;padding:4px 8px;font:600 11px "Noto Sans KR",sans-serif;color:var(--ink-2,#4A4843);cursor:pointer;white-space:nowrap;}' + '.nav-edit-sub.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);color:#fff;}' + '.sb-sub{display:flex;flex-direction:column;gap:2px;margin:-2px 10px 6px;padding:4px 0 4px 8px;border-left:1.5px solid var(--line,rgba(31,30,28,.12));}' + '.sb-sub-item{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;border-radius:8px;font:500 12px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.sb-sub-item:hover{background:var(--card-2,#FAF9F7);color:var(--ink,#1F1E1C);}.sb-sub-item.is-active{background:var(--ink,#1F1E1C);color:var(--card,#FFFFFF);}' + '.nav-edit-row.is-over{border-color:var(--accent,#1F1E1C);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent,#1F1E1C) 25%,transparent);}' + '.nav-edit-row.is-off{opacity:.5;}.nav-edit-row.is-off .nav-edit-name{text-decoration:line-through;}' + '.nav-edit-grip{color:var(--ink-3,#6B6862);font-size:14px;line-height:1;}' + '.nav-edit-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line,rgba(31,30,28,.25));background:#fff;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0;}' + '.nav-edit-chk.is-on{background:var(--accent,#1F1E1C);border-color:var(--accent,#1F1E1C);}' + '.nav-edit-ico{display:grid;place-items:center;color:var(--ink-2,#4A4843);}.nav-edit-ico svg{width:20px;height:20px;}' + '.nav-edit-name{min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(31,30,28,.14));border-radius:8px;background:#fff;font:500 13.5px "Noto Sans KR",sans-serif;color:var(--ink,#1F1E1C);}' + '.nav-edit-name:focus{outline:none;border-color:var(--accent,#1F1E1C);}' + '.nav-edit-orig{font:400 11.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);white-space:nowrap;}' + '.nav-edit-arrows{display:flex;gap:4px;}.nav-edit-arrows button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line,rgba(31,30,28,.14));background:#fff;cursor:pointer;color:var(--ink-2,#4A4843);}' + '.nav-edit-arrows button:disabled{opacity:.35;cursor:default;}' + '.nav-edit-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line-soft,rgba(31,30,28,.06));}.nav-edit-foot-r{display:flex;gap:8px;}' + '.modal-sub{margin-top:4px;font:400 12.5px "Noto Sans KR",sans-serif;color:var(--ink-3,#6B6862);}' + '.modal-head .modal-sub:not(.keep),.modal-head .page-sub:not(.keep),.modal-foot .entry-sub:not(.keep){display:none!important;}' + '.modal input::placeholder,.modal textarea::placeholder,.aef input::placeholder,.aef textarea::placeholder,.entry-body input::placeholder,.entry-body textarea::placeholder{color:transparent!important;}' + '.modal .list-search input::placeholder,.modal .pick-search input::placeholder,.modal .cc-lookup input::placeholder,.modal .srch-q input::placeholder,.modal .adj-pick input::placeholder,.pick-head input::placeholder,.pick-q input::placeholder,.searchcond input::placeholder,.sc-body input::placeholder{color:var(--ink-3,#6B6862)!important;}';
   var el = document.createElement("style");
   el.id = "shell-common-style";
   el.textContent = css;

@@ -146,7 +146,9 @@ const SB_PATH = {
   activity: "M1.5 8h2.5l2-5 3 10 2-5h3.5",
 };
 const sbIcon = (k) => <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d={SB_PATH[k] || SB_PATH.home} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" /></svg>;
-const SB_OPEN_KEY = "nonamed.nav.open.v1", SB_MINI_KEY = "nonamed.nav.collapsed.v1";
+const SB_OPEN_KEY = "nonamed.nav.open.v1", SB_MINI_KEY = "nonamed.nav.collapsed.v1", SB_POS_KEY = "nonamed.nav.pos.v1";
+const SB_DOCK_ICON = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M2 10.5h12" stroke="currentColor" strokeWidth="1.3" /></svg>;
+const SB_SIDE_ICON = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.3" /></svg>;
 const sbRead = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const sbWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -169,15 +171,64 @@ function Sidebar({ active }) {
   const isOpen = (k) => openSet[k] != null ? !!openSet[k] : k === active;
   const toggle = (k) => { const next = { ...openSet, [k]: !isOpen(k) }; setOpenSet(next); sbWrite(SB_OPEN_KEY, next); };
   const fold = () => { const v = !mini; setMini(v); sbWrite(SB_MINI_KEY, v); };
+  /* 메뉴 위치: 왼쪽 사이드바 / 하단 메뉴 (사람별 저장) */
+  const [pos, setPos] = React.useState(() => sbRead(SB_POS_KEY, "side") === "dock" ? "dock" : "side");
+  const setPosition = (v) => { setPos(v); sbWrite(SB_POS_KEY, v); };
+  React.useEffect(() => { document.body.classList.toggle("nm-dock", pos === "dock"); return () => document.body.classList.remove("nm-dock"); }, [pos]);
+  const [dockOpen, setDockOpen] = React.useState(null);
+  React.useEffect(() => {
+    if (!dockOpen) return;
+    const out = (e) => { if (!e.target.closest(".ndk-cell")) setDockOpen(null); };
+    const esc = (e) => { if (e.key === "Escape") setDockOpen(null); };
+    document.addEventListener("mousedown", out); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", esc); };
+  }, [dockOpen]);
   let ses = {}; try { ses = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {}; } catch (e) {}
   const coName = ses.company || "회사 미지정", who = [ses.ceo, ses.role].filter(Boolean).join(" · ");
+  if (pos === "dock") return (
+    <div className="ndk">
+      <nav className="ndk-bar" aria-label="주 메뉴">
+        {menus.map(m => {
+          const subs = m.expand ? SUB_MENUS[m.key] : null;
+          const on = active === m.key, open = dockOpen === m.key;
+          return (
+            <div key={m.key} className="ndk-cell">
+              {open ? (
+                <div className="ndk-pop" role="menu" aria-label={m.label}>
+                  <span className="ndk-pop-h">{m.label}</span>
+                  {subs.map((t, i) => {
+                    const cur = on && (curTab ? curTab === t : i === 0);
+                    return <button key={t} type="button" role="menuitem" className={"ndk-sub" + (cur ? " is-on" : "")} onClick={() => { setDockOpen(null); go(m.key, t); }}>{t}</button>;
+                  })}
+                </div>
+              ) : null}
+              <button type="button" className={"ndk-item" + (on ? " is-on" : open ? " is-open" : "")} title={m.label}
+                aria-expanded={subs ? open : undefined} aria-current={on && !subs ? "page" : undefined}
+                onClick={() => subs ? setDockOpen(open ? null : m.key) : go(m.key)}>
+                {sbIcon(m.key)}<span className="ndk-lab">{m.label}</span>
+              </button>
+            </div>
+          );
+        })}
+        <span className="ndk-sep" aria-hidden="true" />
+        <button type="button" className="ndk-item ndk-tool" onClick={() => setEditOpen(true)} aria-label="메뉴 설정" title="메뉴 설정">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
+        </button>
+        <button type="button" className="ndk-item ndk-tool" onClick={() => setPosition("side")} aria-label="왼쪽 사이드바로" title="왼쪽 사이드바로">{SB_SIDE_ICON}</button>
+      </nav>
+      {editOpen ? ReactDOM.createPortal(<NavEditModal onClose={() => setEditOpen(false)} />, document.body) : null}
+    </div>
+  );
   return (
     <aside className={"nsb" + (mini ? " is-mini" : "")} aria-label="사이드바">
       <div className="nsb-top">
         <a className="nsb-logo" href="dashboard.html" aria-label="n. 홈">n.</a>
+        <span className="nsb-tools">
+        <button type="button" className="nsb-fold nsb-todock" onClick={() => setPosition("dock")} aria-label="하단 메뉴로" title="하단 메뉴로">{SB_DOCK_ICON}</button>
         <button type="button" className="nsb-fold" onClick={fold} aria-label={mini ? "사이드바 펼치기" : "사이드바 접기"} title={mini ? "펼치기" : "접기"}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.3" /></svg>
         </button>
+        </span>
       </div>
       <nav className="nsb-nav" aria-label="주 메뉴">
         {menus.map(m => {
@@ -272,8 +323,29 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.nsb.is-mini .nsb-item{justify-content:center;padding:0;}' +
     '.nsb.is-mini .nsb-lab,.nsb.is-mini .nsb-chev,.nsb.is-mini .nsb-co{display:none;}' +
     '.nsb.is-mini .nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
+    '.nsb-tools{display:flex;gap:2px;}' +
+    '.nsb.is-mini .nsb-tools{flex-direction:column;}' +
+    /* 하단 메뉴 */
+    'body.nm-dock .layout{grid-template-columns:minmax(0,1fr)!important;padding-bottom:96px;}' +
+    '.ndk{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:40;font-family:Inter,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;}' +
+    '.ndk-bar{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;border-radius:16px;padding:6px;background:#111;box-shadow:0 12px 32px rgba(0,0,0,.18);max-width:100%;}' +
+    '.ndk-cell{position:relative;}' +
+    '.ndk-item{appearance:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:#D4D4D4;font:400 14px Inter,"Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap;}' +
+    '.ndk-item:hover{background:#2A2A2A;color:#fff;}' +
+    '.ndk-item.is-open{background:#2A2A2A;color:#fff;font-weight:500;}' +
+    '.ndk-item.is-on{background:#fff;color:#111;font-weight:600;}' +
+    '.ndk-item svg{flex:none;}' +
+    '.ndk-tool{padding:0;width:44px;justify-content:center;}' +
+    '.ndk-sep{width:1px;height:24px;background:#3A3A3A;margin:0 6px;}' +
+    '.ndk-item:focus-visible,.ndk-sub:focus-visible{outline:2px solid #F28A55;outline-offset:1px;}' +
+    '.ndk-pop{position:absolute;bottom:54px;left:0;min-width:168px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:2px;}' +
+    '.ndk-pop-h{font-size:11px;color:#6B6B6B;padding:6px 10px 4px;}' +
+    '.ndk-sub{appearance:none;height:38px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:8px;font:400 14px Inter,"Noto Sans KR",sans-serif;color:#111;background:#F8F8F8;text-align:left;cursor:pointer;white-space:nowrap;}' +
+    '.ndk-sub:hover{background:#EEEEEE;}.ndk-sub.is-on{font-weight:600;background:#EEEEEE;}' +
+    '@media (max-width:900px){.ndk-lab{display:none;}.ndk-item{padding:0;width:44px;justify-content:center;}.ndk{bottom:12px;}}' +
+    '@media (max-width:520px){.ndk{padding:0 8px;}.ndk-bar{gap:0;padding:4px;flex-wrap:nowrap;}.ndk-item,.ndk-tool{width:38px;height:42px;}.ndk-sep{display:none;}.ndk-cell:nth-last-child(-n+5) .ndk-pop{left:auto;right:0;}}' +
     '@media (max-width:760px){' +
-      '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold{display:none;}' +
+      '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold:not(.nsb-todock){display:none;}' +
       '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' +
       '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
     '}' +
