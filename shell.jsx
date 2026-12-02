@@ -178,21 +178,34 @@ function Sidebar({ active }) {
   const setPosition = (v) => { setPos(v); sbWrite(posKey, v); };
   React.useEffect(() => { document.body.classList.toggle("nm-dock", pos === "dock"); return () => document.body.classList.remove("nm-dock"); }, [pos]);
   const [dockOpen, setDockOpen] = React.useState(null);
-  /* 하단 메뉴: 아래로 스크롤하는 동안 숨기고, 멈추거나 위로 올리면 다시 보임 */
-  const [dockHide, setDockHide] = React.useState(false);
+  /* 하단 메뉴: 스크롤을 내리는 만큼 따라 내려가고, 멈추면 부드럽게 다시 올라옴 */
+  const dockRef = React.useRef(null);
+  const dockOpenRef = React.useRef(null); dockOpenRef.current = dockOpen;
   React.useEffect(() => {
     if (pos !== "dock") return;
-    const last = new WeakMap(); let t = null;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const last = new WeakMap(); let t = null, off = 0, raf = 0;
+    const paint = (smooth) => {
+      const el = dockRef.current; if (!el) return;
+      const max = el.offsetHeight + 28;
+      el.style.transition = smooth ? "transform .45s cubic-bezier(.22,.8,.28,1), opacity .45s ease" : "none";
+      el.style.transform = off ? "translateY(" + off + "px)" : "";
+      el.style.opacity = off ? String(Math.max(0, 1 - off / max * 0.9)) : "";
+      el.classList.toggle("is-hidden", off >= max);
+    };
     const fn = (e) => {
-      const el = e.target === document ? document.scrollingElement : e.target;
-      if (!el || el.nodeType !== 1) return;
-      const y = el.scrollTop, prev = last.has(el) ? last.get(el) : 0; last.set(el, y);
-      if (y === prev) return;                       // 가로 스크롤은 무시
-      if (y > prev + 2) setDockHide(true); else if (y < prev - 2) setDockHide(false);
-      clearTimeout(t); t = setTimeout(() => setDockHide(false), 350);
+      const sc = e.target === document ? document.scrollingElement : e.target;
+      if (!sc || sc.nodeType !== 1) return;
+      const y = sc.scrollTop, prev = last.has(sc) ? last.get(sc) : 0; last.set(sc, y);
+      if (y === prev || dockOpenRef.current) return;      // 가로 스크롤·하위 메뉴 열림은 무시
+      const el = dockRef.current; if (!el) return;
+      const max = el.offsetHeight + 28;
+      off = Math.min(max, Math.max(0, off + (y - prev) * 0.6));
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(() => paint(false));
+      clearTimeout(t); t = setTimeout(() => { off = 0; paint(true); }, 400);
     };
     document.addEventListener("scroll", fn, { capture: true, passive: true });
-    return () => { document.removeEventListener("scroll", fn, { capture: true }); clearTimeout(t); };
+    return () => { document.removeEventListener("scroll", fn, { capture: true }); clearTimeout(t); cancelAnimationFrame(raf); };
   }, [pos]);
   React.useEffect(() => {
     if (!dockOpen) return;
@@ -204,7 +217,7 @@ function Sidebar({ active }) {
   let ses = {}; try { ses = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {}; } catch (e) {}
   const coName = ses.company || "회사 미지정", who = [ses.ceo, ses.role].filter(Boolean).join(" · ");
   if (pos === "dock") return (
-    <div className={"ndk" + (dockHide && !dockOpen ? " is-hidden" : "")}>
+    <div className="ndk" ref={dockRef}>
       <nav className="ndk-bar" aria-label="주 메뉴">
         {menus.map(m => {
           const subs = m.expand ? SUB_MENUS[m.key] : null;
@@ -345,9 +358,8 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.nsb.is-mini .nsb-tools{flex-direction:column;}' +
     /* 하단 메뉴 */
     'body.nm-dock .layout{grid-template-columns:minmax(0,1fr)!important;padding-bottom:96px;}' +
-    '.ndk{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:40;font-family:Inter,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;transition:transform .28s cubic-bezier(.3,.7,.3,1),opacity .28s;}' +
-    '.ndk.is-hidden{transform:translateY(calc(100% + 40px));opacity:0;}.ndk.is-hidden .ndk-bar{pointer-events:none;}' +
-    '@media (prefers-reduced-motion:reduce){.ndk{transition:opacity .2s;}.ndk.is-hidden{transform:none;}}' +
+    '.ndk{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:40;font-family:Inter,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;will-change:transform;}' +
+    '.ndk.is-hidden .ndk-bar{pointer-events:none;}' +
     '.ndk-bar{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;border-radius:16px;padding:6px;background:#111;box-shadow:0 12px 32px rgba(0,0,0,.18);max-width:100%;}' +
     '.ndk-cell{position:relative;}' +
     '.ndk-item{appearance:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:#D4D4D4;font:400 14px Inter,"Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap;}' +
