@@ -5,6 +5,10 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
@@ -494,46 +498,186 @@ function AdGate(_ref) {
     onClick: cancel
   }, "\uB2E4\uB978 \uACC4\uC815\uC73C\uB85C \uB85C\uADF8\uC778"))));
 }
-function AdTemplates(_ref6) {
-  var role = _ref6.role,
-    toast = _ref6.toast;
-  var _useState15 = useState(null),
+function adApplyItems(config, entry) {
+  var c = JSON.parse(JSON.stringify(config || {}));
+  (entry.newItems || []).forEach(function (it) {
+    if (!(it.key in c)) return;
+    var v = c[it.key];
+    if (v && _typeof(v) === "object" && !Array.isArray(v) && typeof v.$raw === "string") return;
+    var list = it.path ? v && v[it.path] : v;
+    if (!Array.isArray(list)) return;
+    if (!list.includes(it.value)) list.push(it.value);
+  });
+  c.__applied = Array.from(new Set([].concat(_toConsumableArray(c.__applied || []), [entry.id])));
+  return c;
+}
+function AdPending(_ref6) {
+  var rows = _ref6.rows,
+    role = _ref6.role,
+    toast = _ref6.toast,
+    reload = _ref6.reload;
+  var _useState15 = useState([]),
     _useState16 = _slicedToArray(_useState15, 2),
-    rows = _useState16[0],
-    setRows = _useState16[1];
-  var _useState17 = useState(""),
+    log = _useState16[0],
+    setLog = _useState16[1];
+  var _useState17 = useState(false),
     _useState18 = _slicedToArray(_useState17, 2),
-    err = _useState18[0],
-    setErr = _useState18[1];
-  var _useState19 = useState("mfg"),
-    _useState20 = _slicedToArray(_useState19, 2),
-    kind = _useState20[0],
-    setKind = _useState20[1];
-  var _useState21 = useState(null),
-    _useState22 = _slicedToArray(_useState21, 2),
-    sel = _useState22[0],
-    setSel = _useState22[1];
-  var _useState23 = useState(""),
-    _useState24 = _slicedToArray(_useState23, 2),
-    text = _useState24[0],
-    setText = _useState24[1];
-  var _useState25 = useState(""),
-    _useState26 = _slicedToArray(_useState25, 2),
-    note = _useState26[0],
-    setNote = _useState26[1];
-  var _useState27 = useState(false),
-    _useState28 = _slicedToArray(_useState27, 2),
-    busy = _useState28[0],
-    setBusy = _useState28[1];
+    busy = _useState18[0],
+    setBusy = _useState18[1];
+  useEffect(function () {
+    fetch("changelog.json?t=" + Date.now(), {
+      cache: "no-store"
+    }).then(function (r) {
+      return r.json();
+    }).then(function (j) {
+      return setLog((j.entries || []).filter(function (e) {
+        return e.id && e.newItems && e.newItems.length;
+      }));
+    })["catch"](function () {
+      return setLog([]);
+    });
+  }, []);
   var canEdit = role === "owner" || role === "ops";
-  var _useState29 = useState(null),
+  var keys = Array.from(new Set((rows || []).map(function (r) {
+    return r.key;
+  })));
+  var latest = function latest(k) {
+    return (rows || []).filter(function (r) {
+      return r.key === k && r.status !== "archived";
+    }).sort(function (a, b) {
+      return b.version - a.version;
+    })[0];
+  };
+  var pend = [];
+  log.forEach(function (e) {
+    return keys.forEach(function (k) {
+      var t = latest(k);
+      if (t && !((t.config || {}).__applied || []).includes(e.id) && e.newItems.some(function (i) {
+        return i.key in (t.config || {});
+      })) pend.push({
+        e: e,
+        k: k,
+        t: t
+      });
+    });
+  });
+  var approve = function () {
+    var _ref8 = _asyncToGenerator(_regenerator().m(function _callee5(_ref7) {
+      var e, k, t, v, _t10, _t11, _t12;
+      return _regenerator().w(function (_context5) {
+        while (1) switch (_context5.p = _context5.n) {
+          case 0:
+            e = _ref7.e, k = _ref7.k, t = _ref7.t;
+            setBusy(true);
+            _context5.p = 1;
+            _t10 = adChk;
+            _context5.n = 2;
+            return adSb.rpc("nm_admin_new_draft", {
+              p_key: k,
+              p_from: t.version
+            });
+          case 2:
+            v = _t10(_context5.v);
+            _t11 = adChk;
+            _context5.n = 3;
+            return adSb.rpc("nm_admin_save_draft", {
+              p_key: k,
+              p_version: v,
+              p_config: adApplyItems(t.config, e),
+              p_note: "앱 변경 반영: " + e.title
+            });
+          case 3:
+            _t11(_context5.v);
+            toast(adKind(k) + " 새 초안 v" + v + "을 만들었어요. 미리보기로 확인하고 발행해 주세요.");
+            _context5.n = 4;
+            return reload();
+          case 4:
+            _context5.n = 6;
+            break;
+          case 5:
+            _context5.p = 5;
+            _t12 = _context5.v;
+            toast(adErr(_t12), true);
+          case 6:
+            _context5.p = 6;
+            setBusy(false);
+            return _context5.f(6);
+          case 7:
+            return _context5.a(2);
+        }
+      }, _callee5, null, [[1, 5, 6, 7]]);
+    }));
+    return function approve(_x3) {
+      return _ref8.apply(this, arguments);
+    };
+  }();
+  if (!pend.length) return null;
+  return React.createElement("div", {
+    className: "ad-pend"
+  }, React.createElement("div", {
+    className: "ad-bar"
+  }, React.createElement("h3", {
+    className: "ad-h3"
+  }, "\uBC18\uC601 \uB300\uAE30 ", React.createElement("span", {
+    className: "ad-muted ad-small"
+  }, "\uC571\uC5D0 \uC0C8 \uBA54\uB274\xB7\uC5F4\uC774 \uC0DD\uACA8 \uD15C\uD50C\uB9BF\uC5D0 \uCD94\uAC00\uAC00 \uD544\uC694\uD55C \uAC83 \xB7 \uACE0\uAC1D \uD68C\uC0AC\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC544\uC694"))), React.createElement("ul", null, pend.map(function (p) {
+    return React.createElement("li", {
+      key: p.e.id + p.k
+    }, React.createElement("span", {
+      className: "ad-tag is-draft"
+    }, adKind(p.k), " v", p.t.version), React.createElement("b", null, p.e.title), React.createElement("span", {
+      className: "ad-muted ad-small"
+    }, (p.e.newItems || []).map(function (i) {
+      return i.label || i.value;
+    }).join(", "), " \uCD94\uAC00"), canEdit ? React.createElement("button", {
+      className: "ad-btn",
+      disabled: busy,
+      onClick: function onClick() {
+        return approve(p);
+      }
+    }, "\uC2B9\uC778 \u2192 \uC0C8 \uCD08\uC548") : null);
+  })));
+}
+function AdTemplates(_ref9) {
+  var role = _ref9.role,
+    toast = _ref9.toast;
+  var _useState19 = useState(null),
+    _useState20 = _slicedToArray(_useState19, 2),
+    rows = _useState20[0],
+    setRows = _useState20[1];
+  var _useState21 = useState(""),
+    _useState22 = _slicedToArray(_useState21, 2),
+    err = _useState22[0],
+    setErr = _useState22[1];
+  var _useState23 = useState("mfg"),
+    _useState24 = _slicedToArray(_useState23, 2),
+    kind = _useState24[0],
+    setKind = _useState24[1];
+  var _useState25 = useState(null),
+    _useState26 = _slicedToArray(_useState25, 2),
+    sel = _useState26[0],
+    setSel = _useState26[1];
+  var _useState27 = useState(""),
+    _useState28 = _slicedToArray(_useState27, 2),
+    text = _useState28[0],
+    setText = _useState28[1];
+  var _useState29 = useState(""),
     _useState30 = _slicedToArray(_useState29, 2),
-    cos = _useState30[0],
-    setCos = _useState30[1];
-  var _useState31 = useState(""),
+    note = _useState30[0],
+    setNote = _useState30[1];
+  var _useState31 = useState(false),
     _useState32 = _slicedToArray(_useState31, 2),
-    from = _useState32[0],
-    setFrom = _useState32[1];
+    busy = _useState32[0],
+    setBusy = _useState32[1];
+  var canEdit = role === "owner" || role === "ops";
+  var _useState33 = useState(null),
+    _useState34 = _slicedToArray(_useState33, 2),
+    cos = _useState34[0],
+    setCos = _useState34[1];
+  var _useState35 = useState(""),
+    _useState36 = _slicedToArray(_useState35, 2),
+    from = _useState36[0],
+    setFrom = _useState36[1];
   var loadCos = function loadCos() {
     if (cos) return;
     adSb.rpc("nm_admin_companies").then(function (r) {
@@ -548,40 +692,40 @@ function AdTemplates(_ref6) {
       return x.id === from;
     });
     if (!confirm("'".concat(c ? c.name : "", "' \uC758 \uD654\uBA74 \uC124\uC815\uC73C\uB85C \uC774 \uCD08\uC548 \uB0B4\uC6A9\uC744 \uBC14\uAFC0\uAE4C\uC694? (\uC800\uC7A5 \uC804\uAE4C\uC9C0\uB294 \uBC18\uC601\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)"))) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee5() {
-      var cfg, _t10;
-      return _regenerator().w(function (_context5) {
-        while (1) switch (_context5.n) {
+    run(_asyncToGenerator(_regenerator().m(function _callee6() {
+      var cfg, _t13;
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.n) {
           case 0:
-            _t10 = adChk;
-            _context5.n = 1;
+            _t13 = adChk;
+            _context6.n = 1;
             return adSb.rpc("nm_admin_company_settings", {
               p_company: from
             });
           case 1:
-            cfg = _t10(_context5.v);
+            cfg = _t13(_context6.v);
             setText(JSON.stringify(cfg || {}, null, 2));
             if (!note) setNote((c ? c.name : "") + " 화면 기준");
           case 2:
-            return _context5.a(2);
+            return _context6.a(2);
         }
-      }, _callee5);
+      }, _callee6);
     })), "불러왔습니다. 확인 후 저장해 주세요.");
   };
   var load = function () {
-    var _ref8 = _asyncToGenerator(_regenerator().m(function _callee6(keepSel) {
-      var d, t, _t11, _t12;
-      return _regenerator().w(function (_context6) {
-        while (1) switch (_context6.p = _context6.n) {
+    var _ref1 = _asyncToGenerator(_regenerator().m(function _callee7(keepSel) {
+      var d, t, _t14, _t15;
+      return _regenerator().w(function (_context7) {
+        while (1) switch (_context7.p = _context7.n) {
           case 0:
-            _context6.p = 0;
-            _t11 = adChk;
-            _context6.n = 1;
+            _context7.p = 0;
+            _t14 = adChk;
+            _context7.n = 1;
             return adSb.from("nm_templates").select("key,version,status,config,note,created_at,published_at").order("version", {
               ascending: false
             });
           case 1:
-            d = _t11(_context6.v);
+            d = _t14(_context7.v);
             setRows(d || []);
             setErr("");
             if (keepSel) {
@@ -590,20 +734,20 @@ function AdTemplates(_ref6) {
               });
               pick(t || null);
             }
-            _context6.n = 3;
+            _context7.n = 3;
             break;
           case 2:
-            _context6.p = 2;
-            _t12 = _context6.v;
-            setErr(adErr(_t12));
+            _context7.p = 2;
+            _t15 = _context7.v;
+            setErr(adErr(_t15));
             setRows([]);
           case 3:
-            return _context6.a(2);
+            return _context7.a(2);
         }
-      }, _callee6, null, [[0, 2]]);
+      }, _callee7, null, [[0, 2]]);
     }));
-    return function load(_x3) {
-      return _ref8.apply(this, arguments);
+    return function load(_x4) {
+      return _ref1.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -659,71 +803,71 @@ function AdTemplates(_ref6) {
   var dirty = cur && cur.status === "draft" && (JSON.stringify(cur.config || {}) !== JSON.stringify(parsed || {}) || (cur.note || "") !== note);
   dirtyRef.current = !!dirty;
   var run = function () {
-    var _ref9 = _asyncToGenerator(_regenerator().m(function _callee7(fn, msg) {
-      var r, _t13;
-      return _regenerator().w(function (_context7) {
-        while (1) switch (_context7.p = _context7.n) {
+    var _ref10 = _asyncToGenerator(_regenerator().m(function _callee8(fn, msg) {
+      var r, _t16;
+      return _regenerator().w(function (_context8) {
+        while (1) switch (_context8.p = _context8.n) {
           case 0:
             setBusy(true);
-            _context7.p = 1;
-            _context7.n = 2;
+            _context8.p = 1;
+            _context8.n = 2;
             return fn();
           case 2:
-            r = _context7.v;
+            r = _context8.v;
             toast(msg);
-            return _context7.a(2, r);
+            return _context8.a(2, r);
           case 3:
-            _context7.p = 3;
-            _t13 = _context7.v;
-            toast(adErr(_t13), true);
-            return _context7.a(2, null);
+            _context8.p = 3;
+            _t16 = _context8.v;
+            toast(adErr(_t16), true);
+            return _context8.a(2, null);
           case 4:
-            _context7.p = 4;
+            _context8.p = 4;
             setBusy(false);
-            return _context7.f(4);
+            return _context8.f(4);
           case 5:
-            return _context7.a(2);
+            return _context8.a(2);
         }
-      }, _callee7, null, [[1, 3, 4, 5]]);
+      }, _callee8, null, [[1, 3, 4, 5]]);
     }));
-    return function run(_x4, _x5) {
-      return _ref9.apply(this, arguments);
+    return function run(_x5, _x6) {
+      return _ref10.apply(this, arguments);
     };
   }();
   var newDraft = function newDraft() {
-    return run(_asyncToGenerator(_regenerator().m(function _callee8() {
-      var v, _t14;
-      return _regenerator().w(function (_context8) {
-        while (1) switch (_context8.n) {
+    return run(_asyncToGenerator(_regenerator().m(function _callee9() {
+      var v, _t17;
+      return _regenerator().w(function (_context9) {
+        while (1) switch (_context9.n) {
           case 0:
-            _t14 = adChk;
-            _context8.n = 1;
+            _t17 = adChk;
+            _context9.n = 1;
             return adSb.rpc("nm_admin_new_draft", {
               p_key: kind,
               p_from: cur ? cur.version : live(kind) ? live(kind).version : null
             });
           case 1:
-            v = _t14(_context8.v);
-            _context8.n = 2;
+            v = _t17(_context9.v);
+            _context9.n = 2;
             return load({
               key: kind,
               version: v
             });
           case 2:
-            return _context8.a(2);
+            return _context9.a(2);
         }
-      }, _callee8);
+      }, _callee9);
     })), "새 초안을 만들었습니다.");
   };
   var save = function save() {
     if (!parsed) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee9() {
-      var _t15;
-      return _regenerator().w(function (_context9) {
-        while (1) switch (_context9.n) {
+    run(_asyncToGenerator(_regenerator().m(function _callee0() {
+      var _t18;
+      return _regenerator().w(function (_context0) {
+        while (1) switch (_context0.n) {
           case 0:
-            _t15 = adChk;
-            _context9.n = 1;
+            _t18 = adChk;
+            _context0.n = 1;
             return adSb.rpc("nm_admin_save_draft", {
               p_key: cur.key,
               p_version: cur.version,
@@ -731,13 +875,13 @@ function AdTemplates(_ref6) {
               p_note: note || null
             });
           case 1:
-            _t15(_context9.v);
-            _context9.n = 2;
+            _t18(_context0.v);
+            _context0.n = 2;
             return load(sel);
           case 2:
-            return _context9.a(2);
+            return _context0.a(2);
         }
-      }, _callee9);
+      }, _callee0);
     })), "저장했습니다.");
   };
   var publish = function publish() {
@@ -746,53 +890,60 @@ function AdTemplates(_ref6) {
       return;
     }
     if (!confirm("".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD560\uAE4C\uC694?\n\uC774\uD6C4 \uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."))) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee0() {
-      var _t16;
-      return _regenerator().w(function (_context0) {
-        while (1) switch (_context0.n) {
+    run(_asyncToGenerator(_regenerator().m(function _callee1() {
+      var _t19;
+      return _regenerator().w(function (_context1) {
+        while (1) switch (_context1.n) {
           case 0:
-            _t16 = adChk;
-            _context0.n = 1;
+            _t19 = adChk;
+            _context1.n = 1;
             return adSb.rpc("nm_publish_template", {
               p_key: cur.key,
               p_version: cur.version
             });
           case 1:
-            _t16(_context0.v);
-            _context0.n = 2;
+            _t19(_context1.v);
+            _context1.n = 2;
             return load(sel);
           case 2:
-            return _context0.a(2);
+            return _context1.a(2);
         }
-      }, _callee0);
+      }, _callee1);
     })), "발행했습니다.");
   };
   var remove = function remove() {
     if (!confirm("v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B8\uAE4C\uC694?"))) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee1() {
-      var _t17;
-      return _regenerator().w(function (_context1) {
-        while (1) switch (_context1.n) {
+    run(_asyncToGenerator(_regenerator().m(function _callee10() {
+      var _t20;
+      return _regenerator().w(function (_context10) {
+        while (1) switch (_context10.n) {
           case 0:
-            _t17 = adChk;
-            _context1.n = 1;
+            _t20 = adChk;
+            _context10.n = 1;
             return adSb.rpc("nm_admin_delete_draft", {
               p_key: cur.key,
               p_version: cur.version
             });
           case 1:
-            _t17(_context1.v);
-            _context1.n = 2;
+            _t20(_context10.v);
+            _context10.n = 2;
             return load();
           case 2:
             pick(null);
           case 3:
-            return _context1.a(2);
+            return _context10.a(2);
         }
-      }, _callee1);
+      }, _callee10);
     })), "초안을 지웠습니다.");
   };
-  return React.createElement("section", {
+  return React.createElement(React.Fragment, null, React.createElement(AdPending, {
+    rows: rows,
+    role: role,
+    toast: toast,
+    reload: function reload() {
+      return load(sel);
+    }
+  }), React.createElement("section", {
     className: "ad-tpl"
   }, React.createElement("aside", {
     className: "ad-kinds",
@@ -925,21 +1076,21 @@ function AdTemplates(_ref6) {
     className: "ad-code"
   }, "nonamed.purchase.listCols.v1"), " \uB9E4\uC785 \uBAA9\uB85D \uC5F4). \uC9C1\uC811 \uACE0\uCE58\uAE30\uBCF4\uB2E4 ", React.createElement("b", null, "[\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1]"), "\uC73C\uB85C \uC2E4\uC81C \uD654\uBA74\uC744 \uBCF4\uBA70 \uBC14\uAFB8\uC138\uC694(\uBC14\uAFB8\uBA74 \uC774 \uCD08\uC548\uC5D0 \uC790\uB3D9 \uC800\uC7A5). \uD68C\uC0AC\uB97C \uB9CC\uB4E4 \uB54C \uD55C \uBC88 \uBCF5\uC0AC\uB418\uACE0, \uC774\uBBF8 \uB9CC\uB4E0 \uD68C\uC0AC\uC5D0\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB300\uC2DC\uBCF4\uB4DC \uBC30\uCE58\uB294 \uC0AC\uB78C\uB9C8\uB2E4 \uB530\uB85C\uB77C \uD15C\uD50C\uB9BF\uC5D0 \uB123\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.")) : list.length ? React.createElement("p", {
     className: "ad-muted"
-  }, "\uBC84\uC804\uC744 \uB204\uB974\uBA74 \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uACE0\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null, kind === "default" ? React.createElement(AdChangelog, null) : null));
+  }, "\uBC84\uC804\uC744 \uB204\uB974\uBA74 \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uACE0\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null, kind === "default" ? React.createElement(AdChangelog, null) : null)));
 }
 function AdChangelog() {
-  var _useState33 = useState(null),
-    _useState34 = _slicedToArray(_useState33, 2),
-    log = _useState34[0],
-    setLog = _useState34[1];
-  var _useState35 = useState(""),
-    _useState36 = _slicedToArray(_useState35, 2),
-    err = _useState36[0],
-    setErr = _useState36[1];
-  var _useState37 = useState(false),
+  var _useState37 = useState(null),
     _useState38 = _slicedToArray(_useState37, 2),
-    all = _useState38[0],
-    setAll = _useState38[1];
+    log = _useState38[0],
+    setLog = _useState38[1];
+  var _useState39 = useState(""),
+    _useState40 = _slicedToArray(_useState39, 2),
+    err = _useState40[0],
+    setErr = _useState40[1];
+  var _useState41 = useState(false),
+    _useState42 = _slicedToArray(_useState41, 2),
+    all = _useState42[0],
+    setAll = _useState42[1];
   useEffect(function () {
     fetch("changelog.json?t=" + Date.now(), {
       cache: "no-store"
@@ -1000,18 +1151,18 @@ function AdChangelog() {
   }, all ? "접기" : "이전 이력 " + (log.length - 8) + "건 더 보기") : null);
 }
 function AdCompanies() {
-  var _useState39 = useState(null),
-    _useState40 = _slicedToArray(_useState39, 2),
-    rows = _useState40[0],
-    setRows = _useState40[1];
-  var _useState41 = useState(""),
-    _useState42 = _slicedToArray(_useState41, 2),
-    err = _useState42[0],
-    setErr = _useState42[1];
-  var _useState43 = useState(""),
+  var _useState43 = useState(null),
     _useState44 = _slicedToArray(_useState43, 2),
-    q = _useState44[0],
-    setQ = _useState44[1];
+    rows = _useState44[0],
+    setRows = _useState44[1];
+  var _useState45 = useState(""),
+    _useState46 = _slicedToArray(_useState45, 2),
+    err = _useState46[0],
+    setErr = _useState46[1];
+  var _useState47 = useState(""),
+    _useState48 = _slicedToArray(_useState47, 2),
+    q = _useState48[0],
+    setQ = _useState48[1];
   useEffect(function () {
     adSb.rpc("nm_admin_companies").then(function (r) {
       setRows(adChk(r) || []);
@@ -1062,16 +1213,16 @@ function AdCompanies() {
     }, c.members), React.createElement("td", null, adDate(c.created_at)), React.createElement("td", null, adDate(c.trial_end)));
   })))));
 }
-function AdAudit(_ref12) {
-  var role = _ref12.role;
-  var _useState45 = useState(null),
-    _useState46 = _slicedToArray(_useState45, 2),
-    rows = _useState46[0],
-    setRows = _useState46[1];
-  var _useState47 = useState(""),
-    _useState48 = _slicedToArray(_useState47, 2),
-    err = _useState48[0],
-    setErr = _useState48[1];
+function AdAudit(_ref15) {
+  var role = _ref15.role;
+  var _useState49 = useState(null),
+    _useState50 = _slicedToArray(_useState49, 2),
+    rows = _useState50[0],
+    setRows = _useState50[1];
+  var _useState51 = useState(""),
+    _useState52 = _slicedToArray(_useState51, 2),
+    err = _useState52[0],
+    setErr = _useState52[1];
   useEffect(function () {
     if (role !== "owner") {
       setRows([]);
@@ -1116,14 +1267,14 @@ function AdAudit(_ref12) {
   })))));
 }
 function AdStaff() {
-  var _useState49 = useState(null),
-    _useState50 = _slicedToArray(_useState49, 2),
-    rows = _useState50[0],
-    setRows = _useState50[1];
-  var _useState51 = useState(""),
-    _useState52 = _slicedToArray(_useState51, 2),
-    err = _useState52[0],
-    setErr = _useState52[1];
+  var _useState53 = useState(null),
+    _useState54 = _slicedToArray(_useState53, 2),
+    rows = _useState54[0],
+    setRows = _useState54[1];
+  var _useState55 = useState(""),
+    _useState56 = _slicedToArray(_useState55, 2),
+    err = _useState56[0],
+    setErr = _useState56[1];
   useEffect(function () {
     adSb.from("nm_staff").select("email,role,active,created_at").order("created_at").then(function (r) {
       return setRows(adChk(r) || []);
@@ -1151,37 +1302,37 @@ function AdStaff() {
   }))));
 }
 var PV_PAGES = [["dashboard.html", "대시보드"], ["매출관리.html", "매출"], ["매입관리.html", "매입"], ["거래처등록.html", "거래처"], ["품목리스트.html", "품목"], ["입출금관리.html", "입출금"], ["세금관리.html", "세금"]];
-function AdPreview(_ref13) {
-  var role = _ref13.role;
-  var _useState53 = useState([]),
-    _useState54 = _slicedToArray(_useState53, 2),
-    rows = _useState54[0],
-    setRows = _useState54[1];
-  var _useState55 = useState("__default"),
-    _useState56 = _slicedToArray(_useState55, 2),
-    sel = _useState56[0],
-    setSel = _useState56[1];
-  var _useState57 = useState({}),
+function AdPreview(_ref16) {
+  var role = _ref16.role;
+  var _useState57 = useState([]),
     _useState58 = _slicedToArray(_useState57, 2),
-    ver = _useState58[0],
-    setVer = _useState58[1];
-  var _useState59 = useState("dashboard.html"),
+    rows = _useState58[0],
+    setRows = _useState58[1];
+  var _useState59 = useState("__default"),
     _useState60 = _slicedToArray(_useState59, 2),
-    page = _useState60[0],
-    setPage = _useState60[1];
-  var _useState61 = useState("pc"),
+    sel = _useState60[0],
+    setSel = _useState60[1];
+  var _useState61 = useState({}),
     _useState62 = _slicedToArray(_useState61, 2),
-    dev = _useState62[0],
-    setDev = _useState62[1];
-  var _useState63 = useState(0),
+    ver = _useState62[0],
+    setVer = _useState62[1];
+  var _useState63 = useState("dashboard.html"),
     _useState64 = _slicedToArray(_useState63, 2),
-    nonce = _useState64[0],
-    setNonce = _useState64[1];
-  var boxRef = useRef(null);
-  var _useState65 = useState(900),
+    page = _useState64[0],
+    setPage = _useState64[1];
+  var _useState65 = useState("pc"),
     _useState66 = _slicedToArray(_useState65, 2),
-    boxW = _useState66[0],
-    setBoxW = _useState66[1];
+    dev = _useState66[0],
+    setDev = _useState66[1];
+  var _useState67 = useState(0),
+    _useState68 = _slicedToArray(_useState67, 2),
+    nonce = _useState68[0],
+    setNonce = _useState68[1];
+  var boxRef = useRef(null);
+  var _useState69 = useState(900),
+    _useState70 = _slicedToArray(_useState69, 2),
+    boxW = _useState70[0],
+    setBoxW = _useState70[1];
   var canEdit = role === "owner" || role === "ops";
   var load = function load() {
     return adSb.from("nm_templates").select("key,version,status").order("version", {
@@ -1331,10 +1482,10 @@ function AdPreview(_ref13) {
   }, "\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1") : null)), React.createElement("nav", {
     className: "ad-pv-pages",
     "aria-label": "\uD654\uBA74"
-  }, PV_PAGES.map(function (_ref14) {
-    var _ref15 = _slicedToArray(_ref14, 2),
-      f = _ref15[0],
-      n = _ref15[1];
+  }, PV_PAGES.map(function (_ref17) {
+    var _ref18 = _slicedToArray(_ref17, 2),
+      f = _ref18[0],
+      n = _ref18[1];
     return React.createElement("button", {
       key: f,
       className: "ad-tab" + (page === f ? " is-on" : ""),
@@ -1380,22 +1531,22 @@ var AD_TABS = [{
   key: "staff",
   label: "운영자"
 }];
-function AdConsole(_ref16) {
-  var me = _ref16.me,
-    onOut = _ref16.onOut;
-  var _useState67 = useState(function () {
+function AdConsole(_ref19) {
+  var me = _ref19.me,
+    onOut = _ref19.onOut;
+  var _useState71 = useState(function () {
       var h = location.hash.slice(1);
       return AD_TABS.some(function (t) {
         return t.key === h;
       }) ? h : "pv";
     }),
-    _useState68 = _slicedToArray(_useState67, 2),
-    tab = _useState68[0],
-    setTab = _useState68[1];
-  var _useState69 = useState(null),
-    _useState70 = _slicedToArray(_useState69, 2),
-    msg = _useState70[0],
-    setMsg = _useState70[1];
+    _useState72 = _slicedToArray(_useState71, 2),
+    tab = _useState72[0],
+    setTab = _useState72[1];
+  var _useState73 = useState(null),
+    _useState74 = _slicedToArray(_useState73, 2),
+    msg = _useState74[0],
+    setMsg = _useState74[1];
   var toast = function toast(text, bad) {
     setMsg({
       text: text,
@@ -1455,37 +1606,37 @@ function AdConsole(_ref16) {
   }, msg.text) : null);
 }
 function AdminApp() {
-  var _useState71 = useState(null),
-    _useState72 = _slicedToArray(_useState71, 2),
-    me = _useState72[0],
-    setMe = _useState72[1];
+  var _useState75 = useState(null),
+    _useState76 = _slicedToArray(_useState75, 2),
+    me = _useState76[0],
+    setMe = _useState76[1];
   var out = function () {
-    var _ref17 = _asyncToGenerator(_regenerator().m(function _callee10() {
-      var _t18;
-      return _regenerator().w(function (_context10) {
-        while (1) switch (_context10.p = _context10.n) {
+    var _ref20 = _asyncToGenerator(_regenerator().m(function _callee11() {
+      var _t21;
+      return _regenerator().w(function (_context11) {
+        while (1) switch (_context11.p = _context11.n) {
           case 0:
-            _context10.p = 0;
-            _context10.n = 1;
+            _context11.p = 0;
+            _context11.n = 1;
             return adSb.auth.signOut({
               scope: "local"
             });
           case 1:
-            _context10.n = 3;
+            _context11.n = 3;
             break;
           case 2:
-            _context10.p = 2;
-            _t18 = _context10.v;
+            _context11.p = 2;
+            _t21 = _context11.v;
           case 3:
             setMe(null);
             history.replaceState(null, "", location.pathname);
           case 4:
-            return _context10.a(2);
+            return _context11.a(2);
         }
-      }, _callee10, null, [[0, 2]]);
+      }, _callee11, null, [[0, 2]]);
     }));
     return function out() {
-      return _ref17.apply(this, arguments);
+      return _ref20.apply(this, arguments);
     };
   }();
   return me ? React.createElement(AdConsole, {

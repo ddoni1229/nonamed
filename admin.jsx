@@ -118,6 +118,58 @@ function AdGate({ onReady }) {
 }
 
 /* ───────── 업종 템플릿 ───────── */
+
+/* ───────── 앱 기본값 변경 → 템플릿 반영 대기 (승인하면 새 초안) ─────────
+   changelog.json 항목에 newItems 가 있으면, '목록 전체를 저장한' 템플릿 설정에 새 항목을 끝에 추가해야 보인다.
+   [승인] → 그 업종의 최신 버전을 복사한 새 초안 + 새 항목만 추가(기존 순서·숨김·이름 그대로). 고객 회사는 건드리지 않음. */
+function adApplyItems(config, entry) {
+  const c = JSON.parse(JSON.stringify(config || {}));
+  (entry.newItems || []).forEach(it => {
+    if (!(it.key in c)) return;                       // 템플릿이 이 설정을 저장 안 했으면 기본값이 그대로 따라감
+    let v = c[it.key];
+    if (v && typeof v === "object" && !Array.isArray(v) && typeof v.$raw === "string") return;
+    const list = it.path ? (v && v[it.path]) : v;
+    if (!Array.isArray(list)) return;
+    if (!list.includes(it.value)) list.push(it.value);
+  });
+  c.__applied = Array.from(new Set([...(c.__applied || []), entry.id]));
+  return c;
+}
+function AdPending({ rows, role, toast, reload }) {
+  const [log, setLog] = useState([]); const [busy, setBusy] = useState(false);
+  useEffect(() => { fetch("changelog.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => setLog((j.entries || []).filter(e => e.id && e.newItems && e.newItems.length))).catch(() => setLog([])); }, []);
+  const canEdit = role === "owner" || role === "ops";
+  const keys = Array.from(new Set((rows || []).map(r => r.key)));
+  const latest = (k) => (rows || []).filter(r => r.key === k && r.status !== "archived").sort((a, b) => b.version - a.version)[0];
+  const pend = [];
+  log.forEach(e => keys.forEach(k => { const t = latest(k); if (t && !((t.config || {}).__applied || []).includes(e.id) && e.newItems.some(i => i.key in (t.config || {}))) pend.push({ e, k, t }); })); // 그 설정을 저장 안 한 템플릿은 기본값이 그대로 따라감
+  const approve = async ({ e, k, t }) => {
+    setBusy(true);
+    try {
+      const v = adChk(await adSb.rpc("nm_admin_new_draft", { p_key: k, p_from: t.version }));
+      adChk(await adSb.rpc("nm_admin_save_draft", { p_key: k, p_version: v, p_config: adApplyItems(t.config, e), p_note: "앱 변경 반영: " + e.title }));
+      toast(adKind(k) + " 새 초안 v" + v + "을 만들었어요. 미리보기로 확인하고 발행해 주세요.");
+      await reload();
+    } catch (x) { toast(adErr(x), true); } finally { setBusy(false); }
+  };
+  if (!pend.length) return null;
+  return (
+    <div className="ad-pend">
+      <div className="ad-bar"><h3 className="ad-h3">반영 대기 <span className="ad-muted ad-small">앱에 새 메뉴·열이 생겨 템플릿에 추가가 필요한 것 · 고객 회사는 바뀌지 않아요</span></h3></div>
+      <ul>
+        {pend.map(p => (
+          <li key={p.e.id + p.k}>
+            <span className="ad-tag is-draft">{adKind(p.k)} v{p.t.version}</span>
+            <b>{p.e.title}</b>
+            <span className="ad-muted ad-small">{(p.e.newItems || []).map(i => i.label || i.value).join(", ")} 추가</span>
+            {canEdit ? <button className="ad-btn" disabled={busy} onClick={() => approve(p)}>승인 → 새 초안</button> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function AdTemplates({ role, toast }) {
   const [rows, setRows] = useState(null); const [err, setErr] = useState("");
   const [kind, setKind] = useState("mfg"); const [sel, setSel] = useState(null);
@@ -159,6 +211,8 @@ function AdTemplates({ role, toast }) {
   const remove = () => { if (!confirm(`v${cur.version} 초안을 지울까요?`)) return; run(async () => { adChk(await adSb.rpc("nm_admin_delete_draft", { p_key: cur.key, p_version: cur.version })); await load(); pick(null); }, "초안을 지웠습니다."); };
 
   return (
+    <>
+    <AdPending rows={rows} role={role} toast={toast} reload={() => load(sel)} />
     <section className="ad-tpl">
       <aside className="ad-kinds" aria-label="업종">
         {AD_KINDS.map(k => { const p = live(k.key); return (
@@ -213,6 +267,7 @@ function AdTemplates({ role, toast }) {
         {kind === "default" ? <AdChangelog /> : null}
       </div>
     </section>
+    </>
   );
 }
 
