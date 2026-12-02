@@ -1991,7 +1991,9 @@ function PartnerModal(_ref1) {
         setPcfg(true);
       }
     }
-  }, I.cog, " ", pcfg ? "설정 완료" : "화면 설정"), isEdit ? React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: pcfg
+  })), isEdit ? React.createElement("button", {
     type: "button",
     className: "btn-ghost btn-danger",
     onClick: function onClick() {
@@ -3568,7 +3570,9 @@ function App() {
     onClick: function onClick() {
       if (cc.cfg) finishListCfg();else enterListCfg();
     }
-  }, I.cog, " ", cc.cfg ? "설정 완료" : "화면 설정"), React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: cc.cfg
+  })), React.createElement("button", {
     type: "button",
     className: "btn-ghost",
     disabled: cc.cfg,

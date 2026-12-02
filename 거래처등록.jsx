@@ -700,7 +700,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
             {pcfg ? <button type="button" className="btn-ghost btn-sm" title="기본 항목·순서·너비로 되돌리기" onClick={() => setResetAsk(true)}>초기화</button> : null}
             <button type="button" className={`btn-ghost btn-sm ${pcfg ? "is-on-cfg" : ""}`}
               onClick={() => { if (pcfg) setPDonePrompt(true); else { psnap.current = { fldOrder: fldOrder ? [...fldOrder] : null, fldSpan: { ...fldSpan }, fldMeta: { ...fldMeta } }; setPcfg(true); } }}>
-              {I.cog} {pcfg ? "설정 완료" : "화면 설정"}
+              <CfgLabel on={pcfg} />
             </button>
             {isEdit ? (
               <button type="button" className="btn-ghost btn-danger" onClick={() => onDelete?.(initial)}>
@@ -1211,7 +1211,7 @@ function App() {
             <div className="page-actions">
               <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cc.cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} />
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
-              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}>{I.cog} {cc.cfg ? "설정 완료" : "화면 설정"}</button>
+              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
               <button type="button" className="btn-ghost" disabled={cc.cfg}>{I.upload} 엑셀 일괄 등록</button>
             </div>

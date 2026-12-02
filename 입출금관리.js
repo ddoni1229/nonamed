@@ -1533,7 +1533,9 @@ function CashModal(_ref3) {
         setEcfg(true);
       }
     }
-  }, ecfg ? "설정 완료" : "화면 설정"), React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: ecfg
+  })), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: requestClose
@@ -3691,7 +3693,9 @@ function App() {
     onClick: function onClick() {
       if (cfg) setDonePrompt(true);else setCfg(true);
     }
-  }, cfg ? "설정 완료" : "화면 설정")) : null)), React.createElement("div", {
+  }, React.createElement(CfgLabel, {
+    on: cfg
+  }))) : null)), React.createElement("div", {
     className: "view-row"
   }, React.createElement("div", {
     className: "view-tabs"

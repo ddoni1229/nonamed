@@ -6734,24 +6734,9 @@ function SalesEntryModal(_ref19) {
       }
     },
     title: "\uD654\uBA74 \uC124\uC815"
-  }, React.createElement("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    width: "16",
-    height: "16"
-  }, React.createElement("circle", {
-    cx: "12",
-    cy: "12",
-    r: "3",
-    stroke: "currentColor",
-    strokeWidth: "1.6"
-  }), React.createElement("path", {
-    d: "M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1A1.7 1.7 0 004.6 19l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00-1.2-2.9H.5a2 2 0 110-4h.1A1.7 1.7 0 002 4.6l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 002.9-1.2V.5a2 2 0 114 0v.1A1.7 1.7 0 0019 2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1.3z",
-    stroke: "currentColor",
-    strokeWidth: "1.3",
-    strokeLinejoin: "round",
-    transform: "translate(0.5 0.5) scale(0.96)"
-  })), cfgOpen ? "설정 완료" : "화면 설정")), React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: cfgOpen
+  }))), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: requestClose
@@ -9325,7 +9310,9 @@ function LedgerModal(_ref21) {
         setSelId(null);
       }
     }
-  }, I.cog, " ", layoutMode ? "설정 완료" : "화면 설정"), React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: layoutMode
+  })), React.createElement("button", {
     type: "button",
     className: "btn-ghost btn-sm",
     onClick: printDoc
@@ -12749,7 +12736,9 @@ function App() {
     onClick: function onClick() {
       if (listCfg) finishListCfg();else enterListCfg();
     }
-  }, I.cog, " ", listCfg ? "설정 완료" : "화면 설정") : null, React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: listCfg
+  })) : null, React.createElement("button", {
     type: "button",
     className: "btn-ghost",
     onClick: function onClick() {

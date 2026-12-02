@@ -205,7 +205,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
         <div className="modal-head-actions">
           <wf.WinTools />
           <ViewPresetMenu views={ec.views} activeCode={ec.activeView} enabled={ec.cfg} onApply={ec.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} />
-          <button type="button" className={`btn-ghost ${ec.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (ec.cfg) finishCfg(); else enterCfg(); }}>{AE_I.cog} {ec.cfg ? "설정 완료" : "화면 설정"}</button>
+          <button type="button" className={`btn-ghost ${ec.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (ec.cfg) finishCfg(); else enterCfg(); }}><CfgLabel on={ec.cfg} /></button>
           <button type="button" className="modal-close" onClick={tryClose}>{AE_I.close}</button>
         </div>
       </header>

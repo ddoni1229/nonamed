@@ -997,7 +997,9 @@ function ActEntryScreen(_ref) {
     onClick: function onClick() {
       if (ec.cfg) finishCfg();else enterCfg();
     }
-  }, AE_I.cog, " ", ec.cfg ? "설정 완료" : "화면 설정"), React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: ec.cfg
+  })), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: tryClose

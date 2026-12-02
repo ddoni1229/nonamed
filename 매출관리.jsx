@@ -3006,8 +3006,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
               onApply={applyEntryView} onSaveNew={saveNewEntryView} onOverwrite={overwriteEntryView} onRename={renameEntryView} onDelete={deleteEntryView} />
             <div className="cfg-wrap">
               <button type="button" className={`pin-btn ${cfgOpen ? "is-on" : ""}`} onClick={() => { if (cfgOpen) setEntryDonePrompt(true); else { setCfgOpen(true); setColPop(null); } }} title="화면 설정">
-                <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.6"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1A1.7 1.7 0 004.6 19l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00-1.2-2.9H.5a2 2 0 110-4h.1A1.7 1.7 0 002 4.6l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 002.9-1.2V.5a2 2 0 114 0v.1A1.7 1.7 0 0019 2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1.3z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" transform="translate(0.5 0.5) scale(0.96)"/></svg>
-              {cfgOpen ? "설정 완료" : "화면 설정"}
+              <CfgLabel on={cfgOpen} />
             </button>
             </div>
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
@@ -3730,7 +3729,7 @@ tfoot td{ background:#eef2f9; font-weight:700; }
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
             {layoutMode ? <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={layoutMode} onApply={applyViewFull} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} /> : null}
-            <button type="button" className={`btn-ghost btn-sm ${layoutMode ? "is-on-cfg" : ""}`} onClick={() => { if (layoutMode) setLdDonePrompt(true); else { setLayoutMode(true); setBlocks(prev => (prev && prev.pos) ? prev : seedBlocks()); setSelId(null); } }}>{I.cog} {layoutMode ? "설정 완료" : "화면 설정"}</button>
+            <button type="button" className={`btn-ghost btn-sm ${layoutMode ? "is-on-cfg" : ""}`} onClick={() => { if (layoutMode) setLdDonePrompt(true); else { setLayoutMode(true); setBlocks(prev => (prev && prev.pos) ? prev : seedBlocks()); setSelId(null); } }}><CfgLabel on={layoutMode} /></button>
             <button type="button" className="btn-ghost btn-sm" onClick={printDoc}>{I.print} 인쇄</button>
             <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
           </div>
@@ -4728,7 +4727,7 @@ function App() {
               <ViewPresetMenu views={listViews} activeCode={activeListView} enabled={listCfg}
                 onApply={applyListView} onSaveNew={saveNewListView} onOverwrite={overwriteListView} onRename={renameListView} onDelete={deleteListView} />
               {true ? (
-                <button type="button" className={`btn-ghost ${listCfg ? "is-on-cfg" : ""}`} onClick={() => { if (listCfg) finishListCfg(); else enterListCfg(); }}>{I.cog} {listCfg ? "설정 완료" : "화면 설정"}</button>
+                <button type="button" className={`btn-ghost ${listCfg ? "is-on-cfg" : ""}`} onClick={() => { if (listCfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={listCfg} /></button>
               ) : null}
               <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
               <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>

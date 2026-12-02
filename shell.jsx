@@ -33,6 +33,9 @@
     "body .t-row.t-head:hover{background:#fff;}" +
     "body .cbx{border-radius:4px;}" +
     "body .cbx.is-on{background:#111;border-color:#111;}" +
+    ".nm-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}" +
+    "button:has(> .nm-dots + .nm-sr){width:40px;min-width:40px;padding:0!important;justify-content:center;display:inline-flex;align-items:center;}" +
+    "button.btn-sm:has(> .nm-dots + .nm-sr){width:34px;min-width:34px;}" +
     ".th-cfg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#444;display:grid;place-items:center;cursor:pointer;z-index:2;}" +
     ".th-cfg:hover{background:#EEEEEE;}.th-cfg.is-on{background:#111;color:#fff;}" +
     "body .tb-meta:has(.tb-selcnt),body .tb-meta:has(.tb-sel){display:flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:10px;padding:4px 6px 4px 14px;}" +
@@ -100,7 +103,7 @@ const NAV = {
 /* 옵션(더보기) 아이콘 — 모든 화면 공통: 작은 네모 점 3개 */
 function NmDots({ size = 16 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{ display: "block" }}>
+    <svg className="nm-dots" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{ display: "block" }}>
       <rect x="1.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor" />
       <rect x="6.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor" />
       <rect x="11.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor" />
@@ -108,6 +111,11 @@ function NmDots({ size = 16 }) {
   );
 }
 window.NmDots = NmDots;
+/* [화면 설정] 버튼 내용: 평소엔 네모 점 3개(글자는 화면 읽기용으로만), 설정 중엔 '설정 완료' */
+function CfgLabel({ on }) {
+  return on ? "설정 완료" : <><NmDots size={16} /><span className="nm-sr">화면 설정</span></>;
+}
+window.CfgLabel = CfgLabel;
 
 function SketchLogo({ size = 32 }) {
   return (

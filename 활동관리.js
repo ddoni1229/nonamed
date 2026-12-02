@@ -1159,7 +1159,9 @@ function App() {
     onClick: function onClick() {
       if (cc.cfg) finishListCfg();else enterListCfg();
     }
-  }, AI.cog, " ", cc.cfg ? "설정 완료" : "화면 설정"), React.createElement("button", {
+  }, React.createElement(CfgLabel, {
+    on: cc.cfg
+  })), React.createElement("button", {
     type: "button",
     className: "btn-ghost",
     disabled: cc.cfg,

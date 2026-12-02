@@ -278,7 +278,7 @@ function App({ embedded = false, onView } = {}) {
             <div className="page-actions">
               <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cc.cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} />
               {cc.cfg ? <button type="button" className="btn-ghost" onClick={() => setListResetAsk(true)}>초기화</button> : null}
-              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}>{AI.cog} {cc.cfg ? "설정 완료" : "화면 설정"}</button>
+              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={exportExcel}>{AI.download} excel</button>
             </div>
           </header>

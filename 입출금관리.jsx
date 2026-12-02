@@ -402,7 +402,7 @@ function CashModal({ open, onSave, onClose, initial }) {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <wf.WinTools />
             <ViewPresetMenu views={ec.views} activeCode={ec.activeView} enabled={true} onApply={ec.applyView} onSaveNew={() => setESaveOpen(true)} onOverwrite={(c) => setEOwCode(c)} onRename={ec.renameView} onDelete={ec.deleteView} />
-            <button type="button" className={`btn-ghost btn-sm ${ecfg ? "is-on-cfg" : ""}`} onClick={() => { if (ecfg) setEDonePrompt(true); else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없습니다. 저장 후 신규 입력화면에서 가능합니다."); else { esnap.current = ec.snapshot(); setEcfg(true); } }}>{ecfg ? "설정 완료" : "화면 설정"}</button>
+            <button type="button" className={`btn-ghost btn-sm ${ecfg ? "is-on-cfg" : ""}`} onClick={() => { if (ecfg) setEDonePrompt(true); else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없습니다. 저장 후 신규 입력화면에서 가능합니다."); else { esnap.current = ec.snapshot(); setEcfg(true); } }}><CfgLabel on={ecfg} /></button>
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
           </div>
         </header>
@@ -1056,7 +1056,7 @@ function App() {
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {view === "조회" ? <React.Fragment>
               {cfg ? <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={cc.renameView} onDelete={cc.deleteView} /> : null}
-              <button type="button" className={`btn-ghost btn-sm ${cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cfg) setDonePrompt(true); else setCfg(true); }}>{cfg ? "설정 완료" : "화면 설정"}</button>
+              <button type="button" className={`btn-ghost btn-sm ${cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cfg) setDonePrompt(true); else setCfg(true); }}><CfgLabel on={cfg} /></button>
               </React.Fragment> : null}
             </div>
           </header>

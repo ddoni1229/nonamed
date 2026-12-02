@@ -19,7 +19,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 (function () {
   var st = document.createElement("style");
   st.id = "nm-tone";
-  st.textContent = "body .topbar{background:rgba(248,248,248,.9);border-bottom:0;}" + "body .kpis{background:#EEEEEE;padding:6px;border-radius:12px;gap:6px;}" + "body .kpi{border:0;border-radius:8px;background:#fff;box-shadow:none;padding:16px 20px;}" + "body .kpi::before{display:none;}" + "body .kpi-k{font-family:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:#6B6B6B;}" + "body .kpi-n{font-family:inherit;font-size:22px;font-weight:700;letter-spacing:-.01em;}" + "body .view-tabs{background:#EEEEEE;border:0;border-radius:10px;padding:4px;}" + "body .view-tab{font-family:inherit;font-weight:500;color:#444;padding:8px 18px;border-radius:7px;}" + "body .view-tab.is-on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06);}" + "body .period-bar,body .toolbar,body .summary-bar{border:0;border-radius:12px;}" + "body .table-card{border:0;border-radius:12px;}" + "html body,body button,body input,body select,body textarea{font-family:Inter,'Noto Sans KR','Pretendard',system-ui,-apple-system,sans-serif;}" + "body table,body .num,body .kpi-n{font-variant-numeric:tabular-nums;}" + "body code,body kbd,body pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}" + "body .t-row{border-bottom:1px solid #F0F0F0;min-height:44px;transition:background .1s;}" + "body .t-row:hover{background:#F6F6F6;}" + "body .table-card .t-row > *:not(:last-child){border-right:0;}" + "body .table-card:has(.cfg-hint) .t-row > *:not(:last-child){border-right:1px dashed #E2E2E2;}" + "body .t-row.is-checked,body .t-row.is-checked:hover{background:#F3F3F3;}" + "body .t-row.t-head{position:relative;background:#fff;border-bottom:1px solid #E6E6E6;min-height:44px;padding-top:0;padding-bottom:0;padding-right:48px;" + "font-size:13px;font-weight:600;color:#444;text-transform:none;letter-spacing:0;}" + "body .t-row.t-head .tc,body .t-row.t-head .tc-val{font-size:13px!important;font-weight:600;color:#444;text-transform:none;}" + "body .t-row.t-head:hover{background:#fff;}" + "body .cbx{border-radius:4px;}" + "body .cbx.is-on{background:#111;border-color:#111;}" + ".th-cfg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#444;display:grid;place-items:center;cursor:pointer;z-index:2;}" + ".th-cfg:hover{background:#EEEEEE;}.th-cfg.is-on{background:#111;color:#fff;}" + "body .tb-meta:has(.tb-selcnt),body .tb-meta:has(.tb-sel){display:flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:10px;padding:4px 6px 4px 14px;}" + "body .tb-meta .tb-selcnt,body .tb-meta .tb-sel{color:#fff;font-weight:600;border:0;padding-left:0;margin-right:6px;}" + "body .tb-meta:has(.tb-selcnt) .btn-ghost,body .tb-meta:has(.tb-sel) .btn-ghost,body .tb-meta:has(.tb-sel) button{background:transparent;color:#fff;border-color:transparent;}" + "body .tb-meta:has(.tb-selcnt) .btn-ghost:hover,body .tb-meta:has(.tb-sel) button:hover{background:#2A2A2A;}" + "body .tb-meta:has(.tb-selcnt) svg,body .tb-meta:has(.tb-sel) svg{color:#fff;stroke:currentColor;}";
+  st.textContent = "body .topbar{background:rgba(248,248,248,.9);border-bottom:0;}" + "body .kpis{background:#EEEEEE;padding:6px;border-radius:12px;gap:6px;}" + "body .kpi{border:0;border-radius:8px;background:#fff;box-shadow:none;padding:16px 20px;}" + "body .kpi::before{display:none;}" + "body .kpi-k{font-family:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:#6B6B6B;}" + "body .kpi-n{font-family:inherit;font-size:22px;font-weight:700;letter-spacing:-.01em;}" + "body .view-tabs{background:#EEEEEE;border:0;border-radius:10px;padding:4px;}" + "body .view-tab{font-family:inherit;font-weight:500;color:#444;padding:8px 18px;border-radius:7px;}" + "body .view-tab.is-on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06);}" + "body .period-bar,body .toolbar,body .summary-bar{border:0;border-radius:12px;}" + "body .table-card{border:0;border-radius:12px;}" + "html body,body button,body input,body select,body textarea{font-family:Inter,'Noto Sans KR','Pretendard',system-ui,-apple-system,sans-serif;}" + "body table,body .num,body .kpi-n{font-variant-numeric:tabular-nums;}" + "body code,body kbd,body pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}" + "body .t-row{border-bottom:1px solid #F0F0F0;min-height:44px;transition:background .1s;}" + "body .t-row:hover{background:#F6F6F6;}" + "body .table-card .t-row > *:not(:last-child){border-right:0;}" + "body .table-card:has(.cfg-hint) .t-row > *:not(:last-child){border-right:1px dashed #E2E2E2;}" + "body .t-row.is-checked,body .t-row.is-checked:hover{background:#F3F3F3;}" + "body .t-row.t-head{position:relative;background:#fff;border-bottom:1px solid #E6E6E6;min-height:44px;padding-top:0;padding-bottom:0;padding-right:48px;" + "font-size:13px;font-weight:600;color:#444;text-transform:none;letter-spacing:0;}" + "body .t-row.t-head .tc,body .t-row.t-head .tc-val{font-size:13px!important;font-weight:600;color:#444;text-transform:none;}" + "body .t-row.t-head:hover{background:#fff;}" + "body .cbx{border-radius:4px;}" + "body .cbx.is-on{background:#111;border-color:#111;}" + ".nm-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}" + "button:has(> .nm-dots + .nm-sr){width:40px;min-width:40px;padding:0!important;justify-content:center;display:inline-flex;align-items:center;}" + "button.btn-sm:has(> .nm-dots + .nm-sr){width:34px;min-width:34px;}" + ".th-cfg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#444;display:grid;place-items:center;cursor:pointer;z-index:2;}" + ".th-cfg:hover{background:#EEEEEE;}.th-cfg.is-on{background:#111;color:#fff;}" + "body .tb-meta:has(.tb-selcnt),body .tb-meta:has(.tb-sel){display:flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:10px;padding:4px 6px 4px 14px;}" + "body .tb-meta .tb-selcnt,body .tb-meta .tb-sel{color:#fff;font-weight:600;border:0;padding-left:0;margin-right:6px;}" + "body .tb-meta:has(.tb-selcnt) .btn-ghost,body .tb-meta:has(.tb-sel) .btn-ghost,body .tb-meta:has(.tb-sel) button{background:transparent;color:#fff;border-color:transparent;}" + "body .tb-meta:has(.tb-selcnt) .btn-ghost:hover,body .tb-meta:has(.tb-sel) button:hover{background:#2A2A2A;}" + "body .tb-meta:has(.tb-selcnt) svg,body .tb-meta:has(.tb-sel) svg{color:#fff;stroke:currentColor;}";
   (document.head || document.documentElement).appendChild(st);
   var DOTS = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor"/><rect x="6.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor"/><rect x="11.5" y="6.5" width="3" height="3" rx=".6" fill="currentColor"/></svg>';
   var cfgBtn = function cfgBtn() {
@@ -117,6 +117,7 @@ function NmDots(_ref) {
   var _ref$size = _ref.size,
     size = _ref$size === void 0 ? 16 : _ref$size;
   return React.createElement("svg", {
+    className: "nm-dots",
     width: size,
     height: size,
     viewBox: "0 0 16 16",
@@ -148,9 +149,18 @@ function NmDots(_ref) {
   }));
 }
 window.NmDots = NmDots;
-function SketchLogo(_ref2) {
-  var _ref2$size = _ref2.size,
-    size = _ref2$size === void 0 ? 32 : _ref2$size;
+function CfgLabel(_ref2) {
+  var on = _ref2.on;
+  return on ? "설정 완료" : React.createElement(React.Fragment, null, React.createElement(NmDots, {
+    size: 16
+  }), React.createElement("span", {
+    className: "nm-sr"
+  }, "\uD654\uBA74 \uC124\uC815"));
+}
+window.CfgLabel = CfgLabel;
+function SketchLogo(_ref3) {
+  var _ref3$size = _ref3.size,
+    size = _ref3$size === void 0 ? 32 : _ref3$size;
   return React.createElement("svg", {
     width: size,
     height: size,
@@ -509,8 +519,8 @@ function applyNavCfg(cfg) {
     });
   });
 }
-function NavEditModal(_ref3) {
-  var onClose = _ref3.onClose;
+function NavEditModal(_ref4) {
+  var onClose = _ref4.onClose;
   var _React$useState = React.useState(readNavCfg),
     _React$useState2 = _slicedToArray(_React$useState, 2),
     cfg = _React$useState2[0],
@@ -583,10 +593,10 @@ function NavEditModal(_ref3) {
   };
   var save = function save() {
     var labels = {};
-    Object.entries(cfg.labels).forEach(function (_ref4) {
-      var _ref5 = _slicedToArray(_ref4, 2),
-        k = _ref5[0],
-        v = _ref5[1];
+    Object.entries(cfg.labels).forEach(function (_ref5) {
+      var _ref6 = _slicedToArray(_ref5, 2),
+        k = _ref6[0],
+        v = _ref6[1];
       var t = String(v || "").trim();
       var base = SIDE_MENUS.find(function (m) {
         return m.key === k;
@@ -805,8 +815,8 @@ var sbWrite = function sbWrite(k, v) {
     localStorage.setItem(k, JSON.stringify(v));
   } catch (e) {}
 };
-function Sidebar(_ref6) {
-  var active = _ref6.active;
+function Sidebar(_ref7) {
+  var active = _ref7.active;
   var _React$useState7 = React.useState(readNavCfg),
     _React$useState8 = _slicedToArray(_React$useState7, 2),
     cfg = _React$useState8[0],
