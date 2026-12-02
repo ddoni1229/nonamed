@@ -269,6 +269,26 @@ function WidgetView({ spec, data, anchor }) {
 
 /* 위젯 만들기 / 고치기 창 */
 const W_IDEAS = ["이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "이번 주 품목별 매입 수량", "담당자별 매출 합계", "재고 부족 품목", "올해 월별 매출 추이"];
+/* AI에게 묻기: 서버(nm-widget-ai)가 있으면 Claude가 설계도를 만들고, 없거나 실패하면 이 화면 안의 해석기로 */
+async function wAsk(text, current) {
+  const A = window.nmAuth;
+  let sess = null; try { sess = JSON.parse(localStorage.getItem("nonamed.session.v1")); } catch (e) {}
+  if (!A || !A.sb || !A.sb.functions || !sess || !sess.companyId || sess.companyId === "tpl") return { spec: null };
+  try {
+    const cur = current ? { menu: current.menu, period: current.period, group: current.group, value: current.value, top: current.top, shape: current.shape, size: current.size, title: current.title } : null;
+    const r = await Promise.race([
+      A.sb.functions.invoke("nm-widget-ai", { body: { text: String(text).slice(0, 300), current: cur, company: sess.companyId } }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 20000)),
+    ]);
+    if (r.error || !r.data || !r.data.spec) {
+      let code = ""; try { code = (r.data && r.data.error) || (r.error && r.error.context && (await r.error.context.json()).error) || ""; } catch (e) {}
+      return { spec: null, note: code === "NM_AI_LIMIT" ? "오늘 AI 사용 횟수를 다 썼어요. 간단 해석으로 만들었어요." : "" };
+    }
+    const { reply, ...sp } = r.data.spec;
+    return { spec: sp, note: reply || "" };
+  } catch (e) { return { spec: null }; }
+}
+
 function WidgetMaker({ initial, data, anchor, onSave, onClose }) {
   const [ask, setAsk] = useState(initial ? "" : "");
   const [spec, setSpec] = useState(initial || null);
@@ -280,8 +300,23 @@ function WidgetMaker({ initial, data, anchor, onSave, onClose }) {
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { if (open) setOpen(null); else onClose(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
   useEffect(() => { if (!initial && askRef.current) askRef.current.focus(); }, []);
   const change = (next) => { setHist(h => spec ? [...h, spec] : h); const f = wFix(next); setSpec({ ...f, title: titleEdited ? next.title : wTitle(f) }); };
-  const make = (text) => { if (!String(text).trim()) return; const b = wBuild(text); setHist(h => spec ? [...h, spec] : h); setTitleEdited(false); setSpec({ ...b, id: spec ? spec.id : undefined }); };
-  const refine = () => { if (!fix.trim() || !spec) return; change({ ...spec, ...wParse(fix) }); setFix(""); };
+  const [busy, setBusy] = useState("");
+  const [note, setNote] = useState("");
+  const make = async (text) => {
+    if (!String(text).trim() || busy) return;
+    setBusy("make"); setNote("");
+    const r = await wAsk(text, null);
+    const b = r.spec ? (() => { const f = wFix(r.spec); return { ...f, title: r.spec.title || wTitle(f) }; })() : wBuild(text);
+    setHist(h => spec ? [...h, spec] : h); setTitleEdited(false); setSpec({ ...b, id: spec ? spec.id : undefined }); setNote(r.note || ""); setBusy("");
+  };
+  const refine = async () => {
+    if (!fix.trim() || !spec || busy) return;
+    setBusy("fix"); setNote("");
+    const r = await wAsk(fix, spec);
+    if (r.spec) { setHist(h => [...h, spec]); const f = wFix({ ...spec, ...r.spec }); setSpec({ ...f, id: spec.id, size: r.spec.size ? f.size : spec.size, title: titleEdited ? spec.title : (r.spec.title || wTitle(f)) }); }
+    else change({ ...spec, ...wParse(fix) });
+    setNote(r.note || ""); setFix(""); setBusy("");
+  };
   const undo = () => { if (!hist.length) return; setSpec(hist[hist.length - 1]); setHist(h => h.slice(0, -1)); };
   const M = spec ? W_MENUS[spec.menu] : null;
   const chips = spec ? [
@@ -301,11 +336,11 @@ function WidgetMaker({ initial, data, anchor, onSave, onClose }) {
           <div className="wm-ask">
             <label className="wm-lbl" htmlFor="wm-ask">무엇을 볼까요?</label>
             <textarea id="wm-ask" ref={askRef} rows={3} value={ask} onChange={(e) => setAsk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); make(ask); } }} placeholder="예: 이번 달 거래처별 매출 상위 5곳 막대그래프" />
-            <button type="button" className="wm-go" onClick={() => make(ask)} disabled={!ask.trim()}>만들기</button>
-            <div className="wm-ideas">{W_IDEAS.map(i => <button key={i} type="button" onClick={() => { setAsk(i); make(i); }}>{i}</button>)}</div>
+            <button type="button" className="wm-go" onClick={() => make(ask)} disabled={!ask.trim() || !!busy}>{busy === "make" ? "만드는 중…" : "만들기"}</button>
+            <div className="wm-ideas">{W_IDEAS.map(i => <button key={i} type="button" disabled={!!busy} onClick={() => { setAsk(i); make(i); }}>{i}</button>)}</div>
           </div>
           <div className="wm-pv">
-            {!spec ? <div className="wm-blank">{ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 28, 1.2)}</div> : (
+            {busy === "make" && !spec ? <div className="wm-blank is-busy" aria-live="polite"><span className="wm-dots"><i /><i /><i /></span></div> : !spec ? <div className="wm-blank">{ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 28, 1.2)}</div> : (
               <>
                 <label className="wm-name"><span>이름</span><input value={spec.title} onChange={(e) => { setTitleEdited(true); setSpec({ ...spec, title: e.target.value }); }} />{ic("M10.5 2.5l3 3L6 13H3v-3z", 14, 1.3)}</label>
                 <div className="wm-chips">
@@ -320,15 +355,16 @@ function WidgetMaker({ initial, data, anchor, onSave, onClose }) {
                     </div>
                   ))}
                 </div>
-                <section className="db-tray wm-prev">
+                <section className={"db-tray wm-prev" + (busy ? " is-busy" : "")}>
                   <div className="db-th"><h2>{spec.title}</h2></div>
                   <div className="db-card wg-body"><WidgetView spec={spec} data={data} anchor={anchor} /></div>
                 </section>
                 <label className="wm-fix">
                   {ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 14, 1.4)}
                   <input value={fix} onChange={(e) => setFix(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); refine(); } }} placeholder="고쳐 달라고 하기 (예: 담당자별로 바꿔줘)" aria-label="고쳐 달라고 하기" />
-                  <button type="button" onClick={refine} disabled={!fix.trim()}>고치기</button>
+                  <button type="button" onClick={refine} disabled={!fix.trim() || !!busy}>{busy === "fix" ? "고치는 중…" : "고치기"}</button>
                 </label>
+                {note ? <p className="wm-note" role="status">{note}</p> : null}
                 <div className="wm-foot">
                   <span className="wm-lbl2">크기</span>
                   <div className="db-seg" role="group" aria-label="크기">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === spec.size ? "is-on" : ""} aria-pressed={Number(z) === spec.size} onClick={() => setSpec({ ...spec, size: Number(z) })}>{W_SIZES[z]}</button>)}</div>
@@ -631,6 +667,13 @@ function App() {
 .wm-ideas button{ height:32px; padding:0 12px; border:1px solid #E2E2E2; border-radius:999px; background:#fff; font-size:13px; color:#111; cursor:pointer; }
 .wm-ideas button:hover{ border-color:#111; }
 .wm-pv{ padding:20px 24px; display:flex; flex-direction:column; gap:14px; background:#FBFBFB; min-width:0; }
+.wm-blank.is-busy{ color:#111; }
+.wm-dots{ display:flex; gap:6px; }
+.wm-dots i{ width:8px; height:8px; border-radius:50%; background:#111; animation:wmDot 1s infinite ease-in-out; }
+.wm-dots i:nth-child(2){ animation-delay:.15s; } .wm-dots i:nth-child(3){ animation-delay:.3s; }
+@keyframes wmDot{ 0%,80%,100%{ opacity:.2; transform:translateY(0); } 40%{ opacity:1; transform:translateY(-4px); } }
+.wm-prev.is-busy{ opacity:.45; transition:opacity .2s; }
+.wm-note{ margin:0; font-size:12px; color:#6B6B6B; }
 .wm-blank{ flex:1; display:grid; place-items:center; color:#CFCFCF; border:2px dashed #E6E6E6; border-radius:14px; min-height:300px; }
 .wm-name{ display:flex; align-items:center; gap:10px; height:44px; border-radius:10px; background:#fff; border:1px solid #E2E2E2; padding:0 12px; color:#6B6B6B; }
 .wm-name span{ font-size:13px; flex:none; }
