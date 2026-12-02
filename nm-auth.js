@@ -208,7 +208,10 @@
         else { setLocal(k, null); changed++; }                                           // 다른 회사·다른 사람 설정 → 지움
       }
     };
-    apply(co, "company"); apply(us, "user");
+    /* 템플릿에 담겨 온 사람별 설정(메뉴 위치 등)은 '회사 기본값' — 본인이 바꾼 적 없으면 그 값으로 시작 */
+    var mine = {}; us.forEach(function (r) { mine[r.key] = 1; });
+    var userRows = us.concat(co.filter(function (r) { return setKind(r.key) === "user" && !mine[r.key]; }));
+    apply(co, "company"); apply(userRows, "user");
     rawSet.call(localStorage, SET_META, JSON.stringify({ cid: cid, uid: uid }));
     setScope = { cid: cid, uid: uid };
     ["company", "user"].forEach(function (kind) { Object.keys(seed[kind]).forEach(function (k) { setQueue[kind][k] = seed[kind][k]; }); });

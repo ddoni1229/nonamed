@@ -83,7 +83,14 @@ language plpgsql security definer set search_path = public as $$
 declare r jsonb;
 begin
   if coalesce(nm_staff_role(), '') not in ('owner','ops') then raise exception '권한이 없습니다'; end if;
-  select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) into r from nm_settings where company_id = p_company;
+  -- 회사 설정 + 회사 만든 사람(견본 계정)의 개인 설정(메뉴 위치 등) → 새 회사의 기본값으로 쓰임
+  select coalesce(jsonb_object_agg(k, v), '{}'::jsonb) into r from (
+    select s.key as k, s.value as v from nm_settings s where s.company_id = p_company
+    union all
+    select u.key, u.value from nm_user_settings u join nm_companies c on c.id = u.company_id
+     where u.company_id = p_company and u.user_id = c.owner
+       and not exists (select 1 from nm_settings s2 where s2.company_id = p_company and s2.key = u.key)
+  ) t;
   perform nm_audit('company.settings.read', p_company, null);
   return r;
 end $$;
