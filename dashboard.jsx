@@ -1,4 +1,4 @@
-// dashboard.jsx — nonamed 대시보드 (요약 · 매출/매입 추이 · 거래 달력 · 최근 거래 · 미수금 · 재고 부족)
+// dashboard.jsx — nonamed 대시보드 (기본은 빈 화면 · 사람마다 위젯을 만들어 붙임)
 // 데이터: window.HANA (dashdata.js). 기준일 = 매출·매입 전표의 가장 최근 날짜(없으면 오늘).
 
 const { useState, useEffect, useMemo, useRef } = React;
@@ -107,288 +107,302 @@ function DbTop({ q, setQ }) {
   );
 }
 
-/* ── 필터 트레이 ───────────────────────── */
-function DbFilter({ label, value, options, onChange }) {
+
+/* ══════════════════════════════════════════════════════════════
+   대시보드 위젯 — 기본값은 빈 대시보드. 사람마다 위젯을 만들어 붙임.
+   저장: nonamed.dash.widgets.v1 (개인 설정 · 서버 동기화 · 템플릿에 담으면 새 회사 시작값)
+   위젯 설계도(spec): { id, title, menu, period, group, value, top, shape, size }
+   '만들기'는 지금은 이 화면 안의 문장 해석기로 만들고, AI 연결 뒤에는 같은 spec 을 AI가 만들어 줌.
+   ══════════════════════════════════════════════════════════════ */
+const W_KEY = "nonamed.dash.widgets.v1";
+const W_MENUS = {
+  매출: { groups: ["거래처", "품목", "담당자", "월", "일"], values: ["합계금액", "공급가액", "수량", "건수"], period: true },
+  매입: { groups: ["거래처", "품목", "담당자", "월", "일"], values: ["합계금액", "공급가액", "수량", "건수"], period: true },
+  입출금: { groups: ["거래처", "구분", "월", "일"], values: ["금액", "건수"], period: true },
+  미수금: { groups: ["거래처"], values: ["금액"], period: false },
+  재고: { groups: ["품목"], values: ["현재고"], period: false },
+};
+const W_SHAPES = { hbar: "가로 막대", vbar: "세로 막대", list: "목록", card: "숫자 카드" };
+const W_TOPS = { 3: "상위 3", 5: "상위 5", 10: "상위 10", 0: "전체" };
+const W_SIZES = { 1: "1칸", 2: "2칸", 4: "4칸" };
+const wRead = () => { try { const v = JSON.parse(localStorage.getItem(W_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+const wWrite = (v) => { try { localStorage.setItem(W_KEY, JSON.stringify(v)); } catch (e) {} };
+const wId = () => "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+function wFix(sp) {
+  const m = W_MENUS[sp.menu] ? sp.menu : "매출", M = W_MENUS[m];
+  const s = { ...sp, menu: m };
+  if (!M.groups.includes(s.group)) s.group = M.groups[0];
+  if (!M.values.includes(s.value)) s.value = M.values[0];
+  if (!W_PERIOD_OK(s.period)) s.period = "이번달";
+  if (!(String(s.top) in W_TOPS)) s.top = 5;
+  if (!W_SHAPES[s.shape]) s.shape = "hbar";
+  if (!W_SIZES[s.size]) s.size = 2;
+  return s;
+}
+function W_PERIOD_OK(p) { return DB_PERIODS.includes(p); }
+function wTitle(s) {
+  if (s.menu === "미수금") return "미수금 거래처" + (s.top ? " 상위 " + s.top : "");
+  if (s.menu === "재고") return "재고 부족 품목";
+  const per = s.period === "이번달" ? "이번 달" : s.period === "이번주" ? "이번 주" : s.period;
+  const by = s.group === "월" ? "월별" : s.group === "일" ? "일별" : s.group + "별";
+  const val = s.value === "합계금액" || s.value === "금액" ? "" : " " + s.value;
+  return per + " " + by + " " + s.menu + val + (s.top && s.group !== "월" && s.group !== "일" ? " 상위 " + s.top : "");
+}
+
+/* 문장 → 설계도 (찾은 것만 돌려줌. '고쳐 달라고 하기'는 이걸 지금 설계도에 덮어씀) */
+function wParse(text) {
+  const t = String(text || "").replace(/\s+/g, " ");
+  const o = {};
+  if (/미수|받을\s?돈|외상/.test(t)) o.menu = "미수금";
+  else if (/재고|부족|품절/.test(t)) o.menu = "재고";
+  else if (/입금|출금|입출금|수금|지급/.test(t)) o.menu = "입출금";
+  else if (/매입|구매|사입/.test(t)) o.menu = "매입";
+  else if (/매출|판매|팔린/.test(t)) o.menu = "매출";
+  if (/오늘|금일/.test(t)) o.period = "오늘";
+  else if (/이번\s?주|금주|주간/.test(t)) o.period = "이번주";
+  else if (/올해|금년|연간|1년|일년/.test(t)) o.period = "올해";
+  else if (/이번\s?달|이달|금월|월간/.test(t)) o.period = "이번달";
+  if (/품목|상품|제품/.test(t)) o.group = "품목";
+  else if (/담당|직원|사원|영업자/.test(t)) o.group = "담당자";
+  else if (/월별|달별|매월|추이|흐름/.test(t)) { o.group = "월"; if (!o.period) o.period = "올해"; }
+  else if (/일별|날짜별|매일/.test(t)) o.group = "일";
+  else if (/입금.*출금|출금.*입금|구분/.test(t)) o.group = "구분";
+  else if (/거래처|업체|고객/.test(t)) o.group = "거래처";
+  if (/건수|몇\s?건|횟수/.test(t)) o.value = "건수";
+  else if (/수량|몇\s?개|갯수|개수/.test(t)) o.value = "수량";
+  else if (/공급가/.test(t)) o.value = "공급가액";
+  else if (/금액|합계|매출액|매입액/.test(t)) o.value = "합계금액";
+  const n = t.match(/(?:상위|탑|top)\s*(\d+)|(\d+)\s*(?:곳|개|위|명|등)/i);
+  if (n) { const v = Number(n[1] || n[2]); o.top = v <= 3 ? 3 : v <= 5 ? 5 : 10; }
+  if (/전체|모두|전부/.test(t)) o.top = 0;
+  if (/목록|리스트|표/.test(t)) o.shape = "list";
+  else if (/숫자|합계만|카드|총액|얼마/.test(t)) o.shape = "card";
+  else if (/세로|추이|흐름|꺾은|월별|일별/.test(t)) o.shape = "vbar";
+  else if (/가로|막대|그래프|차트/.test(t)) o.shape = "hbar";
+  if (/크게|넓게|한\s?줄/.test(t)) o.size = 4;
+  else if (/작게|좁게/.test(t)) o.size = 1;
+  return o;
+}
+function wBuild(text) {
+  const p = wParse(text);
+  const base = { menu: "매출", period: "이번달", group: "거래처", value: "합계금액", top: 5, shape: "hbar", size: 2 };
+  if (p.menu === "미수금") Object.assign(base, { group: "거래처", value: "금액", shape: "list", top: 5 });
+  if (p.menu === "재고") Object.assign(base, { group: "품목", value: "현재고", shape: "list", top: 5 });
+  if (p.menu === "입출금") Object.assign(base, { value: "금액" });
+  const s = wFix({ ...base, ...p });
+  if ((s.group === "월" || s.group === "일") && !("shape" in p)) s.shape = "vbar";
+  if ((s.group === "월" || s.group === "일") && !("top" in p)) s.top = 0;
+  return { ...s, title: wTitle(s) };
+}
+
+/* 설계도 → 숫자 (브라우저 안에서만 계산) */
+function wCompute(sp, data, anchor) {
+  const s = wFix(sp), out = [];
+  const add = (k, v, extra) => { const r = out.find(x => x.k === k); if (r) r.v += v; else out.push({ k, v, ...(extra || {}) }); };
+  const [ps, pe] = periodRange(s.period, anchor);
+  const mon = (d) => Number(String(d).slice(5, 7)) + "월";
+  const day = (d) => Number(String(d).slice(5, 7)) + "/" + Number(String(d).slice(8, 10));
+  let order = "desc";
+  if (s.menu === "매출" || s.menu === "매입") {
+    const docs = (s.menu === "매출" ? data.sales : data.purch).filter(d => inRange(d.date, ps, pe));
+    docs.forEach(d => {
+      if (s.group === "품목" || s.value === "수량") {
+        d.lines.forEach(l => {
+          const sup = l.qty * l.price, tot = sup + (l.tax === "과세" ? Math.round(sup * 0.1) : 0);
+          const key = s.group === "품목" ? l.name : s.group === "거래처" ? d.partner : s.group === "담당자" ? (d.mgr || "-") : s.group === "월" ? mon(d.date) : day(d.date);
+          add(key, s.value === "수량" ? l.qty : s.value === "건수" ? 1 : s.value === "공급가액" ? sup : tot, { o: d.date });
+        });
+      } else {
+        const key = s.group === "거래처" ? d.partner : s.group === "담당자" ? (d.mgr || "-") : s.group === "월" ? mon(d.date) : day(d.date);
+        add(key, s.value === "건수" ? 1 : s.value === "공급가액" ? d.supply : d.total, { o: d.date });
+      }
+    });
+  } else if (s.menu === "입출금") {
+    data.cash.filter(c => inRange(c.date, ps, pe)).forEach(c => {
+      const key = s.group === "거래처" ? c.partner : s.group === "구분" ? c.kind : s.group === "월" ? mon(c.date) : day(c.date);
+      add(key, s.value === "건수" ? 1 : c.amount, { o: c.date });
+    });
+  } else if (s.menu === "미수금") {
+    const ar = {};
+    data.sales.forEach(d => { ar[d.partner] = (ar[d.partner] || 0) + d.total; });
+    data.cash.filter(c => c.kind === "입금").forEach(c => { ar[c.partner] = (ar[c.partner] || 0) - c.amount; });
+    Object.entries(ar).filter(([, v]) => v > 0).forEach(([k, v]) => add(k, v));
+  } else if (s.menu === "재고") {
+    data.items.filter(i => i.stock < i.safety).forEach(i => add(i.name + (i.spec ? " " + i.spec : ""), i.stock, { sub: "안전재고 " + i.safety, r: i.stock / (i.safety || 1) }));
+    order = "stock";
+  }
+  if (s.group === "월" || s.group === "일") out.sort((a, b) => String(a.o).localeCompare(String(b.o)));
+  else if (order === "stock") out.sort((a, b) => a.r - b.r);
+  else out.sort((a, b) => b.v - a.v);
+  const rows = s.top ? out.slice(0, s.top) : out;
+  const unit = s.value === "수량" ? "개" : s.value === "건수" ? "건" : s.value === "현재고" ? "" : "원";
+  const total = rows.reduce((a, r) => a + r.v, 0);
+  return { rows, unit, total, max: Math.max(1, ...rows.map(r => r.v)), spec: s };
+}
+
+function WidgetView({ spec, data, anchor }) {
+  const r = wCompute(spec, data, anchor);
+  const fmtV = (v) => won(v) + (r.unit === "원" ? "" : r.unit);
+  if (!r.rows.length) return <div className="wg-empty">{spec.menu === "재고" ? "부족한 품목이 없어요" : "해당 기간에 자료가 없어요"}</div>;
+  if (r.spec.shape === "card") return (
+    <div className="wg-card"><span>{r.spec.menu === "재고" ? "부족 품목" : "합계"}</span><b className="num">{r.spec.menu === "재고" ? r.rows.length + "개" : fmtV(r.total)}</b><em>{r.spec.group} {r.rows.length}{r.spec.group === "월" || r.spec.group === "일" ? "칸" : "곳"}{W_MENUS[r.spec.menu].period ? " · " + r.spec.period : ""}</em></div>
+  );
+  if (r.spec.shape === "list") return (
+    <ol className="wg-list">{r.rows.map((x, i) => <li key={x.k}><span className="num wg-i">{i + 1}</span><span className="wg-n">{x.k}{x.sub ? <em>{x.sub}</em> : null}</span><b className="num">{fmtV(x.v)}</b></li>)}</ol>
+  );
+  if (r.spec.shape === "vbar") return (
+    <div className="wg-vbar">{r.rows.map(x => (
+      <div key={x.k} className="wg-vcol" title={x.k + " " + fmtV(x.v)}>
+        <span className="num wg-vv">{H.short(x.v)}</span>
+        <span className="wg-vb" style={{ height: Math.max(2, x.v / r.max * 150) + "px" }} />
+        <span className="wg-vk">{x.k}</span>
+      </div>
+    ))}</div>
+  );
   return (
-    <label className={"db-chip" + (value ? " is-on" : "")}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
-        <option value="">{label}</option>
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
-      {ic(IC.chev, 10, 1.6)}
-    </label>
+    <div className="wg-hbar">{r.rows.map(x => (
+      <div key={x.k} className="wg-hrow"><span className="wg-hk">{x.k}</span><span className="wg-ht"><span style={{ width: (x.v / r.max * 100) + "%" }} /></span><b className="num">{fmtV(x.v)}</b></div>
+    ))}</div>
   );
 }
 
-/* ── 매출·매입 추이 ───────────────────────── */
-function DbChart({ buckets, title, sub }) {
-  const n = buckets.length;
-  const [hov, setHov] = useState(null);
-  const h = hov == null || hov >= n ? n - 1 : hov;
-  const MAX = niceMax(Math.max(0, ...buckets.map(b => Math.max(b.sale, b.buy))));
-  const HH = 240, W = 400;
-  const x = (i) => n > 1 ? i / (n - 1) * W : W / 2;
-  const y = (v) => HH - v / MAX * HH;
-  const path = (k) => buckets.map((b, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(b[k]).toFixed(1)).join(" ");
-  const saleLine = path("sale"), buyLine = path("buy");
-  const saleArea = n > 1 ? saleLine + " L" + W + " " + HH + " L0 " + HH + " Z" : "";
-  const ticks = [0, MAX / 2, MAX];
-  const pct = (n > 1 ? h / (n - 1) * 100 : 50).toFixed(2) + "%";
-  const f = buckets[h] || { label: "-", sale: 0, buy: 0 };
-  const step = n > 16 ? Math.ceil(n / 8) : 1;
+/* 위젯 만들기 / 고치기 창 */
+const W_IDEAS = ["이번 달 거래처별 매출 상위 5", "미수금 거래처 목록", "이번 주 품목별 매입 수량", "담당자별 매출 합계", "재고 부족 품목", "올해 월별 매출 추이"];
+function WidgetMaker({ initial, data, anchor, onSave, onClose }) {
+  const [ask, setAsk] = useState(initial ? "" : "");
+  const [spec, setSpec] = useState(initial || null);
+  const [titleEdited, setTitleEdited] = useState(!!(initial && initial.title && initial.title !== wTitle(wFix(initial))));
+  const [hist, setHist] = useState([]);
+  const [open, setOpen] = useState(null);
+  const [fix, setFix] = useState("");
+  const askRef = useRef(null);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { if (open) setOpen(null); else onClose(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
+  useEffect(() => { if (!initial && askRef.current) askRef.current.focus(); }, []);
+  const change = (next) => { setHist(h => spec ? [...h, spec] : h); const f = wFix(next); setSpec({ ...f, title: titleEdited ? next.title : wTitle(f) }); };
+  const make = (text) => { if (!String(text).trim()) return; const b = wBuild(text); setHist(h => spec ? [...h, spec] : h); setTitleEdited(false); setSpec({ ...b, id: spec ? spec.id : undefined }); };
+  const refine = () => { if (!fix.trim() || !spec) return; change({ ...spec, ...wParse(fix) }); setFix(""); };
+  const undo = () => { if (!hist.length) return; setSpec(hist[hist.length - 1]); setHist(h => h.slice(0, -1)); };
+  const M = spec ? W_MENUS[spec.menu] : null;
+  const chips = spec ? [
+    ["menu", "메뉴", Object.keys(W_MENUS), spec.menu, (v) => v],
+    M.period ? ["period", "기간", DB_PERIODS, spec.period, (v) => v] : null,
+    M.groups.length > 1 ? ["group", "묶기", M.groups, spec.group, (v) => v] : null,
+    M.values.length > 1 ? ["value", "값", M.values, spec.value, (v) => v] : null,
+    ["top", "개수", Object.keys(W_TOPS).map(Number).sort((a, b) => (a || 99) - (b || 99)), spec.top, (v) => W_TOPS[v]],
+    ["shape", "모양", Object.keys(W_SHAPES), spec.shape, (v) => W_SHAPES[v]],
+  ].filter(Boolean) : [];
   return (
-    <section className="db-tray db-chart" aria-label={title}>
-      <div className="db-th">
-        <h2>{title} <span>{sub}</span></h2>
-        <div className="db-legend"><span><i className="is-sale" />매출</span><span><i className="is-buy" />매입</span></div>
-      </div>
-      <div className="db-card db-chart-in">
-        <div className="db-focus">
-          <div><span>{f.label} 매출</span><b className="num">{won(f.sale)}<em>원</em></b></div>
-          <div><span>{f.label} 매입</span><b className="num">{won(f.buy)}<em>원</em></b></div>
-          <div><span>차이</span><b className="num">{won(f.sale - f.buy)}<em>원</em></b></div>
-        </div>
-        <div className="db-plot">
-          <div className="db-yax num" aria-hidden="true">
-            {ticks.map((t, i) => <span key={i} style={{ top: (y(t) - 7) + "px" }}>{t ? H.short(t) : "0"}</span>)}
+    <div className="wm-root" role="dialog" aria-modal="true" aria-label={initial ? "위젯 고치기" : "위젯 만들기"}>
+      <button type="button" className="wm-scrim" aria-label="닫기" onClick={onClose} />
+      <section className="wm">
+        <header className="wm-head"><h2>{initial ? "위젯 고치기" : "위젯 만들기"}</h2><button type="button" className="wm-x" onClick={onClose} aria-label="닫기">{ic("M4 4l8 8M12 4l-8 8", 16, 1.6)}</button></header>
+        <div className="wm-body">
+          <div className="wm-ask">
+            <label className="wm-lbl" htmlFor="wm-ask">무엇을 볼까요?</label>
+            <textarea id="wm-ask" ref={askRef} rows={3} value={ask} onChange={(e) => setAsk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); make(ask); } }} placeholder="예: 이번 달 거래처별 매출 상위 5곳 막대그래프" />
+            <button type="button" className="wm-go" onClick={() => make(ask)} disabled={!ask.trim()}>만들기</button>
+            <div className="wm-ideas">{W_IDEAS.map(i => <button key={i} type="button" onClick={() => { setAsk(i); make(i); }}>{i}</button>)}</div>
           </div>
-          <div className="db-area">
-            <div className="db-canvas">
-              {ticks.map((t, i) => <div key={i} className={"db-grid" + (t ? "" : " is-base")} style={{ top: y(t) + "px" }} />)}
-              <svg viewBox={"0 0 " + W + " " + HH} preserveAspectRatio="none" role="img" aria-label={title + " — 매출과 매입 추이"}>
-                {saleArea ? <path d={saleArea} fill="#111" fillOpacity="0.05" /> : null}
-                <path d={buyLine} fill="none" stroke="#8A8A8A" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-                <path d={saleLine} fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              </svg>
-              <div className="db-cross" style={{ left: pct }} />
-              <div className="db-dot is-buy" style={{ left: pct, top: (y(f.buy) - 5) + "px" }} />
-              <div className="db-dot is-sale" style={{ left: pct, top: (y(f.sale) - 5) + "px" }} />
-              <div className="db-hit" onMouseLeave={() => setHov(null)}>
-                {buckets.map((b, i) => <div key={i} onMouseEnter={() => setHov(i)} />)}
-              </div>
-            </div>
-            <div className="db-xax">
-              {buckets.map((b, i) => <span key={i} className={i === h ? "is-on" : ""}>{i % step === 0 || i === n - 1 ? b.short : ""}</span>)}
-            </div>
+          <div className="wm-pv">
+            {!spec ? <div className="wm-blank">{ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 28, 1.2)}</div> : (
+              <>
+                <label className="wm-name"><span>이름</span><input value={spec.title} onChange={(e) => { setTitleEdited(true); setSpec({ ...spec, title: e.target.value }); }} />{ic("M10.5 2.5l3 3L6 13H3v-3z", 14, 1.3)}</label>
+                <div className="wm-chips">
+                  {chips.map(([k, label, opts, cur, show]) => (
+                    <div key={k} className="wm-chip-w">
+                      <button type="button" className={"wm-chip" + (open === k ? " is-open" : "")} aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}><span>{label}</span><b>{show(cur)}</b>{ic(IC.chev, 9, 1.6)}</button>
+                      {open === k ? (
+                        <div className="wm-pop" role="listbox" aria-label={label}>
+                          {opts.map(o => <button key={o} type="button" role="option" aria-selected={String(o) === String(cur)} className={String(o) === String(cur) ? "is-on" : ""} onClick={() => { setOpen(null); if (String(o) !== String(cur)) change({ ...spec, [k]: k === "top" ? Number(o) : o }); }}>{show(o)}</button>)}
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+                <section className="db-tray wm-prev">
+                  <div className="db-th"><h2>{spec.title}</h2></div>
+                  <div className="db-card wg-body"><WidgetView spec={spec} data={data} anchor={anchor} /></div>
+                </section>
+                <label className="wm-fix">
+                  {ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 14, 1.4)}
+                  <input value={fix} onChange={(e) => setFix(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); refine(); } }} placeholder="고쳐 달라고 하기 (예: 담당자별로 바꿔줘)" aria-label="고쳐 달라고 하기" />
+                  <button type="button" onClick={refine} disabled={!fix.trim()}>고치기</button>
+                </label>
+                <div className="wm-foot">
+                  <span className="wm-lbl2">크기</span>
+                  <div className="db-seg" role="group" aria-label="크기">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === spec.size ? "is-on" : ""} aria-pressed={Number(z) === spec.size} onClick={() => setSpec({ ...spec, size: Number(z) })}>{W_SIZES[z]}</button>)}</div>
+                  <div className="db-grow" />
+                  <button type="button" className="wm-btn" onClick={undo} disabled={!hist.length}>이전 결과로</button>
+                  <button type="button" className="wm-btn is-main" onClick={() => onSave({ ...spec, id: spec.id || wId() })}>{initial ? "저장" : "대시보드에 추가"}</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── 거래 달력 ───────────────────────── */
-function DbCalendar({ anchor, docs }) {
-  const [ym, setYm] = useState(() => [anchor.getFullYear(), anchor.getMonth()]);
-  const [sel, setSel] = useState(() => dKey(anchor));
-  useEffect(() => { setYm([anchor.getFullYear(), anchor.getMonth()]); setSel(dKey(anchor)); }, [dKey(anchor)]);
-  const [y, m] = ym;
-  const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = first.getDay();
-  const byDay = useMemo(() => { const o = {}; docs.forEach(d => { const k = String(d.date).slice(0, 10); (o[k] = o[k] || []).push(d); }); return o; }, [docs]);
-  const today = dKey(new Date());
-  const cells = [];
-  for (let i = 0; i < lead; i++) cells.push(null);
-  for (let d = 1; d <= days; d++) cells.push(d);
-  while (cells.length % 7) cells.push(null);
-  const move = (n) => setYm(([yy, mm]) => { const t = new Date(yy, mm + n, 1); return [t.getFullYear(), t.getMonth()]; });
-  const list = (byDay[sel] || []).slice().sort((a, b) => a.id < b.id ? 1 : -1);
-  const sd = dParse(sel);
-  return (
-    <section className="db-tray db-cal" aria-label="거래 달력">
-      <div className="db-th is-tight">
-        <h2>{y}년 {m + 1}월 <span>거래 달력</span></h2>
-        <div className="db-cal-nav">
-          <button type="button" onClick={() => move(-1)} aria-label="이전 달">{ic(IC.left, 12, 1.5)}</button>
-          <button type="button" onClick={() => move(1)} aria-label="다음 달">{ic(IC.right, 12, 1.5)}</button>
-        </div>
-      </div>
-      <div className="db-card db-cal-in">
-        <div className="db-cal-w" aria-hidden="true">{WEEK.map((w, i) => <span key={w} className={i === 0 ? "is-sun" : ""}>{w}</span>)}</div>
-        <div className="db-cal-g">
-          {cells.map((d, i) => {
-            if (!d) return <span key={i} className="db-cal-x" />;
-            const k = y + "-" + dPad(m + 1) + "-" + dPad(d), has = !!byDay[k];
-            return (
-              <button key={i} type="button" className={"db-cal-d" + (k === sel ? " is-sel" : "")} onClick={() => setSel(k)} aria-pressed={k === sel} aria-label={(m + 1) + "월 " + d + "일" + (has ? ", 거래 " + byDay[k].length + "건" : "")}>
-                <span className={"db-cal-n" + (k === today ? " is-today" : i % 7 === 0 ? " is-sun" : "")}>{d}</span>
-                <span className={"db-cal-dot" + (has ? " is-on" : "")} />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="db-cal-h">
-        <b>{sd.getMonth() + 1}월 {sd.getDate()}일 ({WEEK[sd.getDay()]}){sel === today ? " · 오늘" : ""}</b>
-        <span>{list.length ? "거래 " + list.length + "건" : ""}</span>
-      </div>
-      {list.length ? list.slice(0, 2).map(d => (
-        <a key={d.id} className="db-card db-ev" href={docHref(d)}>
-          <span className={"db-tag is-" + d.kind}>{d.kind}</span>
-          <span className="db-ev-t">{d.partner}</span>
-          <span className="num db-ev-a">{won(d.total != null ? d.total : d.amount)}</span>
-        </a>
-      )) : <div className="db-card db-empty">거래가 없어요</div>}
-      {list.length > 2 ? <div className="db-more">외 {list.length - 2}건</div> : null}
-    </section>
+      </section>
+    </div>
   );
 }
 
 function App() {
   const [profileOpen, setProfileOpen] = useState(() => { try { const s = JSON.parse(localStorage.getItem("nonamed.session.v1")); return !!(s && s.needsProfile); } catch (e) { return false; } });
   const [q, setQ] = useState("");
-  const [period, setPeriod] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.dash.period.v1")); return DB_PERIODS.includes(v) ? v : "이번달"; } catch (e) { return "이번달"; } });
-  useEffect(() => { try { localStorage.setItem("nonamed.dash.period.v1", JSON.stringify(period)); } catch (e) {} }, [period]);
-  const [fl, setFl] = useState({ partner: "", mgr: "", tax: "" });
-  const setF = (k) => (v) => setFl(p => ({ ...p, [k]: v }));
-  const activeCount = Object.values(fl).filter(Boolean).length;
-
-  const base = useMemo(() => H.filterAll(q), [q]);
-  const all = useMemo(() => {
-    const keepLines = (d) => {
-      if (!fl.tax) return d;
-      const lines = d.lines.filter(l => l.tax === fl.tax); if (!lines.length) return null;
-      const supply = lines.reduce((a, l) => a + l.qty * l.price, 0), vat = lines.reduce((a, l) => a + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0), 0);
-      return { ...d, lines, supply, vat, total: supply + vat };
-    };
-    const pass = (d) => (!fl.partner || d.partner === fl.partner) && (!fl.mgr || d.mgr === fl.mgr);
-    const sales = base.sales.filter(pass).map(keepLines).filter(Boolean).map(d => ({ ...d, kind: "매출" }));
-    const purch = base.purch.filter(pass).map(keepLines).filter(Boolean).map(d => ({ ...d, kind: "매입" }));
-    const cash = fl.mgr || fl.tax ? [] : base.cash.filter(c => !fl.partner || c.partner === fl.partner).map(c => ({ ...c, kind: c.kind }));
-    return { sales, purch, cash };
-  }, [base, fl]);
-
-  const anchor = useMemo(() => {
-    const ds = H.SALES.concat(H.PURCH).map(d => d.date).sort();
-    return ds.length ? dParse(ds[ds.length - 1]) : new Date();
-  }, []);
-  const [s0, e0, ps, pe] = periodRange(period, anchor);
-  const sum = (arr, s, e) => arr.filter(d => inRange(d.date, s, e)).reduce((a, d) => a + d.total, 0);
-  const saleCur = sum(all.sales, s0, e0), salePrev = sum(all.sales, ps, pe);
-  const buyCur = sum(all.purch, s0, e0), buyPrev = sum(all.purch, ps, pe);
-
-  /* 미수금·미지급금: 기준일까지 누적 (거래처별 매출 - 입금 / 매입 - 출금) */
-  const bal = useMemo(() => {
-    const ar = {}, ap = {}, lastIn = {};
-    all.sales.forEach(d => { ar[d.partner] = (ar[d.partner] || 0) + d.total; });
-    all.purch.forEach(d => { ap[d.partner] = (ap[d.partner] || 0) + d.total; });
-    (fl.mgr || fl.tax ? [] : base.cash.filter(c => !fl.partner || c.partner === fl.partner)).forEach(c => {
-      if (c.kind === "입금") { ar[c.partner] = (ar[c.partner] || 0) - c.amount; if (!lastIn[c.partner] || lastIn[c.partner] < c.date) lastIn[c.partner] = c.date; }
-      else ap[c.partner] = (ap[c.partner] || 0) - c.amount;
-    });
-    const pos = (o) => Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-    return { ar: pos(ar), ap: pos(ap), lastIn };
-  }, [all, base, fl]);
-  const arSum = bal.ar.reduce((a, [, v]) => a + v, 0), apSum = bal.ap.reduce((a, [, v]) => a + v, 0);
-  const kpis = [
-    { label: "매출", value: won(saleCur), sub: chg(saleCur, salePrev) },
-    { label: "매입", value: won(buyCur), sub: chg(buyCur, buyPrev) },
-    { label: "미수금", value: won(arSum), sub: bal.ar.length ? "거래처 " + bal.ar.length + "곳" : "받을 돈 없음" },
-    { label: "미지급금", value: won(apSum), sub: bal.ap.length ? "거래처 " + bal.ap.length + "곳" : "줄 돈 없음" },
-  ];
-
-  /* 추이 차트 칸 */
-  const chart = useMemo(() => {
-    const mk = (label, short, s, e) => ({ label, short, sale: sum(all.sales, s, e), buy: sum(all.purch, s, e) });
-    if (period === "올해") {
-      const y = anchor.getFullYear();
-      return { title: "월별 매출 · 매입", sub: y + "년 · 단위 원", buckets: Array.from({ length: 12 }, (_, i) => mk((i + 1) + "월", (i + 1) + "월", new Date(y, i, 1), new Date(y, i + 1, 0))) };
-    }
-    if (period === "이번달") {
-      const y = anchor.getFullYear(), m = anchor.getMonth(), n = new Date(y, m + 1, 0).getDate();
-      return { title: "일별 매출 · 매입", sub: (m + 1) + "월 · 단위 원", buckets: Array.from({ length: n }, (_, i) => { const d = new Date(y, m, i + 1); return mk((m + 1) + "/" + (i + 1), String(i + 1), d, d); }) };
-    }
-    const end = period === "이번주" ? e0 : anchor;
-    return { title: "일별 매출 · 매입", sub: "최근 7일 · 단위 원", buckets: Array.from({ length: 7 }, (_, i) => { const d = dAdd(end, i - 6); return mk((d.getMonth() + 1) + "/" + d.getDate(), (d.getMonth() + 1) + "/" + d.getDate() + " " + WEEK[d.getDay()], d, d); }) };
-  }, [all, period, anchor]);
-
-  const calDocs = useMemo(() => all.sales.concat(all.purch, all.cash.map(c => ({ ...c, total: c.amount }))), [all]);
-  const recent = useMemo(() => all.sales.concat(all.purch).sort((a, b) => a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1).slice(0, 8), [all]);
-  const lowStock = useMemo(() => base.items.filter(i => i.stock < i.safety).sort((a, b) => a.stock / a.safety - b.stock / b.safety).slice(0, 4), [base]);
-  const partners = useMemo(() => [...new Set(H.SALES.concat(H.PURCH).map(d => d.partner))].sort(), []);
-  const mgrs = useMemo(() => [...new Set(H.SALES.concat(H.PURCH).map(d => d.mgr).filter(Boolean))].sort(), []);
-  const fmtMD = (s) => { const d = dParse(s); return dPad(d.getMonth() + 1) + "." + dPad(d.getDate()); };
+  const [widgets, setWidgets] = useState(wRead);
+  const save = (next) => { setWidgets(next); wWrite(next); };
+  const [maker, setMaker] = useState(null); /* null | { spec? } */
+  const [menuFor, setMenuFor] = useState(null);
+  useEffect(() => { if (!menuFor) return; const f = (e) => { if (!e.target.closest(".wg-menu-w")) setMenuFor(null); }; document.addEventListener("mousedown", f); return () => document.removeEventListener("mousedown", f); }, [menuFor]);
+  const data = useMemo(() => H.filterAll(q), [q]);
+  const anchor = useMemo(() => { const ds = H.SALES.concat(H.PURCH).map(d => d.date).sort(); return ds.length ? dParse(ds[ds.length - 1]) : new Date(); }, []);
+  const put = (sp) => { const i = widgets.findIndex(w => w.id === sp.id); save(i >= 0 ? widgets.map(w => w.id === sp.id ? sp : w) : [...widgets, sp]); setMaker(null); };
+  const move = (id, d) => { const i = widgets.findIndex(w => w.id === id), j = i + d; if (j < 0 || j >= widgets.length) return; const a = widgets.slice(); [a[i], a[j]] = [a[j], a[i]]; save(a); };
+  const resize = (id, size) => save(widgets.map(w => w.id === id ? { ...w, size } : w));
+  const remove = (id) => { if (window.confirm("이 위젯을 지울까요?")) save(widgets.filter(w => w.id !== id)); };
 
   return (
     <div className="layout db-root">
       <Sidebar active="home" />
       <div className="db-main">
         <DbTop q={q} setQ={setQ} />
-        <div className="db-tray db-filters" role="group" aria-label="필터">
-          <DbFilter label="거래처" value={fl.partner} options={partners} onChange={setF("partner")} />
-          <DbFilter label="담당자" value={fl.mgr} options={mgrs} onChange={setF("mgr")} />
-          <DbFilter label="과세구분" value={fl.tax} options={["과세", "면세"]} onChange={setF("tax")} />
-          {base.q ? <span className="db-chip is-on is-static">{base.kind} · {base.q}<button type="button" onClick={() => setQ("")} aria-label="검색 해제">✕</button></span> : null}
-          <div className="db-grow" />
-          <span className="db-count" aria-label={"적용된 필터 " + (activeCount + (base.q ? 1 : 0)) + "개"}><b className="num">{activeCount + (base.q ? 1 : 0)}</b></span>
-          <button type="button" className="db-chip db-reset" onClick={() => { setFl({ partner: "", mgr: "", tax: "" }); setQ(""); }}>필터 초기화 {ic(IC.reset, 15, 1.3)}</button>
-        </div>
-
         <main className="db-content">
           <div className="db-head">
-            <div className="db-title"><h1>대시보드</h1><span>기준일 {anchor.getFullYear()}.{dPad(anchor.getMonth() + 1)}.{dPad(anchor.getDate())} ({WEEK[anchor.getDay()]})</span></div>
-            <div className="db-seg" role="group" aria-label="기간">
-              {DB_PERIODS.map(p => <button key={p} type="button" className={p === period ? "is-on" : ""} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p}</button>)}
-            </div>
+            <div className="db-title"><h1>대시보드</h1>{data.q ? <span>검색: {data.q} <button type="button" className="db-clear" onClick={() => setQ("")} aria-label="검색 해제">✕</button></span> : null}</div>
+            {widgets.length ? <button type="button" className="wg-add-btn" onClick={() => setMaker({})}>{ic("M8 3v10M3 8h10", 14, 1.8)} 위젯</button> : null}
           </div>
-
-          <section className="db-tray db-kpis" aria-label="요약">
-            {kpis.map(k => (
-              <div key={k.label} className="db-card db-kpi"><span>{k.label}</span><b className="num">{k.value}</b><em>{k.sub}</em></div>
-            ))}
-          </section>
-
-          <div className="db-row2">
-            <DbChart buckets={chart.buckets} title={chart.title} sub={chart.sub} />
-            <DbCalendar anchor={anchor} docs={calDocs} />
-          </div>
-
-          <div className="db-row2">
-            <section className="db-tray" aria-label="최근 거래">
-              <div className="db-th"><h2>최근 거래</h2><a href="매출관리.html">전체 보기 ›</a></div>
-              <div className="db-card db-tbl-wrap">
-                {recent.length ? (
-                  <table className="db-tbl">
-                    <thead><tr><th>전표번호</th><th>일자</th><th>구분</th><th>거래처</th><th>품목</th><th className="is-r">합계금액</th></tr></thead>
-                    <tbody>
-                      {recent.map(d => (
-                        <tr key={d.id}>
-                          <td className="num"><a href={docHref(d)}>{d.id}</a></td>
-                          <td className="num">{fmtMD(d.date)}</td>
-                          <td><span className={"db-tag is-" + d.kind}>{d.kind}</span></td>
-                          <td className="is-b">{d.partner}</td>
-                          <td className="is-m">{docSummary(d)}</td>
-                          <td className="num is-r is-b">{won(d.total)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : <div className="db-empty">해당 조건의 거래가 없어요</div>}
-              </div>
-            </section>
-
-            <div className="db-col">
-              <section className="db-tray" aria-label="미수금 상위">
-                <div className="db-th"><h2>미수금 상위</h2><a href="매출관리.html?tab=미수금">미수금 ›</a></div>
-                {bal.ar.length ? bal.ar.slice(0, 3).map(([name, v]) => (
-                  <div key={name} className="db-card db-li">
-                    <div><b>{name}</b><span>{bal.lastIn[name] ? "최종 입금 " + fmtMD(bal.lastIn[name]) : "입금 기록 없음"}</span></div>
-                    <b className="num">{won(v)}</b>
+          {!widgets.length ? (
+            <button type="button" className="wg-first" onClick={() => setMaker({})}>
+              <span className="wg-first-ic">{ic("M8 3v10M3 8h10", 22, 1.6)}</span>
+              <b>위젯</b>
+            </button>
+          ) : (
+            <div className="wg-grid">
+              {widgets.map((w, i) => (
+                <section key={w.id} className={"db-tray wg is-" + (w.size || 2)} aria-label={w.title}>
+                  <div className="db-th">
+                    <h2>{w.title}</h2>
+                    <div className="wg-menu-w">
+                      <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}>{ic("M3.5 8h.01M8 8h.01M12.5 8h.01", 16, 2.4)}</button>
+                      {menuFor === w.id ? (
+                        <div className="wg-menu" role="menu">
+                          <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setMaker({ spec: w }); }}>고치기</button>
+                          <div className="wg-menu-sz">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === (w.size || 2) ? "is-on" : ""} onClick={() => resize(w.id, Number(z))}>{W_SIZES[z]}</button>)}</div>
+                          <button type="button" role="menuitem" disabled={i === 0} onClick={() => { setMenuFor(null); move(w.id, -1); }}>앞으로</button>
+                          <button type="button" role="menuitem" disabled={i === widgets.length - 1} onClick={() => { setMenuFor(null); move(w.id, 1); }}>뒤로</button>
+                          <button type="button" role="menuitem" className="is-danger" onClick={() => { setMenuFor(null); remove(w.id); }}>지우기</button>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                )) : <div className="db-card db-empty">받을 돈이 없어요</div>}
-              </section>
-              <section className="db-tray" aria-label="재고 부족">
-                <div className="db-th"><h2>재고 부족</h2><a href="품목리스트.html?tab=현황">재고 현황 ›</a></div>
-                {lowStock.length ? lowStock.map(it => (
-                  <div key={it.code} className="db-card db-li">
-                    <div><b>{it.name}{it.spec ? " " + it.spec : ""}</b><span>{it.code} · 안전재고 {it.safety}</span></div>
-                    <span className="num db-badge">{it.stock}</span>
-                  </div>
-                )) : <div className="db-card db-empty">부족한 품목이 없어요</div>}
-              </section>
+                  <div className="db-card wg-body"><WidgetView spec={w} data={data} anchor={anchor} /></div>
+                </section>
+              ))}
+              <button type="button" className="wg-plus" onClick={() => setMaker({})} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>
             </div>
-          </div>
+          )}
         </main>
       </div>
+      {maker ? <WidgetMaker initial={maker.spec || null} data={data} anchor={anchor} onSave={put} onClose={() => setMaker(null)} /> : null}
       {profileOpen ? <ProfileSetupModal onClose={() => setProfileOpen(false)} /> : null}
     </div>
   );
@@ -553,6 +567,100 @@ function App() {
   .db-content{ padding:20px 16px 40px; }
   .db-chip{ padding:0 14px; }
   .db-focus{ gap:20px; }
+}
+
+/* ── 위젯 ── */
+.wg-add-btn{ height:40px; padding:0 16px; border:0; border-radius:10px; background:#111; color:#fff; font-size:14px; font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.wg-add-btn:hover{ background:#2A2A2A; }
+.wg-first{ appearance:none; cursor:pointer; margin-top:8px; min-height:360px; border:2px dashed #D4D4D4; border-radius:20px; background:linear-gradient(180deg,#FFFFFF,#F6F6F6); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#111; transition:border-color .15s, transform .15s, box-shadow .15s; }
+.wg-first:hover{ border-color:#111; box-shadow:0 12px 32px rgba(0,0,0,.06); }
+.wg-first b{ font-size:18px; font-weight:600; letter-spacing:-.02em; }
+.wg-first-ic{ width:64px; height:64px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.18); transition:transform .15s; }
+.wg-first:hover .wg-first-ic{ transform:scale(1.06); }
+.wg-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; align-items:start; }
+.wg.is-1{ grid-column:span 1; } .wg.is-2{ grid-column:span 2; } .wg.is-4{ grid-column:span 4; }
+@media (max-width:1100px){ .wg-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .wg.is-4,.wg.is-2{ grid-column:span 2; } }
+@media (max-width:760px){ .wg-grid{ grid-template-columns:minmax(0,1fr); } .wg.is-1,.wg.is-2,.wg.is-4{ grid-column:span 1; } }
+.wg-plus{ appearance:none; cursor:pointer; min-height:120px; border:2px dashed #D4D4D4; border-radius:12px; background:transparent; color:#6B6B6B; display:grid; place-items:center; }
+.wg-plus:hover{ border-color:#111; color:#111; background:#fff; }
+.wg-body{ padding:16px 18px; min-height:120px; }
+.wg-menu-w{ position:relative; }
+.wg-dots{ width:32px; height:32px; border:0; border-radius:8px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#444; }
+.wg-dots:hover{ background:#E2E2E2; }
+.wg-menu{ position:absolute; right:0; top:36px; z-index:20; min-width:170px; background:#fff; border-radius:12px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.16); display:flex; flex-direction:column; gap:2px; }
+.wg-menu > button{ height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; text-align:left; font-size:14px; cursor:pointer; color:#111; }
+.wg-menu > button:hover:not(:disabled){ background:#F3F3F3; }
+.wg-menu > button:disabled{ opacity:.35; cursor:default; }
+.wg-menu > button.is-danger{ color:#B4501F; }
+.wg-menu-sz{ display:flex; gap:3px; background:#EEEEEE; border-radius:8px; padding:3px; margin:2px 0; }
+.wg-menu-sz button{ flex:1; height:30px; border:0; border-radius:6px; background:transparent; font-size:12px; cursor:pointer; }
+.wg-menu-sz button.is-on{ background:#fff; font-weight:600; }
+.wg-empty{ padding:28px 8px; text-align:center; font-size:13px; color:#6B6B6B; }
+.wg-card{ display:flex; flex-direction:column; gap:6px; }
+.wg-card span{ font-size:13px; color:#6B6B6B; } .wg-card b{ font-size:30px; font-weight:600; letter-spacing:-.03em; } .wg-card em{ font-style:normal; font-size:12px; color:#6B6B6B; }
+.wg-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.wg-list li{ display:flex; align-items:center; gap:10px; padding:10px 2px; border-bottom:1px solid #F3F3F3; }
+.wg-list li:last-child{ border-bottom:0; }
+.wg-i{ width:18px; color:#6B6B6B; font-size:12px; }
+.wg-n{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wg-n em{ font-style:normal; font-size:11px; color:#6B6B6B; }
+.wg-hbar{ display:flex; flex-direction:column; gap:12px; }
+.wg-hrow{ display:grid; grid-template-columns:minmax(70px,120px) 1fr auto; align-items:center; gap:10px; font-size:13px; }
+.wg-hk{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wg-ht{ height:10px; border-radius:5px; background:#F0F0F0; overflow:hidden; } .wg-ht span{ display:block; height:100%; border-radius:5px; background:#111; }
+.wg-vbar{ display:flex; align-items:flex-end; gap:10px; height:200px; overflow-x:auto; }
+.wg-vcol{ flex:1; min-width:28px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; }
+.wg-vv{ font-size:10px; color:#444; }
+.wg-vb{ width:100%; max-width:44px; border-radius:5px 5px 0 0; background:#111; }
+.wg-vk{ font-size:11px; color:#6B6B6B; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+/* 위젯 만들기 창 */
+.wm-root{ position:fixed; inset:0; z-index:70; display:grid; place-items:center; padding:24px; }
+.wm-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }
+.wm{ position:relative; width:min(1040px,100%); max-height:calc(100dvh - 48px); overflow:auto; background:#fff; border-radius:18px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; font-family:Inter,"Noto Sans KR",system-ui,sans-serif; color:#111; }
+.wm-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 24px 14px; border-bottom:1px solid #F0F0F0; position:sticky; top:0; background:#fff; z-index:2; }
+.wm-head h2{ margin:0; font-size:20px; font-weight:700; }
+.wm-x{ width:36px; height:36px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; cursor:pointer; }
+.wm-x:hover{ background:#F3F3F3; }
+.wm-body{ display:grid; grid-template-columns:340px 1fr; min-height:560px; }
+.wm-ask{ padding:20px 24px; border-right:1px solid #F0F0F0; display:flex; flex-direction:column; gap:12px; }
+.wm-lbl{ font-size:13px; font-weight:600; color:#444; }
+.wm-ask textarea{ border:2px solid #111; border-radius:12px; padding:12px 14px; font:15px/1.5 Inter,"Noto Sans KR",sans-serif; resize:none; outline:none; color:#111; }
+.wm-go{ height:46px; border:0; border-radius:12px; background:#111; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+.wm-go:disabled{ opacity:.35; cursor:default; }
+.wm-ideas{ display:flex; flex-wrap:wrap; gap:6px; }
+.wm-ideas button{ height:32px; padding:0 12px; border:1px solid #E2E2E2; border-radius:999px; background:#fff; font-size:13px; color:#111; cursor:pointer; }
+.wm-ideas button:hover{ border-color:#111; }
+.wm-pv{ padding:20px 24px; display:flex; flex-direction:column; gap:14px; background:#FBFBFB; min-width:0; }
+.wm-blank{ flex:1; display:grid; place-items:center; color:#CFCFCF; border:2px dashed #E6E6E6; border-radius:14px; min-height:300px; }
+.wm-name{ display:flex; align-items:center; gap:10px; height:44px; border-radius:10px; background:#fff; border:1px solid #E2E2E2; padding:0 12px; color:#6B6B6B; }
+.wm-name span{ font-size:13px; flex:none; }
+.wm-name input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:15px; font-weight:600; color:#111; }
+.wm-name:focus-within{ border-color:#111; }
+.wm-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.wm-chip-w{ position:relative; }
+.wm-chip{ height:36px; padding:0 12px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:13px; color:#111; display:flex; align-items:center; gap:6px; cursor:pointer; }
+.wm-chip span{ color:#6B6B6B; } .wm-chip b{ font-weight:600; }
+.wm-chip.is-open,.wm-chip:hover{ border-color:#111; }
+.wm-pop{ position:absolute; left:0; top:42px; z-index:5; min-width:170px; background:#fff; border-radius:12px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.16); display:flex; flex-direction:column; gap:2px; }
+.wm-pop button{ height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; font-size:14px; text-align:left; cursor:pointer; color:#111; }
+.wm-pop button:hover{ background:#F6F6F6; } .wm-pop button.is-on{ background:#F0F0F0; font-weight:600; }
+.wm-prev{ min-width:0; }
+.wm-fix{ display:flex; align-items:center; gap:8px; height:48px; border-radius:12px; background:#EEEEEE; padding:0 6px 0 14px; color:#555; }
+.wm-fix input{ flex:1; min-width:0; border:0; background:transparent; font-size:14px; outline:none; color:#111; }
+.wm-fix button{ height:36px; padding:0 14px; border:0; border-radius:9px; background:#111; color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+.wm-fix button:disabled{ opacity:.35; cursor:default; }
+.wm-foot{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.wm-lbl2{ font-size:13px; color:#6B6B6B; }
+.wm-btn{ height:44px; padding:0 18px; border:1px solid #DADADA; border-radius:12px; background:#fff; font-size:14px; cursor:pointer; color:#111; }
+.wm-btn:disabled{ opacity:.35; cursor:default; }
+.wm-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; padding:0 20px; }
+@media (max-width:760px){
+  .wm-root{ padding:0; place-items:end stretch; }
+  .wm{ width:100%; max-height:calc(100dvh - 24px); border-radius:18px 18px 0 0; }
+  .wm-body{ grid-template-columns:minmax(0,1fr); }
+  .wm-ask{ border-right:0; border-bottom:1px solid #F0F0F0; padding:16px; }
+  .wm-pv{ padding:16px; }
+  .wg-first{ min-height:260px; }
 }
 
 /* 메뉴 설정 팝업 (이 화면에는 공통 팝업 스타일이 없어 따로 둠) */
