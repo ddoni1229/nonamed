@@ -544,6 +544,10 @@ function App() {
 .db-empty{ padding:16px; font-size:13px; color:#6B6B6B; text-align:center; }
 
 @media (max-width:760px){
+  .db-kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .db-kpi{ padding:14px; }
+  .db-kpi b{ font-size:19px; }
+  .db-root{ padding-bottom:90px; }
   .db-top{ padding:12px 16px; }
   .db-filters{ margin:0 16px; }
   .db-content{ padding:20px 16px 40px; }

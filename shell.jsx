@@ -376,6 +376,45 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.ndk-sub:hover{background:#EEEEEE;}.ndk-sub.is-on{font-weight:600;background:#EEEEEE;}' +
     '@media (max-width:900px){.ndk-lab{display:none;}.ndk-item{padding:0;width:44px;justify-content:center;}.ndk{bottom:12px;}}' +
     '@media (max-width:520px){.ndk{padding:0 8px;}.ndk-bar{gap:0;padding:4px;flex-wrap:nowrap;}.ndk-item,.ndk-tool{width:38px;height:42px;}.ndk-sep{display:none;}.ndk-cell:nth-last-child(-n+5) .ndk-pop{left:auto;right:0;}}' +
+    /* ── 휴대폰·좁은 화면 (760px 이하) — PC 화면에는 영향 없음 ──
+       각 화면 CSS 뒤에 오지 않아도 이기도록 body 를 붙여 우선순위를 높임 */
+    '@media (max-width:760px){' +
+      'html,body{overflow-x:hidden;}' +
+      'body .main{min-width:0;max-width:100%;}' +
+      'body .content{padding:14px 12px 110px;gap:12px;min-width:0;max-width:100%;box-sizing:border-box;}' +
+      'body .content > *{max-width:100%;min-width:0;box-sizing:border-box;}' +
+      /* 넓은 표: 페이지는 그대로, 표만 옆으로 밀어서 보기 */
+      'body .table-card{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}' +
+      'body .t-scroll{max-width:100%;overflow-x:auto;}' +
+      /* 상단 바: 검색 + 계정만 */
+      'body .topbar{padding:10px 12px;gap:8px;}' +
+      'body .ctb-ic,body .ctb-sep{display:none;}' +
+      'body .ctb-search{flex:1;min-width:0;}' +
+      'body .ctb-search input{min-width:0;width:100%;}' +
+      'body .user-pill{padding:3px;height:40px;gap:0;border-radius:999px;}' +
+      'body .user-pill .user-name,body .user-pill .user-chev,body .user-pill > svg{display:none;}' +
+      /* 제목·버튼 줄 */
+      'body .page-head{gap:10px;align-items:flex-start;}' +
+      'body .page-head-l{gap:10px;}' +
+      'body .page-title{font-size:26px;}' +
+      'body .page-head .btn-ghost,body .page-head .btn-primary{height:38px;padding:0 12px;font-size:13px;}' +
+      'body .btn-kbd{display:none;}' +
+      /* 요약 칸: 2칸씩 */
+      'body .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;}' +
+      /* 기간·탭 줄: 넘치면 줄바꿈 / 옆으로 밀기 */
+      'body .daterange{flex-wrap:wrap;max-width:100%;}' +
+      'body .view-tabs,body .seg{max-width:100%;overflow-x:auto;}' +
+      /* 팝업: 화면 아래에서 올라오는 꽉 찬 창 */
+      'body .modal-root{padding:0!important;place-items:end stretch!important;}' +
+      'body .modal-root > .modal,body .modal-root > div[class*="modal"]:not(.modal-scrim){width:100%!important;max-width:100%!important;max-height:calc(100dvh - 24px)!important;border-radius:18px 18px 0 0!important;margin:0!important;}' +
+      'body .modal-head{padding:16px 16px 12px;}' +
+      'body .modal-foot{padding:12px 16px;}' +
+      'body .entry-grid,body .detail-meta{grid-template-columns:minmax(0,1fr)!important;}' +
+      'body .modal-head{flex-wrap:wrap;}body .modal-title{white-space:nowrap;font-size:20px;}' +
+      /* 전표 입력의 품목 줄: 칸이 찌그러지지 않게 넓게 두고 옆으로 밀어서 입력 */
+      'body .eltab{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}' +
+      'body .eltab-row{min-width:680px;}' +
+    '}' +
     '@media (max-width:760px){' +
       '.nsb{width:64px;padding:16px 8px;}.nsb-top{flex-direction:column;height:auto;gap:8px;padding:0;}.nsb-fold:not(.nsb-todock){display:none;}' +
       '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' +
