@@ -1051,6 +1051,7 @@ function App() {
   const [dcond, setDcond] = useState({});
   useEffect(() => { if (searchOpen) setDcond(cond); }, [searchOpen]);
   const [checked, setChecked] = useState(() => new Set());
+  const [useView, setUseView] = useState("사용"); /* 사용 | 중지 | 전체 */
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -1090,6 +1091,8 @@ function App() {
   const filtered = useMemo(() => {
     const has = (v, s) => !String(v || "").trim() || (s || "").toLowerCase().includes(String(v).trim().toLowerCase());
     return partners.filter(p => {
+      if (useView === "사용" && p.stopped) return false;
+      if (useView === "중지" && !p.stopped) return false;
       for (const f of searchFields) {
         const v = cond[f.key];
         if (!v) continue;
@@ -1099,7 +1102,16 @@ function App() {
       if (!query.trim()) return true;
       return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
-  }, [partners, query, cond, searchFields, cc.visibleCols]);
+  }, [partners, query, cond, searchFields, cc.visibleCols, useView]);
+  const stopCnt = partners.filter(p => p.stopped).length;
+  const setStopped = (on) => {
+    const ids = new Set(checked);
+    const n = partners.filter(p => ids.has(p.id) && !!p.stopped !== on).length;
+    if (!n) return;
+    setPartners(prev => prev.map(p => ids.has(p.id) ? { ...p, stopped: on || undefined } : p));
+    setChecked(new Set());
+    showToast(`${n}곳 ${on ? "사용 중지" : "다시 사용"}`);
+  };
 
   const toggle = (id) => {
     setChecked(prev => {
@@ -1267,14 +1279,11 @@ function App() {
 
             <div className="tb-meta">
               <span><b>{filtered.length}</b>곳 표시</span>
-              {checked.size > 0 ? (
-                <>
-                  <span className="tb-sel">{checked.size}곳 선택됨</span>
-                  <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>
-                    {I.trash} 선택 삭제
-                  </button>
-                </>
-              ) : null}
+              <div className="use-seg" role="group" aria-label="사용 여부">
+                {[["사용", partners.length - stopCnt], ["중지", stopCnt], ["전체", partners.length]].map(([k, n]) => (
+                  <button key={k} type="button" className={useView === k ? "is-on" : ""} aria-pressed={useView === k} onClick={() => { setUseView(k); setChecked(new Set()); }}>{k} <span className="num">{n}</span></button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1330,7 +1339,7 @@ function App() {
                   key={p.id}
                   role="button"
                   tabIndex={0}
-                  className={`t-row ${on ? "is-checked" : ""} ${isRecent(p) ? "row-new" : ""}`}
+                  className={`t-row ${on ? "is-checked" : ""} ${isRecent(p) ? "row-new" : ""} ${p.stopped ? "is-stopped" : ""}`}
                   onClick={() => openEdit(p)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") { e.preventDefault(); openEdit(p); }
@@ -1357,7 +1366,7 @@ function App() {
                       ) : c.kind === "chip" && c.key === "kind" ? (
                         <span className={`kind-chip k-${p.kind}`}>{p.kind}</span>
                       ) : c.kind === "name" ? (
-                        <span className="ln-text">{p.name}</span>
+                        <span className="ln-text">{p.name}{p.stopped ? <span className="stop-chip">중지</span> : null}</span>
                       ) : (
                         <span className="tc-val">{(c.key === "code" ? p.code || p.id : p[c.key]) || "—"}</span>
                       )}
@@ -1368,6 +1377,20 @@ function App() {
             })}
             </div>
           </div>
+          {checked.size > 0 && !cc.cfg ? (() => {
+            const sel = partners.filter(p => checked.has(p.id));
+            const act = sel.filter(p => !p.stopped).length, stp = sel.length - act;
+            return (
+              <div className="sel-dock" role="toolbar" aria-label="선택한 거래처">
+                <span className="sd-cnt"><b>{checked.size}</b>곳 선택</span>
+                {act ? <button type="button" className="sd-btn" onClick={() => setStopped(true)}>사용 중지{stp ? ` (${act})` : ""}</button> : null}
+                {stp ? <button type="button" className="sd-btn" onClick={() => setStopped(false)}>다시 사용{act ? ` (${stp})` : ""}</button> : null}
+                <button type="button" className="sd-btn is-danger" onClick={handleBulkDelete}>{I.trash} 삭제</button>
+                <button type="button" className="sd-x" aria-label="선택 해제" onClick={() => setChecked(new Set())}>✕</button>
+              </div>
+            );
+          })() : null}
+
           {pageCount > 1 ? (
             <div className="pager">
               <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>이전</button>
@@ -1567,6 +1590,18 @@ const css = `
 .page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }
 .page-sub b{ color: var(--ink); font-weight:600; }
 .page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.use-seg{ display:inline-flex; gap:2px; padding:2px; border-radius:8px; background:#F1F1F1; margin-left:8px; }
+.use-seg button{ appearance:none; border:0; background:transparent; height:26px; padding:0 10px; border-radius:6px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:#6B6B6B; cursor:pointer; }
+.use-seg button.is-on{ background:#fff; color:#111; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.use-seg .num{ margin-left:3px; color:#9A9A9A; font-variant-numeric:tabular-nums; }
+.t-row.is-stopped:not(.t-head) .tc-val, .t-row.is-stopped:not(.t-head) .ln-text{ color:#9A9A9A; }
+.stop-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; background:#EDEDED; color:#6B6B6B; font-size:11px; font-weight:500; vertical-align:1px; }
+.sel-dock{ position:fixed; left:50%; bottom:92px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:6px; padding:8px 8px 8px 16px; border-radius:12px; background:#111; color:#fff; box-shadow:0 12px 32px rgba(0,0,0,.22); font:500 13px Inter,"Noto Sans KR",sans-serif; }
+.sel-dock .sd-cnt{ margin-right:6px; color:#fff; } .sel-dock .sd-cnt b{ font-weight:700; }
+.sel-dock .sd-btn{ appearance:none; border:0; height:32px; padding:0 12px; border-radius:8px; background:rgba(255,255,255,.12); color:#fff; font:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+.sel-dock .sd-btn:hover{ background:rgba(255,255,255,.2); } .sel-dock .sd-btn.is-danger{ color:#FFB4A3; }
+.sel-dock .sd-btn svg{ width:14px; height:14px; } .sel-dock .sd-x{ appearance:none; border:0; background:transparent; color:#BDBDBD; width:28px; height:28px; cursor:pointer; font-size:13px; }
+@media (max-width:760px){ .sel-dock{ bottom:84px; left:12px; right:12px; transform:none; justify-content:flex-end; } .sel-dock .sd-cnt{ margin-right:auto; } }
 
 /* ── Buttons ── */
 .btn-primary, .btn-ghost{ white-space:nowrap; flex:none; }

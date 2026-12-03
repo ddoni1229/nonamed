@@ -5134,7 +5134,9 @@ try {
   nmBackfillCodes();
 } catch (e) {}
 function partnerLookupOptions() {
-  return readPartnerList().map(function (p) {
+  return readPartnerList().filter(function (p) {
+    return !p.stopped;
+  }).map(function (p) {
     return (p.code || p.id) + " · " + p.name;
   });
 }
@@ -5144,7 +5146,9 @@ function itemLookupOptions() {
   });
 }
 function partnerPickerItems() {
-  return readPartnerList().map(function (p) {
+  return readPartnerList().filter(function (p) {
+    return !p.stopped;
+  }).map(function (p) {
     return {
       name: p.name,
       code: p.code || p.id,

@@ -178,7 +178,7 @@ const ITEM_MASTER = [
   const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
   const apply = () => {
     const ps = read(NM_LIST_KEY.거래처);
-    if (ps) PARTNER_MASTER.splice(0, PARTNER_MASTER.length, ...ps.map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "" })));
+    if (ps) PARTNER_MASTER.splice(0, PARTNER_MASTER.length, ...ps.filter(p => !p.stopped).map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "" })));
     const its = read(NM_LIST_KEY.품목);
     if (its) ITEM_MASTER.splice(0, ITEM_MASTER.length, ...its.map(x => ({ code: x.code || x.id, name: x.name, spec: x.spec || "", unit: x.unit || "", price: Number(x.cost != null ? x.cost : x.price) || 0, sell: Number(x.price) || 0, tax: x.tax || "과세", stock: Number(x.stock) || 0, safety: Number(x.safety) || 0 })));
   };

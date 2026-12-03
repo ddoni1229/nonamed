@@ -1755,10 +1755,10 @@ function nmCodeUsed(kind /* "partner" | "item" */, code) {
 try { nmBackfillCodes(); } catch (e) {}
 
 /* 코드도움 옵션("코드 · 이름") */
-function partnerLookupOptions() { return readPartnerList().map(p => (p.code || p.id) + " · " + p.name); }
+function partnerLookupOptions() { return readPartnerList().filter(p => !p.stopped).map(p => (p.code || p.id) + " · " + p.name); }
 function itemLookupOptions() { return readItemList().map(x => (x.code || x.id) + " · " + x.name); }
 /* PickerOverlay 용 거래처 항목 */
-function partnerPickerItems() { return readPartnerList().map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "", bank: p.bank || "", _key: p.code || p.id })); }
+function partnerPickerItems() { return readPartnerList().filter(p => !p.stopped).map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "", bank: p.bank || "", _key: p.code || p.id })); }
 
 /* 입출금 전표 → 매입(지급)/매출(수금) 연동. 입출금관리가 hana.cash.records.v1 에 저장한 전표의 라인 중
    외상매출금 계정(입금/차변) → 매출 수금, 외상매입금 계정(지급/대변) → 매입 지급 으로 집계한다 */

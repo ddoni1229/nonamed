@@ -893,7 +893,9 @@ var ITEM_MASTER = [{
   };
   var apply = function apply() {
     var ps = read(NM_LIST_KEY.거래처);
-    if (ps) PARTNER_MASTER.splice.apply(PARTNER_MASTER, [0, PARTNER_MASTER.length].concat(_toConsumableArray(ps.map(function (p) {
+    if (ps) PARTNER_MASTER.splice.apply(PARTNER_MASTER, [0, PARTNER_MASTER.length].concat(_toConsumableArray(ps.filter(function (p) {
+      return !p.stopped;
+    }).map(function (p) {
       return {
         name: p.name,
         code: p.code || p.id,

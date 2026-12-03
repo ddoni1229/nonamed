@@ -940,7 +940,9 @@ function App() {
     showToast("".concat(a.id, " \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD588\uC5B4\uC694"));
   };
   var allPartners = useMemo(function () {
-    var tbl = readPartnerList().map(function (p) {
+    var tbl = readPartnerList().filter(function (p) {
+      return !p.stopped;
+    }).map(function (p) {
       return p.name;
     });
     return _toConsumableArray(new Set(localStorage.getItem(NM_LIST_KEY.거래처) != null ? tbl : ACT_PARTNERS)).filter(Boolean);
