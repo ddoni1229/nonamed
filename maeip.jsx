@@ -4637,14 +4637,7 @@ function App() {
   const grandTotal = filtered.reduce((s, r) => s + r.total, 0);
   const showFilters = true;
 
-  const downloadCSV = (name, headers, matrix) => {
-    const esc = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const lines = [headers.map(esc).join(","), ...matrix.map(r => r.map(esc).join(","))];
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const downloadCSV = (name, headers, matrix) => nmExcel(name, headers, matrix);
   const exportExcel = () => {
     const stamp = TODAY.replace(/-/g, "");
     if (view === "상세") {
@@ -4654,15 +4647,15 @@ function App() {
         if (key && !((l.name || "").toLowerCase().includes(key) || (l.code || "").toLowerCase().includes(key))) return;
         m.push([s.date, s.id, s.partner, l.name, l.spec, l.qty, l.price, l.tax, (l.qty || 0) * (l.price || 0)]);
       }));
-      downloadCSV(`매입_상세_${stamp}.csv`, ["일자", "전표번호", "매입처", "품목", "규격", "수량", "단가", "세", "금액"], m);
+      downloadCSV(`매입_상세_${stamp}`, ["일자", "전표번호", "매입처", "품목", "규격", "수량", "단가", "세", "금액"], m);
     } else if (view === "미수금") {
       const src = salesList.filter(s => inPeriod(s.date, period, appliedRange));
-      const names = [...new Set(src.filter(s => !s.deleted).map(s => nmPK(s)))];
-      const m = names.map(p => partnerLedger(p, src, payments)).sort((a, b) => b.bal - a.bal).map(g => [g.partner, g.prev, g.sale, g.paid, g.bal]);
-      downloadCSV(`매입_미수금_${stamp}.csv`, ["매입처명", "전일잔액", "매입액", "지급액", "잔액"], m);
+      const names = [...new Set([...src.filter(s => !s.deleted).map(s => nmPK(s)), ...readBalAdj(BAL_KIND).map(a => String(a.partnerCode))])].filter(Boolean);
+      const m = names.map(p => partnerLedger(p, src, payments)).sort((a, b) => b.bal - a.bal).map(g => [g.key && g.key[0] !== "~" ? g.key : "", g.partner, g.prev, g.sale, g.paid, g.adj, g.bal]);
+      downloadCSV(`매입_미수금_${stamp}`, ["거래처코드", "매입처명", "전일잔액", "매입액", "지급액", "조정액", "잔액"], m);
     } else {
       const m = filtered.map(s => [s.date, s.id, s.partner, summaryText(s.lines), s.supply, s.vat, s.total, s.mgr, s.status]);
-      downloadCSV(`매입_조회_${stamp}.csv`, ["일자", "전표번호", "매입처", "요약", "공급가액", "부가세", "합계", "담당자", "상태"], m);
+      downloadCSV(`매입_조회_${stamp}`, ["일자", "전표번호", "매입처", "요약", "공급가액", "부가세", "합계", "담당자", "상태"], m);
     }
   };
 

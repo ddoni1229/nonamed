@@ -130,14 +130,15 @@ const BASE_FIELDS = [
 function activeEntrySlots() {
   let m = {};
   try { m = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {}; } catch (e) {}
-  return EXTRA_SLOTS.map(s => ({ key: s.label, label: (m[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : "text" }));
+  return EXTRA_SLOTS.map(s => ({ key: s.label, label: (m[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text" }));
 }
 const SRC_COLUMNS = [...ALL_COLUMNS, { key: "zip", label: "우편번호" }, { key: "addrDetail", label: "상세주소" }];
 const LIST_SRC_GROUPS = (() => {
   const slots = [
-    ...Array.from({ length: 11 }, (_, i) => "문자형" + (i + 1)),
-    ...Array.from({ length: 11 }, (_, i) => "숫자형" + (i + 1)),
-    ...Array.from({ length: 5 }, (_, i) => "그룹" + (i + 3)),
+    ...Array.from({ length: 10 }, (_, i) => "문자형" + (i + 1)),
+    ...Array.from({ length: 10 }, (_, i) => "숫자형" + (i + 1)),
+    ...Array.from({ length: 10 }, (_, i) => "그룹형" + (i + 1)),
+    ...Array.from({ length: 10 }, (_, i) => "일자형" + (i + 1)),
   ];
   return {
     "조회 기술키": ["순번", "인쇄"],
@@ -147,9 +148,10 @@ const LIST_SRC_GROUPS = (() => {
   };
 })();
 const EXTRA_SLOTS = [
-  ...Array.from({length:11},(_,i)=>i+1).map(n => ({ key: "xt" + n, label: "문자형" + n, type: "text" })),
-  ...Array.from({length:11},(_,i)=>i+1).map(n => ({ key: "xn" + n, label: "숫자형" + n, type: "num" })),
-  ...[1,2,3,4,5].map(n => ({ key: "xs" + n, label: "그룹" + (n + 2), type: "lookup" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xt" + n, label: "문자형" + n, type: "text" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xn" + n, label: "숫자형" + n, type: "num" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xs" + n, label: "그룹형" + n, type: "lookup" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xd" + n, label: "일자형" + n, type: "date" })),
 ];
 const PAYMENT_OPTIONS = ["현금", "외상", "월말정산", "선결제"];
 const AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
@@ -508,7 +510,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
       {fldMenu && fldMenu.key === k ? (
         <div className="fld-menu" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
           <div className="fld-menu-h"><span className="fld-menu-dot" />{label}</div>
-          <button type="button" onClick={() => { setFldMenu(null); setFldCfgFor((() => { const sl = EXTRA_SLOTS.find(s => s.key === k); const m = fldMeta[k] || {}; return { key: k, label, dflt: dfltOf(k), type: sl ? (sl.type === "num" ? "money" : sl.type === "lookup" ? "lookup" : "text") : (k === "grp1" || k === "grp2" ? "lookup" : "dflt"), slot: sl ? sl.label : null, srcCat: m.srcCat, source: m.source, fmt: m.fmt, maxLen: m.maxLen, autoPat: m.autoPat }; })()); }}>설정</button>
+          <button type="button" onClick={() => { setFldMenu(null); setFldCfgFor((() => { const sl = EXTRA_SLOTS.find(s => s.key === k); const m = fldMeta[k] || {}; return { key: k, label, dflt: dfltOf(k), type: sl ? (sl.type === "num" ? "money" : sl.type === "lookup" ? "lookup" : sl.type === "date" ? "date" : "text") : (k === "grp1" || k === "grp2" ? "lookup" : "dflt"), slot: sl ? sl.label : null, srcCat: m.srcCat, source: m.source, fmt: m.fmt, maxLen: m.maxLen, autoPat: m.autoPat }; })()); }}>설정</button>
           <button type="button" onClick={() => { setFldMenu(null); setAddSlotOpen(true); }}>항목 추가</button>
           <button type="button" onClick={() => { setFldMenu(null); cycleSpan(k); }}>너비 {spanOf(k) >= 12 ? "반칸으로" : "전체로"}</button>
           {k === "code" || k === "name" ? null : <button type="button" className="is-danger" onClick={() => { setFldMenu(null); setFldMeta(p => ({ ...p, [k]: { ...(p[k] || {}), hide: true, on: false } })); }}>삭제</button>}
@@ -777,6 +779,8 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
                           </div>
                         ) : null}
                       </div>
+                    ) : x.type === "date" ? (
+                      <input type="date" max="9999-12-31" className={`fld-input is-mono ${errors[k] ? "is-invalid" : ""}`} value={form[k] || ""} onChange={(e) => set(k)(e.target.value)} />
                     ) : (
                       <input className={`fld-input ${x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "is-mono" : ""} ${errors[k] ? "is-invalid" : ""}`} inputMode={x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "numeric" : undefined}
                         maxLength={(fldMeta[k] || {}).maxLen || undefined}
@@ -950,7 +954,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
       {fldCfgFor ? <AddColModal onManageList={(cat) => setLookupFor({ key: null, label: cat, cat, q: "" })} onPickValue={(cat, cb) => setLookupFor({ key: null, label: cat, cat, q: "", onPick: cb })} initial={{ ...fldCfgFor, required: !!(fldMeta[fldCfgFor.key] || {}).required }} types={["dflt"]} noFmt={fldCfgFor.key !== "code"} onAdd={(c) => { setFldMeta(p => ({ ...p, [fldCfgFor.key]: { ...(p[fldCfgFor.key] || {}), label: c.label, dflt: c.dflt || "", srcCat: c.srcCat, source: c.source, fmt: c.fmt, maxLen: c.maxLen, autoPat: c.autoPat, required: c.required } })); setFldCfgFor(null); }} onClose={() => setFldCfgFor(null)} /> : null}
       <ColPickModal open={addSlotOpen} scope="거래처"
         baseKeys={BASE_FIELDS.map(d => d.label)}
-        activeSlots={EXTRA_SLOTS.map(s => ({ key: s.label, label: (fldMeta[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : "text" }))}
+        activeSlots={EXTRA_SLOTS.map(s => ({ key: s.label, label: (fldMeta[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text" }))}
         existing={[
           ...BASE_FIELDS.filter(d => !(fldMeta[d.key] || {}).hide).map(d => ({ label: d.label })),
           ...EXTRA_SLOTS.filter(s => fldMeta[s.key] && fldMeta[s.key].on).map(s => ({ label: s.label })),
@@ -1072,12 +1076,7 @@ function App() {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    const esc = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const lines = [headers.map(esc).join(","), ...matrix.map(r => r.map(esc).join(","))];
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `거래처목록_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    nmExcel(`거래처목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`거래처 ${filtered.length}건을 내려받았습니다.`);
   };
 
@@ -1916,6 +1915,7 @@ const css = `
 .xf-tag{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; font:600 10px Inter,"Noto Sans KR",sans-serif; background:var(--card-2); color:var(--ink-3); border:1px solid var(--line); }
 .xf-tag.xf-num{ background:oklch(0.95 0.03 240); color:oklch(0.45 0.1 240); }
 .xf-tag.xf-lookup{ background:var(--accent-soft); color:var(--accent-ink); }
+.xf-tag.xf-date{ background:oklch(0.95 0.03 150); color:oklch(0.42 0.1 150); }
 .xf-add{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
 .xf-slots{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); display:flex; flex-direction:column; gap:6px; }
 .xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }

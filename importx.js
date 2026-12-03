@@ -1296,7 +1296,7 @@ function imxFieldsFrom(base, metaKey, slots) {
     var x = m[s.key];
     if (!x || !x.on || x.hide) return;
     out.push(deco({
-      key: s.label,
+      key: s.key,
       label: s.label,
       type: s.type === "num" ? "num" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text",
       aliases: [s.label]

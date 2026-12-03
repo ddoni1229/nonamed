@@ -486,7 +486,7 @@ function imxFieldsFrom(base, metaKey, slots) {
   const out = base.filter(f => !(m[f.key] && m[f.key].hide)).map(f => deco(f, m[f.key]));
   (slots || []).forEach(s => {
     const x = m[s.key]; if (!x || !x.on || x.hide) return;
-    out.push(deco({ key: s.label, label: s.label, type: s.type === "num" ? "num" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text", aliases: [s.label] }, x));
+    out.push(deco({ key: s.key, label: s.label, type: s.type === "num" ? "num" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text", aliases: [s.label] }, x));
   });
   return out;
 }

@@ -956,12 +956,7 @@ function App() {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    const esc = (v) => { const t2 = v == null ? "" : String(v); return /[",\n]/.test(t2) ? '"' + t2.replace(/"/g, '""') + '"' : t2; };
-    const lines = [headers.map(esc).join(","), ...matrix.map(r => r.map(esc).join(","))];
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `세금목록_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    nmExcel(`세금목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`${filtered.length}건을 내려받았습니다.`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });

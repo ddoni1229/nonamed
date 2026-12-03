@@ -992,28 +992,13 @@ function App() {
   }();
   var exportExcel = function exportExcel() {
     var cols = cc.visibleCols;
-    var esc = function esc(v) {
-      var s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    };
-    var lines = [cols.map(function (c) {
-      return esc(c.label);
-    }).join(",")].concat(_toConsumableArray(filtered.map(function (a) {
+    nmExcel("\uD65C\uB3D9\uBAA9\uB85D_".concat(ACT_TODAY), cols.map(function (c) {
+      return c.label;
+    }), filtered.map(function (a) {
       return cols.map(function (c) {
-        return esc(c.isCustom ? calcFlatCol(c.def, a, ACT_COLUMNS) : a[c.key]);
-      }).join(",");
-    })));
-    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
-      type: "text/csv;charset=utf-8;"
-    });
-    var url = URL.createObjectURL(blob);
-    var el = document.createElement("a");
-    el.href = url;
-    el.download = "\uD65C\uB3D9\uBAA9\uB85D_".concat(ACT_TODAY, ".csv");
-    el.click();
-    setTimeout(function () {
-      return URL.revokeObjectURL(url);
-    }, 1000);
+        return c.isCustom ? calcFlatCol(c.def, a, ACT_COLUMNS) : a[c.key];
+      });
+    }));
     showToast("\uD65C\uB3D9 ".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4."));
   };
   var cell = function cell(c, a, idx) {

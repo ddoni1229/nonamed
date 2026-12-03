@@ -1653,6 +1653,45 @@ function nmSearchHint(cols) {
   return ls.length ? ls.slice(0, 4).join(", ") + (ls.length > 4 ? " 등" : "") + " 검색" : "검색";
 }
 
+/* ★ excel 내려받기(전 메뉴 공통): 진짜 .xlsx 로 저장. 코드·번호·전화 칸은 글자(앞자리 0 유지), 금액·수량은 숫자.
+   SheetJS 는 처음 누를 때 불러오고, 못 불러오면 CSV 로 받음 */
+const NM_SHEETJS = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+let __nmXlsxP = null;
+function nmLoadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (__nmXlsxP) return __nmXlsxP;
+  __nmXlsxP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = NM_SHEETJS; sc.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error("xlsx")); sc.onerror = () => { __nmXlsxP = null; rej(new Error("xlsx")); }; document.head.appendChild(sc); });
+  return __nmXlsxP;
+}
+const NM_TEXT_COL = /코드|번호|전화|휴대|팩스|사업자|우편|바코드|계좌|ID|id/;
+function nmCellOut(v, head) {
+  if (v == null || v === "—") return "";
+  if (typeof v === "number") return isFinite(v) ? v : "";
+  const t = String(v);
+  if (NM_TEXT_COL.test(head || "")) return t;
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return Number(t.replace(/,/g, ""));
+  if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(t)) return Number(t);
+  return t;
+}
+async function nmExcel(filename, headers, matrix, sheetName) {
+  const base = String(filename || "목록").replace(/\.(csv|xlsx)$/i, "");
+  const rows = (matrix || []).map(r => r.map((v, i) => nmCellOut(v, headers[i])));
+  try {
+    const X = await nmLoadXlsx();
+    const ws = X.utils.aoa_to_sheet([headers, ...rows]);
+    headers.forEach((h, i) => { for (let r = 1; r <= rows.length; r++) { const ref = X.utils.encode_cell({ r, c: i }); const c = ws[ref]; if (c && typeof c.v === "string") c.t = "s"; else if (c && typeof c.v === "number" && !NM_TEXT_COL.test(h)) c.z = Number.isInteger(c.v) ? "#,##0" : "#,##0.##"; } });
+    ws["!cols"] = headers.map((h, i) => ({ wch: Math.min(40, Math.max(6, String(h).length * 2 + 2, ...rows.slice(0, 200).map(r => String(r[i] == null ? "" : r[i]).length * 1.6 + 2))) }));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, (sheetName || base).slice(0, 31).replace(/[\\/?*[\]:]/g, " "));
+    const out = X.write(wb, { type: "array", bookType: "xlsx" });
+    const url = URL.createObjectURL(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const el = document.createElement("a"); el.href = url; el.download = base + ".xlsx"; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch (e) {
+    const esc = (v) => { const t = v == null ? "" : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const blob = new Blob(["﻿" + [headers, ...rows].map(r => r.map(esc).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = base + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 /* 잔액 조정 (미수금·미지급 현황에서 입력) — 거래처 코드 기준. amount: +면 잔액 늘림, -면 줄임 */
 const NM_BALADJ_KEY = { 매입: "nonamed.baladj.purchase.v1", 매출: "nonamed.baladj.sales.v1" };
 function readBalAdj(kind) { try { const v = JSON.parse(localStorage.getItem(NM_BALADJ_KEY[kind])); return Array.isArray(v) ? v : []; } catch (e) { return []; } }

@@ -12689,24 +12689,7 @@ function App() {
   }, 0);
   var showFilters = true;
   var downloadCSV = function downloadCSV(name, headers, matrix) {
-    var esc = function esc(v) {
-      var s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    };
-    var lines = [headers.map(esc).join(",")].concat(_toConsumableArray(matrix.map(function (r) {
-      return r.map(esc).join(",");
-    })));
-    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
-      type: "text/csv;charset=utf-8;"
-    });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(function () {
-      return URL.revokeObjectURL(url);
-    }, 1000);
+    return nmExcel(name, headers, matrix);
   };
   var exportExcel = function exportExcel() {
     var stamp = TODAY.replace(/-/g, "");
@@ -12719,29 +12702,31 @@ function App() {
           m.push([s.date, s.id, s.partner, l.name, l.spec, l.qty, l.price, l.tax, (l.qty || 0) * (l.price || 0)]);
         });
       });
-      downloadCSV("\uB9E4\uCD9C_\uC0C1\uC138_".concat(stamp, ".csv"), ["일자", "전표번호", "거래처", "품목", "규격", "수량", "단가", "세", "금액"], m);
+      downloadCSV("\uB9E4\uCD9C_\uC0C1\uC138_".concat(stamp), ["일자", "전표번호", "거래처", "품목", "규격", "수량", "단가", "세", "금액"], m);
     } else if (view === "미수금") {
       var src = salesList.filter(function (s) {
         return inPeriod(s.date, period, appliedRange);
       });
-      var names = _toConsumableArray(new Set(src.filter(function (s) {
+      var names = _toConsumableArray(new Set([].concat(_toConsumableArray(src.filter(function (s) {
         return !s.deleted;
       }).map(function (s) {
         return nmPK(s);
-      })));
+      })), _toConsumableArray(readBalAdj(BAL_KIND).map(function (a) {
+        return String(a.partnerCode);
+      }))))).filter(Boolean);
       var _m = names.map(function (p) {
         return partnerLedger(p, src, payments);
       }).sort(function (a, b) {
         return b.bal - a.bal;
       }).map(function (g) {
-        return [g.partner, g.prev, g.sale, g.paid, g.bal];
+        return [g.key && g.key[0] !== "~" ? g.key : "", g.partner, g.prev, g.sale, g.paid, g.adj, g.bal];
       });
-      downloadCSV("\uB9E4\uCD9C_\uBBF8\uC218\uAE08_".concat(stamp, ".csv"), ["거래처명", "전일잔액", "매출액", "수금액", "잔액"], _m);
+      downloadCSV("\uB9E4\uCD9C_\uBBF8\uC218\uAE08_".concat(stamp), ["거래처코드", "거래처명", "전일잔액", "매출액", "수금액", "조정액", "잔액"], _m);
     } else {
       var _m2 = filtered.map(function (s) {
         return [s.date, s.id, s.partner, summaryText(s.lines), s.supply, s.vat, s.total, s.mgr, s.status];
       });
-      downloadCSV("\uB9E4\uCD9C_\uC870\uD68C_".concat(stamp, ".csv"), ["일자", "전표번호", "거래처", "요약", "공급가액", "부가세", "합계", "담당자", "상태"], _m2);
+      downloadCSV("\uB9E4\uCD9C_\uC870\uD68C_".concat(stamp), ["일자", "전표번호", "거래처", "요약", "공급가액", "부가세", "합계", "담당자", "상태"], _m2);
     }
   };
   var toggle = function toggle(id) {

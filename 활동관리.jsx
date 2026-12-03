@@ -234,10 +234,8 @@ function App({ embedded = false, onView } = {}) {
   const allPartners = useMemo(() => { const tbl = readPartnerList().filter(p => !p.stopped).map(p => p.name); return [...new Set(localStorage.getItem(NM_LIST_KEY.거래처) != null ? tbl : ACT_PARTNERS)].filter(Boolean); }, [acts]);
   const handleBulkDelete = async () => { if (!checked.size || !(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.`, confirmLabel: "삭제", danger: true }))) return; setActs(prev => prev.filter(a => !checked.has(a.id))); setChecked(new Set()); showToast("선택한 활동을 삭제했어요"); };
   const exportExcel = () => {
-    const cols = cc.visibleCols; const esc = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const lines = [cols.map(c => esc(c.label)).join(","), ...filtered.map(a => cols.map(c => esc(c.isCustom ? calcFlatCol(c.def, a, ACT_COLUMNS) : a[c.key])).join(","))];
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob);
-    const el = document.createElement("a"); el.href = url; el.download = `활동목록_${ACT_TODAY}.csv`; el.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const cols = cc.visibleCols;
+    nmExcel(`활동목록_${ACT_TODAY}`, cols.map(c => c.label), filtered.map(a => cols.map(c => c.isCustom ? calcFlatCol(c.def, a, ACT_COLUMNS) : a[c.key])));
     showToast(`활동 ${filtered.length}건을 내려받았습니다.`);
   };
 

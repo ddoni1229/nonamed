@@ -2548,24 +2548,7 @@ function App() {
         return v == null ? "" : String(v);
       });
     });
-    var esc = function esc(v) {
-      var t2 = v == null ? "" : String(v);
-      return /[",\n]/.test(t2) ? '"' + t2.replace(/"/g, '""') + '"' : t2;
-    };
-    var lines = [headers.map(esc).join(",")].concat(_toConsumableArray(matrix.map(function (r) {
-      return r.map(esc).join(",");
-    })));
-    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
-      type: "text/csv;charset=utf-8;"
-    });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "\uC138\uAE08\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10), ".csv");
-    a.click();
-    setTimeout(function () {
-      return URL.revokeObjectURL(url);
-    }, 1000);
+    nmExcel("\uC138\uAE08\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
     showToast("".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4."));
   };
   useHotkeys({

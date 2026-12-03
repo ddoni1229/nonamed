@@ -543,7 +543,7 @@ function itemActiveSlots() {
     return {
       key: s.label,
       label: (m[s.key] || {}).label || s.label,
-      type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : "text"
+      type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text"
     };
   });
 }
@@ -587,48 +587,50 @@ var ITEM_FIELDS = [{
   label: "그룹2",
   kind: "lookup"
 }];
-var ITEM_EXTRA_SLOTS = [].concat(_toConsumableArray(Array.from({
-  length: 11
-}, function (_, i) {
-  return i + 1;
-}).map(function (n) {
+var ITEM_EXTRA_SLOTS = [].concat(_toConsumableArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
   return {
     key: "xt" + n,
     label: "문자형" + n,
     type: "text"
   };
-})), _toConsumableArray(Array.from({
-  length: 11
-}, function (_, i) {
-  return i + 1;
-}).map(function (n) {
+})), _toConsumableArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
   return {
     key: "xn" + n,
     label: "숫자형" + n,
     type: "num"
   };
-})), _toConsumableArray([1, 2, 3, 4, 5].map(function (n) {
+})), _toConsumableArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
   return {
     key: "xs" + n,
-    label: "그룹" + (n + 2),
+    label: "그룹형" + n,
     type: "lookup"
+  };
+})), _toConsumableArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
+  return {
+    key: "xd" + n,
+    label: "일자형" + n,
+    type: "date"
   };
 })));
 var ITEM_SRC_GROUPS = {
   "조회 기술키": ["순번", "인쇄"],
   "입력 기술키": ITEM_BASE_KEYS,
   "입력 추가키": [].concat(_toConsumableArray(Array.from({
-    length: 11
+    length: 10
   }, function (_, i) {
     return "문자형" + (i + 1);
   })), _toConsumableArray(Array.from({
-    length: 11
+    length: 10
   }, function (_, i) {
     return "숫자형" + (i + 1);
   })), _toConsumableArray(Array.from({
-    length: 5
+    length: 10
   }, function (_, i) {
-    return "그룹" + (i + 3);
+    return "그룹형" + (i + 1);
+  })), _toConsumableArray(Array.from({
+    length: 10
+  }, function (_, i) {
+    return "일자형" + (i + 1);
   })))
 };
 var AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
@@ -2004,6 +2006,14 @@ function ItemModal(_ref9) {
         return set(k)(v);
       },
       invalid: !!errors[k]
+    }) : x.type === "date" ? React.createElement("input", {
+      type: "date",
+      max: "9999-12-31",
+      className: "fld-input is-mono ".concat(errors[k] ? "is-invalid" : ""),
+      value: form[k] || "",
+      onChange: function onChange(e) {
+        return set(k)(e.target.value);
+      }
     }) : React.createElement("input", {
       className: "fld-input ".concat(x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "is-mono" : "", " ").concat(errors[k] ? "is-invalid" : ""),
       inputMode: x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "numeric" : undefined,
@@ -2156,7 +2166,7 @@ function ItemModal(_ref9) {
       return {
         key: s2.label,
         label: (fldMeta[s2.key] || {}).label || s2.label,
-        type: s2.type === "num" ? "money" : s2.type === "lookup" ? "lookup" : "text"
+        type: s2.type === "num" ? "money" : s2.type === "lookup" ? "lookup" : s2.type === "date" ? "date" : "text"
       };
     }),
     existing: [].concat(_toConsumableArray(ITEM_FIELDS.filter(function (d) {
@@ -2953,24 +2963,7 @@ function App() {
         return v == null ? "" : String(v);
       });
     });
-    var esc = function esc(v) {
-      var t2 = v == null ? "" : String(v);
-      return /[",\n]/.test(t2) ? '"' + t2.replace(/"/g, '""') + '"' : t2;
-    };
-    var lines = [headers.map(esc).join(",")].concat(_toConsumableArray(matrix.map(function (r) {
-      return r.map(esc).join(",");
-    })));
-    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
-      type: "text/csv;charset=utf-8;"
-    });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "\uD488\uBAA9\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10), ".csv");
-    a.click();
-    setTimeout(function () {
-      return URL.revokeObjectURL(url);
-    }, 1000);
+    nmExcel("\uD488\uBAA9\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
     showToast("\uD488\uBAA9 ".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4."));
   };
   useHotkeys({

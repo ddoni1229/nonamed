@@ -75,7 +75,7 @@ const ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고
 function itemActiveSlots() {
   let m = {};
   try { m = JSON.parse(localStorage.getItem("nonamed.item.fldMeta.v1")) || {}; } catch (e) {}
-  return ITEM_EXTRA_SLOTS.map(s => ({ key: s.label, label: (m[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : "text" }));
+  return ITEM_EXTRA_SLOTS.map(s => ({ key: s.label, label: (m[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text" }));
 }
 const ITEM_FIELDS = [
   { key: "code",   label: "품목코드",  required: true, mono: true, placeholder: "자동 생성됨" },
@@ -89,17 +89,19 @@ const ITEM_FIELDS = [
   { key: "grp2",   label: "그룹2",     kind: "lookup" },
 ];
 const ITEM_EXTRA_SLOTS = [
-  ...Array.from({length:11},(_,i)=>i+1).map(n => ({ key: "xt" + n, label: "문자형" + n, type: "text" })),
-  ...Array.from({length:11},(_,i)=>i+1).map(n => ({ key: "xn" + n, label: "숫자형" + n, type: "num" })),
-  ...[1,2,3,4,5].map(n => ({ key: "xs" + n, label: "그룹" + (n + 2), type: "lookup" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xt" + n, label: "문자형" + n, type: "text" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xn" + n, label: "숫자형" + n, type: "num" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xs" + n, label: "그룹형" + n, type: "lookup" })),
+  ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xd" + n, label: "일자형" + n, type: "date" })),
 ];
 const ITEM_SRC_GROUPS = {
   "조회 기술키": ["순번", "인쇄"],
   "입력 기술키": ITEM_BASE_KEYS,
   "입력 추가키": [
-    ...Array.from({length:11},(_,i)=>"문자형"+(i+1)),
-    ...Array.from({length:11},(_,i)=>"숫자형"+(i+1)),
-    ...Array.from({length:5},(_,i)=>"그룹"+(i+3)),
+    ...Array.from({length:10},(_,i)=>"문자형"+(i+1)),
+    ...Array.from({length:10},(_,i)=>"숫자형"+(i+1)),
+    ...Array.from({length:10},(_,i)=>"그룹형"+(i+1)),
+    ...Array.from({length:10},(_,i)=>"일자형"+(i+1)),
   ],
 };
 const AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
@@ -639,6 +641,8 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
                     </span>
                     {x.type === "lookup" ? (
                       <lk.LookupField k={k} label={labelOf(k, x.label)} value={form[k] || ""} onChange={(v) => set(k)(v)} invalid={!!errors[k]} />
+                    ) : x.type === "date" ? (
+                      <input type="date" max="9999-12-31" className={`fld-input is-mono ${errors[k] ? "is-invalid" : ""}`} value={form[k] || ""} onChange={(e) => set(k)(e.target.value)} />
                     ) : (
                       <input className={`fld-input ${x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "is-mono" : ""} ${errors[k] ? "is-invalid" : ""}`} inputMode={x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "numeric" : undefined}
                         maxLength={(fldMeta[k] || {}).maxLen || undefined}
@@ -705,7 +709,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
       {fldCfgFor ? <AddColModal baseKeys={ITEM_BASE_KEYS} onManageList={(cat) => lk.setLookupFor({ key: null, label: cat, cat, q: "" })} onPickValue={(cat, cb) => lk.setLookupFor({ key: null, label: cat, cat, q: "", onPick: cb })} initial={{ ...fldCfgFor, required: !!(fldMeta[fldCfgFor.key] || {}).required }} types={["dflt"]} noFmt={fldCfgFor.key !== "code"} onAdd={(c) => { setFldMeta(p => ({ ...p, [fldCfgFor.key]: { ...(p[fldCfgFor.key] || {}), label: c.label, dflt: c.dflt || "", srcCat: c.srcCat, source: c.source, fmt: c.fmt, maxLen: c.maxLen, autoPat: c.autoPat, required: c.required } })); setFldCfgFor(null); }} onClose={() => setFldCfgFor(null)} /> : null}
       <ColPickModal open={addSlotOpen} scope="품목"
         baseKeys={ITEM_BASE_KEYS}
-        activeSlots={ITEM_EXTRA_SLOTS.map(s2 => ({ key: s2.label, label: (fldMeta[s2.key] || {}).label || s2.label, type: s2.type === "num" ? "money" : s2.type === "lookup" ? "lookup" : "text" }))}
+        activeSlots={ITEM_EXTRA_SLOTS.map(s2 => ({ key: s2.label, label: (fldMeta[s2.key] || {}).label || s2.label, type: s2.type === "num" ? "money" : s2.type === "lookup" ? "lookup" : s2.type === "date" ? "date" : "text" }))}
         existing={[
           ...ITEM_FIELDS.filter(d => !(fldMeta[d.key] || {}).hide).map(d => ({ label: d.label })),
           ...ITEM_EXTRA_SLOTS.filter(s2 => fldMeta[s2.key] && fldMeta[s2.key].on).map(s2 => ({ label: s2.label })),
@@ -1043,12 +1047,7 @@ function App() {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    const esc = (v) => { const t2 = v == null ? "" : String(v); return /[",\n]/.test(t2) ? '"' + t2.replace(/"/g, '""') + '"' : t2; };
-    const lines = [headers.map(esc).join(","), ...matrix.map(r => r.map(esc).join(","))];
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `품목목록_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    nmExcel(`품목목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`품목 ${filtered.length}건을 내려받았습니다.`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });
