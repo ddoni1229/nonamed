@@ -1811,7 +1811,6 @@ function SummaryView({ rows, period, range, cfg }) {
       <div className="summary-bar">
         <div className="sm-info">
           <span className="sm-period">{label}</span>
-          <span className="sm-meta">매입처 <b>{groups.length}</b>곳 · 총 합계 <b className="tb-total">{fmt(grand)}원</b></span>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" className={`btn-ghost ${layout ? "is-on-tab" : ""}`} onClick={() => setLayout(v => !v)}>{layout ? "목록 보기" : "A4 배치"}</button>
@@ -4191,7 +4190,6 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
       <div className="summary-bar">
         <div className="sm-info">
           <span className="sm-period">미수금 현황</span>
-          <span className="sm-meta">매입처 <b>{byPartner.length}</b>곳 · 잔액 합계 <b className="tb-total">{fmt(sum.bal)}원</b></span>
         </div>
       </div>
       {byPartner.length === 0 ? (

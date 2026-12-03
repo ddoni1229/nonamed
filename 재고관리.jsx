@@ -1504,7 +1504,6 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                 <input type="date" className="fld-input is-mono sp-date" value={draftAsOf} onChange={(e) => setDraftAsOf(clampDateStr(e.target.value))} />
                 <button type="button" className="btn-primary sp-apply" onClick={() => setAsOf(draftAsOf)}>조회 <kbd className="btn-kbd">F8</kbd></button>
               </div>
-              <div className="sp-meta">{asOf} 기준 재고 · <b>{filtered.length}</b>품목</div>
             </div>
           ) : (
           <div className="sp-bar">
@@ -1518,9 +1517,6 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                 <span className="sp-tilde">~</span>
                 <input type="date" className="fld-input is-mono sp-date" value={draftRange.to} onChange={(e) => setDraftRange(r => ({ ...r, to: clampDateStr(e.target.value) }))} />
                 <button type="button" className="btn-primary sp-apply" onClick={() => { setPeriod("기본"); setCustomRange(draftRange); }}>조회 <kbd className="btn-kbd">F8</kbd></button>
-              </div>
-              <div className="sp-meta">
-                {range.from || "—"} ~ {range.to || "—"} · <b>{view === "조정" ? adjDocs.filter(d => (!range.from || d.date >= range.from) && (!range.to || d.date <= range.to)).length : moves.length}</b>건
               </div>
             </div>
           )}
@@ -1544,7 +1540,6 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
             </div>
 
             <div className="tb-meta">
-              <span><b>{filtered.length}</b>개 표시</span>
               {view === "현황" && checked.size > 0 ? (
                 <span className="tb-sel">{checked.size}개 선택됨</span>
               ) : null}

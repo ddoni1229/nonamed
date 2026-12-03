@@ -1373,7 +1373,6 @@ function App() {
             </div>
 
             <div className="tb-meta">
-              <span><b>{filtered.length}</b>개 표시</span>
               {checked.size > 0 ? (() => {
                 const sel = items.filter(p => checked.has(p.id));
                 const act = sel.filter(p => !nmItemStopped(p)).length, stp = sel.length - act;

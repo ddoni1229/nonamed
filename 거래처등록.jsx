@@ -1277,7 +1277,6 @@ function App() {
             </div>
 
             <div className="tb-meta">
-              <span><b>{filtered.length}</b>곳 표시</span>
               {checked.size > 0 ? (() => {
                 const sel = partners.filter(p => checked.has(p.id));
                 const act = sel.filter(p => !p.stopped).length, stp = sel.length - act;

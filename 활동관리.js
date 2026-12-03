@@ -1231,9 +1231,7 @@ function App() {
     }
   }, "\uC870\uD68C ", React.createElement("kbd", {
     className: "btn-kbd"
-  }, "F8"))), React.createElement("div", {
-    className: "sp-meta"
-  }, range.from || "—", " ~ ", range.to || "—", " \xB7 ", React.createElement("b", null, filtered.length), "\uAC74")), React.createElement("div", {
+  }, "F8")))), React.createElement("div", {
     className: "period-bar"
   }, React.createElement("button", {
     type: "button",
@@ -1269,7 +1267,7 @@ function App() {
     placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
-  }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "tb-sel"
   }, checked.size, "\uAC1C \uC120\uD0DD\uB428"), React.createElement("button", {
     type: "button",

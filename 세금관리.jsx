@@ -1089,7 +1089,6 @@ function App() {
             </div>
 
             <div className="tb-meta">
-              <span><b>{filtered.length}</b>건 표시</span>
               {checked.size > 0 ? (
                 <>
                   <span className="tb-sel">{checked.size}개 선택됨</span>

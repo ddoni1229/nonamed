@@ -302,7 +302,6 @@ function App({ embedded = false, onView } = {}) {
               <input type="date" className="fld-input is-mono sp-date" value={draft.to} onChange={(e) => setDraft(r => ({ ...r, to: e.target.value }))} />
               <button type="button" className="btn-primary sp-apply" onClick={() => { setPeriod("기본"); setRange(draft); }}>조회 <kbd className="btn-kbd">F8</kbd></button>
             </div>
-            <div className="sp-meta">{range.from || "—"} ~ {range.to || "—"} · <b>{filtered.length}</b>건</div>
           </div>
 
           <div className="period-bar">
@@ -313,7 +312,6 @@ function App({ embedded = false, onView } = {}) {
           <div className="toolbar">
             <div className="list-search"><span className="ls-icon">{AI.search}</span><input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={nmSearchHint(cc.visibleCols)} /></div>
             <div className="tb-meta">
-              <span><b>{filtered.length}</b>개 표시</span>
               {checked.size > 0 ? <><span className="tb-sel">{checked.size}개 선택됨</span><button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{AI.trash} 선택 삭제</button></> : null}
             </div>
           </div>

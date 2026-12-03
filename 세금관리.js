@@ -2910,7 +2910,7 @@ function App() {
     placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
-  }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC74 \uD45C\uC2DC"), checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "tb-sel"
   }, checked.size, "\uAC1C \uC120\uD0DD\uB428"), React.createElement("button", {
     type: "button",

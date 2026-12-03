@@ -4046,7 +4046,7 @@ function App() {
     placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
-  }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), checked.size > 0 ? function () {
+  }, checked.size > 0 ? function () {
     var sel = items.filter(function (p) {
       return checked.has(p.id);
     });

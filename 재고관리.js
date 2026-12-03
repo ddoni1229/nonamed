@@ -4394,9 +4394,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     }, "\uC870\uD68C ", React.createElement("kbd", {
       className: "btn-kbd"
-    }, "F8"))), React.createElement("div", {
-      className: "sp-meta"
-    }, asOf, " \uAE30\uC900 \uC7AC\uACE0 \xB7 ", React.createElement("b", null, filtered.length), "\uD488\uBAA9")) : React.createElement("div", {
+    }, "F8")))) : React.createElement("div", {
       className: "sp-bar"
     }, React.createElement("div", {
       className: "seg"
@@ -4449,11 +4447,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     }, "\uC870\uD68C ", React.createElement("kbd", {
       className: "btn-kbd"
-    }, "F8"))), React.createElement("div", {
-      className: "sp-meta"
-    }, range.from || "—", " ~ ", range.to || "—", " \xB7 ", React.createElement("b", null, view === "조정" ? adjDocs.filter(function (d) {
-      return (!range.from || d.date >= range.from) && (!range.to || d.date <= range.to);
-    }).length : moves.length), "\uAC74")), React.createElement("div", {
+    }, "F8")))), React.createElement("div", {
       className: "period-bar"
     }, React.createElement("button", {
       type: "button",
@@ -4512,7 +4506,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       placeholder: nmSearchHint(cc.visibleCols)
     })), React.createElement("div", {
       className: "tb-meta"
-    }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), view === "현황" && checked.size > 0 ? React.createElement("span", {
+    }, view === "현황" && checked.size > 0 ? React.createElement("span", {
       className: "tb-sel"
     }, checked.size, "\uAC1C \uC120\uD0DD\uB428") : null)), view === "조정" ? React.createElement(StockAdjustView, {
       docs: adjDocs.filter(function (d) {

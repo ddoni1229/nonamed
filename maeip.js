@@ -3598,11 +3598,7 @@ function SummaryView(_ref12) {
     className: "sm-info"
   }, React.createElement("span", {
     className: "sm-period"
-  }, label), React.createElement("span", {
-    className: "sm-meta"
-  }, "\uB9E4\uC785\uCC98 ", React.createElement("b", null, groups.length), "\uACF3 \xB7 \uCD1D \uD569\uACC4 ", React.createElement("b", {
-    className: "tb-total"
-  }, _fmt(grand), "\uC6D0"))), React.createElement("div", {
+  }, label)), React.createElement("div", {
     style: {
       display: "flex",
       gap: 8
@@ -11242,11 +11238,7 @@ function ReceivableView(_ref33) {
     className: "sm-info"
   }, React.createElement("span", {
     className: "sm-period"
-  }, "\uBBF8\uC218\uAE08 \uD604\uD669"), React.createElement("span", {
-    className: "sm-meta"
-  }, "\uB9E4\uC785\uCC98 ", React.createElement("b", null, byPartner.length), "\uACF3 \xB7 \uC794\uC561 \uD569\uACC4 ", React.createElement("b", {
-    className: "tb-total"
-  }, _fmt(sum.bal), "\uC6D0")))), byPartner.length === 0 ? React.createElement("div", {
+  }, "\uBBF8\uC218\uAE08 \uD604\uD669"))), byPartner.length === 0 ? React.createElement("div", {
     className: "t-empty",
     style: {
       background: "var(--card)",
