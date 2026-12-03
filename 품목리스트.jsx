@@ -1077,8 +1077,9 @@ function App() {
     if (isEdit) {
       setItems(prev => prev.map(it => it.id === editing.id ? stampSaved({ ...it, ...form, updated: today() }) : it));
     } else {
-      const nextId = "I-" + String(items.length + 1).padStart(4, "0");
-      setItems(prev => [stampSaved({ id: nextId, ...form, updated: today() }), ...prev]);
+      const nextId = "I-" + Date.now().toString(36).toUpperCase();
+      const code = String(form.code || "").trim() || nmNextCode("nonamed.item.fldMeta.v1", items.map(x => x.code || ""));
+      setItems(prev => [stampSaved({ id: nextId, ...form, code, updated: today() }), ...prev]);
     }
   };
 
@@ -1956,8 +1957,9 @@ function ItemEntryModal({ initialName, onSaved, onClose }) {
   const [items, setItems] = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS);
   const initial = useMemo(() => initialName ? { name: initialName, __prefill: true } : null, [initialName]);
   const handleSave = (form) => {
-    const nextId = form.code || ("I-" + String(items.length + 1).padStart(4, "0"));
-    const rec = stampSaved({ id: nextId, code: form.code || nextId, ...form, stock: Number(form.stock) || 0, updated: new Date().toISOString().slice(0, 10) });
+    const nextId = "I-" + Date.now().toString(36).toUpperCase();
+    const code = String(form.code || "").trim() || nmNextCode("nonamed.item.fldMeta.v1", items.map(x => x.code || ""));
+    const rec = stampSaved({ id: nextId, ...form, code, stock: Number(form.stock) || 0, updated: new Date().toISOString().slice(0, 10) });
     // 팝업이 곧 닫히므로 공유 품목 저장소에 즉시 기록 (품목 화면 목록에 그대로 보관)
     try { const k = NM_LIST_KEY.품목; const cur = JSON.parse(localStorage.getItem(k)) || []; const next = [rec, ...cur.filter(x => x.id !== rec.id)]; localStorage.setItem(k, JSON.stringify(next)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setItems(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);

@@ -1162,7 +1162,7 @@ function App() {
         kind: form.kind, payment: form.payment, biz: form.biz,
       }) : p));
     } else {
-      const nextId = form.code || ("P-" + String(partners.length + 1).padStart(3, "0"));
+      const nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(x => x.code || x.id));
       setPartners(prev => [stampSaved({
         ...form,
         id: nextId,
@@ -2065,7 +2065,7 @@ function PartnerEntryModal({ initialName, onSaved, onClose }) {
   const [partners, setPartners] = usePersistedList(NM_LIST_KEY.거래처, INITIAL_PARTNERS);
   const initial = useMemo(() => initialName ? { name: initialName, __prefill: true } : null, [initialName]);
   const handleSave = (form) => {
-    const nextId = form.code || ("P-" + String(partners.length + 1).padStart(3, "0"));
+    const nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(x => x.code || x.id));
     const rec = stampSaved({ ...form, id: nextId, code: form.code || nextId, name: form.name, ceo: form.ceo, phone: form.phone, addr: [form.addr, form.addrDetail].filter(Boolean).join(" "), mgr: form.mgrName || "—", kind: form.kind, payment: form.payment, biz: form.biz });
     try { const k = NM_LIST_KEY.거래처; const cur = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify([rec, ...cur.filter(x => x.id !== rec.id)])); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setPartners(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);

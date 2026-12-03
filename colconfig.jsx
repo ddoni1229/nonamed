@@ -2322,6 +2322,12 @@ const CC_HOTKEY_CSS = `
    공통 코드도움(검색형) — 거래처/품목 입력화면 공용
    ───────────────────────────────────────────── */
 const CODE_FLD_DEFAULT = { code: { fmt: "auto", autoPat: "00001", maxLen: 5 } };
+/* 코드가 비었을 때 다음 번호 — 입력화면 [설정]의 코드 형식(자동번호 패턴·자릿수)을 따름 */
+function nmNextCode(metaKey, used) {
+  let m = {}; try { m = (JSON.parse(localStorage.getItem(metaKey)) || {}).code || {}; } catch (e) {}
+  m = { ...CODE_FLD_DEFAULT.code, ...m };
+  return nextAutoCode(m.fmt === "auto" ? m.autoPat : "", (used || []).map(String), m.maxLen || 5);
+}
 function CcLookupFieldBase({ k, label, value, onChange, invalid, ctx }) {  const { catOf, optionsFor, lkAll, sugPos, lkSug, setLkSug, setLookupFor } = ctx.current;
   const m = String(value || "").match(/^(\S+)\s*·\s*(.+)$/);
   const cat = catOf(k, label);

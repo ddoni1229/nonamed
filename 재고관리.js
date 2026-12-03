@@ -4058,11 +4058,15 @@ function App() {
         });
       });
     } else {
-      var nextId = "I-" + String(items.length + 1).padStart(4, "0");
+      var nextId = "I-" + Date.now().toString(36).toUpperCase();
+      var code = String(form.code || "").trim() || nmNextCode("nonamed.item.fldMeta.v1", items.map(function (x) {
+        return x.code || "";
+      }));
       setItems(function (prev) {
         return [_objectSpread(_objectSpread({
           id: nextId
         }, form), {}, {
+          code: code,
           updated: today()
         })].concat(_toConsumableArray(prev));
       });

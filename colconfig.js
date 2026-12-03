@@ -5349,6 +5349,14 @@ var CODE_FLD_DEFAULT = {
     maxLen: 5
   }
 };
+function nmNextCode(metaKey, used) {
+  var m = {};
+  try {
+    m = (JSON.parse(localStorage.getItem(metaKey)) || {}).code || {};
+  } catch (e) {}
+  m = _objectSpread(_objectSpread({}, CODE_FLD_DEFAULT.code), m);
+  return nextAutoCode(m.fmt === "auto" ? m.autoPat : "", (used || []).map(String), m.maxLen || 5);
+}
 function CcLookupFieldBase(_ref25) {
   var k = _ref25.k,
     label = _ref25.label,

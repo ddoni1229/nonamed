@@ -3379,7 +3379,9 @@ function App() {
         });
       });
     } else {
-      var nextId = form.code || "P-" + String(partners.length + 1).padStart(3, "0");
+      var nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(function (x) {
+        return x.code || x.id;
+      }));
       setPartners(function (prev) {
         return [stampSaved(_objectSpread(_objectSpread({}, form), {}, {
           id: nextId,
@@ -4193,7 +4195,9 @@ function PartnerEntryModal(_ref14) {
     } : null;
   }, [initialName]);
   var handleSave = function handleSave(form) {
-    var nextId = form.code || "P-" + String(partners.length + 1).padStart(3, "0");
+    var nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(function (x) {
+      return x.code || x.id;
+    }));
     var rec = stampSaved(_objectSpread(_objectSpread({}, form), {}, {
       id: nextId,
       code: form.code || nextId,

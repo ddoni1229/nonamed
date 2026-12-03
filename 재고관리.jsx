@@ -1381,8 +1381,9 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     if (isEdit) {
       setItems(prev => prev.map(it => it.id === editing.id ? { ...it, ...form, updated: today() } : it));
     } else {
-      const nextId = "I-" + String(items.length + 1).padStart(4, "0");
-      setItems(prev => [{ id: nextId, ...form, updated: today() }, ...prev]);
+      const nextId = "I-" + Date.now().toString(36).toUpperCase();
+      const code = String(form.code || "").trim() || nmNextCode("nonamed.item.fldMeta.v1", items.map(x => x.code || ""));
+      setItems(prev => [{ id: nextId, ...form, code, updated: today() }, ...prev]);
     }
   };
 
