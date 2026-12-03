@@ -107,7 +107,7 @@ function docsToMoves(items, shared, range) {
     (d.lines || []).forEach((l, i) => {
       const it = (l.code && byCode.get(norm(l.code))) || find(l.item); const q = Number(l.qty) || 0;
       if (!it || !q) return;
-      out.push({ id: d.id + "-" + i, date: d.date, itemId: it.id, type, qty: Math.abs(q), ref: refPre + " " + d.id, partner: d.partner || "", by: "" });
+      out.push({ id: d.id + "-" + i, date: d.date, itemId: it.id, type, qty: q /* 반품(−)은 부호 그대로: 출고 −2 → 잔량 +2 */, ref: refPre + " " + d.id, partner: d.partner || "", by: "" });
     });
   });
   push(P, "입고", "매입"); push(S, "출고", "매출");
@@ -220,7 +220,6 @@ function stockMoveSummary(it, moves) {
   moves.filter(m => m.itemId === it.id).forEach(m => { if (m.type === "입고") inQ += m.qty; else if (m.type === "출고") outQ += m.qty; else adj += m.qty; });
   let end = Number(it.stock) || 0;
   let open = end - inQ + outQ - adj;
-  if (open < 0) { end += -open; open = 0; }
   return { open, inQ, outQ, adj, end };
 }
 
@@ -1120,8 +1119,8 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
       case "type": return <span className={"sv-type is-" + m.type}>{m.type}</span>;
       case "ref": return <span className="tc-val">{m.ref}</span>;
       case "partner": return <span className="tc-val">{m.partner || "—"}</span>;
-      case "inQ": return <span className="tc-val sv-in">{m.type === "입고" || (m.type === "조정" && m.qty > 0) ? formatMoney(Math.abs(m.qty)) : ""}</span>;
-      case "outQ": return <span className="tc-val sv-out">{m.type === "출고" || (m.type === "조정" && m.qty < 0) ? formatMoney(Math.abs(m.qty)) : ""}</span>;
+      case "inQ": return <span className="tc-val sv-in">{m.type === "입고" ? formatMoney(m.qty) : m.type === "조정" && m.qty > 0 ? formatMoney(m.qty) : ""}</span>;
+      case "outQ": return <span className="tc-val sv-out">{m.type === "출고" ? formatMoney(m.qty) : m.type === "조정" && m.qty < 0 ? formatMoney(-m.qty) : ""}</span>;
       case "bal": return <span className="tc-val">{formatMoney(m.bal)}</span>;
       case "by": return <span className="tc-val">{m.by}</span>;
       default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, m, LEDGER_COLS) || "—") : "—"}</span>;

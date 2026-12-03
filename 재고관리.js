@@ -580,7 +580,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             date: d.date,
             itemId: it.id,
             type: type,
-            qty: Math.abs(q),
+            qty: q,
             ref: refPre + " " + d.id,
             partner: d.partner || "",
             by: ""
@@ -915,10 +915,6 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     });
     var end = Number(it.stock) || 0;
     var open = end - inQ + outQ - adj;
-    if (open < 0) {
-      end += -open;
-      open = 0;
-    }
     return {
       open: open,
       inQ: inQ,
@@ -3314,11 +3310,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "inQ":
           return React.createElement("span", {
             className: "tc-val sv-in"
-          }, m.type === "입고" || m.type === "조정" && m.qty > 0 ? formatMoney(Math.abs(m.qty)) : "");
+          }, m.type === "입고" ? formatMoney(m.qty) : m.type === "조정" && m.qty > 0 ? formatMoney(m.qty) : "");
         case "outQ":
           return React.createElement("span", {
             className: "tc-val sv-out"
-          }, m.type === "출고" || m.type === "조정" && m.qty < 0 ? formatMoney(Math.abs(m.qty)) : "");
+          }, m.type === "출고" ? formatMoney(m.qty) : m.type === "조정" && m.qty < 0 ? formatMoney(-m.qty) : "");
         case "bal":
           return React.createElement("span", {
             className: "tc-val"
