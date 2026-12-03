@@ -4910,6 +4910,28 @@ function nmSearchHint(cols) {
   });
   return ls.length ? ls.slice(0, 4).join(", ") + (ls.length > 4 ? " 등" : "") + " 검색" : "검색";
 }
+var NM_BALADJ_KEY = {
+  매입: "nonamed.baladj.purchase.v1",
+  매출: "nonamed.baladj.sales.v1"
+};
+function readBalAdj(kind) {
+  try {
+    var v = JSON.parse(localStorage.getItem(NM_BALADJ_KEY[kind]));
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+function writeBalAdj(kind, list) {
+  try {
+    localStorage.setItem(NM_BALADJ_KEY[kind], JSON.stringify(list));
+    window.dispatchEvent(new CustomEvent("nonamed:list", {
+      detail: {
+        key: NM_BALADJ_KEY[kind]
+      }
+    }));
+  } catch (e) {}
+}
 var __nmIdx = {
   p: {},
   i: {}

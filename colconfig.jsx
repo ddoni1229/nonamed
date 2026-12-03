@@ -1653,6 +1653,11 @@ function nmSearchHint(cols) {
   return ls.length ? ls.slice(0, 4).join(", ") + (ls.length > 4 ? " 등" : "") + " 검색" : "검색";
 }
 
+/* 잔액 조정 (미수금·미지급 현황에서 입력) — 거래처 코드 기준. amount: +면 잔액 늘림, -면 줄임 */
+const NM_BALADJ_KEY = { 매입: "nonamed.baladj.purchase.v1", 매출: "nonamed.baladj.sales.v1" };
+function readBalAdj(kind) { try { const v = JSON.parse(localStorage.getItem(NM_BALADJ_KEY[kind])); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function writeBalAdj(kind, list) { try { localStorage.setItem(NM_BALADJ_KEY[kind], JSON.stringify(list)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: NM_BALADJ_KEY[kind] } })); } catch (e) {} }
+
 /* ★ 코드 기준 연결 — 모든 코드형(거래처·품목·계정과목·계좌) 공통 규칙
    - 전표·입출금·세금·활동 등 모든 기록은 코드로 거래처·품목을 기억한다 (partnerCode, line.code).
    - 기록에 적힌 이름은 그 기록에 보이는 글자일 뿐, 집계·원장·잔액·재고는 전부 코드로 묶는다.

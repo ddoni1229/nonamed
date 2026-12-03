@@ -61,23 +61,27 @@ function mk(id, date, partner, mgr, status, lines, pcode) {
 // 전기이월/수금이 화면마다 따로 놀지 않도록, 미수금·원장이 모두 아래 헬퍼를 사용한다.
 function seedStr(str) { let h = 0; for (const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
 function openingFor(partner) { return 0; } // 전기이월 (저장소 연동 전까지 0)
+const BAL_KIND = "매출"; // 잔액 조정 저장소 구분
 // 수금 레코드는 입출금관리 전표(외상매출금 계정)에서 온다 — cashPaymentsFor("매출")
 function buildPayments(list) { return []; }
 // 거래처 원장/잔액: 전기이월 + Σ매출 − Σ수금, 시간순 entries 포함
 function partnerLedger(key, list, payments) {
   const sales = list.filter(s => !s.deleted && nmPK(s) === key);
   const pays = (payments || []).filter(p => nmPK(p) === key);
+  const adjs = readBalAdj(BAL_KIND).filter(a => String(a.partnerCode) === String(key));
+  const adjIn = adjs.reduce((t, a) => t + (a.amount > 0 ? a.amount : 0), 0), adjOut = adjs.reduce((t, a) => t + (a.amount < 0 ? -a.amount : 0), 0);
   const prev = openingFor(key);
-  const partner = nmPName(key, sales[0] ? sales[0].partner : pays[0] ? pays[0].partner : "");
+  const partner = nmPName(key, sales[0] ? sales[0].partner : pays[0] ? pays[0].partner : adjs[0] ? adjs[0].partner : "");
   const sale = sales.reduce((a, s) => a + s.total, 0);
   const paid = pays.reduce((a, p) => a + p.amount, 0);
   const rawEntries = [
     ...sales.map(s => ({ date: s.date, kind: "매출", ref: s.id, summary: s.lines && s.lines.length ? (s.lines[0].name + (s.lines[0].spec ? " " + s.lines[0].spec : "") + (s.lines.length > 1 ? " 외 " + (s.lines.length - 1) + "건" : "")) : "-", amount: s.total, memo: "" })),
     ...pays.map(p => ({ date: p.date, kind: "수금", ref: "", summary: "수금 (입금)", amount: p.amount, memo: p.memo || "" })),
+    ...adjs.map(a => ({ date: a.date, kind: a.amount < 0 ? "수금" : "조정", ref: "", summary: "잔액 조정", amount: Math.abs(a.amount), memo: a.memo || "", adjId: a.id })),
   ].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.kind === "매출" ? -1 : 1));
   let run = prev;
   rawEntries.forEach(e => { run += e.kind === "수금" ? -e.amount : e.amount; e.bal = run; });
-  return { key, partner, prev, sale, paid, bal: prev + sale - paid, sales: sales.length, entries: rawEntries };
+  return { key, partner, prev, sale, paid, adj: adjIn - adjOut, adjIn, adjOut, bal: prev + sale - paid + adjIn - adjOut, sales: sales.length, entries: rawEntries };
 }
 
 const SALES = [
@@ -3597,7 +3601,7 @@ function LedgerModal({ info, rows, payments, onClose, onOpen }) {
     }
   };
   const carryVal = (c, i) => c.key === "date" ? "이월" : c.key === "summary" ? "전기이월" : c.key === "bal" ? fmt(info.prev || 0) : "";
-  const footVal = (c, i) => i === 0 ? "합  계" : c.key === "inAmt" ? fmt(buyTotal) : c.key === "outAmt" ? fmt(info.paid || 0) : c.key === "bal" ? fmt(run) : "";
+  const footVal = (c, i) => i === 0 ? "합  계" : c.key === "inAmt" ? fmt(buyTotal + (led.adjIn || 0)) : c.key === "outAmt" ? fmt((led.paid || 0) + (led.adjOut || 0)) : c.key === "bal" ? fmt(run) : "";
   const alignCls = (c) => c.kind === "money" ? "r" : c.kind === "date" ? "c" : c.key === "memo" ? "c sub" : "";
   const seedBlocks = () => {
     const partyRows = [["상호", "@partner", "거래처코드", "@code"], ["대표자", "@ceo", "전화번호", "@phone"], ["주소", "@region", "거래기간", "@period"]];
@@ -4027,6 +4031,74 @@ function PaymentModal({ open, partners, initialPartner, onSave, onClose }) {
   );
 }
 
+function BalAdjModal({ open, kind, byPartner, initialKey, onClose, onSaved }) {
+  const opts = useMemo(() => {
+    if (!open) return [];
+    const m = new Map();
+    readPartnerList().forEach(p => { const k = String(p.code || p.id); m.set(k, p.name); });
+    (byPartner || []).forEach(g => { if (!m.has(g.key)) m.set(g.key, g.partner); });
+    return [...m.entries()].filter(([k]) => k && k[0] !== "~").map(([k, name]) => ({ k, name }));
+  }, [open, byPartner]);
+  const [f, setF] = useState({ key: "", date: TODAY, to: "", memo: "" });
+  const [err, setErr] = useState("");
+  useEffect(() => { if (open) { setF({ key: initialKey || (opts[0] ? opts[0].k : ""), date: TODAY, to: "", memo: "" }); setErr(""); } }, [open, initialKey]);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
+    window.addEventListener("keydown", h, true);
+    return () => window.removeEventListener("keydown", h, true);
+  }, [open, onClose]);
+  if (!open) return null;
+  const g = (byPartner || []).find(x => x.key === f.key);
+  const cur = g ? g.bal : 0;
+  const raw = String(f.to).replace(/[^\d-]/g, "");
+  const to = raw === "" || raw === "-" ? null : Number(raw);
+  const diff = to == null ? 0 : to - cur;
+  const submit = (e) => {
+    e.preventDefault();
+    if (!f.key) { setErr("거래처를 선택해 주세요."); return; }
+    if (to == null) { setErr("조정 후 잔액을 입력해 주세요."); return; }
+    if (!diff) { setErr("지금 잔액과 같아요."); return; }
+    const name = (opts.find(o => o.k === f.key) || {}).name || "";
+    writeBalAdj(kind, [...readBalAdj(kind), { id: "ADJ-" + Date.now().toString(36).toUpperCase(), date: f.date, partnerCode: f.key, partner: name, amount: diff, memo: f.memo.trim(), at: new Date().toISOString() }]);
+    showToast(`${name} 잔액 ${fmt(cur)} → ${fmt(to)}원`);
+    onSaved && onSaved();
+  };
+  return (
+    <div className="modal-root">
+      <div className="modal-scrim" onClick={onClose} />
+      <form className="modal" style={{ width: "min(420px, 94vw)" }} onSubmit={submit}>
+        <header className="modal-head">
+          <div><h2 className="modal-title">잔액 조정</h2></div>
+          <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
+        </header>
+        <div style={{ padding: "18px 26px", display: "grid", gap: 12 }}>
+          <label className="fld"><span className="fld-label">거래처</span>
+            <select className="fld-input" value={f.key} onChange={(e) => setF(p => ({ ...p, key: e.target.value }))}>
+              {opts.map(o => <option key={o.k} value={o.k}>{o.k} · {o.name}</option>)}
+            </select></label>
+          <label className="fld"><span className="fld-label">조정일자</span>
+            <input type="date" className="fld-input" value={f.date} max="9999-12-31" onChange={(e) => setF(p => ({ ...p, date: e.target.value }))} /></label>
+          <div className="fld"><span className="fld-label">지금 잔액</span><div className="fld-input is-mono" style={{ display: "flex", alignItems: "center", background: "#F6F6F6" }}>{fmt(cur)}</div></div>
+          <label className="fld"><span className="fld-label">조정 후 잔액</span>
+            <input className="fld-input is-mono" inputMode="numeric" autoFocus value={to == null ? (raw === "-" ? "-" : "") : (to < 0 ? "-" : "") + fmt(Math.abs(to))} onChange={(e) => setF(p => ({ ...p, to: e.target.value }))} /></label>
+          {to != null ? <div className="fld-hint" style={{ fontVariantNumeric: "tabular-nums" }}>차이 {diff > 0 ? "+" : ""}{fmt(diff)}원</div> : null}
+          <label className="fld"><span className="fld-label">메모</span>
+            <input className="fld-input" value={f.memo} onChange={(e) => setF(p => ({ ...p, memo: e.target.value }))} /></label>
+          {err ? <div className="entry-err">{err}</div> : null}
+        </div>
+        <footer className="modal-foot">
+          <div className="ff-left" />
+          <div className="ff-right">
+            <button type="button" className="btn-ghost" onClick={onClose}>취소</button>
+            <button type="submit" className="btn-primary">저장</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  );
+}
+
 function PaymentListModal({ open, payments, kindLabel, onRemove, onClose }) {
   useEffect(() => {
     if (!open) return;
@@ -4075,11 +4147,16 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
   const [payListOpen, setPayListOpen] = useState(false);
   const [ledgerPartner, setLedgerPartner] = useState(null);
   const [rsel, setRsel] = useState({});
+  const [adjOpen, setAdjOpen] = useState(false);
+  const [adjListOpen, setAdjListOpen] = useState(false);
+  const [adjVer, setAdjVer] = useState(0);
+  useEffect(() => { const h = (e) => { if (e && e.detail && e.detail.key === NM_BALADJ_KEY[BAL_KIND]) setAdjVer(v => v + 1); }; window.addEventListener("nonamed:list", h); return () => window.removeEventListener("nonamed:list", h); }, []);
   const RCOLS = [
     { key: "partner", label: "거래처명", w: "minmax(140px,1.6fr)" },
     { key: "prev",    label: "전일잔액", w: "120px" },
     { key: "sale",    label: "매출액",   w: "120px" },
     { key: "paid",    label: "수금액",   w: "120px" },
+    { key: "adj",     label: "조정액",   w: "110px" },
     { key: "bal",     label: "잔액",     w: "130px" },
   ];
   const RBASE = RCOLS.map(c => ({ key: c.key, label: c.label, width: c.w, locked: c.key === "partner" }));
@@ -4099,12 +4176,12 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
   }, []);
   const displayCols = cfg ? cc.allCols : cc.visibleCols;
   const byPartner = useMemo(() => {
-    const names = [...new Set(rows.filter(s => !s.deleted).map(s => nmPK(s)))];
+    const names = [...new Set([...rows.filter(s => !s.deleted).map(s => nmPK(s)), ...readBalAdj(BAL_KIND).map(a => String(a.partnerCode))])].filter(Boolean);
     return names.map(p => partnerLedger(p, rows, payments)).sort((a, b) => b.bal - a.bal);
-  }, [rows, payments]);
+  }, [rows, payments, adjVer]);
   const sum = byPartner.reduce((a, g) => ({
-    prev: a.prev + g.prev, sale: a.sale + g.sale, paid: a.paid + g.paid, bal: a.bal + g.bal,
-  }), { prev: 0, sale: 0, paid: 0, bal: 0 });
+    prev: a.prev + g.prev, sale: a.sale + g.sale, paid: a.paid + g.paid, adj: a.adj + g.adj, bal: a.bal + g.bal,
+  }), { prev: 0, sale: 0, paid: 0, adj: 0, bal: 0 });
   const tmpl = "40px " + displayCols.map(c => c.width).join(" ");
   const allOn = byPartner.length > 0 && byPartner.every(g => rsel[g.key]);
 
@@ -4117,6 +4194,8 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
         </div>
         <button type="button" className="btn-primary btn-sm" onClick={() => setPayOpen(true)}>{I.plus} 수금 입력</button>
         <button type="button" className="btn-ghost btn-sm" onClick={() => setPayListOpen(true)}>수금 내역</button>
+        <button type="button" className="btn-ghost btn-sm" onClick={() => setAdjOpen(true)}>잔액 조정</button>
+        <button type="button" className="btn-ghost btn-sm" onClick={() => setAdjListOpen(true)}>조정 내역</button>
       </div>
       {byPartner.length === 0 ? (
         <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금(주문 대기) 전표가 없습니다.</div>
@@ -4146,6 +4225,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
                   : c.isCustom ? <span className="tc-val">{calcUnifiedCustom(c.def, { 전일잔액: g.prev, 매출액: g.sale, 매출액: g.sale, 수금액: g.paid, 잔액: g.bal, 금액: g.bal }, { partner: g.partner }) || calcFlatCol(c.def, g, RBASE) || "—"}</span>
                   : c.key === "paid" ? <span className="tc-val" style={{ color: "oklch(0.42 0.12 150)" }}>{fmt(g.paid)}</span>
                   : c.key === "bal" ? <span className="tc-val total-val">{fmt(g.bal)}</span>
+                  : c.key === "adj" ? <span className="tc-val">{g.adj ? (g.adj > 0 ? "+" : "") + fmt(g.adj) : "—"}</span>
                   : <span className="tc-val">{fmt(g[c.key])}</span>}
                 </div>
               ))}
@@ -4169,6 +4249,8 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
       <LedgerModal info={ledgerPartner} rows={rows} payments={payments} onClose={() => setLedgerPartner(null)} onOpen={onOpen} />
       <PaymentModal open={payOpen} partners={byPartner.map(g => g.partner)} initialPartner={(byPartner.find(g => rsel[g.key]) || {}).partner || ""} onSave={(p) => { onAddPayment(p); setPayOpen(false); showToast(`${p.partner} 지급 ${fmt(p.amount)}원이 반영되었습니다.`); }} onClose={() => setPayOpen(false)} />
       <PaymentListModal open={payListOpen} payments={payments} kindLabel="수금" onRemove={(p) => onRemovePayment && onRemovePayment(p)} onClose={() => setPayListOpen(false)} />
+      <BalAdjModal open={adjOpen} kind={BAL_KIND} byPartner={byPartner} initialKey={(byPartner.find(g => rsel[g.key]) || {}).key || ""} onClose={() => setAdjOpen(false)} onSaved={() => { setAdjOpen(false); setAdjVer(v => v + 1); }} />
+      <PaymentListModal open={adjListOpen} payments={readBalAdj(BAL_KIND).map(a => ({ ...a, partner: nmPName(String(a.partnerCode), a.partner), manual: true }))} kindLabel="잔액 조정" onRemove={(a) => { writeBalAdj(BAL_KIND, readBalAdj(BAL_KIND).filter(x => x.id !== a.id)); setAdjVer(v => v + 1); showToast("조정 1건 삭제"); }} onClose={() => setAdjListOpen(false)} />
     </div>
   );
 }
