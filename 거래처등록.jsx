@@ -241,7 +241,6 @@ function ColumnSettingsModal({ open, settings, toggle, move, reset, onClose }) {
         <header className="modal-head">
           <div>
             <h2 id="col-modal-title" className="modal-title">화면 설정</h2>
-            <div className="modal-sub">표시할 컬럼과 순서를 조정하세요. 거래처명은 항상 표시됩니다.</div>
           </div>
           <div className="modal-head-actions">
             <button type="button" className="modal-close" aria-label="닫기" onClick={onClose}>{I.close}</button>
@@ -734,7 +733,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
 
         <div className={`modal-body cols-${formLayout === "1열" ? "1" : "2"}`}>
           <section className="fset fset-wide">
-            <h3 className="fset-h">{pcfg ? <span className="fset-count">드래그해서 순서를 바꿀 수 있습니다</span> : null}</h3>
+            <h3 className="fset-h"></h3>
             <div className="fset-grid" ref={gridRef} onKeyDown={(e) => {
               if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
               e.preventDefault();
@@ -931,7 +930,6 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
                   <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <label className="fld"><span className="fld-label">검색코드</span>
                       <input className="fld-input is-mono" value={newEntry.code} onChange={(e) => setNewEntry(p => ({ ...p, code: e.target.value.replace(/[^\d]/g, "") }))} placeholder="00001" />
-                      <span className="fld-hint" style={{ marginTop: 4 }}>자동 부여된 번호입니다. 수정 가능합니다.</span>
                     </label>
                     <label className="fld"><span className="fld-label">검색명</span>
                       <input className="fld-input" autoFocus value={newEntry.name} onChange={(e) => setNewEntry(p => ({ ...p, name: e.target.value }))}

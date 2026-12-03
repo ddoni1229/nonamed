@@ -519,7 +519,6 @@ function OnboardModal(_ref4) {
   return React.createElement(AcModal, {
     closable: false,
     title: "\uD658\uC601\uD569\uB2C8\uB2E4".concat(s.ceo ? ", " + s.ceo + "님" : ""),
-    sub: "\uC7A5\uBD80\uB294 \uD68C\uC0AC(\uC0AC\uC5C5\uC7A5) \uB2E8\uC704\uB85C \uAD00\uB9AC\uB429\uB2C8\uB2E4. \uC2DC\uC791 \uBC29\uBC95\uC744 \uC120\uD0DD\uD558\uC138\uC694.",
     foot: React.createElement(React.Fragment, null, React.createElement("button", {
       type: "button",
       className: "ac-btn is-ghost",
@@ -539,14 +538,14 @@ function OnboardModal(_ref4) {
       setMode("new");
       setErr("");
     }
-  }, React.createElement("b", null, "\uC0C8 \uD68C\uC0AC \uB9CC\uB4E4\uAE30"), React.createElement("span", null, "\uC0AC\uC7A5\uB2D8\xB71\uC778 \uC0AC\uC5C5\uC790. \uB9CC\uB4E0 \uC0AC\uB78C\uC774 \uAD00\uB9AC\uC790\uAC00 \uB429\uB2C8\uB2E4.")), React.createElement("button", {
+  }, React.createElement("b", null, "\uC0C8 \uD68C\uC0AC \uB9CC\uB4E4\uAE30")), React.createElement("button", {
     type: "button",
     className: "ac-opt" + (mode === "join" ? " is-on" : ""),
     onClick: function onClick() {
       setMode("join");
       setErr("");
     }
-  }, React.createElement("b", null, "\uCD08\uB300\uCF54\uB4DC\uB85C \uD569\uB958"), React.createElement("span", null, "\uC9C1\uC6D0. \uAD00\uB9AC\uC790\uC5D0\uAC8C \uBC1B\uC740 \uCF54\uB4DC\uB85C \uAC19\uC740 \uC7A5\uBD80\uB97C \uC501\uB2C8\uB2E4."))), React.createElement("form", {
+  }, React.createElement("b", null, "\uCD08\uB300\uCF54\uB4DC\uB85C \uD569\uB958"))), React.createElement("form", {
     onSubmit: submit
   }, mode === "new" ? React.createElement("div", {
     className: "ac-grid"
@@ -594,9 +593,7 @@ function OnboardModal(_ref4) {
     onChange: function onChange(e) {
       return setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
     }
-  })), React.createElement("div", {
-    className: "ac-note is-full"
-  }, "\uD569\uB958\uD558\uBA74 \u300C\uC77C\uBC18\u300D \uAD8C\uD55C\uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4. \uAD8C\uD55C\uC740 \uAD00\uB9AC\uC790\uAC00 \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.")), React.createElement("button", {
+  }))), React.createElement("button", {
     type: "submit",
     hidden: true
   })), err ? React.createElement("div", {
@@ -850,9 +847,7 @@ function CompanyModal(_ref6) {
         }));
         flash("기본 권한으로 되돌렸습니다.");
       }
-    }, "\uAE30\uBCF8\uAC12\uC73C\uB85C")) : React.createElement("div", {
-      className: "ac-note"
-    }, "\uAD8C\uD55C\uC740 \uAD00\uB9AC\uC790\uB9CC \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4."));
+    }, "\uAE30\uBCF8\uAC12\uC73C\uB85C")) : null);
   }() : tab === "members" ? React.createElement(React.Fragment, null, isAdmin ? React.createElement("div", {
     className: "ac-invite"
   }, React.createElement("div", null, React.createElement("div", {
@@ -969,9 +964,7 @@ function CompanyModal(_ref6) {
         });
       });
     }
-  })), !isAdmin ? React.createElement("div", {
-    className: "ac-note is-full"
-  }, "\uD68C\uC0AC \uC815\uBCF4\uB294 \uAD00\uB9AC\uC790\uB9CC \uC218\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.") : null, React.createElement("button", {
+  })), React.createElement("button", {
     type: "submit",
     hidden: true
   })), msg ? React.createElement("div", {

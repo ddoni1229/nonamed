@@ -432,7 +432,6 @@ function DefaultRangeModal({ open, onSave, onClose }) {
         <div className="modal-head">
           <div>
             <h2 className="modal-title">기본 검색 기간 설정</h2>
-            <div className="modal-sub">오늘 기준 앞·뒤 개월 수로 기본 조회 기간을 정합니다.</div>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </div>
@@ -580,7 +579,7 @@ function PrintPreviewModal({ open, sales, onClose }) {
         <header className="modal-head">
           <div>
             <h2 className="modal-title">거래명세서 인쇄</h2>
-            <div className="modal-sub">{sales.length}건 · 양식을 선택하고 미리보기 후 인쇄하세요</div>
+            <div className="modal-sub">{sales.length}건</div>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -590,7 +589,6 @@ function PrintPreviewModal({ open, sales, onClose }) {
             <button type="button" className={`seg-item ${format === "single" ? "is-on" : ""}`} onClick={() => setFormat("single")}>1장 양식</button>
             <button type="button" className={`seg-item ${format === "duplex" ? "is-on" : ""}`} onClick={() => setFormat("duplex")}>2장 (보관용)</button>
           </div>
-          <span className="print-hint">{format === "single" ? "A4 한 장에 명세서 1부" : "한 장에 공급받는자·공급자 보관용 2부"}</span>
         </div>
 
         <div className="print-preview">
@@ -760,7 +758,6 @@ function ColumnSettingsModal({ open, settings, toggle, move, reset, onClose }) {
         <header className="modal-head">
           <div>
             <h2 className="modal-title">화면 설정</h2>
-            <div className="modal-sub">표시할 컬럼과 순서를 조정하세요. 전표번호는 항상 표시됩니다.</div>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -876,7 +873,7 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
         <header className="modal-head">
           <div>
             <h2 className="modal-title">새 품목 등록</h2>
-            <div className="modal-sub"><span className="req">*</span> 표시는 필수 항목입니다. 등록 후 현재 전표에 바로 입력됩니다.</div>
+            
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -1007,7 +1004,7 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
         <header className="modal-head">
           <div>
             <h2 className="modal-title">매입처별 자주 쓰는 품목</h2>
-            <div className="modal-sub">카톡·문자 붙여넣기 시 이 매핑으로 품목이 자동 인식됩니다 · 총 {mappings.length}건</div>
+            <div className="modal-sub">총 {mappings.length}건</div>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -1020,8 +1017,7 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
         <div className="map-body">
           {mappings.length === 0 ? (
             <div className="map-empty">
-              아직 매핑된 품목이 없습니다.<br />
-              <span className="map-empty-sub">매입 입력 중 품목명 아래 <b>직접매핑</b>으로 품목을 연결하면 여기에 매입처별로 쌓입니다.</span>
+              아직 매핑된 품목이 없습니다.
             </div>
           ) : groupNames.length === 0 ? (
             <div className="map-empty">검색 결과가 없습니다.</div>
@@ -1055,7 +1051,7 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
         </div>
 
         <footer className="modal-foot">
-          <div className="ff-left"><span className="entry-sub">붙여넣기 → 직접매핑으로 품목을 연결해 두면 다음부터 자동 입력됩니다.</span></div>
+          <div className="ff-left"></div>
           <div className="ff-right"><button type="button" className="btn-primary" onClick={onClose}>닫기</button></div>
         </footer>
       </div>
@@ -1355,7 +1351,7 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
     <div className="table-card" style={{ "--cols-template": tmpl, "--row-min": rowMinPx + "px", position: "relative" }}>
       {cfg ? (
         <div className="cfg-hint">
-          <span className="cfg-hint-txt">⚙ 설정 모드 — 열 제목을 누르면 추가·이름수정·숨김·삭제할 수 있어요. 드래그로 순서 변경, 오른쪽 경계 드래그로 너비 조절.</span>
+          <span className="cfg-hint-txt">⚙ 설정 모드</span>
 
           <button type="button" className="cfg-reset" onClick={onResetCols}>{I.reset} 기본값</button>
         </div>
@@ -1732,7 +1728,6 @@ function A4Layout({ groups, items }) {
           <button type="button" className={`a4o-btn ${orient === "portrait" ? "is-on" : ""}`} onClick={() => setOrient("portrait")}>세로</button>
           <button type="button" className={`a4o-btn ${orient === "landscape" ? "is-on" : ""}`} onClick={() => setOrient("landscape")}>가로</button>
         </div>
-        <span className="a4hint">카드를 끌어 A4 위에 자유롭게 배치하세요</span>
         <button type="button" className="btn-primary" onClick={printLayout}>{I.print} 이 배치로 인쇄</button>
       </div>
       <div className="a4scroll">
@@ -2354,7 +2349,6 @@ function AddColModal({ nextCode, initial, existing = [], onAdd, onClose }) {
           {type === "formula" ? (
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">계산식</span>
               <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} placeholder="예: 수량*단가*0.9" />
-              <span className="fld-hint" style={{ marginTop: 4 }}>변수: 수량 · 단가 · 금액</span>
             </label>
           ) : type === "source" ? (
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">{srcCat} 항목 선택</span>
@@ -2994,7 +2988,6 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
         <header className="modal-head modal-head-drag" onMouseDown={onWinDragDown}>
           <div>
             <h2 className="modal-title">{form.editId ? "매입 수정" : "매입 입력"}</h2>
-            <div className="modal-sub">Enter·Tab·방향키 이동 · <b>F8</b> 저장 · <b>F4</b> 매입처 · <b>F3</b> 품목검색 · <b>Ctrl+Del</b> 행삭제</div>
           </div>
           <div className="modal-head-actions">
             <div className="win-tools">
@@ -3110,7 +3103,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
               </div>
             ) : null}
             {cfgOpen ? (
-              <div className="cfg-hint">⚙ 설정 모드 — 열 제목을 누르면 추가·이름수정·숨김·삭제할 수 있어요. 드래그로 순서 변경, 오른쪽 경계 드래그로 너비 조절.
+              <div className="cfg-hint">⚙ 설정 모드
                 <button type="button" className="cfg-reset" onClick={() => setColWidths({})}>너비 초기화</button>
               </div>
             ) : null}
@@ -3131,7 +3124,6 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                     );
                   })}
                 </div>
-                <span className="enter-cfg-hint">상단 입력칸을 엔터로 넘어가는 순서입니다.</span>
               </div>
             ) : null}
             {cfgOpen ? (
@@ -3148,7 +3140,6 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                     </span>
                   ))}
                 </div>
-                <span className="enter-cfg-hint">드래그로 순서를 바꾸면 입력 중 엔터가 이 순서로 이동합니다.</span>
               </div>
             ) : null}
             {cfgOpen && colPop ? (
@@ -3723,7 +3714,6 @@ tfoot td{ background:#eef2f9; font-weight:700; }
         <header className="modal-head" style={{ paddingBottom: 8 }}>
           <div>
             <h2 className="modal-title">거래처 원장</h2>
-            <div className="modal-sub">업체 전달용 문서 · 인쇄하거나 PDF로 저장할 수 있어요</div>
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
             {layoutMode ? <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={layoutMode} onApply={applyViewFull} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} /> : null}
@@ -3915,7 +3905,7 @@ tfoot td{ background:#eef2f9; font-weight:700; }
           ) : (
           <div className={`ledgdoc ${cc.cfg ? "is-cfg-mode" : ""}`} style={{ position: "relative" }}>
             {cc.cfg ? (
-              <div className="cfg-hint" style={{ marginBottom: 10 }}>⚙ 설정 모드 — 열 제목을 누르면 추가·이름수정·숨김·삭제할 수 있어요. 드래그로 순서 변경, 오른쪽 경계 드래그로 너비 조절.
+              <div className="cfg-hint" style={{ marginBottom: 10 }}>⚙ 설정 모드
                 <button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button>
               </div>
             ) : null}
@@ -4004,7 +3994,7 @@ function PaymentModal({ open, partners, initialPartner, onSave, onClose }) {
       <div className="modal-scrim" onClick={onClose} />
       <form className="modal" style={{ width: "min(420px, 94vw)" }} onSubmit={submit}>
         <header className="modal-head">
-          <div><h2 className="modal-title">지급 입력</h2><div className="modal-sub">지급(출금)을 등록하면 미지급 잔액·원장에 바로 반영됩니다</div></div>
+          <div><h2 className="modal-title">지급 입력</h2></div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
         <div style={{ padding: "18px 26px", display: "grid", gap: 12 }}>
@@ -4047,7 +4037,7 @@ function PaymentListModal({ open, payments, kindLabel, onRemove, onClose }) {
       <div className="modal-scrim" onClick={onClose} />
       <div className="modal" style={{ width: "min(560px, 94vw)" }}>
         <header className="modal-head">
-          <div><h2 className="modal-title">{kindLabel} 내역</h2><div className="modal-sub">총 {list.length}건 · {fmt(total)}원 · 직접 입력한 건만 삭제할 수 있습니다</div></div>
+          <div><h2 className="modal-title">{kindLabel} 내역</h2><div className="modal-sub">총 {list.length}건 · {fmt(total)}원</div></div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
         <div style={{ padding: "14px 26px 6px", maxHeight: "52vh", overflowY: "auto" }}>
@@ -4255,7 +4245,7 @@ function ViewPresetMenu({ views = [], activeCode, enabled = true, onApply, onSav
             <div className="vpm-menu-h">저장된 화면</div>
             <div className="vpm-list">
               {views.length === 0 ? (
-                <div className="vpm-empty">아직 저장된 화면이 없어요.<br/>현재 열 구성을 저장해 보세요.</div>
+                <div className="vpm-empty">아직 저장된 화면이 없어요.</div>
               ) : views.map(v => (
                 <div key={v.code} className={`vpm-item ${v.code === activeCode ? "is-on" : ""}`}>
                   <button type="button" className="vpm-pick" onClick={() => { onApply(v.code); setOpen(false); }}>
@@ -4297,7 +4287,7 @@ function SaveViewModal({ open, title = "화면 저장", code, initialName = "", 
         <header className="modal-head">
           <div>
             <h2 className="modal-title">{title}</h2>
-            {code ? <div className="modal-sub keep">코드 <b>{code}</b> 로 저장됩니다</div> : null}
+            {code ? <div className="modal-sub keep">코드 <b>{code}</b></div> : null}
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>

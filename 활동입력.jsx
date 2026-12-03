@@ -212,7 +212,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
 
       <div className="aef-grid">
         <main className="aef-main">
-          {ec.cfg ? <div className="cfg-hint">⚙ 설정 모드 — 항목 이름을 고치거나 표시/숨김을 바꾸고, 드래그해서 순서를 조정하세요. ⋯ 에서 기본값·자유/자동부여 설정. <button type="button" className="btn-ghost btn-sm" onClick={() => setAddSlotOpen(true)}>+ 항목 추가</button> <button type="button" className="cfg-reset" onClick={ec.reset}>↺ 기본값</button></div> : null}
+          {ec.cfg ? <div className="cfg-hint">⚙ 설정 모드<button type="button" className="btn-ghost btn-sm" onClick={() => setAddSlotOpen(true)}>+ 항목 추가</button> <button type="button" className="cfg-reset" onClick={ec.reset}>↺ 기본값</button></div> : null}
           <section className="table-card aef-card">
             <div className={`aef-fields ${ec.cfg ? "is-cfg" : ""}`}>
               {visible.map(fd => (

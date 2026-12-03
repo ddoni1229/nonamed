@@ -1009,7 +1009,7 @@ function ActEntryScreen(_ref) {
     className: "aef-main"
   }, ec.cfg ? React.createElement("div", {
     className: "cfg-hint"
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uD56D\uBAA9 \uC774\uB984\uC744 \uACE0\uCE58\uAC70\uB098 \uD45C\uC2DC/\uC228\uAE40\uC744 \uBC14\uAFB8\uACE0, \uB4DC\uB798\uADF8\uD574\uC11C \uC21C\uC11C\uB97C \uC870\uC815\uD558\uC138\uC694. \u22EF \uC5D0\uC11C \uAE30\uBCF8\uAC12\xB7\uC790\uC720/\uC790\uB3D9\uBD80\uC5EC \uC124\uC815. ", React.createElement("button", {
+  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
     type: "button",
     className: "btn-ghost btn-sm",
     onClick: function onClick() {

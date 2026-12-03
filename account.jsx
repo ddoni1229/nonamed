@@ -127,14 +127,14 @@ function OnboardModal({ onDone }) {
   };
   React.useEffect(() => { const fn = (e) => { if (e.key === "F8") { e.preventDefault(); submit(); } }; window.addEventListener("keydown", fn); return () => window.removeEventListener("keydown", fn); });
   return (
-    <AcModal closable={false} title={`환영합니다${s.ceo ? ", " + s.ceo + "님" : ""}`} sub="장부는 회사(사업장) 단위로 관리됩니다. 시작 방법을 선택하세요."
+    <AcModal closable={false} title={`환영합니다${s.ceo ? ", " + s.ceo + "님" : ""}`}
       foot={<><button type="button" className="ac-btn is-ghost" onClick={acLogout}>로그아웃</button><button type="button" className="ac-btn is-pri" onClick={submit} disabled={busy}>{busy ? "처리 중…" : mode === "new" ? "회사 만들고 시작" : "합류하기"} <kbd>F8</kbd></button></>}>
       <div className="ac-choice">
         <button type="button" className={"ac-opt" + (mode === "new" ? " is-on" : "")} onClick={() => { setMode("new"); setErr(""); }}>
-          <b>새 회사 만들기</b><span>사장님·1인 사업자. 만든 사람이 관리자가 됩니다.</span>
+          <b>새 회사 만들기</b>
         </button>
         <button type="button" className={"ac-opt" + (mode === "join" ? " is-on" : "")} onClick={() => { setMode("join"); setErr(""); }}>
-          <b>초대코드로 합류</b><span>직원. 관리자에게 받은 코드로 같은 장부를 씁니다.</span>
+          <b>초대코드로 합류</b>
         </button>
       </div>
       <form onSubmit={submit}>
@@ -148,7 +148,6 @@ function OnboardModal({ onDone }) {
         ) : (
           <div className="ac-grid">
             <AcFld label="초대코드" full><input className="ac-inp is-mono ac-code-inp" autoFocus value={code} inputMode="numeric" maxLength={6} placeholder="000000" onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></AcFld>
-            <div className="ac-note is-full">합류하면 「일반」 권한으로 시작합니다. 권한은 관리자가 바꿀 수 있습니다.</div>
           </div>
         )}
         <button type="submit" hidden />
@@ -200,7 +199,7 @@ function CompanyModal({ initialTab = "members", onClose }) {
             ))}
           </div>
           <div className="ac-roles">{AC_LEVELS.map(lv => <div key={lv}><span className={"ac-lv lv-" + lv}>{lv}</span>{AC_LEVEL_DESC[lv]}</div>)}</div>
-          {isAdmin ? <div className="ac-row-r"><button type="button" className="ac-btn is-sm is-ghost" onClick={() => { save({ ...c, perms: null }); flash("기본 권한으로 되돌렸습니다."); }}>기본값으로</button></div> : <div className="ac-note">권한은 관리자만 바꿀 수 있습니다.</div>}
+          {isAdmin ? <div className="ac-row-r"><button type="button" className="ac-btn is-sm is-ghost" onClick={() => { save({ ...c, perms: null }); flash("기본 권한으로 되돌렸습니다."); }}>기본값으로</button></div> : null}
         </>
       ); })() : tab === "members" ? (
         <>
@@ -230,7 +229,7 @@ function CompanyModal({ initialTab = "members", onClose }) {
           <AcFld label="대표자"><input className="ac-inp" disabled={!isAdmin} value={f.ceo} onChange={(e) => setF(p => ({ ...p, ceo: e.target.value }))} /></AcFld>
           <AcFld label="사업자등록번호"><input className="ac-inp is-mono" disabled={!isAdmin} value={f.biz} onChange={(e) => setF(p => ({ ...p, biz: acFmtBiz(e.target.value) }))} /></AcFld>
           <AcFld label="대표 전화" full><input className="ac-inp is-mono" disabled={!isAdmin} value={f.phone} onChange={(e) => setF(p => ({ ...p, phone: acFmtPh(e.target.value) }))} /></AcFld>
-          {!isAdmin ? <div className="ac-note is-full">회사 정보는 관리자만 수정할 수 있습니다.</div> : null}
+
           <button type="submit" hidden />
         </form>
       )}

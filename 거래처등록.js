@@ -1015,9 +1015,7 @@ function ColumnSettingsModal(_ref2) {
   }, React.createElement("div", null, React.createElement("h2", {
     id: "col-modal-title",
     className: "modal-title"
-  }, "\uD654\uBA74 \uC124\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uD45C\uC2DC\uD560 \uCEEC\uB7FC\uACFC \uC21C\uC11C\uB97C \uC870\uC815\uD558\uC138\uC694. \uAC70\uB798\uCC98\uBA85\uC740 \uD56D\uC0C1 \uD45C\uC2DC\uB429\uB2C8\uB2E4.")), React.createElement("div", {
+  }, "\uD654\uBA74 \uC124\uC815")), React.createElement("div", {
     className: "modal-head-actions"
   }, React.createElement("button", {
     type: "button",
@@ -2105,9 +2103,7 @@ function PartnerModal(_ref1) {
     className: "fset fset-wide"
   }, React.createElement("h3", {
     className: "fset-h"
-  }, pcfg ? React.createElement("span", {
-    className: "fset-count"
-  }, "\uB4DC\uB798\uADF8\uD574\uC11C \uC21C\uC11C\uB97C \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4") : null), React.createElement("div", {
+  }), React.createElement("div", {
     className: "fset-grid",
     ref: gridRef,
     onKeyDown: function onKeyDown(e) {
@@ -2650,12 +2646,7 @@ function PartnerModal(_ref1) {
         });
       },
       placeholder: "00001"
-    }), React.createElement("span", {
-      className: "fld-hint",
-      style: {
-        marginTop: 4
-      }
-    }, "\uC790\uB3D9 \uBD80\uC5EC\uB41C \uBC88\uD638\uC785\uB2C8\uB2E4. \uC218\uC815 \uAC00\uB2A5\uD569\uB2C8\uB2E4.")), React.createElement("label", {
+    })), React.createElement("label", {
       className: "fld"
     }, React.createElement("span", {
       className: "fld-label"

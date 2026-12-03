@@ -225,9 +225,7 @@ function ColFieldSettingsModal(_ref) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uC5F4 \uC124\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC774 \uC5F4\uC758 \uC774\uB984\uACFC \uC785\uB825 \uADDC\uCE59\uC744 \uC815\uD569\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uC5F4 \uC124\uC815")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -793,7 +791,7 @@ function ViewPresetMenu(_ref7) {
     className: "vpm-list"
   }, views.length === 0 ? React.createElement("div", {
     className: "vpm-empty"
-  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC5B4\uC694.", React.createElement("br", null), "\uD604\uC7AC \uC5F4 \uAD6C\uC131\uC744 \uC800\uC7A5\uD574 \uBCF4\uC138\uC694.") : views.map(function (v) {
+  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC5B4\uC694.") : views.map(function (v) {
     return React.createElement("div", {
       key: v.code,
       className: "vpm-item ".concat(v.code === activeCode ? "is-on" : "")
@@ -904,7 +902,7 @@ function SaveViewModal(_ref8) {
     className: "modal-title"
   }, title), code ? React.createElement("div", {
     className: "modal-sub keep"
-  }, "\uCF54\uB4DC ", React.createElement("b", null, code), " \uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4") : null), React.createElement("button", {
+  }, "\uCF54\uB4DC ", React.createElement("b", null, code)) : null), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -1175,9 +1173,7 @@ function ColPickModal(_ref9) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uD56D\uBAA9 \uAC80\uC0C9"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uCD94\uAC00\uD560 \uD56D\uBAA9\uC744 \uCCB4\uD06C\uD558\uACE0 \uC801\uC6A9\uC744 \uB204\uB974\uC138\uC694.")), React.createElement("button", {
+  }, "\uD56D\uBAA9 \uAC80\uC0C9")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -1701,9 +1697,7 @@ function AddColModal(_ref0) {
     }
   }), React.createElement("span", {
     className: "fld-label"
-  }, "\uD544\uC218\uC785\uB825"), React.createElement("span", {
-    className: "fld-hint"
-  }, initial && initial.key === "code" ? "거래처코드는 항상 필수입니다." : initial && initial.key === "name" ? "거래처명은 항상 필수입니다." : "비어 있으면 붉은 테두리로 표시됩니다.")), React.createElement("div", {
+  }, "\uD544\uC218\uC785\uB825")), React.createElement("div", {
     className: "fld",
     style: {
       display: "none"
@@ -1749,12 +1743,7 @@ function AddColModal(_ref0) {
         return setFormula(e.target.value);
       },
       placeholder: "\uC608: \uC218\uB7C9*\uB2E8\uAC00*0.9"
-    }), React.createElement("span", {
-      className: "fld-hint",
-      style: {
-        marginTop: 4
-      }
-    }, "\uBE44\uC6CC\uB450\uBA74 \uC9C1\uC811 \uC785\uB825 \uAC12\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4.")) : null);
+    })) : null);
   }() : null, React.createElement("div", {
     className: "addcol-divider",
     style: {
@@ -1831,12 +1820,7 @@ function AddColModal(_ref0) {
       return setFormula(e.target.value);
     },
     placeholder: "\uC608: \uC218\uB7C9*\uB2E8\uAC00*0.9"
-  }), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 4
-    }
-  }, "\uBCC0\uC218: \uC218\uB7C9 \xB7 \uB2E8\uAC00 \xB7 \uAE08\uC561")) : type === "source" ? React.createElement("label", {
+  })) : type === "source" ? React.createElement("label", {
     className: "fld",
     style: {
       marginTop: 12
@@ -1921,12 +1905,7 @@ function AddColModal(_ref0) {
     }
   }, newListVals.split(/[\n,\/]/).map(function (v) {
     return v.trim();
-  }).filter(Boolean).join(" · ") || "리스트 항목 등록…"), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 4
-    }
-  }, "\uB204\uB974\uBA74 \uB4F1\uB85D \uCC3D\uC774 \uC5F4\uB9BD\uB2C8\uB2E4.")), React.createElement("div", {
+  }).filter(Boolean).join(" · ") || "리스트 항목 등록…")), React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
@@ -1947,7 +1926,7 @@ function AddColModal(_ref0) {
     style: {
       marginTop: 4
     }
-  }, customLists[srcCat] ? "\uC120\uD0DD \uBAA9\uB85D: ".concat(customLists[srcCat].join(" · ")) : "\uC785\uB825 \uC2DC ".concat(srcCat, " \uCF54\uB4DC\uB3C4\uC6C0 \uCC3D\uC774 \uB739\uB2C8\uB2E4."))) : null, type !== "formula" && !noFmt ? React.createElement("div", {
+  }, customLists[srcCat] ? customLists[srcCat].join(" · ") : null)) : null, type !== "formula" && !noFmt ? React.createElement("div", {
     className: "fld",
     style: {
       marginTop: 12
@@ -1989,9 +1968,7 @@ function AddColModal(_ref0) {
       return setAutoPat(e.target.value.toUpperCase());
     },
     placeholder: "\uC608: ABC-00000"
-  }), React.createElement("span", {
-    className: "fld-hint"
-  }, "\uBB38\uC790+\uC22B\uC790 \uD615\uC2DD \xB7 \uC22B\uC790 \uC790\uB9AC\uB9CC \uC99D\uAC00")) : null, React.createElement("div", {
+  })) : null, React.createElement("div", {
     style: {
       alignItems: "center",
       gap: 8,
@@ -2009,14 +1986,12 @@ function AddColModal(_ref0) {
       return setMaxLen(e.target.value.replace(/[^\d]/g, "").slice(0, 3));
     },
     placeholder: "\uC790\uB9BF\uC218"
-  }), React.createElement("span", {
-    className: "fld-hint"
-  }, "\uC790\uB9AC\uAE4C\uC9C0 \uC785\uB825 \xB7 \uBC84\uB824\uB450\uBA74 \uC81C\uD55C \uC5C6\uC74C")), React.createElement("span", {
+  })), React.createElement("span", {
     className: "fld-hint",
     style: {
       marginTop: 6
     }
-  }, fmt === "auto" && autoPat ? "".concat(autoPat, " \u2192 ").concat(nextAutoCode(autoPat, [autoPat]), " \u2192 ").concat(nextAutoCode(autoPat, [nextAutoCode(autoPat, [autoPat])]), " \uC21C\uC73C\uB85C \uC790\uB3D9 \uBD80\uC5EC\uB429\uB2C8\uB2E4.") : fmt === "auto" ? "\uC0C8 \uC785\uB825 \uC2DC ".concat("0".repeat(Number(maxLen) || 5), " \uBD80\uD130 ").concat("9".repeat(Number(maxLen) || 5), " \uAE4C\uC9C0 \uB2E4\uC74C \uBC88\uD638\uAC00 \uC790\uB3D9 \uBD80\uC5EC\uB429\uB2C8\uB2E4.") : fmt === "num" && maxLen ? "".concat(maxLen, "\uC790\uB9AC \uC22B\uC790\uD615\uC73C\uB85C \uC81C\uD55C\uB429\uB2C8\uB2E4.") : "예: 숫자만 + 5 → 5자리 숫자형")) : null, type === "lookup" ? null : type !== "formula" ? React.createElement("label", {
+  }, fmt === "auto" && autoPat ? "".concat(autoPat, " \u2192 ").concat(nextAutoCode(autoPat, [autoPat]), " \u2192 ").concat(nextAutoCode(autoPat, [nextAutoCode(autoPat, [autoPat])])) : fmt === "auto" ? "".concat("0".repeat(Number(maxLen) || 5), " \u2192 ").concat("0".repeat((Number(maxLen) || 5) - 1), "1") : null)) : null, type === "lookup" ? null : type !== "formula" ? React.createElement("label", {
     className: "fld",
     style: {
       marginTop: 12
@@ -2042,12 +2017,7 @@ function AddColModal(_ref0) {
       return setDflt(type === "money" ? e.target.value.replace(/[^\d]/g, "") : e.target.value);
     },
     placeholder: type === "money" ? "0" : type === "date" ? "" : "비워두면 빈 칸"
-  })), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 4
-    }
-  }, "\uC0C8 \uC904\uC744 \uC785\uB825\uD560 \uB54C \uC774 \uAC12\uC774 \uBBF8\uB9AC \uCC44\uC6CC\uC9D1\uB2C8\uB2E4.")) : null)), React.createElement("aside", {
+  }))) : null)), React.createElement("aside", {
     className: "addcol-existing",
     style: {
       display: "none"
@@ -2135,9 +2105,7 @@ function AddColModal(_ref0) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, raIdx >= 0 ? "항목 수정" : "항목 추가"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uD56D\uBAA9\uCF54\uB4DC\uC640 \uBA85\uCE6D\uC744 \uC785\uB825\uD558\uC138\uC694.")), React.createElement("button", {
+  }, raIdx >= 0 ? "항목 수정" : "항목 추가")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: function onClick() {
@@ -2237,9 +2205,7 @@ function AddColModal(_ref0) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uAC80\uC0C9 \uB300\uC0C1 \uC2E0\uADDC"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uB9AC\uC2A4\uD2B8\uBA85\uACFC \uD56D\uBAA9 \uCF54\uB4DC\xB7\uBA85\uCE6D\uC744 \uC124\uC815\uD569\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uAC80\uC0C9 \uB300\uC0C1 \uC2E0\uADDC")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: function onClick() {
@@ -2576,9 +2542,7 @@ function AddColModal(_ref0) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uD56D\uBAA9 \uAC80\uC0C9"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uAE30\uC220\uD0A4 \uB610\uB294 \uCD94\uAC00\uD0A4 \uC2AC\uB86F\uC744 \uC120\uD0DD\uD558\uC138\uC694.")), React.createElement("button", {
+  }, "\uD56D\uBAA9 \uAC80\uC0C9")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: function onClick() {
@@ -3621,12 +3585,7 @@ function FlatAddColModal(_ref17) {
         className: "addcol-slot-tag"
       }, al) : null);
     })));
-  }), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 8
-    }
-  }, "\uC785\uB825\uD654\uBA74\uC5D0 \uC801\uC6A9\uB41C \uD574\uB2F9 \uD56D\uBAA9 \uAC12\uC744 \uADF8\uB300\uB85C \uAC00\uC9C0\uC635\uB2C8\uB2E4.")) : type === "formula" ? React.createElement("label", {
+  })) : type === "formula" ? React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
@@ -3668,9 +3627,7 @@ function FlatAddColModal(_ref17) {
     onClick: function onClick() {
       return setFormula("");
     }
-  }, "\uC9C0\uC6B0\uAE30")), React.createElement("div", {
-    className: "fx-hint"
-  }, "\uC22B\uC790 \uD56D\uBAA9\xB7\uC5F0\uC0B0\uC790\uB97C \uB20C\uB7EC \uC2DD\uC744 \uB9CC\uB4E4\uAC70\uB098 \uC9C1\uC811 \uC785\uB825\uD558\uC138\uC694."))) : type === "dflt" ? isDateField ? React.createElement("div", {
+  }, "\uC9C0\uC6B0\uAE30")))) : type === "dflt" ? isDateField ? React.createElement("div", {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
@@ -3697,12 +3654,7 @@ function FlatAddColModal(_ref17) {
     style: {
       width: 190
     }
-  })), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 4
-    }
-  }, "\uC9C0\uC815\uC77C\uC744 \uBC14\uAFB8\uC9C0 \uC54A\uC73C\uBA74 \uC9C4\uC785 \uC2DC \uC624\uB298 \uB0A0\uC9DC\uAC00 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4.")) : React.createElement("div", {
+  }))) : React.createElement("div", {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
@@ -3749,12 +3701,7 @@ function FlatAddColModal(_ref17) {
     onClick: function onClick() {
       return setDflt("");
     }
-  }, "\xD7") : null), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 4
-    }
-  }, "\uC120\uD0DD\uD55C \uACC4\uC815\uACFC\uBAA9\uC774 \uBAA8\uB4E0 \uCE78\uC5D0 \uAE30\uBCF8\uAC12\uC73C\uB85C \uD45C\uC2DC\uB429\uB2C8\uB2E4. \uB3CB\uBCF4\uAE30 \uB610\uB294 F2\uB85C \uCF54\uB4DC\uB3C4\uC6C0.")) : React.createElement("label", {
+  }, "\xD7") : null)) : React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
@@ -4023,9 +3970,7 @@ function PanelFieldPicker(_ref18) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uD328\uB110 \uD56D\uBAA9 \uCD94\uAC00"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC785\uB825\uB41C \uAC70\uB798\uCC98\xB7\uD488\uBAA9 \uC815\uBCF4\uB97C \uD328\uB110\uC5D0 \uD45C\uC2DC\uD569\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uD328\uB110 \uD56D\uBAA9 \uCD94\uAC00")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -4715,7 +4660,7 @@ function SearchCondModal(_ref21) {
     className: "modal-title"
   }, title, cfg ? " · 화면설정" : ""), React.createElement("div", {
     className: "modal-sub"
-  }, cfg ? "항목을 눌러 숨기기/표시를 바꿔주세요. 설정은 다시 여달 때도 유지됩니다." : sub)), React.createElement("div", {
+  }, cfg ? null : sub)), React.createElement("div", {
     className: "sc-head-act"
   }, React.createElement("button", {
     type: "button",
@@ -4754,7 +4699,7 @@ function SearchCondModal(_ref21) {
     }, f.node));
   })), !shown.length ? React.createElement("div", {
     className: "sc-empty"
-  }, "\uD45C\uC2DC\uD560 \uAC80\uC0C9 \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694. \uD654\uBA74\uC124\uC815\uC5D0\uC11C \uD56D\uBAA9\uC744 \uB2E4\uC2DC \uD45C\uC2DC\uD574 \uC8FC\uC138\uC694.") : null), React.createElement("footer", {
+  }, "\uD45C\uC2DC\uD560 \uAC80\uC0C9 \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694.") : null), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
@@ -5632,12 +5577,7 @@ function useCcLookup(_ref26) {
         });
       },
       placeholder: "00001"
-    }), React.createElement("span", {
-      className: "fld-hint",
-      style: {
-        marginTop: 4
-      }
-    }, "\uC790\uB3D9 \uBD80\uC5EC\uB41C \uBC88\uD638\uC785\uB2C8\uB2E4. \uC218\uC815 \uAC00\uB2A5\uD569\uB2C8\uB2E4.")), React.createElement("label", {
+    })), React.createElement("label", {
       className: "fld"
     }, React.createElement("span", {
       className: "fld-label"

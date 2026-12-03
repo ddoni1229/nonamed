@@ -65,7 +65,6 @@ function ProfileSetupModal({ onClose }) {
       <div className="psm-scrim" />
       <form className="psm" onSubmit={save}>
         <h2>환영합니다{s.ceo ? `, ${s.ceo}님` : ""}</h2>
-        <p>회사 정보를 입력하면 거래명세서·세금계산서에 자동으로 들어갑니다. 나중에 입력해도 됩니다.</p>
         <div className="psm-grid">
           {fld("company", "회사명 *", null, { autoFocus: true })}
           {fld("ceo", "대표자")}

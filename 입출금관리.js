@@ -1663,9 +1663,7 @@ function CashModal(_ref3) {
     }, React.createElement("span", {
       className: "enter-num"
     }, idx + 1), label);
-  })), React.createElement("span", {
-    className: "enter-cfg-hint"
-  }, "\uC0C1\uB2E8 \uC785\uB825\uCE78\uC744 \uC5D4\uD130\uB85C \uB118\uC5B4\uAC00\uB294 \uC21C\uC11C\uC785\uB2C8\uB2E4.")) : null, ecfg ? React.createElement("div", {
+  }))) : null, ecfg ? React.createElement("div", {
     className: "enter-cfg"
   }, React.createElement("span", {
     className: "enter-cfg-lbl"
@@ -1691,9 +1689,7 @@ function CashModal(_ref3) {
     }, React.createElement("span", {
       className: "enter-num"
     }, idx + 1), c.label);
-  })), React.createElement("span", {
-    className: "enter-cfg-hint"
-  }, "\uC5F4 \uC21C\uC11C\uC640 \uC5D4\uD130 \uC774\uB3D9 \uC21C\uC11C\uAC00 \uD568\uAED8 \uBCC0\uACBD\uB429\uB2C8\uB2E4.")) : null), React.createElement("div", {
+  }))) : null), React.createElement("div", {
     style: {
       padding: "14px 26px 4px"
     }
@@ -2221,9 +2217,7 @@ function CashModal(_ref3) {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
-  }, React.createElement("span", {
-    className: "entry-sub"
-  }, "\uAC70\uB798\uCC98\xB7\uAE08\uC561\uC774 \uC785\uB825\uB41C \uB77C\uC778\uB9CC \uC800\uC7A5\uB429\uB2C8\uB2E4")), React.createElement("div", {
+  }), React.createElement("div", {
     className: "ff-right"
   }, React.createElement("button", {
     type: "button",
@@ -2683,9 +2677,7 @@ function SmsModal(_ref4) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uC785\uCD9C\uAE08 \uBB38\uC790 \uBD99\uC5EC\uB123\uAE30"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC740\uD589 \uC785\uCD9C\uAE08 \uBB38\uC790\uB97C \uBD99\uC5EC\uB123\uC73C\uBA74 \uC790\uB3D9\uC73C\uB85C \uB0B4\uC5ED\uC744 \uB9CC\uB4ED\uB2C8\uB2E4 (\uD55C \uC904\uB2F9 \uD55C \uAC74)")), React.createElement("button", {
+  }, "\uC785\uCD9C\uAE08 \uBB38\uC790 \uBD99\uC5EC\uB123\uAE30")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -2713,7 +2705,7 @@ function SmsModal(_ref4) {
       color: "var(--bad)",
       fontSize: 12.5
     }
-  }, "\uC778\uC2DD\uB41C \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC785\uAE08/\uCD9C\uAE08 \uBB38\uAD6C\uC640 \uAE08\uC561\uC774 \uD3EC\uD568\uB3FC \uC788\uB294\uC9C0 \uD655\uC778\uD574 \uC8FC\uC138\uC694.") : React.createElement("table", {
+  }, "\uC778\uC2DD\uB41C \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : React.createElement("table", {
     className: "paylist-tb"
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\uC77C\uC790"), React.createElement("th", null, "\uAD6C\uBD84"), React.createElement("th", null, "\uAC70\uB798\uCC98"), React.createElement("th", {
     style: {

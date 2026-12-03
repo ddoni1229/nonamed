@@ -354,9 +354,7 @@ function SignupApp() {
   }, "\uB85C\uADF8\uC778")), serverErr ? React.createElement("div", {
     className: "mn-hint is-err",
     role: "alert"
-  }, serverErr) : null, React.createElement("div", {
-    className: "mn-hint"
-  }, "\uBA54\uC77C\uC774 \uC548 \uBCF4\uC774\uBA74 \uC2A4\uD338\uD568\uB3C4 \uD655\uC778\uD574 \uC8FC\uC138\uC694."))), foot);
+  }, serverErr) : null)), foot);
   return React.createElement("div", {
     className: "mn-page"
   }, top, React.createElement("main", {
@@ -369,7 +367,7 @@ function SignupApp() {
     className: "mn-h"
   }, "\uD68C\uC6D0\uAC00\uC785"), invite ? React.createElement("div", {
     className: "mn-note"
-  }, "\uCD08\uB300\uCF54\uB4DC ", React.createElement("b", null, invite), " \uB85C \uAC00\uC785\uD569\uB2C8\uB2E4. \uCCAB \uB85C\uADF8\uC778 \uB54C \uADF8 \uD68C\uC0AC \uC7A5\uBD80\uC5D0 \uC790\uB3D9\uC73C\uB85C \uD569\uB958\uD574\uC694.") : null, React.createElement("div", {
+  }, "\uCD08\uB300\uCF54\uB4DC ", React.createElement("b", null, invite)) : null, React.createElement("div", {
     className: "mn-fields"
   }, fld("email", "이메일", React.createElement("input", {
     ref: firstRef,

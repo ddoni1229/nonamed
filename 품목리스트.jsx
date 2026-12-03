@@ -241,7 +241,6 @@ function ColumnSettingsModal({ open, settings, toggle, move, reset, onClose }) {
         <header className="modal-head">
           <div>
             <h2 className="modal-title">화면 설정</h2>
-            <div className="modal-sub">표시할 컬럼과 순서를 조정하세요. 품목명은 항상 표시됩니다.</div>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -801,7 +800,7 @@ function BulkPriceModal({ open, count, onApply, onClose }) {
         <header className="modal-head">
           <div>
             <h2 className="modal-title">가격 일괄 수정</h2>
-            <div className="modal-sub">선택한 <b>{count}개</b> 품목의 가격을 한번에 조정합니다.</div>
+            <div className="modal-sub">선택한 <b>{count}개</b> 품목</div>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -838,11 +837,6 @@ function BulkPriceModal({ open, count, onApply, onClose }) {
                 <span className="fld-suffix">{mode === "percent" ? "%" : "원"}</span>
               </div>
             </label>
-            <div className="bulk-hint">
-              {mode === "percent"
-                ? "예) 5 입력 → 단가가 5% 인상 / -10 입력 → 10% 인하"
-                : "예) 500 입력 → 단가에 500원 가산 / -1000 입력 → 1,000원 차감"}
-            </div>
           </div>
         </div>
 
@@ -1216,8 +1210,7 @@ function App() {
             style={{ "--cols-template": "84px " + displayCols.map(c => (cc.cfg && c.hidden) ? "110px" : (tmpW[c.key] ? tmpW[c.key] + "px" : String(c.width).replace(/minmax\(\s*([\d.]+px)\s*,[^)]*\)/, "$1"))).join(" ") + " 88px", "--row-min": "max-content" }}
           >
             {cc.cfg ? (
-              <div className="cfg-hint">⚙ 설정 모드 — 열 제목을 누르면 추가·이름수정·숨김·삭제할 수 있어요. 드래그로 순서 변경, 오른쪽 경계 드래그로 너비 조절.
-                <button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button>
+              <div className="cfg-hint">⚙ 설정 모드<button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button>
               </div>
             ) : null}
             {cc.cfg && colPop ? (() => { const pc = cc.allCols.find(c => c.key === colPop.key); return <ColCfgPopover col={pc} x={colPop.x} y={colPop.y} onAddNew={() => setAddColOpen(true)} onRename={cc.renameCol} onToggle={cc.toggleCol} onRemove={cc.removeCol} onEdit={(def) => setEditCol(def)} onClose={() => setColPop(null)} />; })() : null}

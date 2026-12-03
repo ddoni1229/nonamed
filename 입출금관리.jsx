@@ -433,7 +433,6 @@ function CashModal({ open, onSave, onClose, initial }) {
                   );
                 })}
               </div>
-              <span className="enter-cfg-hint">상단 입력칸을 엔터로 넘어가는 순서입니다.</span>
             </div>
           ) : null}
           {ecfg ? (
@@ -448,7 +447,6 @@ function CashModal({ open, onSave, onClose, initial }) {
                     title="드래그하여 순서 변경"><span className="enter-num">{idx + 1}</span>{c.label}</span>
                 ))}
               </div>
-              <span className="enter-cfg-hint">열 순서와 엔터 이동 순서가 함께 변경됩니다.</span>
             </div>
           ) : null}
         </div>
@@ -589,7 +587,7 @@ function CashModal({ open, onSave, onClose, initial }) {
           {err ? <ConfirmModal open={true} title="입력 확인" message={err} confirmLabel="확인" onConfirm={() => setErr("")} onClose={() => setErr("")} /> : null}
         </div>
         <footer className="modal-foot">
-          <div className="ff-left"><span className="entry-sub">거래처·금액이 입력된 라인만 저장됩니다</span></div>
+          <div className="ff-left"></div>
           <div className="ff-right">
             <button type="button" className="btn-ghost" onClick={requestClose}>취소</button>
             <button type="button" className="btn-primary" onClick={submit}>{initial ? "수정저장" : "저장"} <kbd className="btn-kbd">F8</kbd></button>
@@ -725,13 +723,13 @@ function SmsModal({ open, initial, onSave, onClose }) {
       <div className="modal-scrim" onClick={onClose} />
       <div className="modal" style={{ width: "min(560px, 94vw)" }}>
         <header className="modal-head">
-          <div><h2 className="modal-title">입출금 문자 붙여넣기</h2><div className="modal-sub">은행 입출금 문자를 붙여넣으면 자동으로 내역을 만듭니다 (한 줄당 한 건)</div></div>
+          <div><h2 className="modal-title">입출금 문자 붙여넣기</h2></div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
         <div style={{ padding: "16px 26px", display: "grid", gap: 12 }}>
           <textarea className="fld-input" style={{ minHeight: 120, resize: "vertical", font: "inherit" }} placeholder={"예)\n국민 06/04 14:22 입금 1,200,000원 한양식자재 잔액 3,400,000원"} value={text} onChange={(e) => { setText(e.target.value); setPreview(null); }} />
           {preview ? (
-            preview.length === 0 ? <div style={{ color: "var(--bad)", fontSize: 12.5 }}>인식된 내역이 없습니다. 입금/출금 문구와 금액이 포함돼 있는지 확인해 주세요.</div> : (
+            preview.length === 0 ? <div style={{ color: "var(--bad)", fontSize: 12.5 }}>인식된 내역이 없습니다.</div> : (
               <table className="paylist-tb">
                 <thead><tr><th>일자</th><th>구분</th><th>거래처</th><th style={{ textAlign: "right" }}>금액</th></tr></thead>
                 <tbody>{preview.map((p, i) => <tr key={i}><td>{p.date}</td><td>{p.kind}</td><td>{p.partner}</td><td style={{ textAlign: "right" }}>{fmt(p.amount)}원</td></tr>)}</tbody>

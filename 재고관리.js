@@ -730,9 +730,7 @@ function AdjustModal(_ref) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uC7AC\uACE0 \uC870\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC870\uC815 \uC804\uD45C\uAC00 \uCD94\uAC00\uB418\uACE0 \uBCC0\uB3D9\uD45C\xB7\uC218\uBD88\uBD80\uC5D0 \"\uC870\uC815\"\uC73C\uB85C \uC313\uC785\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uC7AC\uACE0 \uC870\uC815")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -1566,9 +1564,7 @@ function ColumnSettingsModal(_ref3) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uD654\uBA74 \uC124\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uD45C\uC2DC\uD560 \uCEEC\uB7FC\uACFC \uC21C\uC11C\uB97C \uC870\uC815\uD558\uC138\uC694. \uD488\uBAA9\uBA85\uC740 \uD56D\uC0C1 \uD45C\uC2DC\uB429\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uD654\uBA74 \uC124\uC815")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -2820,7 +2816,7 @@ function BulkPriceModal(_ref11) {
     className: "modal-title"
   }, "\uAC00\uACA9 \uC77C\uAD04 \uC218\uC815"), React.createElement("div", {
     className: "modal-sub"
-  }, "\uC120\uD0DD\uD55C ", React.createElement("b", null, count, "\uAC1C"), " \uD488\uBAA9\uC758 \uAC00\uACA9\uC744 \uD55C\uBC88\uC5D0 \uC870\uC815\uD569\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uC120\uD0DD\uD55C ", React.createElement("b", null, count, "\uAC1C"), " \uD488\uBAA9")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -2888,9 +2884,7 @@ function BulkPriceModal(_ref11) {
     autoFocus: true
   }), React.createElement("span", {
     className: "fld-suffix"
-  }, mode === "percent" ? "%" : "원"))), React.createElement("div", {
-    className: "bulk-hint"
-  }, mode === "percent" ? "예) 5 입력 → 단가가 5% 인상 / -10 입력 → 10% 인하" : "예) 500 입력 → 단가에 500원 가산 / -1000 입력 → 1,000원 차감"))), React.createElement("footer", {
+  }, mode === "percent" ? "%" : "원"))))), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
@@ -3660,7 +3654,7 @@ function App() {
   var renderExtra = function renderExtra() {
     return React.createElement(React.Fragment, null, cc.cfg ? React.createElement("div", {
       className: "cfg-hint"
-    }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uC5F4 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uCD94\uAC00\xB7\uC774\uB984\uC218\uC815\xB7\uC228\uAE40\xB7\uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694. \uB4DC\uB798\uADF8\uB85C \uC21C\uC11C \uBCC0\uACBD, \uC624\uB978\uCABD \uACBD\uACC4 \uB4DC\uB798\uADF8\uB85C \uB108\uBC44 \uC870\uC808.", React.createElement("button", {
+    }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
       type: "button",
       className: "cfg-reset",
       onClick: cc.resetCols
@@ -4514,7 +4508,7 @@ function App() {
     }
   }, cc.cfg ? React.createElement("div", {
     className: "cfg-hint"
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uC5F4 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uCD94\uAC00\xB7\uC774\uB984\uC218\uC815\xB7\uC228\uAE40\xB7\uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694. \uB4DC\uB798\uADF8\uB85C \uC21C\uC11C \uBCC0\uACBD, \uC624\uB978\uCABD \uACBD\uACC4 \uB4DC\uB798\uADF8\uB85C \uB108\uBE44 \uC870\uC808.", React.createElement("button", {
+  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
     type: "button",
     className: "cfg-reset",
     onClick: cc.resetCols

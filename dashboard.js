@@ -201,7 +201,7 @@ function ProfileSetupModal(_ref) {
   }), React.createElement("form", {
     className: "psm",
     onSubmit: save
-  }, React.createElement("h2", null, "\uD658\uC601\uD569\uB2C8\uB2E4", s.ceo ? ", ".concat(s.ceo, "\uB2D8") : ""), React.createElement("p", null, "\uD68C\uC0AC \uC815\uBCF4\uB97C \uC785\uB825\uD558\uBA74 \uAC70\uB798\uBA85\uC138\uC11C\xB7\uC138\uAE08\uACC4\uC0B0\uC11C\uC5D0 \uC790\uB3D9\uC73C\uB85C \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. \uB098\uC911\uC5D0 \uC785\uB825\uD574\uB3C4 \uB429\uB2C8\uB2E4."), React.createElement("div", {
+  }, React.createElement("h2", null, "\uD658\uC601\uD569\uB2C8\uB2E4", s.ceo ? ", ".concat(s.ceo, "\uB2D8") : ""), React.createElement("div", {
     className: "psm-grid"
   }, fld("company", "회사명 *", null, {
     autoFocus: true

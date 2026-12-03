@@ -100,7 +100,6 @@ function SignupApp() {
             <a href="login.html" className="is-strong">로그인</a>
           </nav>
           {serverErr ? <div className="mn-hint is-err" role="alert">{serverErr}</div> : null}
-          <div className="mn-hint">메일이 안 보이면 스팸함도 확인해 주세요.</div>
         </div>
       </main>
       {foot}
@@ -114,7 +113,7 @@ function SignupApp() {
       <main className="mn-main">
         <form className="mn-card" onSubmit={submit} noValidate>
           <h1 className="mn-h">회원가입</h1>
-          {invite ? <div className="mn-note">초대코드 <b>{invite}</b> 로 가입합니다. 첫 로그인 때 그 회사 장부에 자동으로 합류해요.</div> : null}
+          {invite ? <div className="mn-note">초대코드 <b>{invite}</b></div> : null}
 
           <div className="mn-fields">
             {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}

@@ -457,7 +457,6 @@ function HelpModal(_ref3) {
   };
   if (kind === "short") return React.createElement(LgModal, {
     title: "\uBC14\uB85C\uAC00\uAE30 \uB9CC\uB4E4\uAE30",
-    sub: "nonamed\uB97C \uD504\uB85C\uADF8\uB7A8\uCC98\uB7FC \uBC14\uB85C \uC5F4 \uC218 \uC788\uC5B4\uC694.",
     onClose: onClose,
     foot: React.createElement("button", {
       type: "button",
@@ -469,7 +468,7 @@ function HelpModal(_ref3) {
   }, React.createElement("li", null, React.createElement("b", null, "\uD06C\uB86C\xB7\uC5E3\uC9C0 (PC)"), " \uC8FC\uC18C\uCC3D \uC624\uB978\uCABD ", React.createElement("b", null, "\u22EE \uBA54\uB274 \u203A \uC800\uC7A5 \uBC0F \uACF5\uC720 \u203A \uBC14\uB85C\uAC00\uAE30 \uB9CC\uB4E4\uAE30"), " \u2192 \u300C\uCC3D\uC73C\uB85C \uC5F4\uAE30\u300D \uCCB4\uD06C"), React.createElement("li", null, React.createElement("b", null, "\uC990\uACA8\uCC3E\uAE30"), " ", React.createElement("kbd", null, "Ctrl"), " + ", React.createElement("kbd", null, "D")), React.createElement("li", null, React.createElement("b", null, "\uD734\uB300\uD3F0"), " \uBE0C\uB77C\uC6B0\uC800 \uBA54\uB274 \u203A ", React.createElement("b", null, "\uD648 \uD654\uBA74\uC5D0 \uCD94\uAC00"))));
   return React.createElement(LgModal, {
     title: h.label,
-    sub: done ? "접수되었습니다." : h.sub,
+    sub: done ? "접수되었습니다." : null,
     onClose: onClose,
     foot: done ? React.createElement("button", {
       type: "button",
@@ -730,7 +729,6 @@ function SocialModal(_ref7) {
   };
   return React.createElement(LgModal, {
     title: "".concat(provider.label, "\uB85C \uACC4\uC18D\uD558\uAE30"),
-    sub: "\uCC98\uC74C\uC774\uBA74 \uC790\uB3D9\uC73C\uB85C \uAC00\uC785\uB429\uB2C8\uB2E4. \uD68C\uC0AC \uC815\uBCF4\uB294 \uB85C\uADF8\uC778 \uD6C4 \uC785\uB825\uD560 \uC218 \uC788\uC5B4\uC694.",
     onClose: onClose,
     foot: React.createElement(React.Fragment, null, React.createElement("button", {
       type: "button",
@@ -838,7 +836,6 @@ function FindIdModal(_ref8) {
   };
   return React.createElement(LgModal, {
     title: "\uC544\uC774\uB514 \uCC3E\uAE30",
-    sub: "\uAC00\uC785 \uC2DC \uB4F1\uB85D\uD55C \uC0AC\uC5C5\uC790\uB4F1\uB85D\uBC88\uD638\uC640 \uC774\uBA54\uC77C\uC744 \uC785\uB825\uD558\uC138\uC694.",
     onClose: onClose,
     foot: res && res.length ? React.createElement(React.Fragment, null, React.createElement("button", {
       type: "button",
@@ -969,7 +966,7 @@ function ResetPwModal(_ref9) {
   }();
   return React.createElement(LgModal, {
     title: "\uBE44\uBC00\uBC88\uD638 \uC7AC\uC124\uC815",
-    sub: sent ? "메일함을 확인해 주세요." : "가입한 이메일로 재설정 링크를 보내 드립니다.",
+    sub: sent ? "메일함을 확인해 주세요." : null,
     onClose: onClose,
     foot: sent ? React.createElement("button", {
       type: "button",
@@ -1075,7 +1072,6 @@ function NewPwModal(_ref1) {
   }();
   return React.createElement(LgModal, {
     title: "\uC0C8 \uBE44\uBC00\uBC88\uD638 \uC124\uC815",
-    sub: "\uC0C8\uB85C \uC0AC\uC6A9\uD560 \uBE44\uBC00\uBC88\uD638\uB97C \uC785\uB825\uD558\uC138\uC694.",
     onClose: onClose,
     foot: React.createElement(React.Fragment, null, React.createElement("button", {
       type: "button",
@@ -1505,9 +1501,7 @@ function SignupCard(_ref15) {
   }, "\uB85C\uADF8\uC778")), serverErr ? React.createElement("div", {
     className: "mn-hint is-err",
     role: "alert"
-  }, serverErr) : null, React.createElement("div", {
-    className: "mn-hint"
-  }, "\uBA54\uC77C\uC774 \uC548 \uBCF4\uC774\uBA74 \uC2A4\uD338\uD568\uB3C4 \uD655\uC778\uD574 \uC8FC\uC138\uC694."));
+  }, serverErr) : null);
   return React.createElement("form", {
     className: "mn-card mn-swap",
     onSubmit: submit,
@@ -1516,7 +1510,7 @@ function SignupCard(_ref15) {
     className: "mn-h"
   }, "\uD68C\uC6D0\uAC00\uC785"), invite ? React.createElement("div", {
     className: "mn-note"
-  }, "\uCD08\uB300\uCF54\uB4DC ", React.createElement("b", null, invite), " \uB85C \uAC00\uC785\uD569\uB2C8\uB2E4. \uCCAB \uB85C\uADF8\uC778 \uB54C \uADF8 \uD68C\uC0AC \uC7A5\uBD80\uC5D0 \uC790\uB3D9\uC73C\uB85C \uD569\uB958\uD574\uC694.") : null, React.createElement("div", {
+  }, "\uCD08\uB300\uCF54\uB4DC ", React.createElement("b", null, invite)) : null, React.createElement("div", {
     className: "mn-fields"
   }, fld("email", "이메일", React.createElement("input", {
     ref: firstRef,

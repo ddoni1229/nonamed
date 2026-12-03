@@ -89,7 +89,6 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
         <header className="modal-head modal-head-drag" onMouseDown={wf.onWinDragDown}>
           <div>
             <h2 className="modal-title">{isEdit ? "활동 수정" : "활동 등록"}{isEdit ? <span className="modal-code">{initial.id}</span> : null}</h2>
-            <div className="modal-sub">통화·방문·미팅 내용을 기록하고 다음 액션을 예약합니다.</div>
           </div>
           <div className="modal-head-actions">
             <wf.WinTools />
@@ -322,7 +321,7 @@ function App({ embedded = false, onView } = {}) {
 
           <div className={"act-split " + (sidePartner ? "has-side" : "")}>
           <div className="table-card" style={{ "--cols-template": "84px " + displayCols.map(c => (cc.cfg && c.hidden) ? "110px" : (tmpW[c.key] ? tmpW[c.key] + "px" : String(c.width).replace(/minmax\(\s*([\d.]+px)\s*,[^)]*\)/, "$1"))).join(" "), "--row-min": "max-content" }}>
-            {cc.cfg ? <div className="cfg-hint">⚙ 설정 모드 — 열 제목을 누르면 추가·이름수정·숨김·삭제할 수 있어요. 드래그로 순서 변경, 오른쪽 경계 드래그로 너비 조절.<button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button></div> : null}
+            {cc.cfg ? <div className="cfg-hint">⚙ 설정 모드<button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button></div> : null}
             {cc.cfg && colPop ? (() => { const pc = cc.allCols.find(c => c.key === colPop.key); return <ColCfgPopover col={pc} x={colPop.x} y={colPop.y} onAddNew={() => setAddColOpen(true)} onRename={cc.renameCol} onToggle={cc.toggleCol} onRemove={cc.removeCol} onEdit={(def) => setEditCol(def)} onClose={() => setColPop(null)} />; })() : null}
             <div className="t-scroll">
               <div className="t-row t-head">

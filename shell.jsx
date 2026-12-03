@@ -289,7 +289,7 @@ function NavEditModal({ onClose }) {
       <div className="modal-scrim" onClick={onClose}></div>
       <div className="modal nav-edit">
         <header className="modal-head">
-          <div><h2 className="modal-title">메뉴 설정</h2><div className="modal-sub">드래그 또는 화살표로 순서를 바꾸고, 이름을 직접 고칠 수 있어요. 체크를 끄면 메뉴에서 숨겨집니다. 「하위」를 끄면 하위 메뉴 없이 바로 그 화면으로 갑니다.</div></div>
+          <div><h2 className="modal-title">메뉴 설정</h2></div>
           <button type="button" className="modal-close" onClick={onClose} aria-label="닫기">✕</button>
         </header>
         <div className="nav-edit-body">

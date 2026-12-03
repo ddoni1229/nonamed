@@ -187,7 +187,7 @@ function HelpModal({ kind, onClose, email }) {
     setDone(true);
   };
   if (kind === "short") return (
-    <LgModal title="바로가기 만들기" sub="nonamed를 프로그램처럼 바로 열 수 있어요." onClose={onClose} foot={<button type="button" className="lg-btn is-pri" onClick={onClose}>확인</button>}>
+    <LgModal title="바로가기 만들기" onClose={onClose} foot={<button type="button" className="lg-btn is-pri" onClick={onClose}>확인</button>}>
       <ol className="lg-steps-list">
         <li><b>크롬·엣지 (PC)</b> 주소창 오른쪽 <b>⋮ 메뉴 › 저장 및 공유 › 바로가기 만들기</b> → 「창으로 열기」 체크</li>
         <li><b>즐겨찾기</b> <kbd>Ctrl</kbd> + <kbd>D</kbd></li>
@@ -196,7 +196,7 @@ function HelpModal({ kind, onClose, email }) {
     </LgModal>
   );
   return (
-    <LgModal title={h.label} sub={done ? "접수되었습니다." : h.sub} onClose={onClose}
+    <LgModal title={h.label} sub={done ? "접수되었습니다." : null} onClose={onClose}
       foot={done ? <button type="button" className="lg-btn is-pri" onClick={onClose}>확인</button>
         : <><button type="button" className="lg-btn" onClick={onClose}>취소</button><button type="button" className="lg-btn is-pri" onClick={send}>{kind === "call" ? "상담 요청" : kind === "remote" ? "원격 지원 요청" : "보내기"}</button></>}>
       {done ? (
@@ -274,7 +274,7 @@ function SocialModal({ provider, keep, onClose }) {
     setTimeout(() => { window.location.href = "dashboard.html"; }, 500);
   };
   return (
-    <LgModal title={`${provider.label}로 계속하기`} sub="처음이면 자동으로 가입됩니다. 회사 정보는 로그인 후 입력할 수 있어요." onClose={onClose}
+    <LgModal title={`${provider.label}로 계속하기`} onClose={onClose}
       foot={<><button type="button" className="lg-btn" onClick={onClose}>취소</button><button type="button" className="lg-btn is-pri" onClick={go} disabled={busy}>{busy ? "연결 중…" : "동의하고 계속"}</button></>}>
       <div className="lg-soc-badge"><span className={`lg-soc is-sm ${provider.line ? "is-line" : ""}`} style={{ background: provider.bg, color: provider.fg }}>{provider.mark}</span><span>{provider.label} 계정 정보 <em>(목업 — 실제 연동 시 자동으로 채워집니다)</em></span></div>
       <form className="lg-form" onSubmit={go}>
@@ -304,7 +304,7 @@ function FindIdModal({ onClose, onUseId }) {
     setRes(hit);
   };
   return (
-    <LgModal title="아이디 찾기" sub="가입 시 등록한 사업자등록번호와 이메일을 입력하세요." onClose={onClose}
+    <LgModal title="아이디 찾기" onClose={onClose}
       foot={res && res.length ? <><button type="button" className="lg-btn" onClick={onClose}>닫기</button><button type="button" className="lg-btn is-pri" onClick={() => onUseId(res[0].id)}>이 아이디로 로그인</button></>
         : <><button type="button" className="lg-btn" onClick={onClose}>취소</button><button type="button" className="lg-btn is-pri" onClick={find}>찾기</button></>}>
       <form onSubmit={find} className="lg-form">
@@ -335,7 +335,7 @@ function ResetPwModal({ initialId, onClose }) {
     try { await window.nmAuth.resetPw(email); setSent(true); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
   };
   return (
-    <LgModal title="비밀번호 재설정" sub={sent ? "메일함을 확인해 주세요." : "가입한 이메일로 재설정 링크를 보내 드립니다."} onClose={onClose}
+    <LgModal title="비밀번호 재설정" sub={sent ? "메일함을 확인해 주세요." : null} onClose={onClose}
       foot={sent ? <button type="button" className="lg-btn is-pri" onClick={onClose}>확인</button>
         : <><button type="button" className="lg-btn" onClick={onClose}>취소</button><button type="button" className="lg-btn is-pri" onClick={send} disabled={busy}>{busy ? "보내는 중…" : "재설정 메일 받기"}</button></>}>
       {sent ? (
@@ -363,7 +363,7 @@ function NewPwModal({ onClose, onDone }) {
     try { await window.nmAuth.updatePw(p1); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x) + " 재설정 메일을 다시 받아 주세요."); } finally { setBusy(false); }
   };
   return (
-    <LgModal title="새 비밀번호 설정" sub="새로 사용할 비밀번호를 입력하세요." onClose={onClose}
+    <LgModal title="새 비밀번호 설정" onClose={onClose}
       foot={<><button type="button" className="lg-btn" onClick={onClose}>취소</button><button type="button" className="lg-btn is-pri" onClick={save} disabled={busy}>{busy ? "저장 중…" : "변경"}</button></>}>
       <form className="lg-form" onSubmit={save}>
         <LgField label="새 비밀번호"><input className="lg-inp" type="password" autoFocus value={pw1} onChange={(e) => setPw1(e.target.value)} autoComplete="new-password" /></LgField>
@@ -493,14 +493,13 @@ function SignupCard({ onLogin, initialEmail, onPrivacy, onVerified }) {
         <button type="button" className="mn-linkbtn is-strong" onClick={() => onLogin(f.email.trim())}>로그인</button>
       </nav>
       {serverErr ? <div className="mn-hint is-err" role="alert">{serverErr}</div> : null}
-      <div className="mn-hint">메일이 안 보이면 스팸함도 확인해 주세요.</div>
     </div>
   );
 
   return (
     <form className="mn-card mn-swap" onSubmit={submit} noValidate>
       <h1 className="mn-h">회원가입</h1>
-      {invite ? <div className="mn-note">초대코드 <b>{invite}</b> 로 가입합니다. 첫 로그인 때 그 회사 장부에 자동으로 합류해요.</div> : null}
+      {invite ? <div className="mn-note">초대코드 <b>{invite}</b></div> : null}
       <div className="mn-fields">
         {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}
         {fld("pw", "비밀번호", <span className="mn-pw"><input className={"mn-in" + (errs.pw ? " is-err" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="영문·숫자 8자 이상" value={f.pw} onChange={(e) => set("pw")(e.target.value)} /><button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? SG_EYE_OFF : SG_EYE}</button></span>)}

@@ -716,9 +716,7 @@ function NavEditModal(_ref4) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uBA54\uB274 \uC124\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uB4DC\uB798\uADF8 \uB610\uB294 \uD654\uC0B4\uD45C\uB85C \uC21C\uC11C\uB97C \uBC14\uAFB8\uACE0, \uC774\uB984\uC744 \uC9C1\uC811 \uACE0\uCE60 \uC218 \uC788\uC5B4\uC694. \uCCB4\uD06C\uB97C \uB044\uBA74 \uBA54\uB274\uC5D0\uC11C \uC228\uACA8\uC9D1\uB2C8\uB2E4. \u300C\uD558\uC704\u300D\uB97C \uB044\uBA74 \uD558\uC704 \uBA54\uB274 \uC5C6\uC774 \uBC14\uB85C \uADF8 \uD654\uBA74\uC73C\uB85C \uAC11\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uBA54\uB274 \uC124\uC815")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose,

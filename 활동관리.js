@@ -353,9 +353,7 @@ function ActivityModal(_ref) {
     className: "modal-title"
   }, isEdit ? "활동 수정" : "활동 등록", isEdit ? React.createElement("span", {
     className: "modal-code"
-  }, initial.id) : null), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uD1B5\uD654\xB7\uBC29\uBB38\xB7\uBBF8\uD305 \uB0B4\uC6A9\uC744 \uAE30\uB85D\uD558\uACE0 \uB2E4\uC74C \uC561\uC158\uC744 \uC608\uC57D\uD569\uB2C8\uB2E4.")), React.createElement("div", {
+  }, initial.id) : null)), React.createElement("div", {
     className: "modal-head-actions"
   }, React.createElement(wf.WinTools, null), React.createElement("button", {
     type: "button",
@@ -1299,7 +1297,7 @@ function App() {
     }
   }, cc.cfg ? React.createElement("div", {
     className: "cfg-hint"
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uC5F4 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uCD94\uAC00\xB7\uC774\uB984\uC218\uC815\xB7\uC228\uAE40\xB7\uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694. \uB4DC\uB798\uADF8\uB85C \uC21C\uC11C \uBCC0\uACBD, \uC624\uB978\uCABD \uACBD\uACC4 \uB4DC\uB798\uADF8\uB85C \uB108\uBE44 \uC870\uC808.", React.createElement("button", {
+  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
     type: "button",
     className: "cfg-reset",
     onClick: cc.resetCols

@@ -1148,9 +1148,7 @@ function DefaultRangeModal(_ref) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uAE30\uBCF8 \uAC80\uC0C9 \uAE30\uAC04 \uC124\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC624\uB298 \uAE30\uC900 \uC55E\xB7\uB4A4 \uAC1C\uC6D4 \uC218\uB85C \uAE30\uBCF8 \uC870\uD68C \uAE30\uAC04\uC744 \uC815\uD569\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uAE30\uBCF8 \uAC80\uC0C9 \uAE30\uAC04 \uC124\uC815")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -1460,7 +1458,7 @@ function PrintPreviewModal(_ref4) {
     className: "modal-title"
   }, "\uAC70\uB798\uBA85\uC138\uC11C \uC778\uC1C4"), React.createElement("div", {
     className: "modal-sub"
-  }, sales.length, "\uAC74 \xB7 \uC591\uC2DD\uC744 \uC120\uD0DD\uD558\uACE0 \uBBF8\uB9AC\uBCF4\uAE30 \uD6C4 \uC778\uC1C4\uD558\uC138\uC694")), React.createElement("button", {
+  }, sales.length, "\uAC74")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -1480,9 +1478,7 @@ function PrintPreviewModal(_ref4) {
     onClick: function onClick() {
       return setFormat("duplex");
     }
-  }, "2\uC7A5 (\uBCF4\uAD00\uC6A9)")), React.createElement("span", {
-    className: "print-hint"
-  }, format === "single" ? "A4 한 장에 명세서 1부" : "한 장에 공급받는자·공급자 보관용 2부")), React.createElement("div", {
+  }, "2\uC7A5 (\uBCF4\uAD00\uC6A9)"))), React.createElement("div", {
     className: "print-preview"
   }, React.createElement("iframe", {
     title: "\uBBF8\uB9AC\uBCF4\uAE30",
@@ -1764,9 +1760,7 @@ function ColumnSettingsModal(_ref6) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uD654\uBA74 \uC124\uC815"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uD45C\uC2DC\uD560 \uCEEC\uB7FC\uACFC \uC21C\uC11C\uB97C \uC870\uC815\uD558\uC138\uC694. \uC804\uD45C\uBC88\uD638\uB294 \uD56D\uC0C1 \uD45C\uC2DC\uB429\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uD654\uBA74 \uC124\uC815")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -2025,11 +2019,7 @@ function NewItemModalLegacy(_ref8) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uC0C8 \uD488\uBAA9 \uB4F1\uB85D"), React.createElement("div", {
-    className: "modal-sub"
-  }, React.createElement("span", {
-    className: "req"
-  }, "*"), " \uD45C\uC2DC\uB294 \uD544\uC218 \uD56D\uBAA9\uC785\uB2C8\uB2E4. \uB4F1\uB85D \uD6C4 \uD604\uC7AC \uC804\uD45C\uC5D0 \uBC14\uB85C \uC785\uB825\uB429\uB2C8\uB2E4.")), React.createElement("button", {
+  }, "\uC0C8 \uD488\uBAA9 \uB4F1\uB85D")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -2315,7 +2305,7 @@ function MappingModal(_ref9) {
     className: "modal-title"
   }, "\uAC70\uB798\uCC98\uBCC4 \uC790\uC8FC \uC4F0\uB294 \uD488\uBAA9"), React.createElement("div", {
     className: "modal-sub"
-  }, "\uCE74\uD1A1\xB7\uBB38\uC790 \uBD99\uC5EC\uB123\uAE30 \uC2DC \uC774 \uB9E4\uD551\uC73C\uB85C \uD488\uBAA9\uC774 \uC790\uB3D9 \uC778\uC2DD\uB429\uB2C8\uB2E4 \xB7 \uCD1D ", mappings.length, "\uAC74")), React.createElement("button", {
+  }, "\uCD1D ", mappings.length, "\uAC74")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -2333,9 +2323,7 @@ function MappingModal(_ref9) {
     className: "map-body"
   }, mappings.length === 0 ? React.createElement("div", {
     className: "map-empty"
-  }, "\uC544\uC9C1 \uB9E4\uD551\uB41C \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.", React.createElement("br", null), React.createElement("span", {
-    className: "map-empty-sub"
-  }, "\uB9E4\uCD9C \uC785\uB825 \uC911 \uD488\uBAA9\uBA85 \uC544\uB798 ", React.createElement("b", null, "\uC9C1\uC811\uB9E4\uD551"), "\uC73C\uB85C \uD488\uBAA9\uC744 \uC5F0\uACB0\uD558\uBA74 \uC5EC\uAE30\uC5D0 \uAC70\uB798\uCC98\uBCC4\uB85C \uC313\uC785\uB2C8\uB2E4.")) : groupNames.length === 0 ? React.createElement("div", {
+  }, "\uC544\uC9C1 \uB9E4\uD551\uB41C \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : groupNames.length === 0 ? React.createElement("div", {
     className: "map-empty"
   }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.") : React.createElement("div", {
     className: "map-table"
@@ -2377,9 +2365,7 @@ function MappingModal(_ref9) {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
-  }, React.createElement("span", {
-    className: "entry-sub"
-  }, "\uBD99\uC5EC\uB123\uAE30 \u2192 \uC9C1\uC811\uB9E4\uD551\uC73C\uB85C \uD488\uBAA9\uC744 \uC5F0\uACB0\uD574 \uB450\uBA74 \uB2E4\uC74C\uBD80\uD130 \uC790\uB3D9 \uC785\uB825\uB429\uB2C8\uB2E4.")), React.createElement("div", {
+  }), React.createElement("div", {
     className: "ff-right"
   }, React.createElement("button", {
     type: "button",
@@ -2864,7 +2850,7 @@ function PeriodView(_ref10) {
     className: "cfg-hint"
   }, React.createElement("span", {
     className: "cfg-hint-txt"
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uC5F4 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uCD94\uAC00\xB7\uC774\uB984\uC218\uC815\xB7\uC228\uAE40\xB7\uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694. \uB4DC\uB798\uADF8\uB85C \uC21C\uC11C \uBCC0\uACBD, \uC624\uB978\uCABD \uACBD\uACC4 \uB4DC\uB798\uADF8\uB85C \uB108\uBE44 \uC870\uC808."), React.createElement("button", {
+  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC"), React.createElement("button", {
     type: "button",
     className: "cfg-reset",
     onClick: onResetCols
@@ -3361,9 +3347,7 @@ function A4Layout(_ref11) {
     onClick: function onClick() {
       return setOrient("landscape");
     }
-  }, "\uAC00\uB85C")), React.createElement("span", {
-    className: "a4hint"
-  }, "\uCE74\uB4DC\uB97C \uB04C\uC5B4 A4 \uC704\uC5D0 \uC790\uC720\uB86D\uAC8C \uBC30\uCE58\uD558\uC138\uC694"), React.createElement("button", {
+  }, "\uAC00\uB85C")), React.createElement("button", {
     type: "button",
     className: "btn-primary",
     onClick: printLayout
@@ -5009,12 +4993,7 @@ function AddColModal(_ref16) {
       return setFormula(e.target.value);
     },
     placeholder: "\uC608: \uC218\uB7C9*\uB2E8\uAC00*0.9"
-  }), React.createElement("span", {
-    className: "fld-hint",
-    style: {
-      marginTop: 4
-    }
-  }, "\uBCC0\uC218: \uC218\uB7C9 \xB7 \uB2E8\uAC00 \xB7 \uAE08\uC561")) : type === "source" ? React.createElement("label", {
+  })) : type === "source" ? React.createElement("label", {
     className: "fld",
     style: {
       marginTop: 12
@@ -6702,9 +6681,7 @@ function SalesEntryModal(_ref19) {
     onMouseDown: onWinDragDown
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, form.editId ? "매출 수정" : "매출 입력"), React.createElement("div", {
-    className: "modal-sub"
-  }, "Enter\xB7Tab\xB7\uBC29\uD5A5\uD0A4 \uC774\uB3D9 \xB7 ", React.createElement("b", null, "F8"), " \uC800\uC7A5 \xB7 ", React.createElement("b", null, "F4"), " \uAC70\uB798\uCC98 \xB7 ", React.createElement("b", null, "F3"), " \uD488\uBAA9\uAC80\uC0C9 \xB7 ", React.createElement("b", null, "Ctrl+Del"), " \uD589\uC0AD\uC81C")), React.createElement("div", {
+  }, form.editId ? "매출 수정" : "매출 입력")), React.createElement("div", {
     className: "modal-head-actions"
   }, React.createElement("div", {
     className: "win-tools"
@@ -7062,7 +7039,7 @@ function SalesEntryModal(_ref19) {
     }
   }, "\uC120\uD0DD \uD574\uC81C")) : null, cfgOpen ? React.createElement("div", {
     className: "cfg-hint"
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uC5F4 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uCD94\uAC00\xB7\uC774\uB984\uC218\uC815\xB7\uC228\uAE40\xB7\uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694. \uB4DC\uB798\uADF8\uB85C \uC21C\uC11C \uBCC0\uACBD, \uC624\uB978\uCABD \uACBD\uACC4 \uB4DC\uB798\uADF8\uB85C \uB108\uBE44 \uC870\uC808.", React.createElement("button", {
+  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
     type: "button",
     className: "cfg-reset",
     onClick: function onClick() {
@@ -7097,9 +7074,7 @@ function SalesEntryModal(_ref19) {
     }, React.createElement("span", {
       className: "enter-num"
     }, idx + 1), label);
-  })), React.createElement("span", {
-    className: "enter-cfg-hint"
-  }, "\uC0C1\uB2E8 \uC785\uB825\uCE78\uC744 \uC5D4\uD130\uB85C \uB118\uC5B4\uAC00\uB294 \uC21C\uC11C\uC785\uB2C8\uB2E4.")) : null, cfgOpen ? React.createElement("div", {
+  }))) : null, cfgOpen ? React.createElement("div", {
     className: "enter-cfg"
   }, React.createElement("span", {
     className: "enter-cfg-lbl"
@@ -7125,9 +7100,7 @@ function SalesEntryModal(_ref19) {
     }, React.createElement("span", {
       className: "enter-num"
     }, idx + 1), (navByKey[k] || {}).label || k);
-  })), React.createElement("span", {
-    className: "enter-cfg-hint"
-  }, "\uB4DC\uB798\uADF8\uB85C \uC21C\uC11C\uB97C \uBC14\uAFB8\uBA74 \uC785\uB825 \uC911 \uC5D4\uD130\uAC00 \uC774 \uC21C\uC11C\uB85C \uC774\uB3D9\uD569\uB2C8\uB2E4.")) : null, cfgOpen && colPop ? React.createElement(React.Fragment, null, React.createElement("div", {
+  }))) : null, cfgOpen && colPop ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "colpop-scrim",
     onClick: function onClick() {
       return setColPop(null);
@@ -9273,9 +9246,7 @@ function LedgerModal(_ref21) {
     }
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uAC70\uB798\uCC98 \uC6D0\uC7A5"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC5C5\uCCB4 \uC804\uB2EC\uC6A9 \uBB38\uC11C \xB7 \uC778\uC1C4\uD558\uAC70\uB098 PDF\uB85C \uC800\uC7A5\uD560 \uC218 \uC788\uC5B4\uC694")), React.createElement("div", {
+  }, "\uAC70\uB798\uCC98 \uC6D0\uC7A5")), React.createElement("div", {
     style: {
       display: "flex",
       gap: 6,
@@ -10259,7 +10230,7 @@ function LedgerModal(_ref21) {
     style: {
       marginBottom: 10
     }
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC \u2014 \uC5F4 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uCD94\uAC00\xB7\uC774\uB984\uC218\uC815\xB7\uC228\uAE40\xB7\uC0AD\uC81C\uD560 \uC218 \uC788\uC5B4\uC694. \uB4DC\uB798\uADF8\uB85C \uC21C\uC11C \uBCC0\uACBD, \uC624\uB978\uCABD \uACBD\uACC4 \uB4DC\uB798\uADF8\uB85C \uB108\uBE44 \uC870\uC808.", React.createElement("button", {
+  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
     type: "button",
     className: "cfg-reset",
     onClick: cc.resetCols
@@ -10612,9 +10583,7 @@ function PaymentModal(_ref26) {
     className: "modal-head"
   }, React.createElement("div", null, React.createElement("h2", {
     className: "modal-title"
-  }, "\uC218\uAE08 \uC785\uB825"), React.createElement("div", {
-    className: "modal-sub"
-  }, "\uC218\uAE08(\uC785\uAE08)\uC744 \uB4F1\uB85D\uD558\uBA74 \uBBF8\uC218\uAE08 \uC794\uC561\xB7\uC6D0\uC7A5\uC5D0 \uBC14\uB85C \uBC18\uC601\uB429\uB2C8\uB2E4")), React.createElement("button", {
+  }, "\uC218\uAE08 \uC785\uB825")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -10752,7 +10721,7 @@ function PaymentListModal(_ref27) {
     className: "modal-title"
   }, kindLabel, " \uB0B4\uC5ED"), React.createElement("div", {
     className: "modal-sub"
-  }, "\uCD1D ", list.length, "\uAC74 \xB7 ", _fmt(total), "\uC6D0 \xB7 \uC9C1\uC811 \uC785\uB825\uD55C \uAC74\uB9CC \uC0AD\uC81C\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4")), React.createElement("button", {
+  }, "\uCD1D ", list.length, "\uAC74 \xB7 ", _fmt(total), "\uC6D0")), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
@@ -11343,7 +11312,7 @@ function ViewPresetMenu(_ref30) {
     className: "vpm-list"
   }, views.length === 0 ? React.createElement("div", {
     className: "vpm-empty"
-  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC5B4\uC694.", React.createElement("br", null), "\uD604\uC7AC \uC5F4 \uAD6C\uC131\uC744 \uC800\uC7A5\uD574 \uBCF4\uC138\uC694.") : views.map(function (v) {
+  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC5B4\uC694.") : views.map(function (v) {
     return React.createElement("div", {
       key: v.code,
       className: "vpm-item ".concat(v.code === activeCode ? "is-on" : "")
@@ -11458,7 +11427,7 @@ function SaveViewModal(_ref31) {
     className: "modal-title"
   }, title), code ? React.createElement("div", {
     className: "modal-sub keep"
-  }, "\uCF54\uB4DC ", React.createElement("b", null, code), " \uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4") : null), React.createElement("button", {
+  }, "\uCF54\uB4DC ", React.createElement("b", null, code)) : null), React.createElement("button", {
     type: "button",
     className: "modal-close",
     onClick: onClose
