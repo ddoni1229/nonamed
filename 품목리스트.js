@@ -530,7 +530,7 @@ var ITEM_IMPORT_BASE = [{
     "n": "사용중지"
   }
 }];
-var ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];
+var ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "바코드", "안전재고", "그룹1", "그룹2"];
 function itemActiveSlots() {
   var m = {};
   try {
@@ -575,6 +575,16 @@ var ITEM_FIELDS = [{
   label: "면세여부",
   kind: "segment",
   options: TAX_OPTIONS
+}, {
+  key: "barcode",
+  label: "바코드",
+  mono: true,
+  inputMode: "numeric"
+}, {
+  key: "safety",
+  label: "안전재고",
+  mono: true,
+  money: true
 }, {
   key: "grp1",
   label: "그룹1",
@@ -963,6 +973,16 @@ var ALL_COLUMNS = [{
   label: "면세여부",
   width: "90px",
   kind: "text"
+}, {
+  key: "barcode",
+  label: "바코드",
+  width: "140px",
+  kind: "mono"
+}, {
+  key: "safety",
+  label: "안전재고",
+  width: "90px",
+  kind: "stock"
 }, {
   key: "grp1",
   label: "그룹1",

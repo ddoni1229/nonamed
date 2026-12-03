@@ -70,7 +70,7 @@ const ITEM_IMPORT_BASE = [
   { key: "safety", label: "안전재고", type: "num", aliases: ["적정재고", "최소재고"] },
   { key: "status", label: "사용여부", type: "select", options: ["사용중", "사용중지"], aliases: ["상태", "판매상태", "사용"], synonyms: { "판매중": "사용중", "사용": "사용중", "y": "사용중", "품절": "사용중", "단종": "사용중지", "중지": "사용중지", "미사용": "사용중지", "n": "사용중지" } },
 ];
-const ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];
+const ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "바코드", "안전재고", "그룹1", "그룹2"];
 function itemActiveSlots() {
   let m = {};
   try { m = JSON.parse(localStorage.getItem("nonamed.item.fldMeta.v1")) || {}; } catch (e) {}
@@ -84,6 +84,8 @@ const ITEM_FIELDS = [
   { key: "cost",   label: "입고가",    mono: true, money: true },
   { key: "price",  label: "판매가",    mono: true, money: true },
   { key: "tax",    label: "면세여부",  kind: "segment", options: TAX_OPTIONS },
+  { key: "barcode",label: "바코드",    mono: true, inputMode: "numeric" },
+  { key: "safety", label: "안전재고",  mono: true, money: true },
   { key: "grp1",   label: "그룹1",     kind: "lookup" },
   { key: "grp2",   label: "그룹2",     kind: "lookup" },
 ];
@@ -144,6 +146,8 @@ const ALL_COLUMNS = [
   { key:"cost",  label:"입고가",   width:"110px",                kind:"price" },
   { key:"price", label:"판매가",   width:"110px",                kind:"price" },
   { key:"tax",   label:"면세여부", width:"90px",                 kind:"text" },
+  { key:"barcode", label:"바코드", width:"140px",                kind:"mono" },
+  { key:"safety",  label:"안전재고", width:"90px",               kind:"stock" },
   { key:"grp1",  label:"그룹1",    width:"90px",                 kind:"text" },
   { key:"grp2",  label:"그룹2",    width:"90px",                 kind:"text" },
 ];
