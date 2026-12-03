@@ -2,12 +2,12 @@
 
 var _excluded = ["label", "value", "onChange", "placeholder", "required", "hint", "monospace", "suffix"],
   _excluded2 = ["stock"];
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
@@ -1356,24 +1356,621 @@ function SelectField(_ref8) {
     className: "fld-chev"
   }, I.chevron)));
 }
-function ItemModal(_ref9) {
-  var open = _ref9.open,
-    initial = _ref9.initial,
-    items = _ref9.items,
-    formLayout = _ref9.formLayout,
-    afterSave = _ref9.afterSave,
-    setAfterSave = _ref9.setAfterSave,
-    showHelper = _ref9.showHelper,
-    onSave = _ref9.onSave,
-    onDelete = _ref9.onDelete,
-    onClose = _ref9.onClose,
-    setToast = _ref9.setToast,
-    openHistory = _ref9.openHistory;
-  var wf = useWinFrame("nonamed.item.entry", 860, open);
-  var _useState3 = useState(false),
+function ulItem(items, code) {
+  return (items || []).find(function (x) {
+    return String(x.code || x.id) === String(code);
+  }) || null;
+}
+function UnitItemPick(_ref9) {
+  var items = _ref9.items,
+    value = _ref9.value,
+    onChange = _ref9.onChange,
+    exclude = _ref9.exclude;
+  var _useState3 = useState(""),
     _useState4 = _slicedToArray(_useState3, 2),
-    pcfg = _useState4[0],
-    setPcfg = _useState4[1];
+    q = _useState4[0],
+    setQ = _useState4[1];
+  var _useState5 = useState(false),
+    _useState6 = _slicedToArray(_useState5, 2),
+    open = _useState6[0],
+    setOpen = _useState6[1];
+  var it = ulItem(items, value);
+  var list = (items || []).filter(function (x) {
+    return !nmItemStopped(x) && !(exclude || []).includes(String(x.code || x.id)) && (!q.trim() || ((x.code || "") + " " + x.name + " " + (x.unit || "")).toLowerCase().includes(q.trim().toLowerCase()));
+  }).slice(0, 30);
+  return React.createElement("div", {
+    className: "ul-pick"
+  }, React.createElement("input", {
+    className: "fld-input",
+    value: open ? q : it ? it.name : "",
+    onFocus: function onFocus() {
+      setQ("");
+      setOpen(true);
+    },
+    onBlur: function onBlur() {
+      return setTimeout(function () {
+        return setOpen(false);
+      }, 150);
+    },
+    onChange: function onChange(e) {
+      return setQ(e.target.value);
+    }
+  }), open ? React.createElement("div", {
+    className: "ul-sug"
+  }, list.length ? list.map(function (x) {
+    return React.createElement("button", {
+      key: x.id,
+      type: "button",
+      className: "ul-sug-item",
+      onMouseDown: function onMouseDown(e) {
+        e.preventDefault();
+        onChange(String(x.code || x.id));
+        setOpen(false);
+      }
+    }, React.createElement("span", {
+      className: "num"
+    }, x.code), React.createElement("b", null, x.name), React.createElement("span", null, x.unit || ""));
+  }) : React.createElement("div", {
+    className: "ul-sug-empty"
+  }, "\uC5C6\uC74C")) : null);
+}
+function UnitLinkForm(_ref0) {
+  var open = _ref0.open,
+    initial = _ref0.initial,
+    items = _ref0.items,
+    links = _ref0.links,
+    onSave = _ref0.onSave,
+    onDelete = _ref0.onDelete,
+    onClose = _ref0.onClose;
+  var wf = useWinFrame("nonamed.item.linkform", 680, open);
+  var blank = {
+    id: "",
+    baseCode: "",
+    kids: [{
+      code: "",
+      kq: "1",
+      bq: ""
+    }],
+    mode: "환산"
+  };
+  var _useState7 = useState(blank),
+    _useState8 = _slicedToArray(_useState7, 2),
+    f = _useState8[0],
+    setF = _useState8[1];
+  var _useState9 = useState(""),
+    _useState0 = _slicedToArray(_useState9, 2),
+    err = _useState0[0],
+    setErr = _useState0[1];
+  useEffect(function () {
+    if (open) {
+      setF(initial ? _objectSpread(_objectSpread({}, initial), {}, {
+        kids: (initial.kids || []).map(function (k) {
+          var _k$kq, _k$bq;
+          return _objectSpread(_objectSpread({}, k), {}, {
+            kq: String((_k$kq = k.kq) !== null && _k$kq !== void 0 ? _k$kq : 1),
+            bq: String((_k$bq = k.bq) !== null && _k$bq !== void 0 ? _k$bq : "")
+          });
+        })
+      }) : blank);
+      setErr("");
+    }
+  }, [open]);
+  useEffect(function () {
+    if (!open) return;
+    var h = function h(e) {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        onClose();
+      } else if (e.key === "F8") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        save();
+      }
+    };
+    window.addEventListener("keydown", h, true);
+    return function () {
+      return window.removeEventListener("keydown", h, true);
+    };
+  });
+  if (!open) return null;
+  var base = ulItem(items, f.baseCode);
+  var setKid = function setKid(i, patch) {
+    return setF(function (p) {
+      return _objectSpread(_objectSpread({}, p), {}, {
+        kids: p.kids.map(function (k, j) {
+          return j === i ? _objectSpread(_objectSpread({}, k), patch) : k;
+        })
+      });
+    });
+  };
+  var usedElsewhere = new Set();
+  (links || []).forEach(function (L) {
+    if (L.id === f.id) return;
+    usedElsewhere.add(String(L.baseCode));
+    (L.kids || []).forEach(function (k) {
+      return usedElsewhere.add(String(k.code));
+    });
+  });
+  var save = function save() {
+    var kids = f.kids.filter(function (k) {
+      return k.code;
+    }).map(function (k) {
+      return {
+        code: k.code,
+        kq: Number(String(k.kq).replace(/[^\d.]/g, "")) || 0,
+        bq: Number(String(k.bq).replace(/[^\d.]/g, "")) || 0
+      };
+    });
+    if (!f.baseCode) {
+      setErr("기준품목을 고르세요.");
+      return;
+    }
+    if (!kids.length) {
+      setErr("연결 품목을 고르세요.");
+      return;
+    }
+    if (kids.some(function (k) {
+      return !k.kq || !k.bq;
+    })) {
+      setErr("연결수량·기준수량을 입력하세요.");
+      return;
+    }
+    if (kids.some(function (k) {
+      return k.code === f.baseCode;
+    })) {
+      setErr("기준품목과 같은 품목은 연결할 수 없어요.");
+      return;
+    }
+    if (new Set(kids.map(function (k) {
+      return k.code;
+    })).size !== kids.length) {
+      setErr("같은 품목이 두 번 들어 있어요.");
+      return;
+    }
+    var dup = [f.baseCode].concat(_toConsumableArray(kids.map(function (k) {
+      return k.code;
+    }))).find(function (c) {
+      return usedElsewhere.has(String(c));
+    });
+    if (dup) {
+      var d = ulItem(items, dup);
+      setErr("".concat(d ? d.name + " (" + (d.unit || "") + ")" : dup, "\uC740(\uB294) \uB2E4\uB978 \uC5F0\uACB0\uC5D0 \uC774\uBBF8 \uC788\uC5B4\uC694."));
+      return;
+    }
+    onSave({
+      id: f.id || "UL-" + Date.now().toString(36).toUpperCase(),
+      baseCode: f.baseCode,
+      kids: kids,
+      mode: f.mode
+    });
+  };
+  var exclude = [f.baseCode].concat(_toConsumableArray(f.kids.map(function (k) {
+    return k.code;
+  }))).filter(Boolean);
+  return React.createElement("div", {
+    className: "modal-root ul-form-root",
+    role: "dialog",
+    "aria-modal": "true"
+  }, React.createElement("div", {
+    className: "modal-scrim",
+    onClick: onClose
+  }), React.createElement("form", {
+    className: "modal",
+    style: wf.winStyle,
+    onSubmit: function onSubmit(e) {
+      e.preventDefault();
+      save();
+    }
+  }, React.createElement(wf.WinResize, null), React.createElement("header", {
+    className: "modal-head modal-head-drag",
+    onMouseDown: wf.onWinDragDown
+  }, React.createElement("div", null, React.createElement("h2", {
+    className: "modal-title"
+  }, initial ? "단위 연결 수정" : "단위 연결 신규")), React.createElement("div", {
+    className: "modal-head-actions"
+  }, React.createElement(wf.WinTools, null), initial ? React.createElement("button", {
+    type: "button",
+    className: "btn-ghost btn-danger",
+    onClick: function onClick() {
+      return onDelete(initial);
+    }
+  }, I.trash, " \uC0AD\uC81C") : null, React.createElement("button", {
+    type: "button",
+    className: "modal-close",
+    onClick: onClose
+  }, I.close))), React.createElement("div", {
+    className: "ul-form"
+  }, React.createElement("div", {
+    className: "ul-sec"
+  }, "\uAE30\uC900\uD488\uBAA9"), React.createElement("div", {
+    className: "ul-grid ul-g-base ul-hd"
+  }, React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBAA9\uBA85"), React.createElement("span", null, "\uB2E8\uC704")), React.createElement("div", {
+    className: "ul-grid ul-g-base"
+  }, React.createElement("span", {
+    className: "ul-ro num"
+  }, base ? base.code : ""), React.createElement(UnitItemPick, {
+    items: items,
+    value: f.baseCode,
+    exclude: exclude.filter(function (c) {
+      return c !== f.baseCode;
+    }),
+    onChange: function onChange(c) {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          baseCode: c
+        });
+      });
+    }
+  }), React.createElement("span", {
+    className: "ul-ro"
+  }, base ? base.unit || "" : "")), React.createElement("div", {
+    className: "ul-sec"
+  }, "\uC5F0\uACB0 \uD488\uBAA9"), React.createElement("div", {
+    className: "ul-grid ul-g-kid ul-hd"
+  }, React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBAA9\uBA85"), React.createElement("span", null, "\uB2E8\uC704"), React.createElement("span", {
+    className: "r"
+  }, "\uC5F0\uACB0\uC218\uB7C9"), React.createElement("span", {
+    className: "r"
+  }, "\uAE30\uC900\uC218\uB7C9"), React.createElement("span", null)), f.kids.map(function (k, i) {
+    var it = ulItem(items, k.code);
+    return React.createElement("div", {
+      className: "ul-grid ul-g-kid",
+      key: i
+    }, React.createElement("span", {
+      className: "ul-ro num"
+    }, it ? it.code : ""), React.createElement(UnitItemPick, {
+      items: items,
+      value: k.code,
+      exclude: exclude.filter(function (c) {
+        return c !== k.code;
+      }),
+      onChange: function onChange(c) {
+        return setKid(i, {
+          code: c
+        });
+      }
+    }), React.createElement("span", {
+      className: "ul-ro"
+    }, it ? it.unit || "" : ""), React.createElement("input", {
+      className: "fld-input num r",
+      inputMode: "decimal",
+      value: k.kq,
+      onChange: function onChange(e) {
+        return setKid(i, {
+          kq: e.target.value.replace(/[^\d.]/g, "")
+        });
+      }
+    }), React.createElement("input", {
+      className: "fld-input num r",
+      inputMode: "decimal",
+      value: k.bq,
+      onChange: function onChange(e) {
+        return setKid(i, {
+          bq: e.target.value.replace(/[^\d.]/g, "")
+        });
+      }
+    }), React.createElement("button", {
+      type: "button",
+      className: "ul-x",
+      "aria-label": "\uC0AD\uC81C",
+      onClick: function onClick() {
+        return setF(function (p) {
+          return _objectSpread(_objectSpread({}, p), {}, {
+            kids: p.kids.length > 1 ? p.kids.filter(function (_, j) {
+              return j !== i;
+            }) : [{
+              code: "",
+              kq: "1",
+              bq: ""
+            }]
+          });
+        });
+      }
+    }, I.close));
+  }), React.createElement("button", {
+    type: "button",
+    className: "ul-add",
+    onClick: function onClick() {
+      return setF(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          kids: [].concat(_toConsumableArray(p.kids), [{
+            code: "",
+            kq: "1",
+            bq: ""
+          }])
+        });
+      });
+    }
+  }, "+ \uCD94\uAC00"), React.createElement("div", {
+    className: "ul-sec"
+  }, "\uC7AC\uACE0 \uC218\uB7C9"), React.createElement("div", {
+    className: "use-seg ul-mode",
+    role: "group"
+  }, ["환산", "개별"].map(function (m) {
+    return React.createElement("button", {
+      key: m,
+      type: "button",
+      className: f.mode === m ? "is-on" : "",
+      "aria-pressed": f.mode === m,
+      onClick: function onClick() {
+        return setF(function (p) {
+          return _objectSpread(_objectSpread({}, p), {}, {
+            mode: m
+          });
+        });
+      }
+    }, m);
+  })), err ? React.createElement("div", {
+    className: "entry-err"
+  }, err) : null), React.createElement("footer", {
+    className: "modal-foot"
+  }, React.createElement("div", {
+    className: "ff-left"
+  }), React.createElement("div", {
+    className: "ff-right"
+  }, React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    onClick: onClose
+  }, "\uCDE8\uC18C"), React.createElement("button", {
+    type: "submit",
+    className: "btn-primary"
+  }, "\uC800\uC7A5 ", React.createElement("kbd", {
+    className: "btn-kbd"
+  }, "F8"))))));
+}
+function UnitLinkModal(_ref1) {
+  var open = _ref1.open,
+    items = _ref1.items,
+    onClose = _ref1.onClose;
+  var wf = useWinFrame("nonamed.item.links", 1080, open);
+  var _useState1 = useState(readItemLinks),
+    _useState10 = _slicedToArray(_useState1, 2),
+    links = _useState10[0],
+    setLinks = _useState10[1];
+  var _useState11 = useState(null),
+    _useState12 = _slicedToArray(_useState11, 2),
+    form = _useState12[0],
+    setForm = _useState12[1];
+  useEffect(function () {
+    if (open) setLinks(readItemLinks());
+  }, [open]);
+  useEffect(function () {
+    if (!open) return;
+    var h = function h(e) {
+      if (form) return;
+      if (e.key === "F2") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setForm({
+          initial: null
+        });
+      } else if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", h, true);
+    return function () {
+      return window.removeEventListener("keydown", h, true);
+    };
+  }, [open, form, onClose]);
+  if (!open) return null;
+  var save = function save(L) {
+    var next = links.some(function (x) {
+      return x.id === L.id;
+    }) ? links.map(function (x) {
+      return x.id === L.id ? L : x;
+    }) : [].concat(_toConsumableArray(links), [L]);
+    setLinks(next);
+    writeItemLinks(next);
+    setForm(null);
+    showToast("단위 연결 저장");
+  };
+  var del = function () {
+    var _ref10 = _asyncToGenerator(_regenerator().m(function _callee(L) {
+      var next;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            _context.n = 1;
+            return nmConfirm({
+              title: "단위 연결 삭제",
+              message: "이 연결을 삭제할까요?",
+              confirmLabel: "삭제",
+              danger: true
+            });
+          case 1:
+            if (_context.v) {
+              _context.n = 2;
+              break;
+            }
+            return _context.a(2);
+          case 2:
+            next = links.filter(function (x) {
+              return x.id !== L.id;
+            });
+            setLinks(next);
+            writeItemLinks(next);
+            setForm(null);
+            showToast("단위 연결 삭제");
+          case 3:
+            return _context.a(2);
+        }
+      }, _callee);
+    }));
+    return function del(_x) {
+      return _ref10.apply(this, arguments);
+    };
+  }();
+  var rows = [];
+  var no = 0;
+  links.forEach(function (L) {
+    var b = ulItem(items, L.baseCode);
+    (L.kids || []).forEach(function (k) {
+      var it = ulItem(items, k.code);
+      rows.push({
+        L: L,
+        no: ++no,
+        bcode: L.baseCode,
+        bname: b ? b.name : "",
+        bunit: b ? b.unit || "" : "",
+        bq: k.bq,
+        kcode: k.code,
+        kname: it ? it.name : "",
+        kunit: it ? it.unit || "" : "",
+        kq: k.kq
+      });
+    });
+  });
+  var cols = "56px 110px minmax(120px,1.2fr) 70px 80px 110px minmax(120px,1.2fr) 70px 80px";
+  return React.createElement("div", {
+    className: "modal-root",
+    role: "dialog",
+    "aria-modal": "true"
+  }, React.createElement("div", {
+    className: "modal-scrim",
+    onClick: onClose
+  }), React.createElement("div", {
+    className: "modal ul-modal",
+    style: wf.winStyle
+  }, React.createElement(wf.WinResize, null), React.createElement("header", {
+    className: "modal-head modal-head-drag",
+    onMouseDown: wf.onWinDragDown
+  }, React.createElement("div", {
+    className: "ul-title"
+  }, React.createElement("h2", {
+    className: "modal-title"
+  }, "\uB2E8\uC704 \uC5F0\uACB0"), React.createElement("button", {
+    type: "button",
+    className: "btn-primary btn-sm",
+    onClick: function onClick() {
+      return setForm({
+        initial: null
+      });
+    }
+  }, I.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
+    className: "btn-kbd"
+  }, "F2"))), React.createElement("div", {
+    className: "modal-head-actions"
+  }, React.createElement(wf.WinTools, null), React.createElement("button", {
+    type: "button",
+    className: "modal-close",
+    onClick: onClose
+  }, I.close))), React.createElement("div", {
+    className: "ul-body"
+  }, React.createElement("div", {
+    className: "table-card",
+    style: {
+      "--cols-template": cols
+    }
+  }, React.createElement("div", {
+    className: "t-scroll"
+  }, React.createElement("div", {
+    className: "t-row t-head",
+    style: {
+      gridTemplateColumns: cols
+    }
+  }, React.createElement("div", {
+    className: "tc"
+  }, "\uC21C\uBC88"), React.createElement("div", {
+    className: "tc"
+  }, "\uAE30\uC900\uD488\uBAA9\uCF54\uB4DC"), React.createElement("div", {
+    className: "tc"
+  }, "\uAE30\uC900\uD488\uBAA9\uBA85"), React.createElement("div", {
+    className: "tc"
+  }, "\uAE30\uC900\uB2E8\uC704"), React.createElement("div", {
+    className: "tc ck-price"
+  }, "\uAE30\uC900\uC218\uB7C9"), React.createElement("div", {
+    className: "tc"
+  }, "\uC5F0\uACB0\uD488\uBAA9\uCF54\uB4DC"), React.createElement("div", {
+    className: "tc"
+  }, "\uC5F0\uACB0\uD488\uBAA9\uBA85"), React.createElement("div", {
+    className: "tc"
+  }, "\uC5F0\uACB0\uB2E8\uC704"), React.createElement("div", {
+    className: "tc ck-price"
+  }, "\uC5F0\uACB0\uC218\uB7C9")), rows.length ? rows.map(function (r) {
+    return React.createElement("div", {
+      key: r.no,
+      className: "t-row",
+      style: {
+        gridTemplateColumns: cols,
+        cursor: "pointer"
+      },
+      onClick: function onClick() {
+        return setForm({
+          initial: r.L
+        });
+      }
+    }, React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val num"
+    }, r.no)), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val num"
+    }, r.bcode)), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "ln-text"
+    }, r.bname || "—")), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val"
+    }, r.bunit || "—")), React.createElement("div", {
+      className: "tc ck-price"
+    }, React.createElement("span", {
+      className: "tc-val num"
+    }, r.bq)), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val num"
+    }, r.kcode)), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "ln-text"
+    }, r.kname || "—")), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val"
+    }, r.kunit || "—")), React.createElement("div", {
+      className: "tc ck-price"
+    }, React.createElement("span", {
+      className: "tc-val num"
+    }, r.kq)));
+  }) : React.createElement("div", {
+    className: "t-empty"
+  }, "\uC5F0\uACB0\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."))))), React.createElement(UnitLinkForm, {
+    open: !!form,
+    initial: form && form.initial,
+    items: items,
+    links: links,
+    onSave: save,
+    onDelete: del,
+    onClose: function onClose() {
+      return setForm(null);
+    }
+  }));
+}
+function ItemModal(_ref11) {
+  var open = _ref11.open,
+    initial = _ref11.initial,
+    items = _ref11.items,
+    formLayout = _ref11.formLayout,
+    afterSave = _ref11.afterSave,
+    setAfterSave = _ref11.setAfterSave,
+    showHelper = _ref11.showHelper,
+    onSave = _ref11.onSave,
+    onDelete = _ref11.onDelete,
+    onClose = _ref11.onClose,
+    setToast = _ref11.setToast,
+    openHistory = _ref11.openHistory;
+  var wf = useWinFrame("nonamed.item.entry", 860, open);
+  var _useState13 = useState(false),
+    _useState14 = _slicedToArray(_useState13, 2),
+    pcfg = _useState14[0],
+    setPcfg = _useState14[1];
   var psnap = useRef(null);
   useEffect(function () {
     if (pcfg) psnap.current = {
@@ -1382,7 +1979,7 @@ function ItemModal(_ref9) {
       fldMeta: _objectSpread({}, fldMeta)
     };
   }, [pcfg]);
-  var _useState5 = useState(function () {
+  var _useState15 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.item.entryViews.v1"));
         return Array.isArray(v) ? v : [];
@@ -1390,45 +1987,45 @@ function ItemModal(_ref9) {
         return [];
       }
     }),
-    _useState6 = _slicedToArray(_useState5, 2),
-    pViews = _useState6[0],
-    setPViews = _useState6[1];
-  var _useState7 = useState(function () {
+    _useState16 = _slicedToArray(_useState15, 2),
+    pViews = _useState16[0],
+    setPViews = _useState16[1];
+  var _useState17 = useState(function () {
       try {
         return localStorage.getItem("nonamed.item.entryView") || null;
       } catch (e) {
         return null;
       }
     }),
-    _useState8 = _slicedToArray(_useState7, 2),
-    pActive = _useState8[0],
-    setPActive = _useState8[1];
+    _useState18 = _slicedToArray(_useState17, 2),
+    pActive = _useState18[0],
+    setPActive = _useState18[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.item.entryViews.v1", JSON.stringify(pViews));
       if (pActive) localStorage.setItem("nonamed.item.entryView", pActive);
     } catch (e) {}
   }, [pViews, pActive]);
-  var _useState9 = useState(false),
-    _useState0 = _slicedToArray(_useState9, 2),
-    pSaveOpen = _useState0[0],
-    setPSaveOpen = _useState0[1];
-  var _useState1 = useState(null),
-    _useState10 = _slicedToArray(_useState1, 2),
-    pOwCode = _useState10[0],
-    setPOwCode = _useState10[1];
-  var _useState11 = useState(null),
-    _useState12 = _slicedToArray(_useState11, 2),
-    pRenameCode = _useState12[0],
-    setPRenameCode = _useState12[1];
-  var _useState13 = useState(null),
-    _useState14 = _slicedToArray(_useState13, 2),
-    pDelCode = _useState14[0],
-    setPDelCode = _useState14[1];
-  var _useState15 = useState(false),
-    _useState16 = _slicedToArray(_useState15, 2),
-    pDonePrompt = _useState16[0],
-    setPDonePrompt = _useState16[1];
+  var _useState19 = useState(false),
+    _useState20 = _slicedToArray(_useState19, 2),
+    pSaveOpen = _useState20[0],
+    setPSaveOpen = _useState20[1];
+  var _useState21 = useState(null),
+    _useState22 = _slicedToArray(_useState21, 2),
+    pOwCode = _useState22[0],
+    setPOwCode = _useState22[1];
+  var _useState23 = useState(null),
+    _useState24 = _slicedToArray(_useState23, 2),
+    pRenameCode = _useState24[0],
+    setPRenameCode = _useState24[1];
+  var _useState25 = useState(null),
+    _useState26 = _slicedToArray(_useState25, 2),
+    pDelCode = _useState26[0],
+    setPDelCode = _useState26[1];
+  var _useState27 = useState(false),
+    _useState28 = _slicedToArray(_useState27, 2),
+    pDonePrompt = _useState28[0],
+    setPDonePrompt = _useState28[1];
   var applyPView = function applyPView(code) {
     var v = pViews.find(function (x) {
       return x.code === code;
@@ -1440,7 +2037,7 @@ function ItemModal(_ref9) {
     setFldMeta(c.fldMeta || {});
     setPActive(code);
   };
-  var _useState17 = useState(function () {
+  var _useState29 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.item.fldOrder.v1"));
         return Array.isArray(v) ? v : null;
@@ -1448,15 +2045,15 @@ function ItemModal(_ref9) {
         return null;
       }
     }),
-    _useState18 = _slicedToArray(_useState17, 2),
-    fldOrder = _useState18[0],
-    setFldOrder = _useState18[1];
+    _useState30 = _slicedToArray(_useState29, 2),
+    fldOrder = _useState30[0],
+    setFldOrder = _useState30[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.item.fldOrder.v1", JSON.stringify(fldOrder));
     } catch (e) {}
   }, [fldOrder]);
-  var _useState19 = useState(function () {
+  var _useState31 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.item.fldMeta.v1"));
         return v && _typeof(v) === "object" ? _objectSpread(_objectSpread(_objectSpread({}, CODE_FLD_DEFAULT), v), {}, {
@@ -1466,9 +2063,9 @@ function ItemModal(_ref9) {
         return _objectSpread({}, CODE_FLD_DEFAULT);
       }
     }),
-    _useState20 = _slicedToArray(_useState19, 2),
-    fldMeta = _useState20[0],
-    setFldMeta = _useState20[1];
+    _useState32 = _slicedToArray(_useState31, 2),
+    fldMeta = _useState32[0],
+    setFldMeta = _useState32[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.item.fldMeta.v1", JSON.stringify(fldMeta));
@@ -1488,7 +2085,7 @@ function ItemModal(_ref9) {
       "재고": ["창고A", "창고B", "냉장1", "냉동1"]
     }
   });
-  var _useState21 = useState(function () {
+  var _useState33 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.item.fldSpan.v1"));
         return v && _typeof(v) === "object" ? v : {};
@@ -1496,26 +2093,26 @@ function ItemModal(_ref9) {
         return {};
       }
     }),
-    _useState22 = _slicedToArray(_useState21, 2),
-    fldSpan = _useState22[0],
-    setFldSpan = _useState22[1];
+    _useState34 = _slicedToArray(_useState33, 2),
+    fldSpan = _useState34[0],
+    setFldSpan = _useState34[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.item.fldSpan.v1", JSON.stringify(fldSpan));
     } catch (e) {}
   }, [fldSpan]);
-  var _useState23 = useState(null),
-    _useState24 = _slicedToArray(_useState23, 2),
-    fldCfgFor = _useState24[0],
-    setFldCfgFor = _useState24[1];
-  var _useState25 = useState(null),
-    _useState26 = _slicedToArray(_useState25, 2),
-    fldMenu = _useState26[0],
-    setFldMenu = _useState26[1];
-  var _useState27 = useState(false),
-    _useState28 = _slicedToArray(_useState27, 2),
-    addSlotOpen = _useState28[0],
-    setAddSlotOpen = _useState28[1];
+  var _useState35 = useState(null),
+    _useState36 = _slicedToArray(_useState35, 2),
+    fldCfgFor = _useState36[0],
+    setFldCfgFor = _useState36[1];
+  var _useState37 = useState(null),
+    _useState38 = _slicedToArray(_useState37, 2),
+    fldMenu = _useState38[0],
+    setFldMenu = _useState38[1];
+  var _useState39 = useState(false),
+    _useState40 = _slicedToArray(_useState39, 2),
+    addSlotOpen = _useState40[0],
+    setAddSlotOpen = _useState40[1];
   var labelOf = function labelOf(k, fallback) {
     return fldMeta[k] && fldMeta[k].label || fallback;
   };
@@ -1588,8 +2185,8 @@ function ItemModal(_ref9) {
     window.addEventListener("mousemove", mv);
     window.addEventListener("mouseup", _up);
   };
-  var RzBtn = function RzBtn(_ref0) {
-    var k = _ref0.k;
+  var RzBtn = function RzBtn(_ref12) {
+    var k = _ref12.k;
     return pcfg ? React.createElement("span", {
       className: "fld-rz",
       title: "\uB4DC\uB798\uADF8\uD574\uC11C \uB108\uBE44 \uC870\uC808",
@@ -1601,9 +2198,9 @@ function ItemModal(_ref9) {
       }
     }) : null;
   };
-  var CfgBtn = function CfgBtn(_ref1) {
-    var k = _ref1.k,
-      label = _ref1.label;
+  var CfgBtn = function CfgBtn(_ref13) {
+    var k = _ref13.k,
+      label = _ref13.label;
     return pcfg ? React.createElement("span", {
       className: "fld-menu-wrap"
     }, fldMenu && fldMenu.key === k ? React.createElement("div", {
@@ -1763,18 +2360,18 @@ function ItemModal(_ref9) {
     storage: "",
     note: ""
   };
-  var _useState29 = useState(blank),
-    _useState30 = _slicedToArray(_useState29, 2),
-    form = _useState30[0],
-    setForm = _useState30[1];
-  var _useState31 = useState({}),
-    _useState32 = _slicedToArray(_useState31, 2),
-    errors = _useState32[0],
-    setErrors = _useState32[1];
-  var _useState33 = useState(true),
-    _useState34 = _slicedToArray(_useState33, 2),
-    autoCode = _useState34[0],
-    setAutoCode = _useState34[1];
+  var _useState41 = useState(blank),
+    _useState42 = _slicedToArray(_useState41, 2),
+    form = _useState42[0],
+    setForm = _useState42[1];
+  var _useState43 = useState({}),
+    _useState44 = _slicedToArray(_useState43, 2),
+    errors = _useState44[0],
+    setErrors = _useState44[1];
+  var _useState45 = useState(true),
+    _useState46 = _slicedToArray(_useState45, 2),
+    autoCode = _useState46[0],
+    setAutoCode = _useState46[1];
   var margin = useMemoMargin(form.cost, form.price);
   useEffect(function () {
     if (open) {
@@ -2411,23 +3008,23 @@ function useMemoMargin(cost, price) {
     };
   }, [cost, price]);
 }
-function BulkPriceModal(_ref10) {
-  var open = _ref10.open,
-    count = _ref10.count,
-    onApply = _ref10.onApply,
-    onClose = _ref10.onClose;
-  var _useState35 = useState("percent"),
-    _useState36 = _slicedToArray(_useState35, 2),
-    mode = _useState36[0],
-    setMode = _useState36[1];
-  var _useState37 = useState("price"),
-    _useState38 = _slicedToArray(_useState37, 2),
-    target = _useState38[0],
-    setTarget = _useState38[1];
-  var _useState39 = useState(""),
-    _useState40 = _slicedToArray(_useState39, 2),
-    value = _useState40[0],
-    setValue = _useState40[1];
+function BulkPriceModal(_ref14) {
+  var open = _ref14.open,
+    count = _ref14.count,
+    onApply = _ref14.onApply,
+    onClose = _ref14.onClose;
+  var _useState47 = useState("percent"),
+    _useState48 = _slicedToArray(_useState47, 2),
+    mode = _useState48[0],
+    setMode = _useState48[1];
+  var _useState49 = useState("price"),
+    _useState50 = _slicedToArray(_useState49, 2),
+    target = _useState50[0],
+    setTarget = _useState50[1];
+  var _useState51 = useState(""),
+    _useState52 = _slicedToArray(_useState51, 2),
+    value = _useState52[0],
+    setValue = _useState52[1];
   useEffect(function () {
     if (open) {
       setValue("");
@@ -2555,10 +3152,10 @@ function BulkPriceModal(_ref10) {
     disabled: value === ""
   }, "\uC801\uC6A9\uD558\uAE30")))));
 }
-function HistoryModal(_ref11) {
-  var open = _ref11.open,
-    item = _ref11.item,
-    onClose = _ref11.onClose;
+function HistoryModal(_ref15) {
+  var open = _ref15.open,
+    item = _ref15.item,
+    onClose = _ref15.onClose;
   useEffect(function () {
     if (!open) return;
     var fn = function fn(e) {
@@ -2662,38 +3259,38 @@ function App() {
   var visibleColumns = cc.visibleCols;
   var displayCols = cc.cfg ? cc.allCols : cc.visibleCols;
   var dragKey = useRef(null);
-  var _useState41 = useState(null),
-    _useState42 = _slicedToArray(_useState41, 2),
-    colPop = _useState42[0],
-    setColPop = _useState42[1];
-  var _useState43 = useState(false),
-    _useState44 = _slicedToArray(_useState43, 2),
-    addColOpen = _useState44[0],
-    setAddColOpen = _useState44[1];
-  var _useState45 = useState(null),
-    _useState46 = _slicedToArray(_useState45, 2),
-    editCol = _useState46[0],
-    setEditCol = _useState46[1];
-  var _useState47 = useState(false),
-    _useState48 = _slicedToArray(_useState47, 2),
-    saveOpen = _useState48[0],
-    setSaveOpen = _useState48[1];
-  var _useState49 = useState(false),
-    _useState50 = _slicedToArray(_useState49, 2),
-    viewPickOpen = _useState50[0],
-    setViewPickOpen = _useState50[1];
-  var _useState51 = useState(null),
-    _useState52 = _slicedToArray(_useState51, 2),
-    renameCode = _useState52[0],
-    setRenameCode = _useState52[1];
   var _useState53 = useState(null),
     _useState54 = _slicedToArray(_useState53, 2),
-    owCode = _useState54[0],
-    setOwCode = _useState54[1];
-  var _useState55 = useState(null),
+    colPop = _useState54[0],
+    setColPop = _useState54[1];
+  var _useState55 = useState(false),
     _useState56 = _slicedToArray(_useState55, 2),
-    delCode = _useState56[0],
-    setDelCode = _useState56[1];
+    addColOpen = _useState56[0],
+    setAddColOpen = _useState56[1];
+  var _useState57 = useState(null),
+    _useState58 = _slicedToArray(_useState57, 2),
+    editCol = _useState58[0],
+    setEditCol = _useState58[1];
+  var _useState59 = useState(false),
+    _useState60 = _slicedToArray(_useState59, 2),
+    saveOpen = _useState60[0],
+    setSaveOpen = _useState60[1];
+  var _useState61 = useState(false),
+    _useState62 = _slicedToArray(_useState61, 2),
+    viewPickOpen = _useState62[0],
+    setViewPickOpen = _useState62[1];
+  var _useState63 = useState(null),
+    _useState64 = _slicedToArray(_useState63, 2),
+    renameCode = _useState64[0],
+    setRenameCode = _useState64[1];
+  var _useState65 = useState(null),
+    _useState66 = _slicedToArray(_useState65, 2),
+    owCode = _useState66[0],
+    setOwCode = _useState66[1];
+  var _useState67 = useState(null),
+    _useState68 = _slicedToArray(_useState67, 2),
+    delCode = _useState68[0],
+    setDelCode = _useState68[1];
   var openColPop = function openColPop(e, col) {
     var cell = e.currentTarget;
     var card = cell.closest(".table-card");
@@ -2730,10 +3327,14 @@ function App() {
     _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
     items = _usePersistedList2[0],
     setItems = _usePersistedList2[1];
-  var _useState57 = useState(false),
-    _useState58 = _slicedToArray(_useState57, 2),
-    importOpen = _useState58[0],
-    setImportOpen = _useState58[1];
+  var _useState69 = useState(false),
+    _useState70 = _slicedToArray(_useState69, 2),
+    importOpen = _useState70[0],
+    setImportOpen = _useState70[1];
+  var _useState71 = useState(false),
+    _useState72 = _slicedToArray(_useState71, 2),
+    linkOpen = _useState72[0],
+    setLinkOpen = _useState72[1];
   var importAdapter = useMemo(function () {
     return !importOpen ? null : {
       id: "item",
@@ -2767,59 +3368,59 @@ function App() {
       }
     };
   }, [importOpen]);
-  var _useState59 = useState(""),
-    _useState60 = _slicedToArray(_useState59, 2),
-    query = _useState60[0],
-    setQuery = _useState60[1];
-  var _useState61 = useState("전체"),
-    _useState62 = _slicedToArray(_useState61, 2),
-    statusFilter = _useState62[0],
-    setStatusFilter = _useState62[1];
-  var _useState63 = useState(false),
-    _useState64 = _slicedToArray(_useState63, 2),
-    searchOpen = _useState64[0],
-    setSearchOpen = _useState64[1];
-  var _useState65 = useState({}),
-    _useState66 = _slicedToArray(_useState65, 2),
-    cond = _useState66[0],
-    setCond = _useState66[1];
-  var _useState67 = useState({}),
-    _useState68 = _slicedToArray(_useState67, 2),
-    dcond = _useState68[0],
-    setDcond = _useState68[1];
+  var _useState73 = useState(""),
+    _useState74 = _slicedToArray(_useState73, 2),
+    query = _useState74[0],
+    setQuery = _useState74[1];
+  var _useState75 = useState("전체"),
+    _useState76 = _slicedToArray(_useState75, 2),
+    statusFilter = _useState76[0],
+    setStatusFilter = _useState76[1];
+  var _useState77 = useState(false),
+    _useState78 = _slicedToArray(_useState77, 2),
+    searchOpen = _useState78[0],
+    setSearchOpen = _useState78[1];
+  var _useState79 = useState({}),
+    _useState80 = _slicedToArray(_useState79, 2),
+    cond = _useState80[0],
+    setCond = _useState80[1];
+  var _useState81 = useState({}),
+    _useState82 = _slicedToArray(_useState81, 2),
+    dcond = _useState82[0],
+    setDcond = _useState82[1];
   useEffect(function () {
     if (searchOpen) setDcond(cond);
   }, [searchOpen]);
-  var _useState69 = useState(function () {
+  var _useState83 = useState(function () {
       return new Set();
     }),
-    _useState70 = _slicedToArray(_useState69, 2),
-    checked = _useState70[0],
-    setChecked = _useState70[1];
-  var _useState71 = useState("사용중"),
-    _useState72 = _slicedToArray(_useState71, 2),
-    useView = _useState72[0],
-    setUseView = _useState72[1];
-  var _useState73 = useState(false),
-    _useState74 = _slicedToArray(_useState73, 2),
-    modalOpen = _useState74[0],
-    setModalOpen = _useState74[1];
-  var _useState75 = useState(null),
-    _useState76 = _slicedToArray(_useState75, 2),
-    editing = _useState76[0],
-    setEditing = _useState76[1];
-  var _useState77 = useState(false),
-    _useState78 = _slicedToArray(_useState77, 2),
-    bulkOpen = _useState78[0],
-    setBulkOpen = _useState78[1];
-  var _useState79 = useState(null),
-    _useState80 = _slicedToArray(_useState79, 2),
-    histItem = _useState80[0],
-    setHistItem = _useState80[1];
-  var _useState81 = useState(null),
-    _useState82 = _slicedToArray(_useState81, 2),
-    toast = _useState82[0],
-    setToast = _useState82[1];
+    _useState84 = _slicedToArray(_useState83, 2),
+    checked = _useState84[0],
+    setChecked = _useState84[1];
+  var _useState85 = useState("사용중"),
+    _useState86 = _slicedToArray(_useState85, 2),
+    useView = _useState86[0],
+    setUseView = _useState86[1];
+  var _useState87 = useState(false),
+    _useState88 = _slicedToArray(_useState87, 2),
+    modalOpen = _useState88[0],
+    setModalOpen = _useState88[1];
+  var _useState89 = useState(null),
+    _useState90 = _slicedToArray(_useState89, 2),
+    editing = _useState90[0],
+    setEditing = _useState90[1];
+  var _useState91 = useState(false),
+    _useState92 = _slicedToArray(_useState91, 2),
+    bulkOpen = _useState92[0],
+    setBulkOpen = _useState92[1];
+  var _useState93 = useState(null),
+    _useState94 = _slicedToArray(_useState93, 2),
+    histItem = _useState94[0],
+    setHistItem = _useState94[1];
+  var _useState95 = useState(null),
+    _useState96 = _slicedToArray(_useState95, 2),
+    toast = _useState96[0],
+    setToast = _useState96[1];
   var toastTimerRef = useRef(null);
   var showToast = function showToast(msg) {
     setToast(msg);
@@ -2928,13 +3529,13 @@ function App() {
       return window.removeEventListener("mouseup", up);
     };
   }, []);
-  var _useState83 = useState(function () {
+  var _useState97 = useState(function () {
       var v = new URLSearchParams(window.location.search).get("tab");
       return ["현황", "변동표", "수불부", "조정"].includes(v) ? v : "품목";
     }),
-    _useState84 = _slicedToArray(_useState83, 2),
-    tab = _useState84[0],
-    setTab = _useState84[1];
+    _useState98 = _slicedToArray(_useState97, 2),
+    tab = _useState98[0],
+    setTab = _useState98[1];
   useNavTab("items", tab, setTab);
   var tabRef = useRef(tab);
   tabRef.current = tab;
@@ -2966,18 +3567,18 @@ function App() {
     setEditing(p);
     setModalOpen(true);
   };
-  var _useState85 = useState(false),
-    _useState86 = _slicedToArray(_useState85, 2),
-    listResetAsk = _useState86[0],
-    setListResetAsk = _useState86[1];
-  var _useState87 = useState(false),
-    _useState88 = _slicedToArray(_useState87, 2),
-    listDonePrompt = _useState88[0],
-    setListDonePrompt = _useState88[1];
-  var _useState89 = useState({}),
-    _useState90 = _slicedToArray(_useState89, 2),
-    tmpW = _useState90[0],
-    setTmpW = _useState90[1];
+  var _useState99 = useState(false),
+    _useState100 = _slicedToArray(_useState99, 2),
+    listResetAsk = _useState100[0],
+    setListResetAsk = _useState100[1];
+  var _useState101 = useState(false),
+    _useState102 = _slicedToArray(_useState101, 2),
+    listDonePrompt = _useState102[0],
+    setListDonePrompt = _useState102[1];
+  var _useState103 = useState({}),
+    _useState104 = _slicedToArray(_useState103, 2),
+    tmpW = _useState104[0],
+    setTmpW = _useState104[1];
   var listCfgSnap = useRef(null);
   var enterListCfg = function enterListCfg() {
     listCfgSnap.current = cc.snapshot();
@@ -3090,17 +3691,17 @@ function App() {
     return n;
   };
   var handleDelete = function () {
-    var _ref12 = _asyncToGenerator(_regenerator().m(function _callee(p) {
+    var _ref16 = _asyncToGenerator(_regenerator().m(function _callee2(p) {
       var used, r;
-      return _regenerator().w(function (_context) {
-        while (1) switch (_context.n) {
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
           case 0:
             used = itemDocCount(p);
             if (!used) {
-              _context.n = 3;
+              _context2.n = 3;
               break;
             }
-            _context.n = 1;
+            _context2.n = 1;
             return nmConfirm({
               title: "삭제할 수 없음",
               message: "\u300C".concat(p.name, "\u300D \uD488\uBAA9\uC740 \uC804\uD45C ").concat(used, "\uAC74\uC5D0 \uC0AC\uC6A9 \uC911\uC785\uB2C8\uB2E4. \uC804\uD45C\uB97C \uBA3C\uC800 \uC0AD\uC81C\uD55C \uB4A4 \uC0AD\uC81C\uD574 \uC8FC\uC138\uC694."),
@@ -3108,12 +3709,12 @@ function App() {
               extraLabel: "내역 보기"
             });
           case 1:
-            r = _context.v;
+            r = _context2.v;
             if (!(r === "extra")) {
-              _context.n = 2;
+              _context2.n = 2;
               break;
             }
-            _context.n = 2;
+            _context2.n = 2;
             return nmDocList({
               title: "\u300C".concat(p.name, "\u300D \uC0AC\uC6A9 \uC804\uD45C"),
               docs: nmUsedDocs({
@@ -3122,9 +3723,9 @@ function App() {
               })
             });
           case 2:
-            return _context.a(2);
+            return _context2.a(2);
           case 3:
-            _context.n = 4;
+            _context2.n = 4;
             return nmConfirm({
               title: "품목 삭제",
               message: "\u300C".concat(p.name, "\u300D \uD488\uBAA9\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?"),
@@ -3132,11 +3733,11 @@ function App() {
               danger: true
             });
           case 4:
-            if (_context.v) {
-              _context.n = 5;
+            if (_context2.v) {
+              _context2.n = 5;
               break;
             }
-            return _context.a(2);
+            return _context2.a(2);
           case 5:
             setItems(function (prev) {
               return prev.filter(function (x) {
@@ -3146,34 +3747,34 @@ function App() {
             setModalOpen(false);
             showToast("\u300C".concat(p.name, "\u300D \uD488\uBAA9\uC774 \uC0AD\uC81C\uB418\uC5C8\uC2B5\uB2C8\uB2E4."));
           case 6:
-            return _context.a(2);
+            return _context2.a(2);
         }
-      }, _callee);
+      }, _callee2);
     }));
-    return function handleDelete(_x) {
-      return _ref12.apply(this, arguments);
+    return function handleDelete(_x2) {
+      return _ref16.apply(this, arguments);
     };
   }();
   var handleBulkDelete = function () {
-    var _ref13 = _asyncToGenerator(_regenerator().m(function _callee2() {
+    var _ref17 = _asyncToGenerator(_regenerator().m(function _callee3() {
       var blocked, r;
-      return _regenerator().w(function (_context2) {
-        while (1) switch (_context2.n) {
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
           case 0:
             if (!(checked.size === 0)) {
-              _context2.n = 1;
+              _context3.n = 1;
               break;
             }
-            return _context2.a(2);
+            return _context3.a(2);
           case 1:
             blocked = items.filter(function (p) {
               return checked.has(p.id) && itemDocCount(p) > 0;
             });
             if (!blocked.length) {
-              _context2.n = 4;
+              _context3.n = 4;
               break;
             }
-            _context2.n = 2;
+            _context3.n = 2;
             return nmConfirm({
               title: "삭제할 수 없음",
               message: "".concat(blocked.map(function (p) {
@@ -3183,12 +3784,12 @@ function App() {
               extraLabel: "내역 보기"
             });
           case 2:
-            r = _context2.v;
+            r = _context3.v;
             if (!(r === "extra")) {
-              _context2.n = 3;
+              _context3.n = 3;
               break;
             }
-            _context2.n = 3;
+            _context3.n = 3;
             return nmDocList({
               title: "사용 중인 전표",
               docs: blocked.flatMap(function (p) {
@@ -3199,9 +3800,9 @@ function App() {
               })
             });
           case 3:
-            return _context2.a(2);
+            return _context3.a(2);
           case 4:
-            _context2.n = 5;
+            _context3.n = 5;
             return nmConfirm({
               title: "선택 삭제",
               message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC1C \uD488\uBAA9\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC0AD\uC81C \uD6C4\uC5D0\uB294 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."),
@@ -3209,11 +3810,11 @@ function App() {
               danger: true
             });
           case 5:
-            if (_context2.v) {
-              _context2.n = 6;
+            if (_context3.v) {
+              _context3.n = 6;
               break;
             }
-            return _context2.a(2);
+            return _context3.a(2);
           case 6:
             setItems(function (prev) {
               return prev.filter(function (p) {
@@ -3223,18 +3824,18 @@ function App() {
             showToast("".concat(checked.size, "\uAC1C \uD488\uBAA9\uC774 \uC0AD\uC81C\uB418\uC5C8\uC2B5\uB2C8\uB2E4."));
             setChecked(new Set());
           case 7:
-            return _context2.a(2);
+            return _context3.a(2);
         }
-      }, _callee2);
+      }, _callee3);
     }));
     return function handleBulkDelete() {
-      return _ref13.apply(this, arguments);
+      return _ref17.apply(this, arguments);
     };
   }();
-  var handleBulkPrice = function handleBulkPrice(_ref14) {
-    var mode = _ref14.mode,
-      target = _ref14.target,
-      value = _ref14.value;
+  var handleBulkPrice = function handleBulkPrice(_ref18) {
+    var mode = _ref18.mode,
+      target = _ref18.target,
+      value = _ref18.value;
     setItems(function (prev) {
       return prev.map(function (it) {
         if (!checked.has(it.id)) return it;
@@ -3377,6 +3978,13 @@ function App() {
     className: "btn-ghost",
     disabled: cc.cfg,
     onClick: function onClick() {
+      if (!cc.cfg) setLinkOpen(true);
+    }
+  }, "\uB2E8\uC704 \uC5F0\uACB0"), React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    disabled: cc.cfg,
+    onClick: function onClick() {
       if (!cc.cfg) exportExcel();
     }
   }, I.download, " excel"), React.createElement("button", {
@@ -3475,10 +4083,10 @@ function App() {
     className: "use-seg",
     role: "group",
     "aria-label": "\uC0AC\uC6A9 \uC5EC\uBD80"
-  }, [["사용중", items.length - stopCnt], ["사용중지", stopCnt], ["전체", items.length]].map(function (_ref15) {
-    var _ref16 = _slicedToArray(_ref15, 2),
-      k = _ref16[0],
-      n = _ref16[1];
+  }, [["사용중", items.length - stopCnt], ["사용중지", stopCnt], ["전체", items.length]].map(function (_ref19) {
+    var _ref20 = _slicedToArray(_ref19, 2),
+      k = _ref20[0],
+      n = _ref20[1];
     return React.createElement("button", {
       key: k,
       type: "button",
@@ -3645,7 +4253,13 @@ function App() {
         return e.stopPropagation();
       }
     }));
-  })))), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
+  })))), React.createElement(UnitLinkModal, {
+    open: linkOpen,
+    items: items,
+    onClose: function onClose() {
+      return setLinkOpen(false);
+    }
+  }), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
     open: true,
     adapter: importAdapter,
     list: items,
@@ -3907,7 +4521,7 @@ function App() {
     }
   })));
 }
-var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.content{ overflow: visible; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.tc-val{ overflow:hidden; white-space:normal; overflow-wrap:anywhere; display:inline-block; max-width:100%; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.use-seg{ display:inline-flex; gap:2px; padding:2px; border-radius:8px; background:#F1F1F1; margin-left:8px; }\n.use-seg button{ appearance:none; border:0; background:transparent; height:26px; padding:0 10px; border-radius:6px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:#6B6B6B; cursor:pointer; }\n.use-seg button.is-on{ background:#fff; color:#111; box-shadow:0 1px 2px rgba(0,0,0,.08); }\n.use-seg .num{ margin-left:3px; color:#9A9A9A; font-variant-numeric:tabular-nums; }\n.t-row.is-stopped:not(.t-head) .tc-val, .t-row.is-stopped:not(.t-head) .ln-text{ color:#9A9A9A; }\n.stop-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; background:#EDEDED; color:#6B6B6B; font-size:11px; font-weight:500; vertical-align:1px; }\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
+var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.ul-modal{ height:min(680px, 88vh); display:flex; flex-direction:column; }\n.ul-modal .th-cfg{ display:none !important; }\n.ul-body .tc.ck-price{ justify-content:flex-end; text-align:right; }\n.ul-title{ display:flex; align-items:center; gap:10px; }\n.ul-body{ flex:1; min-height:0; overflow:auto; padding:16px 20px; background:var(--bg, #F8F8F8); }\n.ul-body .table-card{ margin:0; }\n.ul-form{ padding:18px 24px; display:flex; flex-direction:column; gap:6px; }\n.ul-sec{ font-size:12.5px; color:#6B6B6B; margin-top:10px; }\n.ul-grid{ display:grid; gap:8px; align-items:center; }\n.ul-g-base{ grid-template-columns:110px 1fr 80px; }\n.ul-g-kid{ grid-template-columns:100px 1fr 64px 80px 80px 28px; }\n.ul-hd{ font-size:12px; color:#8A8A8A; }\n.ul-hd .r, .ul-grid .r{ text-align:right; }\n.ul-ro{ height:40px; border-radius:9px; background:#F6F6F6; display:flex; align-items:center; padding:0 10px; font-size:13.5px; color:#444; overflow:hidden; white-space:nowrap; }\n.ul-x{ appearance:none; border:0; background:none; color:#BDBDBD; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; }\n.ul-x svg{ width:14px; height:14px; } .ul-x:hover{ color:#111; }\n.ul-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }\n.ul-mode{ margin-left:0; align-self:flex-start; }\n.ul-pick{ position:relative; min-width:0; }\n.ul-pick .fld-input{ width:100%; }\n.ul-sug{ position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }\n.ul-sug-item{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr auto; gap:8px; align-items:center; padding:8px 10px; border-radius:7px; text-align:left; font:13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; color:#111; }\n.ul-sug-item:hover{ background:#F3F3F3; } .ul-sug-item .num{ color:#8A8A8A; font-size:12px; } .ul-sug-item b{ font-weight:600; } .ul-sug-item span:last-child{ color:#6B6B6B; }\n.ul-sug-empty{ padding:10px; color:#8A8A8A; font-size:13px; }\n.content{ overflow: visible; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.tc-val{ overflow:hidden; white-space:normal; overflow-wrap:anywhere; display:inline-block; max-width:100%; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.use-seg{ display:inline-flex; gap:2px; padding:2px; border-radius:8px; background:#F1F1F1; margin-left:8px; }\n.use-seg button{ appearance:none; border:0; background:transparent; height:26px; padding:0 10px; border-radius:6px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:#6B6B6B; cursor:pointer; }\n.use-seg button.is-on{ background:#fff; color:#111; box-shadow:0 1px 2px rgba(0,0,0,.08); }\n.use-seg .num{ margin-left:3px; color:#9A9A9A; font-variant-numeric:tabular-nums; }\n.t-row.is-stopped:not(.t-head) .tc-val, .t-row.is-stopped:not(.t-head) .ln-text{ color:#9A9A9A; }\n.stop-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; background:#EDEDED; color:#6B6B6B; font-size:11px; font-weight:500; vertical-align:1px; }\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
 (function injectCss() {
   if (document.getElementById('items-css')) return;
   var s = document.createElement('style');
@@ -3915,10 +4529,10 @@ var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height
   s.textContent = css;
   document.head.appendChild(s);
 })();
-function ItemEntryModal(_ref17) {
-  var initialName = _ref17.initialName,
-    onSaved = _ref17.onSaved,
-    onClose = _ref17.onClose;
+function ItemEntryModal(_ref21) {
+  var initialName = _ref21.initialName,
+    onSaved = _ref21.onSaved,
+    onClose = _ref21.onClose;
   var _usePersistedList3 = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS),
     _usePersistedList4 = _slicedToArray(_usePersistedList3, 2),
     items = _usePersistedList4[0],

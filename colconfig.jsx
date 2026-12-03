@@ -1705,9 +1705,26 @@ function nmStockMap() {
   }));
   let adj = []; try { adj = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []; } catch (e) {}
   (adj || []).forEach(d => add(byId[d.itemId] || nmItemCode(d.item), Number(d.qty) || 0));
-  return m;
+  return nmApplyLinks(m).stock;
 }
 function nmStockOf(code) { return nmStockMap()[String(code)] || 0; }
+/* ★ 단위 연결(품목 화면 [단위 연결]) — 기준품목 + 연결품목(연결수량 : 기준수량). 재고 '환산'이면 연결품목 재고를 기준품목으로 합쳐 봄 */
+const NM_ITEM_LINK_KEY = "nonamed.item.links.v1";
+function readItemLinks() { try { const v = JSON.parse(localStorage.getItem(NM_ITEM_LINK_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function writeItemLinks(list) { try { localStorage.setItem(NM_ITEM_LINK_KEY, JSON.stringify(list)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: NM_ITEM_LINK_KEY } })); } catch (e) {} }
+/* 코드별 재고(m: {code: qty})에 '환산' 연결을 적용 → 기준품목 = 합친 재고, 연결품목 = 합친 재고 ÷ 비율 */
+function nmApplyLinks(m, keyOf) {
+  const out = { ...m }; const merged = {};
+  readItemLinks().forEach(L => {
+    if (!L || L.mode !== "환산" || !L.baseCode) return;
+    const bk = keyOf ? keyOf(L.baseCode) : String(L.baseCode); if (bk == null) return;
+    const kids = (L.kids || []).map(k => ({ k: keyOf ? keyOf(k.code) : String(k.code), f: (Number(k.bq) || 0) / (Number(k.kq) || 1) })).filter(x => x.k != null && x.f > 0);
+    const pool = (m[bk] || 0) + kids.reduce((a, x) => a + (m[x.k] || 0) * x.f, 0);
+    out[bk] = pool;
+    kids.forEach(x => { out[x.k] = Math.round((pool / x.f) * 100) / 100; merged[x.k] = bk; });
+  });
+  return { stock: out, merged };
+}
 
 /* 잔액 조정 (미수금·미지급 현황에서 입력) — 거래처 코드 기준. amount: +면 잔액 늘림, -면 줄임 */
 const NM_BALADJ_KEY = { 매입: "nonamed.baladj.purchase.v1", 매출: "nonamed.baladj.sales.v1" };

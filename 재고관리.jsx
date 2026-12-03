@@ -1249,14 +1249,18 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
   const [adjDocs, setAdjDocs] = useState(readAdjDocs);
   useEffect(() => { const fn = () => setAdjDocs(readAdjDocs()); window.addEventListener("nonamed:docs", fn); window.addEventListener("storage", fn); return () => { window.removeEventListener("nonamed:docs", fn); window.removeEventListener("storage", fn); }; }, []);
   const shared = useMemo(() => ({ ...shared0, 조정: adjDocs }), [shared0, adjDocs]);
+  const [linkVer, setLinkVer] = useState(0);
+  useEffect(() => { const h = (e) => { if (e && e.detail && e.detail.key === NM_ITEM_LINK_KEY) setLinkVer(v => v + 1); }; window.addEventListener("nonamed:list", h); return () => window.removeEventListener("nonamed:list", h); }, []);
   /* ★ 현재고 = 매입(완료) − 매출(완료) ± 조정 (품목 코드 기준). 저장된 stock 은 샘플 화면에서만 씀 */
   const sampleMode = (() => { try { return localStorage.getItem(NM_LIST_KEY.품목) == null; } catch (e) { return true; } })();
   const items = useMemo(() => {
     const all = docsToMoves(itemsRaw, shared, { from: "", to: "" });
     if (!all && sampleMode) return itemsRaw;
     const cur = {}; (all || []).forEach(m => { cur[m.itemId] = (cur[m.itemId] || 0) + (m.type === "입고" ? m.qty : m.type === "출고" ? -m.qty : m.qty); });
-    return itemsRaw.map(it => ({ ...it, stock: cur[it.id] || 0 }));
-  }, [itemsRaw, shared, sampleMode]);
+    const idOf = {}; itemsRaw.forEach(it => { idOf[String(it.code || it.id)] = it.id; });
+    const lk = nmApplyLinks(cur, (code) => idOf[String(code)]); /* 단위 연결 '환산' */
+    return itemsRaw.map(it => ({ ...it, stock: lk.stock[it.id] || 0, _mergedInto: lk.merged[it.id] || undefined }));
+  }, [itemsRaw, shared, sampleMode, linkVer]);
   const [adjOpen, setAdjOpen] = useState(false);
   const handleAdjust = (d) => {
     const id = "ADJ-" + String(adjDocs.reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
@@ -1303,6 +1307,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     const base = asOf === STOCK_TODAY ? items : items.map(p => ({ ...p, stock: stockAsOf(p) }));
     return base.filter(p => {
       if (statusFilter !== "전체" && (nmItemStopped(p) ? "사용중지" : "사용중") !== statusFilter) return false;
+      if (p._mergedInto) return false; /* 단위 연결 '환산' — 기준품목 한 줄로 봄 */
       if (cond.tax !== "전체" && p.tax !== cond.tax) return false;
       if (!has(cond.code, p.code) || !has(cond.name, p.name) || !has(cond.spec, p.spec) || !has(cond.unit, p.unit)) return false;
       if (!query.trim()) return true;

@@ -5057,10 +5057,58 @@ function nmStockMap() {
   (adj || []).forEach(function (d) {
     return add(byId[d.itemId] || nmItemCode(d.item), Number(d.qty) || 0);
   });
-  return m;
+  return nmApplyLinks(m).stock;
 }
 function nmStockOf(code) {
   return nmStockMap()[String(code)] || 0;
+}
+var NM_ITEM_LINK_KEY = "nonamed.item.links.v1";
+function readItemLinks() {
+  try {
+    var v = JSON.parse(localStorage.getItem(NM_ITEM_LINK_KEY));
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+function writeItemLinks(list) {
+  try {
+    localStorage.setItem(NM_ITEM_LINK_KEY, JSON.stringify(list));
+    window.dispatchEvent(new CustomEvent("nonamed:list", {
+      detail: {
+        key: NM_ITEM_LINK_KEY
+      }
+    }));
+  } catch (e) {}
+}
+function nmApplyLinks(m, keyOf) {
+  var out = _objectSpread({}, m);
+  var merged = {};
+  readItemLinks().forEach(function (L) {
+    if (!L || L.mode !== "환산" || !L.baseCode) return;
+    var bk = keyOf ? keyOf(L.baseCode) : String(L.baseCode);
+    if (bk == null) return;
+    var kids = (L.kids || []).map(function (k) {
+      return {
+        k: keyOf ? keyOf(k.code) : String(k.code),
+        f: (Number(k.bq) || 0) / (Number(k.kq) || 1)
+      };
+    }).filter(function (x) {
+      return x.k != null && x.f > 0;
+    });
+    var pool = (m[bk] || 0) + kids.reduce(function (a, x) {
+      return a + (m[x.k] || 0) * x.f;
+    }, 0);
+    out[bk] = pool;
+    kids.forEach(function (x) {
+      out[x.k] = Math.round(pool / x.f * 100) / 100;
+      merged[x.k] = bk;
+    });
+  });
+  return {
+    stock: out,
+    merged: merged
+  };
 }
 var NM_BALADJ_KEY = {
   매입: "nonamed.baladj.purchase.v1",

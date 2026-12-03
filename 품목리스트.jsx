@@ -405,6 +405,168 @@ function SelectField({ label, value, onChange, options, placeholder }) {
 /* ─────────────────────────────────────────────
    Item Modal
    ───────────────────────────────────────────── */
+/* ★ 단위 연결 — 품목 화면 [단위 연결] 버튼 → 팝업(표) → + 신규 / 줄 클릭 → 입력 팝업 */
+function ulItem(items, code) { return (items || []).find(x => String(x.code || x.id) === String(code)) || null; }
+function UnitItemPick({ items, value, onChange, exclude }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const it = ulItem(items, value);
+  const list = (items || []).filter(x => !nmItemStopped(x) && !(exclude || []).includes(String(x.code || x.id)) && (!q.trim() || ((x.code || "") + " " + x.name + " " + (x.unit || "")).toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 30);
+  return (
+    <div className="ul-pick">
+      <input className="fld-input" value={open ? q : (it ? it.name : "")} onFocus={() => { setQ(""); setOpen(true); }} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => setQ(e.target.value)} />
+      {open ? (
+        <div className="ul-sug">
+          {list.length ? list.map(x => (
+            <button key={x.id} type="button" className="ul-sug-item" onMouseDown={(e) => { e.preventDefault(); onChange(String(x.code || x.id)); setOpen(false); }}>
+              <span className="num">{x.code}</span><b>{x.name}</b><span>{x.unit || ""}</span>
+            </button>
+          )) : <div className="ul-sug-empty">없음</div>}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+function UnitLinkForm({ open, initial, items, links, onSave, onDelete, onClose }) {
+  const wf = useWinFrame("nonamed.item.linkform", 680, open);
+  const blank = { id: "", baseCode: "", kids: [{ code: "", kq: "1", bq: "" }], mode: "환산" };
+  const [f, setF] = useState(blank);
+  const [err, setErr] = useState("");
+  useEffect(() => { if (open) { setF(initial ? { ...initial, kids: (initial.kids || []).map(k => ({ ...k, kq: String(k.kq ?? 1), bq: String(k.bq ?? "") })) } : blank); setErr(""); } }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } else if (e.key === "F8") { e.preventDefault(); e.stopImmediatePropagation(); save(); } };
+    window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true);
+  });
+  if (!open) return null;
+  const base = ulItem(items, f.baseCode);
+  const setKid = (i, patch) => setF(p => ({ ...p, kids: p.kids.map((k, j) => j === i ? { ...k, ...patch } : k) }));
+  const usedElsewhere = new Set();
+  (links || []).forEach(L => { if (L.id === f.id) return; usedElsewhere.add(String(L.baseCode)); (L.kids || []).forEach(k => usedElsewhere.add(String(k.code))); });
+  const save = () => {
+    const kids = f.kids.filter(k => k.code).map(k => ({ code: k.code, kq: Number(String(k.kq).replace(/[^\d.]/g, "")) || 0, bq: Number(String(k.bq).replace(/[^\d.]/g, "")) || 0 }));
+    if (!f.baseCode) { setErr("기준품목을 고르세요."); return; }
+    if (!kids.length) { setErr("연결 품목을 고르세요."); return; }
+    if (kids.some(k => !k.kq || !k.bq)) { setErr("연결수량·기준수량을 입력하세요."); return; }
+    if (kids.some(k => k.code === f.baseCode)) { setErr("기준품목과 같은 품목은 연결할 수 없어요."); return; }
+    if (new Set(kids.map(k => k.code)).size !== kids.length) { setErr("같은 품목이 두 번 들어 있어요."); return; }
+    const dup = [f.baseCode, ...kids.map(k => k.code)].find(c => usedElsewhere.has(String(c)));
+    if (dup) { const d = ulItem(items, dup); setErr(`${d ? d.name + " (" + (d.unit || "") + ")" : dup}은(는) 다른 연결에 이미 있어요.`); return; }
+    onSave({ id: f.id || "UL-" + Date.now().toString(36).toUpperCase(), baseCode: f.baseCode, kids, mode: f.mode });
+  };
+  const exclude = [f.baseCode, ...f.kids.map(k => k.code)].filter(Boolean);
+  return (
+    <div className="modal-root ul-form-root" role="dialog" aria-modal="true">
+      <div className="modal-scrim" onClick={onClose} />
+      <form className="modal" style={wf.winStyle} onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <wf.WinResize />
+        <header className="modal-head modal-head-drag" onMouseDown={wf.onWinDragDown}>
+          <div><h2 className="modal-title">{initial ? "단위 연결 수정" : "단위 연결 신규"}</h2></div>
+          <div className="modal-head-actions">
+            <wf.WinTools />
+            {initial ? <button type="button" className="btn-ghost btn-danger" onClick={() => onDelete(initial)}>{I.trash} 삭제</button> : null}
+            <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
+          </div>
+        </header>
+        <div className="ul-form">
+          <div className="ul-sec">기준품목</div>
+          <div className="ul-grid ul-g-base ul-hd"><span>품목코드</span><span>품목명</span><span>단위</span></div>
+          <div className="ul-grid ul-g-base">
+            <span className="ul-ro num">{base ? base.code : ""}</span>
+            <UnitItemPick items={items} value={f.baseCode} exclude={exclude.filter(c => c !== f.baseCode)} onChange={(c) => setF(p => ({ ...p, baseCode: c }))} />
+            <span className="ul-ro">{base ? base.unit || "" : ""}</span>
+          </div>
+          <div className="ul-sec">연결 품목</div>
+          <div className="ul-grid ul-g-kid ul-hd"><span>품목코드</span><span>품목명</span><span>단위</span><span className="r">연결수량</span><span className="r">기준수량</span><span /></div>
+          {f.kids.map((k, i) => { const it = ulItem(items, k.code); return (
+            <div className="ul-grid ul-g-kid" key={i}>
+              <span className="ul-ro num">{it ? it.code : ""}</span>
+              <UnitItemPick items={items} value={k.code} exclude={exclude.filter(c => c !== k.code)} onChange={(c) => setKid(i, { code: c })} />
+              <span className="ul-ro">{it ? it.unit || "" : ""}</span>
+              <input className="fld-input num r" inputMode="decimal" value={k.kq} onChange={(e) => setKid(i, { kq: e.target.value.replace(/[^\d.]/g, "") })} />
+              <input className="fld-input num r" inputMode="decimal" value={k.bq} onChange={(e) => setKid(i, { bq: e.target.value.replace(/[^\d.]/g, "") })} />
+              <button type="button" className="ul-x" aria-label="삭제" onClick={() => setF(p => ({ ...p, kids: p.kids.length > 1 ? p.kids.filter((_, j) => j !== i) : [{ code: "", kq: "1", bq: "" }] }))}>{I.close}</button>
+            </div>
+          ); })}
+          <button type="button" className="ul-add" onClick={() => setF(p => ({ ...p, kids: [...p.kids, { code: "", kq: "1", bq: "" }] }))}>+ 추가</button>
+          <div className="ul-sec">재고 수량</div>
+          <div className="use-seg ul-mode" role="group">
+            {["환산", "개별"].map(m => <button key={m} type="button" className={f.mode === m ? "is-on" : ""} aria-pressed={f.mode === m} onClick={() => setF(p => ({ ...p, mode: m }))}>{m}</button>)}
+          </div>
+          {err ? <div className="entry-err">{err}</div> : null}
+        </div>
+        <footer className="modal-foot">
+          <div className="ff-left" />
+          <div className="ff-right">
+            <button type="button" className="btn-ghost" onClick={onClose}>취소</button>
+            <button type="submit" className="btn-primary">저장 <kbd className="btn-kbd">F8</kbd></button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  );
+}
+function UnitLinkModal({ open, items, onClose }) {
+  const wf = useWinFrame("nonamed.item.links", 1080, open);
+  const [links, setLinks] = useState(readItemLinks);
+  const [form, setForm] = useState(null); /* null | { initial } */
+  useEffect(() => { if (open) setLinks(readItemLinks()); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e) => {
+      if (form) return;
+      if (e.key === "F2") { e.preventDefault(); e.stopImmediatePropagation(); setForm({ initial: null }); }
+      else if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); }
+    };
+    window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true);
+  }, [open, form, onClose]);
+  if (!open) return null;
+  const save = (L) => { const next = links.some(x => x.id === L.id) ? links.map(x => x.id === L.id ? L : x) : [...links, L]; setLinks(next); writeItemLinks(next); setForm(null); showToast("단위 연결 저장"); };
+  const del = async (L) => { if (!(await nmConfirm({ title: "단위 연결 삭제", message: "이 연결을 삭제할까요?", confirmLabel: "삭제", danger: true }))) return; const next = links.filter(x => x.id !== L.id); setLinks(next); writeItemLinks(next); setForm(null); showToast("단위 연결 삭제"); };
+  const rows = []; let no = 0;
+  links.forEach(L => { const b = ulItem(items, L.baseCode); (L.kids || []).forEach(k => { const it = ulItem(items, k.code); rows.push({ L, no: ++no, bcode: L.baseCode, bname: b ? b.name : "", bunit: b ? b.unit || "" : "", bq: k.bq, kcode: k.code, kname: it ? it.name : "", kunit: it ? it.unit || "" : "", kq: k.kq }); }); });
+  const cols = "56px 110px minmax(120px,1.2fr) 70px 80px 110px minmax(120px,1.2fr) 70px 80px";
+  return (
+    <div className="modal-root" role="dialog" aria-modal="true">
+      <div className="modal-scrim" onClick={onClose} />
+      <div className="modal ul-modal" style={wf.winStyle}>
+        <wf.WinResize />
+        <header className="modal-head modal-head-drag" onMouseDown={wf.onWinDragDown}>
+          <div className="ul-title"><h2 className="modal-title">단위 연결</h2><button type="button" className="btn-primary btn-sm" onClick={() => setForm({ initial: null })}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button></div>
+          <div className="modal-head-actions">
+            <wf.WinTools />
+            <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
+          </div>
+        </header>
+        <div className="ul-body">
+          <div className="table-card" style={{ "--cols-template": cols }}>
+            <div className="t-scroll">
+              <div className="t-row t-head" style={{ gridTemplateColumns: cols }}>
+                <div className="tc">순번</div><div className="tc">기준품목코드</div><div className="tc">기준품목명</div><div className="tc">기준단위</div><div className="tc ck-price">기준수량</div>
+                <div className="tc">연결품목코드</div><div className="tc">연결품목명</div><div className="tc">연결단위</div><div className="tc ck-price">연결수량</div>
+              </div>
+              {rows.length ? rows.map(r => (
+                <div key={r.no} className="t-row" style={{ gridTemplateColumns: cols, cursor: "pointer" }} onClick={() => setForm({ initial: r.L })}>
+                  <div className="tc"><span className="tc-val num">{r.no}</span></div>
+                  <div className="tc"><span className="tc-val num">{r.bcode}</span></div>
+                  <div className="tc"><span className="ln-text">{r.bname || "—"}</span></div>
+                  <div className="tc"><span className="tc-val">{r.bunit || "—"}</span></div>
+                  <div className="tc ck-price"><span className="tc-val num">{r.bq}</span></div>
+                  <div className="tc"><span className="tc-val num">{r.kcode}</span></div>
+                  <div className="tc"><span className="ln-text">{r.kname || "—"}</span></div>
+                  <div className="tc"><span className="tc-val">{r.kunit || "—"}</span></div>
+                  <div className="tc ck-price"><span className="tc-val num">{r.kq}</span></div>
+                </div>
+              )) : <div className="t-empty">연결이 없습니다.</div>}
+            </div>
+          </div>
+        </div>
+      </div>
+      <UnitLinkForm open={!!form} initial={form && form.initial} items={items} links={links} onSave={save} onDelete={del} onClose={() => setForm(null)} />
+    </div>
+  );
+}
+
 function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, showHelper, onSave, onDelete, onClose, setToast, openHistory }) {
   const wf = useWinFrame("nonamed.item.entry", 860, open);
   const [pcfg, setPcfg] = useState(false);
@@ -947,6 +1109,7 @@ function App() {
 
   const [items, setItems] = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS);
   const [importOpen, setImportOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
   const importAdapter = useMemo(() => !importOpen ? null : ({
     id: "item", title: "품목 엑셀 일괄 등록", noun: "품목",
     fields: window.imxFieldsFrom(ITEM_IMPORT_BASE, "nonamed.item.fldMeta.v1", ITEM_EXTRA_SLOTS),
@@ -1176,6 +1339,7 @@ function App() {
               <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cc.cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} />
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
               <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
+              <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setLinkOpen(true); }}>단위 연결</button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setImportOpen(true); }}>{I.upload} 엑셀 일괄 등록</button>
             </div>
@@ -1319,6 +1483,7 @@ function App() {
         )}
       </div>
 
+      <UnitLinkModal open={linkOpen} items={items} onClose={() => setLinkOpen(false)} />
       {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={items} setList={setItems} onClose={() => setImportOpen(false)} /> : null}
 
       <ItemModal
@@ -1504,6 +1669,30 @@ const css = `
 .page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }
 .page-sub b{ color: var(--ink); font-weight:600; }
 .page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.ul-modal{ height:min(680px, 88vh); display:flex; flex-direction:column; }
+.ul-modal .th-cfg{ display:none !important; }
+.ul-body .tc.ck-price{ justify-content:flex-end; text-align:right; }
+.ul-title{ display:flex; align-items:center; gap:10px; }
+.ul-body{ flex:1; min-height:0; overflow:auto; padding:16px 20px; background:var(--bg, #F8F8F8); }
+.ul-body .table-card{ margin:0; }
+.ul-form{ padding:18px 24px; display:flex; flex-direction:column; gap:6px; }
+.ul-sec{ font-size:12.5px; color:#6B6B6B; margin-top:10px; }
+.ul-grid{ display:grid; gap:8px; align-items:center; }
+.ul-g-base{ grid-template-columns:110px 1fr 80px; }
+.ul-g-kid{ grid-template-columns:100px 1fr 64px 80px 80px 28px; }
+.ul-hd{ font-size:12px; color:#8A8A8A; }
+.ul-hd .r, .ul-grid .r{ text-align:right; }
+.ul-ro{ height:40px; border-radius:9px; background:#F6F6F6; display:flex; align-items:center; padding:0 10px; font-size:13.5px; color:#444; overflow:hidden; white-space:nowrap; }
+.ul-x{ appearance:none; border:0; background:none; color:#BDBDBD; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; }
+.ul-x svg{ width:14px; height:14px; } .ul-x:hover{ color:#111; }
+.ul-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }
+.ul-mode{ margin-left:0; align-self:flex-start; }
+.ul-pick{ position:relative; min-width:0; }
+.ul-pick .fld-input{ width:100%; }
+.ul-sug{ position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }
+.ul-sug-item{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr auto; gap:8px; align-items:center; padding:8px 10px; border-radius:7px; text-align:left; font:13px Inter,"Noto Sans KR",sans-serif; cursor:pointer; color:#111; }
+.ul-sug-item:hover{ background:#F3F3F3; } .ul-sug-item .num{ color:#8A8A8A; font-size:12px; } .ul-sug-item b{ font-weight:600; } .ul-sug-item span:last-child{ color:#6B6B6B; }
+.ul-sug-empty{ padding:10px; color:#8A8A8A; font-size:13px; }
 .content{ overflow: visible; }
 
 /* Buttons */

@@ -34,6 +34,7 @@
 - 목록 검색창은 `nmSearchRow(row, cc.visibleCols, query, valOf)` — 화면 [조회]에 보이는 칸 값으로 찾는다. 안내 글자는 `nmSearchHint(cc.visibleCols)`.
 
 - **현재고 = 매입(완료) − 매출(완료) ± 재고 조정** (품목 코드 기준, `nmStockMap()`). 품목에 저장된 `stock` 숫자는 쓰지 않는다(샘플 화면 제외). 기초재고 칸 없음 — 처음 재고는 재고 조정으로 넣는다. '주문' 상태 전표는 재고에 안 들어감.
+- 단위 연결: 품목 화면 [단위 연결] 팝업(`UnitLinkModal`), 저장소 `nonamed.item.links.v1` = [{id, baseCode, kids:[{code, kq(연결수량), bq(기준수량)}], mode:"환산"|"개별"}]. 환산이면 `nmApplyLinks` 가 연결품목 재고를 기준품목으로 합치고(현황은 기준품목 한 줄), 연결품목 재고 = 합친 재고 ÷ (bq/kq). 품목명·단위는 합치지 않고 각각 칸으로.
 - 재고관리.jsx 는 IIFE 로 감싸 둠(품목리스트.js 와 같은 이름 상수 충돌 방지). 한 html 에 같이 로드되는 화면 파일은 전역 이름이 겹치지 않게 주의.
 
 ## 휴대폰 목록형 규칙 (shell.jsx 공통, 760px 이하)

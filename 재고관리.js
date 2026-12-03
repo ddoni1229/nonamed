@@ -3705,6 +3705,21 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         조정: adjDocs
       });
     }, [shared0, adjDocs]);
+    var _useState87 = useState(0),
+      _useState88 = _slicedToArray(_useState87, 2),
+      linkVer = _useState88[0],
+      setLinkVer = _useState88[1];
+    useEffect(function () {
+      var h = function h(e) {
+        if (e && e.detail && e.detail.key === NM_ITEM_LINK_KEY) setLinkVer(function (v) {
+          return v + 1;
+        });
+      };
+      window.addEventListener("nonamed:list", h);
+      return function () {
+        return window.removeEventListener("nonamed:list", h);
+      };
+    }, []);
     var sampleMode = function () {
       try {
         return localStorage.getItem(NM_LIST_KEY.품목) == null;
@@ -3722,16 +3737,24 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       (all || []).forEach(function (m) {
         cur[m.itemId] = (cur[m.itemId] || 0) + (m.type === "입고" ? m.qty : m.type === "출고" ? -m.qty : m.qty);
       });
+      var idOf = {};
+      itemsRaw.forEach(function (it) {
+        idOf[String(it.code || it.id)] = it.id;
+      });
+      var lk = nmApplyLinks(cur, function (code) {
+        return idOf[String(code)];
+      });
       return itemsRaw.map(function (it) {
         return _objectSpread(_objectSpread({}, it), {}, {
-          stock: cur[it.id] || 0
+          stock: lk.stock[it.id] || 0,
+          _mergedInto: lk.merged[it.id] || undefined
         });
       });
-    }, [itemsRaw, shared, sampleMode]);
-    var _useState87 = useState(false),
-      _useState88 = _slicedToArray(_useState87, 2),
-      adjOpen = _useState88[0],
-      setAdjOpen = _useState88[1];
+    }, [itemsRaw, shared, sampleMode, linkVer]);
+    var _useState89 = useState(false),
+      _useState90 = _slicedToArray(_useState89, 2),
+      adjOpen = _useState90[0],
+      setAdjOpen = _useState90[1];
     var handleAdjust = function handleAdjust(d) {
       var id = "ADJ-" + String(adjDocs.reduce(function (m, x) {
         return Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0);
@@ -3809,28 +3832,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       return s;
     };
-    var _useState89 = useState(""),
-      _useState90 = _slicedToArray(_useState89, 2),
-      query = _useState90[0],
-      setQuery = _useState90[1];
-    var _useState91 = useState("전체"),
+    var _useState91 = useState(""),
       _useState92 = _slicedToArray(_useState91, 2),
-      statusFilter = _useState92[0],
-      setStatusFilter = _useState92[1];
-    var _useState93 = useState(false),
+      query = _useState92[0],
+      setQuery = _useState92[1];
+    var _useState93 = useState("전체"),
       _useState94 = _slicedToArray(_useState93, 2),
-      searchOpen = _useState94[0],
-      setSearchOpen = _useState94[1];
-    var _useState95 = useState({
-        code: "",
-        name: "",
-        spec: "",
-        unit: "",
-        tax: "전체"
-      }),
+      statusFilter = _useState94[0],
+      setStatusFilter = _useState94[1];
+    var _useState95 = useState(false),
       _useState96 = _slicedToArray(_useState95, 2),
-      cond = _useState96[0],
-      setCond = _useState96[1];
+      searchOpen = _useState96[0],
+      setSearchOpen = _useState96[1];
     var _useState97 = useState({
         code: "",
         name: "",
@@ -3839,37 +3852,47 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         tax: "전체"
       }),
       _useState98 = _slicedToArray(_useState97, 2),
-      dcond = _useState98[0],
-      setDcond = _useState98[1];
+      cond = _useState98[0],
+      setCond = _useState98[1];
+    var _useState99 = useState({
+        code: "",
+        name: "",
+        spec: "",
+        unit: "",
+        tax: "전체"
+      }),
+      _useState100 = _slicedToArray(_useState99, 2),
+      dcond = _useState100[0],
+      setDcond = _useState100[1];
     useEffect(function () {
       if (searchOpen) setDcond(cond);
     }, [searchOpen]);
-    var _useState99 = useState(function () {
+    var _useState101 = useState(function () {
         return new Set();
       }),
-      _useState100 = _slicedToArray(_useState99, 2),
-      checked = _useState100[0],
-      setChecked = _useState100[1];
-    var _useState101 = useState(false),
       _useState102 = _slicedToArray(_useState101, 2),
-      modalOpen = _useState102[0],
-      setModalOpen = _useState102[1];
-    var _useState103 = useState(null),
+      checked = _useState102[0],
+      setChecked = _useState102[1];
+    var _useState103 = useState(false),
       _useState104 = _slicedToArray(_useState103, 2),
-      editing = _useState104[0],
-      setEditing = _useState104[1];
-    var _useState105 = useState(false),
+      modalOpen = _useState104[0],
+      setModalOpen = _useState104[1];
+    var _useState105 = useState(null),
       _useState106 = _slicedToArray(_useState105, 2),
-      bulkOpen = _useState106[0],
-      setBulkOpen = _useState106[1];
-    var _useState107 = useState(null),
+      editing = _useState106[0],
+      setEditing = _useState106[1];
+    var _useState107 = useState(false),
       _useState108 = _slicedToArray(_useState107, 2),
-      histItem = _useState108[0],
-      setHistItem = _useState108[1];
+      bulkOpen = _useState108[0],
+      setBulkOpen = _useState108[1];
     var _useState109 = useState(null),
       _useState110 = _slicedToArray(_useState109, 2),
-      toast = _useState110[0],
-      setToast = _useState110[1];
+      histItem = _useState110[0],
+      setHistItem = _useState110[1];
+    var _useState111 = useState(null),
+      _useState112 = _slicedToArray(_useState111, 2),
+      toast = _useState112[0],
+      setToast = _useState112[1];
     var toastTimerRef = useRef(null);
     var showToast = function showToast(msg) {
       setToast(msg);
@@ -3889,6 +3912,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       return base.filter(function (p) {
         if (statusFilter !== "전체" && (nmItemStopped(p) ? "사용중지" : "사용중") !== statusFilter) return false;
+        if (p._mergedInto) return false;
         if (cond.tax !== "전체" && p.tax !== cond.tax) return false;
         if (!has(cond.code, p.code) || !has(cond.name, p.name) || !has(cond.spec, p.spec) || !has(cond.unit, p.unit)) return false;
         if (!query.trim()) return true;
@@ -3945,18 +3969,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setEditing(p);
       setModalOpen(true);
     };
-    var _useState111 = useState(false),
-      _useState112 = _slicedToArray(_useState111, 2),
-      listResetAsk = _useState112[0],
-      setListResetAsk = _useState112[1];
     var _useState113 = useState(false),
       _useState114 = _slicedToArray(_useState113, 2),
-      listDonePrompt = _useState114[0],
-      setListDonePrompt = _useState114[1];
-    var _useState115 = useState({}),
+      listResetAsk = _useState114[0],
+      setListResetAsk = _useState114[1];
+    var _useState115 = useState(false),
       _useState116 = _slicedToArray(_useState115, 2),
-      tmpW = _useState116[0],
-      setTmpW = _useState116[1];
+      listDonePrompt = _useState116[0],
+      setListDonePrompt = _useState116[1];
+    var _useState117 = useState({}),
+      _useState118 = _slicedToArray(_useState117, 2),
+      tmpW = _useState118[0],
+      setTmpW = _useState118[1];
     var rowDrag = useRef(null);
     useEffect(function () {
       var up = function up() {
