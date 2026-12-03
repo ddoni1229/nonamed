@@ -4952,36 +4952,17 @@ function nmSameP(a, b) {
 }
 function nmWithPCode(rec, nameKey, codeKey) {
   if (!rec) return rec;
-  var ck = codeKey || "partnerCode",
-    nk = nameKey || "partner";
-  var x = rec;
-  if (!x[ck]) {
-    var c = nmPartnerCode(x[nk]);
-    if (c) x = _objectSpread(_objectSpread({}, x), {}, _defineProperty({}, ck, c));
-  }
-  var m = x[ck] && __nmIndex("p").byCode[String(x[ck])];
-  if (m && m.name && x[nk] !== m.name && !/ 외 \d+$/.test(String(x[nk] || ""))) x = _objectSpread(_objectSpread({}, x), {}, _defineProperty({}, nk, m.name));
-  return x;
+  var ck = codeKey || "partnerCode";
+  if (rec[ck]) return rec;
+  var c = nmPartnerCode(rec[nameKey || "partner"]);
+  return c ? _objectSpread(_objectSpread({}, rec), {}, _defineProperty({}, ck, c)) : rec;
 }
 function nmWithICode(line) {
-  if (!line) return line;
-  var x = line;
-  if (!x.code) {
-    var c = nmItemCode(x.item || x.name);
-    if (c) x = _objectSpread(_objectSpread({}, x), {}, {
-      code: c
-    });
-  }
-  var m = x.code && __nmIndex("i").byCode[String(x.code)];
-  if (m && m.name) {
-    if ("name" in x && x.name !== m.name) x = _objectSpread(_objectSpread({}, x), {}, {
-      name: m.name
-    });
-    if ("item" in x && x.item !== m.name) x = _objectSpread(_objectSpread({}, x), {}, {
-      item: m.name
-    });
-  }
-  return x;
+  if (!line || line.code) return line;
+  var c = nmItemCode(line.item || line.name);
+  return c ? _objectSpread(_objectSpread({}, line), {}, {
+    code: c
+  }) : line;
 }
 var NM_REF_STORES = [{
   key: "nonamed.list.purchase.v1",

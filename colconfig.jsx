@@ -1669,23 +1669,14 @@ function nmIName(key, fallback) { if (!key) return fallback || ""; if (key[0] ==
 /* 같은 거래처인지 (코드 기준) */
 function nmSameP(a, b) { const x = nmPK(a), y = nmPK(b); return !!x && x === y; }
 /* 저장 직전: 기록에 코드 채우기 */
-/* 코드 채우기 + 이름은 마스터 현재 이름으로 맞춤 (전표의 거래처 칸 = 거래처 코드를 불러온 것) */
+/* 코드 채우기 — 전표의 거래처·품목 칸은 코드를 불러온 것. 이름은 불러올 때 마스터 이름이 들어가고, 전표에서 바꿀 수 있다(바꿔도 연결은 코드) */
 function nmWithPCode(rec, nameKey, codeKey) {
-  if (!rec) return rec; const ck = codeKey || "partnerCode", nk = nameKey || "partner";
-  let x = rec;
-  if (!x[ck]) { const c = nmPartnerCode(x[nk]); if (c) x = { ...x, [ck]: c }; }
-  const m = x[ck] && __nmIndex("p").byCode[String(x[ck])];
-  if (m && m.name && x[nk] !== m.name && !/ 외 \d+$/.test(String(x[nk] || ""))) x = { ...x, [nk]: m.name };
-  return x;
+  if (!rec) return rec; const ck = codeKey || "partnerCode";
+  if (rec[ck]) return rec;
+  const c = nmPartnerCode(rec[nameKey || "partner"]);
+  return c ? { ...rec, [ck]: c } : rec;
 }
-function nmWithICode(line) {
-  if (!line) return line; let x = line;
-  if (!x.code) { const c = nmItemCode(x.item || x.name); if (c) x = { ...x, code: c }; }
-  const m = x.code && __nmIndex("i").byCode[String(x.code)];
-  if (m && m.name) { if ("name" in x && x.name !== m.name) x = { ...x, name: m.name }; if ("item" in x && x.item !== m.name) x = { ...x, item: m.name }; }
-  return x;
-}
-
+function nmWithICode(line) { if (!line || line.code) return line; const c = nmItemCode(line.item || line.name); return c ? { ...line, code: c } : line; }
 /* 옛 기록 코드 채우기 — 빈 것만, 이름이 마스터와 같을 때만. 저장소별로 한 번씩 */
 const NM_REF_STORES = [
   { key: "nonamed.list.purchase.v1", doc: true }, { key: "nonamed.list.sales.v1", doc: true },

@@ -419,15 +419,11 @@ function mk(id, date, partner, mgr, status, lines, pcode) {
   var vat = lines.reduce(function (s, l) {
     return s + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0);
   }, 0);
-  var pr = nmWithPCode({
-    partner: partner,
-    partnerCode: pcode || ""
-  });
   return {
     id: id,
     date: date,
-    partner: pr.partner,
-    partnerCode: pr.partnerCode || "",
+    partner: partner,
+    partnerCode: pcode || nmPartnerCode(partner) || "",
     mgr: mgr,
     status: status,
     lines: lines.map(nmWithICode),
@@ -6877,13 +6873,13 @@ function SalesEntryModal(_ref19) {
   }), React.createElement("div", {
     className: "srch-input"
   }, function () {
-    var pc = PARTNER_MASTER.find(function (p) {
+    var code = form.partnerCode || (PARTNER_MASTER.find(function (p) {
       return p.name === form.partner.trim();
-    });
-    return pc ? React.createElement("span", {
+    }) || {}).code;
+    return code ? React.createElement("span", {
       className: "srch-code",
       title: "\uAC70\uB798\uCC98 \uCF54\uB4DC"
-    }, pc.code) : null;
+    }, code) : null;
   }(), React.createElement("input", {
     type: "text",
     value: form.partner,
@@ -6929,7 +6925,7 @@ function SalesEntryModal(_ref19) {
           });
         });
         focusField("partner");
-      } else setPicker({
+      } else if (form.partnerCode) focusField("partner");else setPicker({
         kind: "partner",
         q: form.partner
       });

@@ -536,7 +536,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                       if (e.key === "Enter") {
                         const t = l.partner.trim();
                         const exact = PARTNER_MASTER.find(p => p.name === t);
-                        if (!exact && t) { e.preventDefault(); setPicker({ row: i, q: t, kind: "partner" }); return; }
+                        if (!exact && t && !l.partnerCode) { e.preventDefault(); setPicker({ row: i, q: t, kind: "partner" }); return; }
                         if (exact && !l.partnerCode) upd(i, "partnerCode", String(exact.code || ""));
                       }
                       onCellKey(e, i, "partner");
@@ -552,7 +552,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                       if (e.key === "Enter") {
                         const t = (l.jrpartner || "").trim();
                         const exact = PARTNER_MASTER.find(p => p.name === t);
-                        if (!exact && t) { e.preventDefault(); setPicker({ row: i, q: t, kind: "jrpartner" }); return; }
+                        if (!exact && t && !l.jrpartnerCode) { e.preventDefault(); setPicker({ row: i, q: t, kind: "jrpartner" }); return; }
                         if (exact && !l.jrpartnerCode) upd(i, "jrpartnerCode", String(exact.code || ""));
                       }
                       onCellKey(e, i, "jrpartner");

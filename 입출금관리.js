@@ -1983,7 +1983,7 @@ function CashModal(_ref3) {
             var exact = PARTNER_MASTER.find(function (p) {
               return p.name === t;
             });
-            if (!exact && t) {
+            if (!exact && t && !l.partnerCode) {
               e.preventDefault();
               setPicker({
                 row: i,
@@ -2040,7 +2040,7 @@ function CashModal(_ref3) {
               var exact = PARTNER_MASTER.find(function (p) {
                 return p.name === t;
               });
-              if (!exact && t) {
+              if (!exact && t && !l.jrpartnerCode) {
                 e.preventDefault();
                 setPicker({
                   row: i,

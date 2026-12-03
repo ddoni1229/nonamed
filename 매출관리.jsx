@@ -54,8 +54,7 @@ const I = {
 function mk(id, date, partner, mgr, status, lines, pcode) {
   const supply = lines.reduce((s, l) => s + l.qty * l.price, 0);
   const vat = lines.reduce((s, l) => s + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0), 0);
-  const pr = nmWithPCode({ partner, partnerCode: pcode || "" });
-  return { id, date, partner: pr.partner, partnerCode: pr.partnerCode || "", mgr, status, lines: lines.map(nmWithICode), supply, vat, total: supply + vat };
+  return { id, date, partner, partnerCode: pcode || nmPartnerCode(partner) || "", mgr, status, lines: lines.map(nmWithICode), supply, vat, total: supply + vat };
 }
 
 // ── 잔액 계산 단일 소스 ───────────────────────────────
@@ -3042,7 +3041,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             </div>
             <div className="fld" ref={partnerRef} style={{ order: orderOf("partner"), display: gHid("partner") ? "none" : undefined }} {...fldDrag("partner")} {...gridCell("partner", gLabel("partner", "거래처"))}><span className="fld-label">{gLabel("partner", "거래처")} <span className="req">*</span></span><GridMenu k="partner" label="거래처" />
               <div className="srch-input">
-                {(() => { const pc = PARTNER_MASTER.find(p => p.name === form.partner.trim()); return pc ? <span className="srch-code" title="거래처 코드">{pc.code}</span> : null; })()}
+                {(() => { const code = form.partnerCode || (PARTNER_MASTER.find(p => p.name === form.partner.trim()) || {}).code; return code ? <span className="srch-code" title="거래처 코드">{code}</span> : null; })()}
                 <input type="text" value={form.partner}
                   onDoubleClick={() => setPicker({ kind: "partner", q: form.partner })}
                   onChange={(e) => { const v = e.target.value; setForm(p => ({ ...p, partner: v, partnerCode: v.trim() ? p.partnerCode : "" })); }}
@@ -3055,7 +3054,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                       { const pm = PARTNER_MASTER.find(p => p.name === name); setForm(p => ({ ...p, partnerCode: String(pm.code || "") })); }
                       if (resolvePartnerItems) setForm(p => ({ ...p, lines: resolvePartnerItems(name, p.lines) }));
                       focusField("partner");
-                    } else setPicker({ kind: "partner", q: form.partner });
+                    } else if (form.partnerCode) focusField("partner");
+                    else setPicker({ kind: "partner", q: form.partner });
                   }}
                   placeholder="거래처" />
                 <button type="button" className="srch-btn" tabIndex={-1} onClick={() => setPicker({ kind: "partner", q: form.partner })}>{I.search}</button>
