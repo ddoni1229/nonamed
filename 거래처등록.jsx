@@ -91,6 +91,25 @@ const INITIAL_PARTNERS = [
 INITIAL_PARTNERS.length = 0; // 샘플 데이터 제거(배포용)
 
 const KIND_OPTIONS = ["납품처", "매입처", "둘다"];
+/* 엑셀 일괄 등록: 칸 정의 (다른 프로그램 머리글도 알아듣게) */
+const PARTNER_IMPORT_BASE = [
+  { key: "code", label: "거래처코드", required: true, aliases: ["코드", "거래처 코드", "업체코드", "고객코드", "거래처번호"], example: "" },
+  { key: "name", label: "거래처명", required: true, aliases: ["상호", "상호명", "업체명", "거래처", "회사명", "고객명", "거래처(상호)"], example: "한양식자재" },
+  { key: "mobile", label: "휴대전화", type: "phone", aliases: ["휴대폰", "핸드폰", "모바일", "HP", "휴대폰번호", "핸드폰번호"], example: "01012345678" },
+  { key: "phone", label: "전화", type: "phone", aliases: ["전화번호", "연락처", "TEL", "대표전화", "회사전화"], example: "02-1234-5678" },
+  { key: "fax", label: "팩스", type: "phone", aliases: ["FAX", "팩스번호"] },
+  { key: "email", label: "이메일", type: "email", aliases: ["메일", "E-mail", "email", "전자우편", "이메일주소"] },
+  { key: "ceo", label: "대표", aliases: ["대표자", "대표자명", "대표이사", "성명"], example: "이한양" },
+  { key: "biz", label: "사업자", type: "biz", aliases: ["사업자번호", "사업자등록번호", "등록번호", "사업자No"], example: "1234567890" },
+  { key: "addr", label: "주소", aliases: ["주소1", "사업장주소", "사업장 주소", "소재지"] },
+  { key: "industry", label: "업태" },
+  { key: "category", label: "종목" },
+  { key: "note", label: "메모", aliases: ["비고", "적요", "특이사항"] },
+  { key: "grp1", label: "그룹1", aliases: ["거래처그룹1", "거래처그룹"] },
+  { key: "grp2", label: "그룹2", aliases: ["거래처그룹2"] },
+  { key: "kind", label: "거래처 구분", type: "select", options: KIND_OPTIONS, aliases: ["구분", "거래처구분", "거래구분"], synonyms: { "매출처": "납품처", "판매처": "납품처", "고객": "납품처", "구매처": "매입처", "공급처": "매입처", "매입": "매입처", "매출": "납품처", "공통": "둘다", "매입매출": "둘다" } },
+  { key: "payment", label: "결제조건", type: "select", options: ["현금", "외상", "월말정산", "선결제"], aliases: ["결제", "결제방법", "결제방식"] },
+];
 
 const BASE_FIELDS = [
   { key: "code",     label: "거래처코드",   required: true, mono: true, placeholder: "예: P-009" },
@@ -1019,6 +1038,15 @@ function App() {
   const startResize = (e, col) => { e.preventDefault(); e.stopPropagation(); const sx = e.clientX; const sw = parseInt(tmpW[col.key] || col.width) || 120; const move = (ev) => { const w = Math.max(60, sw + ev.clientX - sx); if (cc.cfg) cc.setWidth(col.key, w); else setTmpW(p => ({ ...p, [col.key]: w })); }; const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); }; window.addEventListener("mousemove", move); window.addEventListener("mouseup", up); };
 
   const [partners, setPartners] = usePersistedList(NM_LIST_KEY.거래처, INITIAL_PARTNERS);
+  const [importOpen, setImportOpen] = useState(false);
+  const importAdapter = useMemo(() => !importOpen ? null : ({
+    id: "partner", title: "거래처 엑셀 일괄 등록", noun: "거래처",
+    fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, "nonamed.partner.fldMeta.v1", EXTRA_SLOTS),
+    match: ["code", "biz", "name"],
+    makeCode: window.imxCodeGen("nonamed.partner.fldMeta.v1", "", 5),
+    toRecord: (v, prev) => prev ? stampSaved({ ...prev, ...v, id: prev.id, code: prev.code || prev.id })
+      : stampSaved({ kind: "납품처", payment: "외상", mgr: "—", ...v, id: v.code, code: v.code }),
+  }), [importOpen]);
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("전체");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1213,7 +1241,7 @@ function App() {
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
               <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
-              <button type="button" className="btn-ghost" disabled={cc.cfg}>{I.upload} 엑셀 일괄 등록</button>
+              <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setImportOpen(true); }}>{I.upload} 엑셀 일괄 등록</button>
             </div>
           </header>
 
@@ -1353,6 +1381,8 @@ function App() {
         </div>
         )}
       </div>
+
+      {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={partners} setList={setPartners} onClose={() => setImportOpen(false)} /> : null}
 
       <PartnerModal
         open={modalOpen}

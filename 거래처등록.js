@@ -640,6 +640,97 @@ var INITIAL_PARTNERS = [{
 })();
 INITIAL_PARTNERS.length = 0;
 var KIND_OPTIONS = ["납품처", "매입처", "둘다"];
+var PARTNER_IMPORT_BASE = [{
+  key: "code",
+  label: "거래처코드",
+  required: true,
+  aliases: ["코드", "거래처 코드", "업체코드", "고객코드", "거래처번호"],
+  example: ""
+}, {
+  key: "name",
+  label: "거래처명",
+  required: true,
+  aliases: ["상호", "상호명", "업체명", "거래처", "회사명", "고객명", "거래처(상호)"],
+  example: "한양식자재"
+}, {
+  key: "mobile",
+  label: "휴대전화",
+  type: "phone",
+  aliases: ["휴대폰", "핸드폰", "모바일", "HP", "휴대폰번호", "핸드폰번호"],
+  example: "01012345678"
+}, {
+  key: "phone",
+  label: "전화",
+  type: "phone",
+  aliases: ["전화번호", "연락처", "TEL", "대표전화", "회사전화"],
+  example: "02-1234-5678"
+}, {
+  key: "fax",
+  label: "팩스",
+  type: "phone",
+  aliases: ["FAX", "팩스번호"]
+}, {
+  key: "email",
+  label: "이메일",
+  type: "email",
+  aliases: ["메일", "E-mail", "email", "전자우편", "이메일주소"]
+}, {
+  key: "ceo",
+  label: "대표",
+  aliases: ["대표자", "대표자명", "대표이사", "성명"],
+  example: "이한양"
+}, {
+  key: "biz",
+  label: "사업자",
+  type: "biz",
+  aliases: ["사업자번호", "사업자등록번호", "등록번호", "사업자No"],
+  example: "1234567890"
+}, {
+  key: "addr",
+  label: "주소",
+  aliases: ["주소1", "사업장주소", "사업장 주소", "소재지"]
+}, {
+  key: "industry",
+  label: "업태"
+}, {
+  key: "category",
+  label: "종목"
+}, {
+  key: "note",
+  label: "메모",
+  aliases: ["비고", "적요", "특이사항"]
+}, {
+  key: "grp1",
+  label: "그룹1",
+  aliases: ["거래처그룹1", "거래처그룹"]
+}, {
+  key: "grp2",
+  label: "그룹2",
+  aliases: ["거래처그룹2"]
+}, {
+  key: "kind",
+  label: "거래처 구분",
+  type: "select",
+  options: KIND_OPTIONS,
+  aliases: ["구분", "거래처구분", "거래구분"],
+  synonyms: {
+    "매출처": "납품처",
+    "판매처": "납품처",
+    "고객": "납품처",
+    "구매처": "매입처",
+    "공급처": "매입처",
+    "매입": "매입처",
+    "매출": "납품처",
+    "공통": "둘다",
+    "매입매출": "둘다"
+  }
+}, {
+  key: "payment",
+  label: "결제조건",
+  type: "select",
+  options: ["현금", "외상", "월말정산", "선결제"],
+  aliases: ["결제", "결제방법", "결제방식"]
+}];
 var BASE_FIELDS = [{
   key: "code",
   label: "거래처코드",
@@ -3026,47 +3117,74 @@ function App() {
     _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
     partners = _usePersistedList2[0],
     setPartners = _usePersistedList2[1];
-  var _useState71 = useState(""),
+  var _useState71 = useState(false),
     _useState72 = _slicedToArray(_useState71, 2),
-    query = _useState72[0],
-    setQuery = _useState72[1];
-  var _useState73 = useState("전체"),
+    importOpen = _useState72[0],
+    setImportOpen = _useState72[1];
+  var importAdapter = useMemo(function () {
+    return !importOpen ? null : {
+      id: "partner",
+      title: "거래처 엑셀 일괄 등록",
+      noun: "거래처",
+      fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, "nonamed.partner.fldMeta.v1", EXTRA_SLOTS),
+      match: ["code", "biz", "name"],
+      makeCode: window.imxCodeGen("nonamed.partner.fldMeta.v1", "", 5),
+      toRecord: function toRecord(v, prev) {
+        return prev ? stampSaved(_objectSpread(_objectSpread(_objectSpread({}, prev), v), {}, {
+          id: prev.id,
+          code: prev.code || prev.id
+        })) : stampSaved(_objectSpread(_objectSpread({
+          kind: "납품처",
+          payment: "외상",
+          mgr: "—"
+        }, v), {}, {
+          id: v.code,
+          code: v.code
+        }));
+      }
+    };
+  }, [importOpen]);
+  var _useState73 = useState(""),
     _useState74 = _slicedToArray(_useState73, 2),
-    kindFilter = _useState74[0],
-    setKindFilter = _useState74[1];
-  var _useState75 = useState(false),
+    query = _useState74[0],
+    setQuery = _useState74[1];
+  var _useState75 = useState("전체"),
     _useState76 = _slicedToArray(_useState75, 2),
-    searchOpen = _useState76[0],
-    setSearchOpen = _useState76[1];
-  var _useState77 = useState({}),
+    kindFilter = _useState76[0],
+    setKindFilter = _useState76[1];
+  var _useState77 = useState(false),
     _useState78 = _slicedToArray(_useState77, 2),
-    cond = _useState78[0],
-    setCond = _useState78[1];
+    searchOpen = _useState78[0],
+    setSearchOpen = _useState78[1];
   var _useState79 = useState({}),
     _useState80 = _slicedToArray(_useState79, 2),
-    dcond = _useState80[0],
-    setDcond = _useState80[1];
+    cond = _useState80[0],
+    setCond = _useState80[1];
+  var _useState81 = useState({}),
+    _useState82 = _slicedToArray(_useState81, 2),
+    dcond = _useState82[0],
+    setDcond = _useState82[1];
   useEffect(function () {
     if (searchOpen) setDcond(cond);
   }, [searchOpen]);
-  var _useState81 = useState(function () {
+  var _useState83 = useState(function () {
       return new Set();
     }),
-    _useState82 = _slicedToArray(_useState81, 2),
-    checked = _useState82[0],
-    setChecked = _useState82[1];
-  var _useState83 = useState(false),
     _useState84 = _slicedToArray(_useState83, 2),
-    modalOpen = _useState84[0],
-    setModalOpen = _useState84[1];
-  var _useState85 = useState(null),
+    checked = _useState84[0],
+    setChecked = _useState84[1];
+  var _useState85 = useState(false),
     _useState86 = _slicedToArray(_useState85, 2),
-    editing = _useState86[0],
-    setEditing = _useState86[1];
+    modalOpen = _useState86[0],
+    setModalOpen = _useState86[1];
   var _useState87 = useState(null),
     _useState88 = _slicedToArray(_useState87, 2),
-    toast = _useState88[0],
-    setToast = _useState88[1];
+    editing = _useState88[0],
+    setEditing = _useState88[1];
+  var _useState89 = useState(null),
+    _useState90 = _slicedToArray(_useState89, 2),
+    toast = _useState90[0],
+    setToast = _useState90[1];
   var toastTimerRef = useRef(null);
   var showToast = function showToast(msg) {
     setToast(msg);
@@ -3183,10 +3301,10 @@ function App() {
     w.print();
   };
   var PAGE_SIZE = 100;
-  var _useState89 = useState(1),
-    _useState90 = _slicedToArray(_useState89, 2),
-    page = _useState90[0],
-    setPage = _useState90[1];
+  var _useState91 = useState(1),
+    _useState92 = _slicedToArray(_useState91, 2),
+    page = _useState92[0],
+    setPage = _useState92[1];
   var pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   var paged = filtered.slice((Math.min(page, pageCount) - 1) * PAGE_SIZE, Math.min(page, pageCount) * PAGE_SIZE);
   var toggleAll = function toggleAll() {
@@ -3200,12 +3318,12 @@ function App() {
     setEditing(null);
     setModalOpen(true);
   };
-  var _useState91 = useState(function () {
+  var _useState93 = useState(function () {
       return new URLSearchParams(window.location.search).get("tab") === "활동" ? "활동" : "거래처";
     }),
-    _useState92 = _slicedToArray(_useState91, 2),
-    tab = _useState92[0],
-    setTab = _useState92[1];
+    _useState94 = _slicedToArray(_useState93, 2),
+    tab = _useState94[0],
+    setTab = _useState94[1];
   useNavTab("partners", tab, setTab);
   var cfgRef = useRef(false);
   var rowDrag = useRef(null);
@@ -3582,7 +3700,10 @@ function App() {
   }, I.download, " excel"), React.createElement("button", {
     type: "button",
     className: "btn-ghost",
-    disabled: cc.cfg
+    disabled: cc.cfg,
+    onClick: function onClick() {
+      if (!cc.cfg) setImportOpen(true);
+    }
   }, I.upload, " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"))), window.ActivityApp ? React.createElement("div", {
     className: "view-row"
   }, React.createElement("div", {
@@ -3812,7 +3933,15 @@ function App() {
         return Math.min(pageCount, p + 1);
       });
     }
-  }, "\uB2E4\uC74C")) : null)), React.createElement(PartnerModal, {
+  }, "\uB2E4\uC74C")) : null)), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
+    open: true,
+    adapter: importAdapter,
+    list: partners,
+    setList: setPartners,
+    onClose: function onClose() {
+      return setImportOpen(false);
+    }
+  }) : null, React.createElement(PartnerModal, {
     open: modalOpen,
     existingCodes: partners.map(function (p) {
       return p.id;

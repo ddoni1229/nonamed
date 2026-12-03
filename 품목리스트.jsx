@@ -54,6 +54,23 @@ const I = {
 const UNIT_OPTIONS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
 const TAX_OPTIONS = ["과세", "면세"];
 const STATUS_OPTIONS = ["판매중", "단종", "품절"];
+const ITEM_IMPORT_BASE = [
+  { key: "code", label: "품목코드", required: true, aliases: ["코드", "상품코드", "품번", "제품코드", "품목 코드"] },
+  { key: "name", label: "품목명", required: true, aliases: ["상품명", "품명", "제품명", "품목", "상품"], example: "양배추" },
+  { key: "spec", label: "규격", aliases: ["사양", "규격명", "용량"], example: "1kg" },
+  { key: "unit", label: "단위", aliases: ["판매단위", "재고단위"], example: "개" },
+  { key: "cost", label: "입고가", type: "num", aliases: ["매입가", "매입단가", "입고단가", "원가", "구매단가", "구입가"], example: "1200" },
+  { key: "price", label: "판매가", type: "num", aliases: ["판매단가", "출고단가", "단가", "소비자가", "출고가", "매출단가"], example: "1800" },
+  { key: "tax", label: "면세여부", type: "select", options: ["과세", "면세"], aliases: ["과세구분", "과세여부", "부가세구분", "과/면세", "과세유형"], synonyms: { "면세품": "면세", "과세품": "과세", "비과세": "면세", "영세": "면세", "영세율": "면세", "부가세": "과세", "vat": "과세" }, example: "과세" },
+  { key: "grp1", label: "그룹1", aliases: ["품목그룹1", "품목그룹", "분류", "대분류"] },
+  { key: "grp2", label: "그룹2", aliases: ["품목그룹2", "중분류"] },
+  { key: "category", label: "카테고리", aliases: ["품목분류", "카테고리명"] },
+  { key: "partner", label: "주거래처", aliases: ["주매입처", "매입처", "거래처", "구매처"] },
+  { key: "barcode", label: "바코드", aliases: ["바코드번호", "barcode"] },
+  { key: "safety", label: "안전재고", type: "num", aliases: ["적정재고", "최소재고"] },
+  { key: "stock", label: "기초재고", type: "num", aliases: ["현재고", "재고", "재고수량", "기초수량"] },
+  { key: "status", label: "상태", type: "select", options: ["판매중", "단종", "품절"], aliases: ["판매상태", "사용여부"], synonyms: { "사용": "판매중", "y": "판매중", "판매": "판매중", "중지": "단종", "미사용": "단종", "n": "단종" } },
+];
 const ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];
 function itemActiveSlots() {
   let m = {};
@@ -927,6 +944,18 @@ function App() {
   const startResize = (e, col) => { e.preventDefault(); e.stopPropagation(); const sx = e.clientX; const sw = parseInt(tmpW[col.key] || col.width) || 120; const move = (ev) => { const w = Math.max(60, sw + ev.clientX - sx); if (cc.cfg) cc.setWidth(col.key, w); else setTmpW(p => ({ ...p, [col.key]: w })); }; const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); }; window.addEventListener("mousemove", move); window.addEventListener("mouseup", up); };
 
   const [items, setItems] = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS);
+  const [importOpen, setImportOpen] = useState(false);
+  const importAdapter = useMemo(() => !importOpen ? null : ({
+    id: "item", title: "품목 엑셀 일괄 등록", noun: "품목",
+    fields: window.imxFieldsFrom(ITEM_IMPORT_BASE, "nonamed.item.fldMeta.v1", ITEM_EXTRA_SLOTS),
+    match: ["code", "barcode", "name"],
+    makeCode: window.imxCodeGen("nonamed.item.fldMeta.v1", "I-0001", 4),
+    toRecord: (v, prev) => {
+      const day = new Date().toISOString().slice(0, 10);
+      if (prev) { const { stock, ...rest } = v; return stampSaved({ ...prev, ...rest, updated: day }); }  /* 기존 품목 재고는 조정으로만 */
+      return stampSaved({ unit: "개", tax: "과세", status: "판매중", stock: 0, safety: 0, ...v, id: "I-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), updated: day });
+    },
+  }), [importOpen]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("전체");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1138,7 +1167,7 @@ function App() {
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
               <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
-              <button type="button" className="btn-ghost" disabled={cc.cfg}>{I.upload} 엑셀 일괄 등록</button>
+              <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setImportOpen(true); }}>{I.upload} 엑셀 일괄 등록</button>
             </div>
           </header>
 
@@ -1268,6 +1297,8 @@ function App() {
         </div>
         )}
       </div>
+
+      {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={items} setList={setItems} onClose={() => setImportOpen(false)} /> : null}
 
       <ItemModal
         open={modalOpen}

@@ -1,0 +1,1178 @@
+"use strict";
+
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+var IMX_SHEETJS = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+var imxLoading = null;
+function imxLoadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (imxLoading) return imxLoading;
+  imxLoading = new Promise(function (res, rej) {
+    var s = document.createElement("script");
+    s.src = IMX_SHEETJS;
+    s.async = true;
+    s.onload = function () {
+      return window.XLSX ? res(window.XLSX) : rej(new Error("XLSX"));
+    };
+    s.onerror = function () {
+      imxLoading = null;
+      rej(new Error("엑셀 읽기 도구를 불러오지 못했어요"));
+    };
+    document.head.appendChild(s);
+  });
+  return imxLoading;
+}
+var imxNorm = function imxNorm(s) {
+  return String(s == null ? "" : s).replace(/\(.*?\)|\[.*?\]/g, "").replace(/[\s*_\-.·:/\\]/g, "").toLowerCase();
+};
+function imxParseDelimited(text) {
+  var t = String(text || "").replace(/^﻿/, "");
+  var first = t.split(/\r?\n/, 1)[0] || "";
+  var delim = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && /\t/.test(first) ? "\t" : ",";
+  var rows = [];
+  var row = [],
+    cell = "",
+    q = false;
+  for (var i = 0; i < t.length; i++) {
+    var c = t[i];
+    if (q) {
+      if (c === '"') {
+        if (t[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else q = false;
+      } else cell += c;
+      continue;
+    }
+    if (c === '"' && cell === "") {
+      q = true;
+      continue;
+    }
+    if (c === delim) {
+      row.push(cell);
+      cell = "";
+      continue;
+    }
+    if (c === "\n" || c === "\r") {
+      if (c === "\r" && t[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      continue;
+    }
+    cell += c;
+  }
+  if (cell !== "" || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter(function (r) {
+    return r.some(function (v) {
+      return String(v).trim() !== "";
+    });
+  });
+}
+function imxReadFile(_x) {
+  return _imxReadFile.apply(this, arguments);
+}
+function _imxReadFile() {
+  _imxReadFile = _asyncToGenerator(_regenerator().m(function _callee3(file) {
+    var name, buf, text, XLSX, wb, _t3;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.n) {
+        case 0:
+          name = file.name || "";
+          if (!/\.(csv|txt|tsv)$/i.test(name)) {
+            _context3.n = 2;
+            break;
+          }
+          _context3.n = 1;
+          return file.arrayBuffer();
+        case 1:
+          buf = _context3.v;
+          try {
+            text = new TextDecoder("utf-8", {
+              fatal: true
+            }).decode(buf);
+          } catch (e) {
+            text = new TextDecoder("euc-kr").decode(buf);
+          }
+          return _context3.a(2, {
+            sheets: [{
+              name: name.replace(/\.\w+$/, ""),
+              rows: imxParseDelimited(text)
+            }]
+          });
+        case 2:
+          _context3.n = 3;
+          return imxLoadXLSX();
+        case 3:
+          XLSX = _context3.v;
+          _t3 = XLSX;
+          _context3.n = 4;
+          return file.arrayBuffer();
+        case 4:
+          wb = _t3.read.call(_t3, _context3.v, {
+            type: "array",
+            cellDates: true
+          });
+          return _context3.a(2, {
+            sheets: wb.SheetNames.map(function (n) {
+              var rows = XLSX.utils.sheet_to_json(wb.Sheets[n], {
+                header: 1,
+                raw: false,
+                defval: "",
+                dateNF: "yyyy-mm-dd",
+                blankrows: false
+              });
+              return {
+                name: n,
+                rows: rows.map(function (r) {
+                  return r.map(function (v) {
+                    return v == null ? "" : String(v);
+                  });
+                }).filter(function (r) {
+                  return r.some(function (v) {
+                    return v.trim() !== "";
+                  });
+                })
+              };
+            }).filter(function (s) {
+              return s.rows.length;
+            })
+          });
+      }
+    }, _callee3);
+  }));
+  return _imxReadFile.apply(this, arguments);
+}
+function imxFindHeader(rows, fields) {
+  var best = 0,
+    bestScore = -1;
+  rows.slice(0, 10).forEach(function (r, i) {
+    var sc = r.filter(function (h) {
+      return imxMatchField(h, fields);
+    }).length;
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = i;
+    }
+  });
+  return bestScore > 0 ? best : 0;
+}
+function imxMatchField(header, fields) {
+  var h = imxNorm(header);
+  if (!h) return null;
+  var _iterator = _createForOfIteratorHelper(fields),
+    _step;
+  try {
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var f = _step.value;
+      if ([f.label, f.key].concat(_toConsumableArray(f.aliases || [])).some(function (a) {
+        return imxNorm(a) === h;
+      })) return f.key;
+    }
+  } catch (err) {
+    _iterator.e(err);
+  } finally {
+    _iterator.f();
+  }
+  var _iterator2 = _createForOfIteratorHelper(fields),
+    _step2;
+  try {
+    for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+      var _f = _step2.value;
+      if ([_f.label].concat(_toConsumableArray(_f.aliases || [])).some(function (a) {
+        var n = imxNorm(a);
+        return n.length >= 2 && (h.startsWith(n) || h.length >= 3 && n.startsWith(h));
+      })) return _f.key;
+    }
+  } catch (err) {
+    _iterator2.e(err);
+  } finally {
+    _iterator2.f();
+  }
+  return null;
+}
+var imxDigits = function imxDigits(s) {
+  return String(s || "").replace(/\D/g, "");
+};
+function imxFmtPhone(s) {
+  var d = imxDigits(s);
+  if (!d) return "";
+  if (d.startsWith("02")) return d.length <= 9 ? d.replace(/^(02)(\d{3})(\d{0,4})$/, "$1-$2-$3") : d.replace(/^(02)(\d{4})(\d{4})$/, "$1-$2-$3");
+  if (d.length === 8) return d.replace(/^(\d{4})(\d{4})$/, "$1-$2");
+  return d.length === 10 ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") : d.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1-$2-$3");
+}
+function imxBizOk(d) {
+  if (!/^\d{10}$/.test(d)) return false;
+  var k = [1, 3, 7, 1, 3, 7, 1, 3, 5];
+  var s = 0;
+  for (var i = 0; i < 9; i++) s += Number(d[i]) * k[i];
+  s += Math.floor(Number(d[8]) * 5 / 10);
+  return (10 - s % 10) % 10 === Number(d[9]);
+}
+function imxDate(s) {
+  var t = String(s || "").trim();
+  if (!t) return "";
+  if (/^\d{5}(\.\d+)?$/.test(t)) {
+    var d = new Date(Math.round((Number(t) - 25569) * 864e5));
+    return d.toISOString().slice(0, 10);
+  }
+  var m = t.match(/^(\d{2,4})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/);
+  if (m) {
+    var y = m[1].length === 2 ? "20" + m[1] : m[1];
+    return y + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+  }
+  if (/^\d{8}$/.test(t)) return t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8);
+  return null;
+}
+function imxClean(f, raw) {
+  var s = String(raw == null ? "" : raw).trim();
+  if (!s) return {
+    v: "",
+    err: f.required ? "필수" : ""
+  };
+  switch (f.type) {
+    case "phone":
+      {
+        var d = imxDigits(s);
+        return {
+          v: imxFmtPhone(s),
+          warn: d.length < 8 || d.length > 11 ? "번호 자릿수 확인" : ""
+        };
+      }
+    case "biz":
+      {
+        var _d = imxDigits(s);
+        if (_d.length !== 10) return {
+          v: s,
+          warn: "사업자번호는 10자리"
+        };
+        return {
+          v: _d.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"),
+          warn: imxBizOk(_d) ? "" : "사업자번호 확인"
+        };
+      }
+    case "email":
+      return {
+        v: s,
+        warn: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? "" : "이메일 형식 확인"
+      };
+    case "num":
+      {
+        var n = Number(s.replace(/[,\s원₩]/g, ""));
+        return isNaN(n) ? {
+          v: s,
+          err: "숫자가 아님"
+        } : {
+          v: n
+        };
+      }
+    case "date":
+      {
+        var _d2 = imxDate(s);
+        return _d2 ? {
+          v: _d2
+        } : {
+          v: s,
+          err: "날짜 형식"
+        };
+      }
+    case "select":
+      {
+        var o = (f.options || []).find(function (x) {
+          return imxNorm(x) === imxNorm(s);
+        }) || f.synonyms && f.synonyms[imxNorm(s)];
+        return o ? {
+          v: o
+        } : {
+          v: s,
+          err: (f.options || []).join("/") + " 중 하나"
+        };
+      }
+    default:
+      return {
+        v: s
+      };
+  }
+}
+var imxKey = function imxKey(id) {
+  return "nonamed.import." + id + ".map.v1";
+};
+var imxReadMap = function imxReadMap(id) {
+  try {
+    return JSON.parse(localStorage.getItem(imxKey(id))) || {};
+  } catch (e) {
+    return {};
+  }
+};
+var imxSaveMap = function imxSaveMap(id, m) {
+  try {
+    localStorage.setItem(imxKey(id), JSON.stringify(m));
+  } catch (e) {}
+};
+function ImportWizard(_ref) {
+  var open = _ref.open,
+    onClose = _ref.onClose,
+    adapter = _ref.adapter,
+    list = _ref.list,
+    setList = _ref.setList;
+  var _React = React,
+    uS = _React.useState,
+    uM = _React.useMemo,
+    uR = _React.useRef,
+    uE = _React.useEffect;
+  var A = adapter;
+  var _uS = uS(1),
+    _uS2 = _slicedToArray(_uS, 2),
+    step = _uS2[0],
+    setStep = _uS2[1];
+  var _uS3 = uS(null),
+    _uS4 = _slicedToArray(_uS3, 2),
+    book = _uS4[0],
+    setBook = _uS4[1];
+  var _uS5 = uS(0),
+    _uS6 = _slicedToArray(_uS5, 2),
+    sheetIx = _uS6[0],
+    setSheetIx = _uS6[1];
+  var _uS7 = uS(0),
+    _uS8 = _slicedToArray(_uS7, 2),
+    hdrRow = _uS8[0],
+    setHdrRow = _uS8[1];
+  var _uS9 = uS({}),
+    _uS0 = _slicedToArray(_uS9, 2),
+    map = _uS0[0],
+    setMap = _uS0[1];
+  var _uS1 = uS({}),
+    _uS10 = _slicedToArray(_uS1, 2),
+    edits = _uS10[0],
+    setEdits = _uS10[1];
+  var _uS11 = uS("update"),
+    _uS12 = _slicedToArray(_uS11, 2),
+    dup = _uS12[0],
+    setDup = _uS12[1];
+  var _uS13 = uS("all"),
+    _uS14 = _slicedToArray(_uS13, 2),
+    tab = _uS14[0],
+    setTab = _uS14[1];
+  var _uS15 = uS(""),
+    _uS16 = _slicedToArray(_uS15, 2),
+    busy = _uS16[0],
+    setBusy = _uS16[1];
+  var _uS17 = uS(""),
+    _uS18 = _slicedToArray(_uS17, 2),
+    err = _uS18[0],
+    setErr = _uS18[1];
+  var _uS19 = uS(false),
+    _uS20 = _slicedToArray(_uS19, 2),
+    drag = _uS20[0],
+    setDrag = _uS20[1];
+  var _uS21 = uS(""),
+    _uS22 = _slicedToArray(_uS21, 2),
+    paste = _uS22[0],
+    setPaste = _uS22[1];
+  var _uS23 = uS(null),
+    _uS24 = _slicedToArray(_uS23, 2),
+    done = _uS24[0],
+    setDone = _uS24[1];
+  var _uS25 = uS(null),
+    _uS26 = _slicedToArray(_uS25, 2),
+    editCell = _uS26[0],
+    setEditCell = _uS26[1];
+  var fileRef = uR(null);
+  uE(function () {
+    if (open) {
+      setStep(1);
+      setBook(null);
+      setErr("");
+      setEdits({});
+      setDone(null);
+      setPaste("");
+      setTab("all");
+    }
+  }, [open]);
+  uE(function () {
+    if (!open) return;
+    var k = function k(e) {
+      if (e.key === "Escape" && !editCell) onClose();
+    };
+    window.addEventListener("keydown", k);
+    return function () {
+      return window.removeEventListener("keydown", k);
+    };
+  }, [open, editCell]);
+  var fields = A.fields;
+  var sheet = book && book.sheets[sheetIx];
+  var headers = sheet ? sheet.rows[hdrRow] || [] : [];
+  var body = sheet ? sheet.rows.slice(hdrRow + 1) : [];
+  var autoMap = function autoMap(rows, hr) {
+    var saved = imxReadMap(A.id),
+      m = {},
+      used = new Set();
+    (rows[hr] || []).forEach(function (h, i) {
+      var sk = saved[imxNorm(h)];
+      var k = sk && fields.some(function (f) {
+        return f.key === sk;
+      }) ? sk : imxMatchField(h, fields);
+      if (k && !used.has(k)) {
+        m[i] = k;
+        used.add(k);
+      }
+    });
+    return m;
+  };
+  var openBook = function openBook(b) {
+    if (!b.sheets.length) {
+      setErr("내용이 있는 시트가 없어요");
+      return;
+    }
+    var si = Math.max(0, b.sheets.findIndex(function (s) {
+      return imxFindHeader(s.rows, fields) >= 0 && s.rows.slice(0, 10).some(function (r) {
+        return r.some(function (h) {
+          return imxMatchField(h, fields);
+        });
+      });
+    }));
+    var hr = imxFindHeader(b.sheets[si].rows, fields);
+    setBook(b);
+    setSheetIx(si);
+    setHdrRow(hr);
+    setMap(autoMap(b.sheets[si].rows, hr));
+    setEdits({});
+    setErr("");
+    setStep(2);
+  };
+  var onFile = function () {
+    var _ref2 = _asyncToGenerator(_regenerator().m(function _callee(file) {
+      var b, _t;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.p = _context.n) {
+          case 0:
+            if (file) {
+              _context.n = 1;
+              break;
+            }
+            return _context.a(2);
+          case 1:
+            setBusy("파일을 읽는 중…");
+            setErr("");
+            _context.p = 2;
+            _context.n = 3;
+            return imxReadFile(file);
+          case 3:
+            b = _context.v;
+            openBook(_objectSpread({
+              name: file.name
+            }, b));
+            _context.n = 5;
+            break;
+          case 4:
+            _context.p = 4;
+            _t = _context.v;
+            setErr(_t && _t.message || "파일을 읽지 못했어요. CSV로 저장해서 올려 보세요.");
+          case 5:
+            setBusy("");
+          case 6:
+            return _context.a(2);
+        }
+      }, _callee, null, [[2, 4]]);
+    }));
+    return function onFile(_x2) {
+      return _ref2.apply(this, arguments);
+    };
+  }();
+  var onPasteText = function onPasteText(text) {
+    var rows = imxParseDelimited(text);
+    if (rows.length < 2) {
+      setErr("머리글 줄과 내용 줄을 함께 복사해 주세요");
+      return;
+    }
+    openBook({
+      name: "붙여넣기",
+      sheets: [{
+        name: "붙여넣기",
+        rows: rows
+      }]
+    });
+  };
+  var changeSheet = function changeSheet(i) {
+    var hr = imxFindHeader(book.sheets[i].rows, fields);
+    setSheetIx(i);
+    setHdrRow(hr);
+    setMap(autoMap(book.sheets[i].rows, hr));
+    setEdits({});
+  };
+  var changeHdr = function changeHdr(r) {
+    setHdrRow(r);
+    setMap(autoMap(sheet.rows, r));
+    setEdits({});
+  };
+  var setCol = function setCol(i, key) {
+    return setMap(function (m) {
+      var n = _objectSpread({}, m);
+      Object.keys(n).forEach(function (c) {
+        if (n[c] === key && key) delete n[c];
+      });
+      if (key) n[i] = key;else delete n[i];
+      return n;
+    });
+  };
+  var downloadTemplate = function () {
+    var _ref3 = _asyncToGenerator(_regenerator().m(function _callee2() {
+      var head, ex, fname, XLSX, ws, wb, guide, g, esc, blob, a, _t2;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.p = _context2.n) {
+          case 0:
+            head = fields.map(function (f) {
+              return f.label + (f.required ? " *" : "");
+            });
+            ex = fields.map(function (f) {
+              return f.example != null ? f.example : "";
+            });
+            fname = A.title.replace(/\s/g, "") + "_양식.xlsx";
+            _context2.p = 1;
+            _context2.n = 2;
+            return imxLoadXLSX();
+          case 2:
+            XLSX = _context2.v;
+            ws = XLSX.utils.aoa_to_sheet([head, ex]);
+            ws["!cols"] = fields.map(function (f) {
+              return {
+                wch: Math.max(10, f.label.length * 2 + 4)
+              };
+            });
+            wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, A.noun);
+            guide = [["칸", "필수", "적는 법"]].concat(_toConsumableArray(fields.map(function (f) {
+              return [f.label, f.required ? "필수" : "", f.type === "select" ? (f.options || []).join(" / ") + " 중 하나" : f.type === "phone" ? "숫자만 적어도 됨 (하이픈 자동)" : f.type === "biz" ? "10자리 (하이픈 자동)" : f.type === "num" ? "숫자 (쉼표 있어도 됨)" : f.type === "date" ? "2026-12-03 형식" : f.key === "code" ? "비워 두면 자동으로 붙음" : ""];
+            })));
+            g = XLSX.utils.aoa_to_sheet(guide);
+            g["!cols"] = [{
+              wch: 16
+            }, {
+              wch: 6
+            }, {
+              wch: 36
+            }];
+            XLSX.utils.book_append_sheet(wb, g, "적는 법");
+            XLSX.writeFile(wb, fname);
+            _context2.n = 4;
+            break;
+          case 3:
+            _context2.p = 3;
+            _t2 = _context2.v;
+            esc = function esc(v) {
+              return /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+            };
+            blob = new Blob(["﻿" + [head, ex].map(function (r) {
+              return r.map(esc).join(",");
+            }).join("\r\n")], {
+              type: "text/csv;charset=utf-8"
+            });
+            a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = fname.replace(/xlsx$/, "csv");
+            a.click();
+          case 4:
+            return _context2.a(2);
+        }
+      }, _callee2, null, [[1, 3]]);
+    }));
+    return function downloadTemplate() {
+      return _ref3.apply(this, arguments);
+    };
+  }();
+  var findPrev = function findPrev(vals) {
+    var _iterator3 = _createForOfIteratorHelper(A.match),
+      _step3;
+    try {
+      var _loop = function _loop() {
+          var k = _step3.value;
+          var v = vals[k];
+          if (!v) return 0;
+          var nv = k === "biz" ? imxDigits(v) : imxNorm(v);
+          var hit = list.find(function (r) {
+            var rv = k === "code" ? r.code || r.id : r[k];
+            return rv && (k === "biz" ? imxDigits(rv) : imxNorm(rv)) === nv;
+          });
+          if (hit) return {
+            v: {
+              prev: hit,
+              by: k
+            }
+          };
+        },
+        _ret;
+      for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        _ret = _loop();
+        if (_ret === 0) continue;
+        if (_ret) return _ret.v;
+      }
+    } catch (err) {
+      _iterator3.e(err);
+    } finally {
+      _iterator3.f();
+    }
+    return null;
+  };
+  var rows = uM(function () {
+    if (!sheet) return [];
+    var seen = {};
+    return body.map(function (r, ri) {
+      var vals = {},
+        errs = {},
+        warns = {};
+      fields.forEach(function (f) {
+        var ci = Object.keys(map).find(function (c) {
+          return map[c] === f.key;
+        });
+        var raw = ri + ":" + f.key in edits ? edits[ri + ":" + f.key] : ci != null ? r[ci] : "";
+        if (ci == null && !(ri + ":" + f.key in edits)) {
+          if (f.required && f.key !== "code") errs[f.key] = "필수";
+          return;
+        }
+        var c = imxClean(f, raw);
+        if (c.v !== "") vals[f.key] = c.v;
+        if (c.err && !(f.key === "code" && c.err === "필수")) errs[f.key] = c.err;
+        if (c.warn) warns[f.key] = c.warn;
+      });
+      var idk = vals.code ? "c:" + imxNorm(vals.code) : vals.biz ? "b:" + imxDigits(vals.biz) : vals.name ? "n:" + imxNorm(vals.name) : "";
+      if (idk) {
+        if (seen[idk] != null) errs._dup = hdrRow + seen[idk] + 2 + "줄과 겹침";else seen[idk] = ri;
+      }
+      var m = Object.keys(errs).length ? null : findPrev(vals);
+      var status = "new",
+        diff = [];
+      if (Object.keys(errs).length) status = "err";else if (m) {
+        diff = fields.filter(function (f) {
+          var _m$prev$f$key;
+          return vals[f.key] !== undefined && String((_m$prev$f$key = m.prev[f.key]) !== null && _m$prev$f$key !== void 0 ? _m$prev$f$key : "") !== String(vals[f.key]);
+        }).map(function (f) {
+          return f.key;
+        });
+        status = diff.length ? dup === "skip" ? "skip" : "upd" : "same";
+      }
+      return {
+        ri: ri,
+        vals: vals,
+        errs: errs,
+        warns: warns,
+        status: status,
+        prev: m && m.prev,
+        by: m && m.by,
+        diff: diff
+      };
+    });
+  }, [sheet, hdrRow, map, edits, dup, list]);
+  var cnt = uM(function () {
+    return rows.reduce(function (a, r) {
+      a[r.status] = (a[r.status] || 0) + 1;
+      return a;
+    }, {});
+  }, [rows]);
+  var needMissing = fields.filter(function (f) {
+    return f.required && f.key !== "code" && !Object.values(map).includes(f.key);
+  });
+  var apply = function apply() {
+    var before = list;
+    var used = list.map(function (r) {
+      return String(r.code || r.id);
+    });
+    var adds = [],
+      upd = {};
+    rows.forEach(function (r) {
+      if (r.status === "new") {
+        var vals = _objectSpread({}, r.vals);
+        if (!vals.code) {
+          vals.code = A.makeCode(used);
+        }
+        used.push(String(vals.code));
+        adds.push(A.toRecord(vals, null));
+      } else if (r.status === "upd") {
+        var keep = {};
+        r.diff.forEach(function (k) {
+          keep[k] = r.vals[k];
+        });
+        upd[r.prev.id] = A.toRecord(_objectSpread({}, keep), r.prev);
+      }
+    });
+    setList(function (prev) {
+      return [].concat(_toConsumableArray(adds.reverse()), _toConsumableArray(prev.map(function (p) {
+        return upd[p.id] || p;
+      })));
+    });
+    var m = imxReadMap(A.id);
+    Object.keys(map).forEach(function (c) {
+      var h = imxNorm(headers[c]);
+      if (h) m[h] = map[c];
+    });
+    imxSaveMap(A.id, m);
+    setDone({
+      added: adds.length,
+      updated: Object.keys(upd).length,
+      skipped: (cnt.skip || 0) + (cnt.same || 0),
+      errs: cnt.err || 0,
+      before: before
+    });
+    setStep(4);
+  };
+  var undo = function undo() {
+    if (done) {
+      setList(done.before);
+      if (window.showToast) window.showToast("일괄 등록을 되돌렸어요");
+      onClose();
+    }
+  };
+  if (!open) return null;
+  var ST = {
+    "new": ["새로", "is-new"],
+    upd: ["바뀜", "is-upd"],
+    same: ["같음", "is-same"],
+    skip: ["건너뜀", "is-same"],
+    err: ["오류", "is-err"]
+  };
+  var shown = rows.filter(function (r) {
+    return tab === "all" || (tab === "err" ? r.status === "err" : tab === "new" ? r.status === "new" : r.status === "upd" || r.status === "same" || r.status === "skip");
+  });
+  var LIMIT = 300;
+  var mappedFields = fields.filter(function (f) {
+    return Object.values(map).includes(f.key) || Object.keys(edits).some(function (k) {
+      return k.endsWith(":" + f.key);
+    });
+  });
+  var STEPS = ["올리기", "칸 맞추기", "확인", "완료"];
+  return React.createElement("div", {
+    className: "imx-root",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": A.title
+  }, React.createElement("button", {
+    type: "button",
+    className: "imx-scrim",
+    "aria-label": "\uB2EB\uAE30",
+    onClick: onClose
+  }), React.createElement("section", {
+    className: "imx-box"
+  }, React.createElement("header", {
+    className: "imx-head"
+  }, React.createElement("h2", null, A.title), React.createElement("ol", {
+    className: "imx-steps"
+  }, STEPS.map(function (s, i) {
+    return React.createElement("li", {
+      key: s,
+      className: step === i + 1 ? "is-on" : step > i + 1 ? "is-done" : ""
+    }, React.createElement("span", {
+      className: "num"
+    }, i + 1), s);
+  })), React.createElement("button", {
+    type: "button",
+    className: "imx-x",
+    "aria-label": "\uB2EB\uAE30",
+    onClick: onClose
+  }, React.createElement("svg", {
+    width: "16",
+    height: "16",
+    viewBox: "0 0 16 16",
+    "aria-hidden": "true"
+  }, React.createElement("path", {
+    d: "M4 4l8 8M12 4l-8 8",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round"
+  })))), step === 1 ? React.createElement("div", {
+    className: "imx-body"
+  }, React.createElement("label", {
+    className: "imx-drop" + (drag ? " is-drag" : ""),
+    onDragOver: function onDragOver(e) {
+      e.preventDefault();
+      setDrag(true);
+    },
+    onDragLeave: function onDragLeave() {
+      return setDrag(false);
+    },
+    onDrop: function onDrop(e) {
+      e.preventDefault();
+      setDrag(false);
+      onFile(e.dataTransfer.files[0]);
+    }
+  }, React.createElement("input", {
+    ref: fileRef,
+    type: "file",
+    accept: ".xlsx,.xls,.csv,.tsv,.txt",
+    onChange: function onChange(e) {
+      onFile(e.target.files[0]);
+      e.target.value = "";
+    }
+  }), React.createElement("svg", {
+    width: "28",
+    height: "28",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    "aria-hidden": "true"
+  }, React.createElement("path", {
+    d: "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  })), React.createElement("b", null, busy || "엑셀 파일을 끌어다 놓거나 눌러서 고르세요"), React.createElement("span", null, ".xlsx \xB7 .xls \xB7 .csv \xB7 \uB2E4\uB978 \uD504\uB85C\uADF8\uB7A8(\uC774\uCE74\uC6B4\uD2B8 \uB4F1)\uC5D0\uC11C \uB0B4\uB824\uBC1B\uC740 \uD30C\uC77C\uB3C4 \uADF8\uB300\uB85C")), React.createElement("div", {
+    className: "imx-or"
+  }, React.createElement("span", null, "\uB610\uB294 \uC5D1\uC140\uC5D0\uC11C \uBA38\uB9AC\uAE00 \uC904\uAE4C\uC9C0 \uBCF5\uC0AC\uD574\uC11C \uBD99\uC5EC\uB123\uAE30")), React.createElement("textarea", {
+    className: "imx-paste",
+    "aria-label": "\uC5D1\uC140\uC5D0\uC11C \uBCF5\uC0AC\uD574 \uBD99\uC5EC\uB123\uAE30",
+    placeholder: "거래처명\t대표\t휴대전화\n한양식자재\t이한양\t01012345678",
+    value: paste,
+    onChange: function onChange(e) {
+      return setPaste(e.target.value);
+    },
+    onPaste: function onPaste(e) {
+      var t = e.clipboardData.getData("text");
+      if (t && /\t|\n/.test(t)) {
+        e.preventDefault();
+        setPaste(t);
+        onPasteText(t);
+      }
+    }
+  }), err ? React.createElement("p", {
+    className: "imx-err",
+    role: "alert"
+  }, err) : null, React.createElement("footer", {
+    className: "imx-foot"
+  }, React.createElement("button", {
+    type: "button",
+    className: "imx-btn",
+    onClick: downloadTemplate
+  }, "\uC591\uC2DD \uBC1B\uAE30"), React.createElement("span", {
+    className: "imx-hint"
+  }, "\uC591\uC2DD\uC740 \uC9C0\uAE08 \uD654\uBA74\uC758 \uCE78 \uADF8\uB300\uB85C\uC608\uC694 (\uBC14\uAFBC \uC774\uB984\xB7\uCF20 \uCD94\uAC00\uD56D\uBAA9 \uD3EC\uD568)"), React.createElement("span", {
+    className: "imx-grow"
+  }), React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-main",
+    disabled: !paste.trim(),
+    onClick: function onClick() {
+      return onPasteText(paste);
+    }
+  }, "\uB2E4\uC74C"))) : null, step === 2 && sheet ? React.createElement("div", {
+    className: "imx-body"
+  }, React.createElement("div", {
+    className: "imx-bar"
+  }, React.createElement("span", {
+    className: "imx-file"
+  }, book.name), book.sheets.length > 1 ? React.createElement("label", {
+    className: "imx-sel"
+  }, React.createElement("span", null, "\uC2DC\uD2B8"), React.createElement("select", {
+    value: sheetIx,
+    onChange: function onChange(e) {
+      return changeSheet(Number(e.target.value));
+    }
+  }, book.sheets.map(function (s, i) {
+    return React.createElement("option", {
+      key: i,
+      value: i
+    }, s.name);
+  }))) : null, React.createElement("label", {
+    className: "imx-sel"
+  }, React.createElement("span", null, "\uBA38\uB9AC\uAE00 \uC904"), React.createElement("select", {
+    value: hdrRow,
+    onChange: function onChange(e) {
+      return changeHdr(Number(e.target.value));
+    }
+  }, sheet.rows.slice(0, 10).map(function (r, i) {
+    return React.createElement("option", {
+      key: i,
+      value: i
+    }, i + 1, "\uC904 \xB7 ", r.filter(Boolean).slice(0, 3).join(", "));
+  }))), React.createElement("span", {
+    className: "imx-grow"
+  }), React.createElement("span", {
+    className: "imx-hint num"
+  }, body.length, "\uC904")), needMissing.length ? React.createElement("p", {
+    className: "imx-err"
+  }, "\uAF2D \uD544\uC694\uD55C \uCE78\uC774 \uC544\uC9C1 \uC5C6\uC5B4\uC694: ", needMissing.map(function (f) {
+    return f.label;
+  }).join(", ")) : null, React.createElement("div", {
+    className: "imx-map"
+  }, React.createElement("div", {
+    className: "imx-map-h"
+  }, React.createElement("span", null, "\uD30C\uC77C\uC758 \uCE78"), React.createElement("span", null, "\uC608\uC2DC"), React.createElement("span", null, A.noun, " \uCE78")), headers.map(function (h, i) {
+    return React.createElement("div", {
+      key: i,
+      className: "imx-map-r" + (map[i] ? "" : " is-off")
+    }, React.createElement("b", null, h || React.createElement("em", null, "(\uBE48 \uBA38\uB9AC\uAE00)")), React.createElement("span", {
+      className: "imx-ex"
+    }, body.slice(0, 3).map(function (r) {
+      return r[i];
+    }).filter(Boolean).join(" · ") || "—"), React.createElement("select", {
+      "aria-label": (h || i + 1 + "번째") + " 칸 맞추기",
+      value: map[i] || "",
+      onChange: function onChange(e) {
+        return setCol(i, e.target.value);
+      }
+    }, React.createElement("option", {
+      value: ""
+    }, "\uAC00\uC838\uC624\uC9C0 \uC54A\uC74C"), fields.map(function (f) {
+      return React.createElement("option", {
+        key: f.key,
+        value: f.key
+      }, f.label, f.required ? " *" : "", Object.values(map).includes(f.key) && map[i] !== f.key ? " (다른 칸에 연결됨)" : "");
+    })));
+  })), React.createElement("footer", {
+    className: "imx-foot"
+  }, React.createElement("button", {
+    type: "button",
+    className: "imx-btn",
+    onClick: function onClick() {
+      return setStep(1);
+    }
+  }, "\uCC98\uC74C\uC73C\uB85C"), React.createElement("span", {
+    className: "imx-hint"
+  }, Object.keys(map).length, "\uCE78 \uC5F0\uACB0 \xB7 \uD55C \uBC88 \uB9DE\uCD98 \uCE78\uC740 \uB2E4\uC74C\uC5D0\uB3C4 \uAE30\uC5B5\uD574\uC694"), React.createElement("span", {
+    className: "imx-grow"
+  }), React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-main",
+    disabled: needMissing.length > 0 || !Object.keys(map).length,
+    onClick: function onClick() {
+      setTab(cnt.err ? "err" : "all");
+      setStep(3);
+    }
+  }, "\uB2E4\uC74C"))) : null, step === 3 ? React.createElement("div", {
+    className: "imx-body"
+  }, React.createElement("div", {
+    className: "imx-bar"
+  }, React.createElement("div", {
+    className: "imx-tabs",
+    role: "tablist"
+  }, [["all", "전체", rows.length], ["new", "새로", cnt["new"] || 0], ["upd", "이미 있음", (cnt.upd || 0) + (cnt.same || 0) + (cnt.skip || 0)], ["err", "오류", cnt.err || 0]].map(function (_ref4) {
+    var _ref5 = _slicedToArray(_ref4, 3),
+      k = _ref5[0],
+      l = _ref5[1],
+      n = _ref5[2];
+    return React.createElement("button", {
+      key: k,
+      type: "button",
+      role: "tab",
+      "aria-selected": tab === k,
+      className: tab === k ? "is-on" : "",
+      onClick: function onClick() {
+        return setTab(k);
+      }
+    }, l, " ", React.createElement("span", {
+      className: "num"
+    }, n));
+  })), React.createElement("span", {
+    className: "imx-grow"
+  }), React.createElement("div", {
+    className: "imx-dup",
+    role: "group",
+    "aria-label": "\uC774\uBBF8 \uC788\uB294 \uD56D\uBAA9"
+  }, React.createElement("span", null, "\uC774\uBBF8 \uC788\uC73C\uBA74"), React.createElement("button", {
+    type: "button",
+    className: dup === "update" ? "is-on" : "",
+    "aria-pressed": dup === "update",
+    onClick: function onClick() {
+      return setDup("update");
+    }
+  }, "\uBC14\uB010 \uCE78\uB9CC \uB36E\uC5B4\uC4F0\uAE30"), React.createElement("button", {
+    type: "button",
+    className: dup === "skip" ? "is-on" : "",
+    "aria-pressed": dup === "skip",
+    onClick: function onClick() {
+      return setDup("skip");
+    }
+  }, "\uAC74\uB108\uB6F0\uAE30"))), React.createElement("div", {
+    className: "imx-grid-w"
+  }, React.createElement("table", {
+    className: "imx-grid"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", {
+    className: "num"
+  }, "\uC904"), React.createElement("th", null, "\uC0C1\uD0DC"), mappedFields.map(function (f) {
+    return React.createElement("th", {
+      key: f.key
+    }, f.label);
+  }))), React.createElement("tbody", null, shown.slice(0, LIMIT).map(function (r) {
+    return React.createElement("tr", {
+      key: r.ri,
+      className: "is-" + r.status
+    }, React.createElement("td", {
+      className: "num imx-rn"
+    }, hdrRow + r.ri + 2), React.createElement("td", null, React.createElement("span", {
+      className: "imx-st " + ST[r.status][1]
+    }, ST[r.status][0]), r.errs._dup ? React.createElement("small", {
+      className: "imx-why is-err"
+    }, r.errs._dup) : r.by ? React.createElement("small", {
+      className: "imx-why"
+    }, {
+      code: "코드",
+      biz: "사업자번호",
+      name: "이름"
+    }[r.by] || r.by, " \uAC19\uC74C") : null), mappedFields.map(function (f) {
+      var _r$prev$f$key, _r$vals$f$key;
+      var k = r.ri + ":" + f.key,
+        e = r.errs[f.key],
+        w = r.warns[f.key],
+        ch = r.status === "upd" && r.diff.includes(f.key);
+      var isEd = editCell === k;
+      return React.createElement("td", {
+        key: f.key,
+        className: (e ? "has-err " : w ? "has-warn " : "") + (ch ? "is-chg " : "") + (f.type === "num" ? "num is-n" : ""),
+        title: e || w || (ch ? "지금: " + ((_r$prev$f$key = r.prev[f.key]) !== null && _r$prev$f$key !== void 0 ? _r$prev$f$key : "") : ""),
+        onClick: function onClick() {
+          return setEditCell(k);
+        }
+      }, isEd ? React.createElement("input", {
+        autoFocus: true,
+        defaultValue: k in edits ? edits[k] : (_r$vals$f$key = r.vals[f.key]) !== null && _r$vals$f$key !== void 0 ? _r$vals$f$key : body[r.ri][Object.keys(map).find(function (c) {
+          return map[c] === f.key;
+        })] || "",
+        onBlur: function onBlur(ev) {
+          var v = ev.target.value;
+          setEdits(function (x) {
+            return _objectSpread(_objectSpread({}, x), {}, _defineProperty({}, k, v));
+          });
+          setEditCell(null);
+        },
+        onKeyDown: function onKeyDown(ev) {
+          if (ev.key === "Enter") ev.target.blur();
+          if (ev.key === "Escape") {
+            ev.stopPropagation();
+            setEditCell(null);
+          }
+        }
+      }) : React.createElement(React.Fragment, null, f.key === "code" && !r.vals.code ? React.createElement("em", {
+        className: "imx-auto"
+      }, "\uC790\uB3D9") : r.vals[f.key] != null ? f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key]) : "", e ? React.createElement("small", null, e) : w ? React.createElement("small", null, w) : null));
+    }));
+  }))), shown.length > LIMIT ? React.createElement("p", {
+    className: "imx-hint",
+    style: {
+      padding: "8px 10px"
+    }
+  }, "\uC55E ", LIMIT, "\uC904\uB9CC \uBCF4\uC5EC\uC694 \xB7 \uC804\uCCB4 ", shown.length, "\uC904\uC740 \uADF8\uB300\uB85C \uCC98\uB9AC\uB3FC\uC694") : null, !shown.length ? React.createElement("p", {
+    className: "imx-hint",
+    style: {
+      padding: "20px 10px"
+    }
+  }, "\uD574\uB2F9\uD558\uB294 \uC904\uC774 \uC5C6\uC5B4\uC694") : null), React.createElement("footer", {
+    className: "imx-foot"
+  }, React.createElement("button", {
+    type: "button",
+    className: "imx-btn",
+    onClick: function onClick() {
+      return setStep(2);
+    }
+  }, "\uCE78 \uB2E4\uC2DC \uB9DE\uCD94\uAE30"), React.createElement("span", {
+    className: "imx-hint"
+  }, cnt.err ? "오류 칸을 눌러 바로 고칠 수 있어요 · 오류 줄은 빼고 등록돼요" : "칸을 눌러 바로 고칠 수 있어요"), React.createElement("span", {
+    className: "imx-grow"
+  }), React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-main",
+    disabled: !((cnt["new"] || 0) + (cnt.upd || 0)),
+    onClick: apply
+  }, [cnt["new"] ? cnt["new"] + "건 새로 등록" : "", cnt.upd ? cnt.upd + "건 덮어쓰기" : ""].filter(Boolean).join(" · ") || "등록할 줄이 없어요"))) : null, step === 4 && done ? React.createElement("div", {
+    className: "imx-body imx-done"
+  }, React.createElement("svg", {
+    width: "40",
+    height: "40",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    "aria-hidden": "true"
+  }, React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "10",
+    fill: "#111"
+  }), React.createElement("path", {
+    d: "M7.5 12.5l3 3 6-6.5",
+    stroke: "#fff",
+    strokeWidth: "1.8",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  })), React.createElement("h3", null, A.noun, " ", done.added + done.updated, "\uAC74\uC744 \uBC18\uC601\uD588\uC5B4\uC694"), React.createElement("ul", {
+    className: "num"
+  }, React.createElement("li", null, "\uC0C8\uB85C \uB4F1\uB85D ", React.createElement("b", null, done.added)), React.createElement("li", null, "\uB36E\uC5B4\uC4F0\uAE30 ", React.createElement("b", null, done.updated)), React.createElement("li", null, "\uAC74\uB108\uB700\xB7\uAC19\uC74C ", React.createElement("b", null, done.skipped)), done.errs ? React.createElement("li", {
+    className: "is-err"
+  }, "\uC624\uB958\uB85C \uBE60\uC9D0 ", React.createElement("b", null, done.errs)) : null), React.createElement("footer", {
+    className: "imx-foot"
+  }, React.createElement("button", {
+    type: "button",
+    className: "imx-btn",
+    onClick: undo
+  }, "\uB418\uB3CC\uB9AC\uAE30"), React.createElement("span", {
+    className: "imx-grow"
+  }), React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-main",
+    onClick: onClose
+  }, "\uB2EB\uAE30"))) : null));
+}
+window.ImportWizard = ImportWizard;
+function imxFieldsFrom(base, metaKey, slots) {
+  var m = {};
+  try {
+    m = JSON.parse(localStorage.getItem(metaKey)) || {};
+  } catch (e) {}
+  var out = base.filter(function (f) {
+    return !(m[f.key] && m[f.key].hide);
+  }).map(function (f) {
+    return m[f.key] && m[f.key].label && m[f.key].label !== f.label ? _objectSpread(_objectSpread({}, f), {}, {
+      label: m[f.key].label,
+      aliases: [].concat(_toConsumableArray(f.aliases || []), [f.label])
+    }) : f;
+  });
+  (slots || []).forEach(function (s) {
+    var x = m[s.key];
+    if (!x || !x.on || x.hide) return;
+    out.push({
+      key: s.label,
+      label: x.label || s.label,
+      type: s.type === "num" ? "num" : "text",
+      aliases: [s.label]
+    });
+  });
+  return out;
+}
+window.imxFieldsFrom = imxFieldsFrom;
+function imxCodeGen(metaKey, fallbackPat, fallbackLen) {
+  return function (used) {
+    var m = {};
+    try {
+      m = (JSON.parse(localStorage.getItem(metaKey)) || {}).code || {};
+    } catch (e) {}
+    var pat = m.fmt === "auto" && m.autoPat ? m.autoPat : fallbackPat;
+    return (window.nextAutoCode || function (p) {
+      return p;
+    })(pat, used, m.maxLen || fallbackLen);
+  };
+}
+window.imxCodeGen = imxCodeGen;
+(function imxStyle() {
+  if (document.getElementById("imx-style")) return;
+  var st = document.createElement("style");
+  st.id = "imx-style";
+  st.textContent = "\n.imx-root{ position:fixed; inset:0; z-index:400; display:grid; place-items:center; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; color:#111; }\n.imx-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }\n.imx-box{ position:relative; width:min(1080px,94vw); max-height:90vh; background:#fff; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; overflow:hidden; }\n.imx-head{ display:flex; align-items:center; gap:16px; padding:18px 22px 14px; border-bottom:1px solid #F0F0F0; }\n.imx-head h2{ margin:0; font-size:18px; font-weight:700; white-space:nowrap; }\n.imx-steps{ display:flex; gap:4px; list-style:none; margin:0 auto 0 8px; padding:0; }\n.imx-steps li{ display:flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; font-size:12px; color:#9A9A9A; }\n.imx-steps li .num{ width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#EEEEEE; font-size:11px; font-weight:600; color:#6B6B6B; }\n.imx-steps li.is-on{ color:#111; font-weight:600; background:#F3F3F3; } .imx-steps li.is-on .num{ background:#111; color:#fff; }\n.imx-steps li.is-done{ color:#444; } .imx-steps li.is-done .num{ background:#444; color:#fff; }\n.imx-x{ width:34px; height:34px; border:0; border-radius:9px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; } .imx-x:hover{ background:#F1F1F1; }\n.imx-body{ display:flex; flex-direction:column; gap:12px; padding:16px 22px 0; min-height:0; flex:1; overflow:hidden; }\n.imx-drop{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:200px; border:1.5px dashed #CFCFCF; border-radius:12px; background:#FAFAFA; color:#444; cursor:pointer; text-align:center; padding:20px; }\n.imx-drop:hover, .imx-drop.is-drag{ border-color:#111; background:#F3F3F3; }\n.imx-drop input{ position:absolute; inset:0; opacity:0; cursor:pointer; }\n.imx-drop b{ font-size:15px; font-weight:600; color:#111; } .imx-drop span{ font-size:12px; color:#6B6B6B; }\n.imx-or{ display:flex; align-items:center; gap:10px; font-size:12px; color:#6B6B6B; } .imx-or::before,.imx-or::after{ content:\"\"; flex:1; height:1px; background:#EEEEEE; }\n.imx-paste{ min-height:90px; resize:vertical; border:1px solid #E2E2E2; border-radius:10px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; outline:none; }\n.imx-paste:focus{ border-color:#111; }\n.imx-err{ margin:0; padding:9px 12px; border-radius:9px; background:#FBEDE4; color:#9A3F14; font-size:13px; }\n.imx-foot{ display:flex; align-items:center; gap:10px; padding:14px 0 18px; border-top:1px solid #F0F0F0; margin-top:auto; flex-wrap:wrap; }\n.imx-grow{ flex:1; }\n.imx-hint{ font-size:12px; color:#6B6B6B; }\n.imx-btn{ height:40px; padding:0 16px; border:1px solid #DADADA; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#111; }\n.imx-btn:hover{ background:#F6F6F6; } .imx-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; } .imx-btn.is-main:hover{ background:#2A2A2A; }\n.imx-btn:disabled{ opacity:.4; cursor:default; }\n.imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }\n.imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.imx-sel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }\n.imx-sel select, .imx-map-r select{ height:32px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; color:#111; max-width:260px; }\n.imx-map{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:0; }\n.imx-map-h, .imx-map-r{ display:grid; grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr) 220px; gap:12px; align-items:center; padding:8px 12px; }\n.imx-map-h{ position:sticky; top:0; background:#FAFAFA; font-size:12px; color:#6B6B6B; border-bottom:1px solid #EEEEEE; }\n.imx-map-r{ border-bottom:1px solid #F3F3F3; font-size:13px; } .imx-map-r b{ font-weight:600; } .imx-map-r b em{ color:#9A9A9A; font-weight:400; }\n.imx-map-r.is-off b{ color:#9A9A9A; } .imx-map-r.is-off select{ color:#9A9A9A; }\n.imx-ex{ color:#6B6B6B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }\n.imx-tabs{ display:flex; gap:3px; background:#EEEEEE; border-radius:10px; padding:3px; }\n.imx-tabs button{ height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-tabs button.is-on{ background:#fff; color:#111; font-weight:600; } .imx-tabs .num{ color:#9A9A9A; margin-left:2px; }\n.imx-dup{ display:flex; align-items:center; gap:4px; font-size:12px; color:#6B6B6B; }\n.imx-dup button{ height:30px; padding:0 10px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:12px; cursor:pointer; color:#444; }\n.imx-dup button.is-on{ border-color:#111; color:#111; font-weight:600; }\n.imx-grid-w{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:120px; flex:1; }\n.imx-grid{ border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }\n.imx-grid th{ position:sticky; top:0; z-index:1; background:#FAFAFA; text-align:left; font-weight:500; font-size:12px; color:#6B6B6B; padding:8px 10px; border-bottom:1px solid #EEEEEE; white-space:nowrap; }\n.imx-grid td{ padding:7px 10px; border-bottom:1px solid #F3F3F3; white-space:nowrap; max-width:240px; overflow:hidden; text-overflow:ellipsis; cursor:text; vertical-align:top; }\n.imx-grid td.is-n{ text-align:right; }\n.imx-grid td small{ display:block; font-size:11px; margin-top:2px; }\n.imx-grid td.has-err{ background:#FDF1EA; } .imx-grid td.has-err small{ color:#B4501F; font-weight:600; }\n.imx-grid td.has-warn small{ color:#8A6D1F; }\n.imx-grid td.is-chg{ background:#F3F7FF; }\n.imx-grid td input{ width:100%; min-width:100px; height:28px; border:1.5px solid #111; border-radius:6px; padding:0 6px; font:inherit; outline:none; }\n.imx-rn{ color:#9A9A9A; font-size:11px; cursor:default !important; }\n.imx-why{ display:block; font-size:11px; color:#6B6B6B; margin-top:3px; } .imx-why.is-err{ color:#B4501F; font-weight:600; }\n.imx-auto{ font-style:normal; font-size:11px; color:#9A9A9A; }\n.imx-st{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; }\n.imx-st.is-new{ background:#E6F2EB; color:#1F7A4D; } .imx-st.is-upd{ background:#E8EEFB; color:#2C4A7C; }\n.imx-st.is-same{ background:#F1F1F1; color:#6B6B6B; } .imx-st.is-err{ background:#FBEDE4; color:#B4501F; }\n.imx-done{ align-items:center; text-align:center; padding-top:36px; }\n.imx-done h3{ margin:6px 0 0; font-size:18px; }\n.imx-done ul{ list-style:none; padding:0; margin:6px 0 20px; display:flex; gap:18px; font-size:13px; color:#444; flex-wrap:wrap; justify-content:center; }\n.imx-done li b{ margin-left:4px; color:#111; } .imx-done li.is-err b{ color:#B4501F; }\n.imx-done .imx-foot{ width:100%; }\n@media (max-width:760px){\n  .imx-root{ place-items:end stretch; }\n  .imx-box{ width:100vw; max-height:94vh; border-radius:18px 18px 0 0; }\n  .imx-head{ flex-wrap:wrap; gap:8px; padding:14px 16px 10px; } .imx-steps{ order:3; width:100%; margin:0; overflow-x:auto; }\n  .imx-body{ padding:12px 16px 0; }\n  .imx-map-h{ display:none; } .imx-map-r{ grid-template-columns:1fr; gap:4px; } .imx-map-r select{ max-width:none; width:100%; }\n  .imx-dup{ width:100%; }\n}";
+  document.head.appendChild(st);
+})();

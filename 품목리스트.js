@@ -1,6 +1,7 @@
 "use strict";
 
-var _excluded = ["label", "value", "onChange", "placeholder", "required", "hint", "monospace", "suffix"];
+var _excluded = ["label", "value", "onChange", "placeholder", "required", "hint", "monospace", "suffix"],
+  _excluded2 = ["stock"];
 function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -438,6 +439,100 @@ var I = {
 var UNIT_OPTIONS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
 var TAX_OPTIONS = ["과세", "면세"];
 var STATUS_OPTIONS = ["판매중", "단종", "품절"];
+var ITEM_IMPORT_BASE = [{
+  key: "code",
+  label: "품목코드",
+  required: true,
+  aliases: ["코드", "상품코드", "품번", "제품코드", "품목 코드"]
+}, {
+  key: "name",
+  label: "품목명",
+  required: true,
+  aliases: ["상품명", "품명", "제품명", "품목", "상품"],
+  example: "양배추"
+}, {
+  key: "spec",
+  label: "규격",
+  aliases: ["사양", "규격명", "용량"],
+  example: "1kg"
+}, {
+  key: "unit",
+  label: "단위",
+  aliases: ["판매단위", "재고단위"],
+  example: "개"
+}, {
+  key: "cost",
+  label: "입고가",
+  type: "num",
+  aliases: ["매입가", "매입단가", "입고단가", "원가", "구매단가", "구입가"],
+  example: "1200"
+}, {
+  key: "price",
+  label: "판매가",
+  type: "num",
+  aliases: ["판매단가", "출고단가", "단가", "소비자가", "출고가", "매출단가"],
+  example: "1800"
+}, {
+  key: "tax",
+  label: "면세여부",
+  type: "select",
+  options: ["과세", "면세"],
+  aliases: ["과세구분", "과세여부", "부가세구분", "과/면세", "과세유형"],
+  synonyms: {
+    "면세품": "면세",
+    "과세품": "과세",
+    "비과세": "면세",
+    "영세": "면세",
+    "영세율": "면세",
+    "부가세": "과세",
+    "vat": "과세"
+  },
+  example: "과세"
+}, {
+  key: "grp1",
+  label: "그룹1",
+  aliases: ["품목그룹1", "품목그룹", "분류", "대분류"]
+}, {
+  key: "grp2",
+  label: "그룹2",
+  aliases: ["품목그룹2", "중분류"]
+}, {
+  key: "category",
+  label: "카테고리",
+  aliases: ["품목분류", "카테고리명"]
+}, {
+  key: "partner",
+  label: "주거래처",
+  aliases: ["주매입처", "매입처", "거래처", "구매처"]
+}, {
+  key: "barcode",
+  label: "바코드",
+  aliases: ["바코드번호", "barcode"]
+}, {
+  key: "safety",
+  label: "안전재고",
+  type: "num",
+  aliases: ["적정재고", "최소재고"]
+}, {
+  key: "stock",
+  label: "기초재고",
+  type: "num",
+  aliases: ["현재고", "재고", "재고수량", "기초수량"]
+}, {
+  key: "status",
+  label: "상태",
+  type: "select",
+  options: ["판매중", "단종", "품절"],
+  aliases: ["판매상태", "사용여부"],
+  synonyms: {
+    "사용": "판매중",
+    "y": "판매중",
+    "판매": "판매중",
+    "중지": "단종",
+    "미사용": "단종",
+    "n": "단종"
+  }
+}];
 var ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];
 function itemActiveSlots() {
   var m = {};
@@ -2614,55 +2709,89 @@ function App() {
     _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
     items = _usePersistedList2[0],
     setItems = _usePersistedList2[1];
-  var _useState57 = useState(""),
+  var _useState57 = useState(false),
     _useState58 = _slicedToArray(_useState57, 2),
-    query = _useState58[0],
-    setQuery = _useState58[1];
-  var _useState59 = useState("전체"),
+    importOpen = _useState58[0],
+    setImportOpen = _useState58[1];
+  var importAdapter = useMemo(function () {
+    return !importOpen ? null : {
+      id: "item",
+      title: "품목 엑셀 일괄 등록",
+      noun: "품목",
+      fields: window.imxFieldsFrom(ITEM_IMPORT_BASE, "nonamed.item.fldMeta.v1", ITEM_EXTRA_SLOTS),
+      match: ["code", "barcode", "name"],
+      makeCode: window.imxCodeGen("nonamed.item.fldMeta.v1", "I-0001", 4),
+      toRecord: function toRecord(v, prev) {
+        var day = new Date().toISOString().slice(0, 10);
+        if (prev) {
+          var stock = v.stock,
+            rest = _objectWithoutProperties(v, _excluded2);
+          return stampSaved(_objectSpread(_objectSpread(_objectSpread({}, prev), rest), {}, {
+            updated: day
+          }));
+        }
+        return stampSaved(_objectSpread(_objectSpread({
+          unit: "개",
+          tax: "과세",
+          status: "판매중",
+          stock: 0,
+          safety: 0
+        }, v), {}, {
+          id: "I-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          updated: day
+        }));
+      }
+    };
+  }, [importOpen]);
+  var _useState59 = useState(""),
     _useState60 = _slicedToArray(_useState59, 2),
-    statusFilter = _useState60[0],
-    setStatusFilter = _useState60[1];
-  var _useState61 = useState(false),
+    query = _useState60[0],
+    setQuery = _useState60[1];
+  var _useState61 = useState("전체"),
     _useState62 = _slicedToArray(_useState61, 2),
-    searchOpen = _useState62[0],
-    setSearchOpen = _useState62[1];
-  var _useState63 = useState({}),
+    statusFilter = _useState62[0],
+    setStatusFilter = _useState62[1];
+  var _useState63 = useState(false),
     _useState64 = _slicedToArray(_useState63, 2),
-    cond = _useState64[0],
-    setCond = _useState64[1];
+    searchOpen = _useState64[0],
+    setSearchOpen = _useState64[1];
   var _useState65 = useState({}),
     _useState66 = _slicedToArray(_useState65, 2),
-    dcond = _useState66[0],
-    setDcond = _useState66[1];
+    cond = _useState66[0],
+    setCond = _useState66[1];
+  var _useState67 = useState({}),
+    _useState68 = _slicedToArray(_useState67, 2),
+    dcond = _useState68[0],
+    setDcond = _useState68[1];
   useEffect(function () {
     if (searchOpen) setDcond(cond);
   }, [searchOpen]);
-  var _useState67 = useState(function () {
+  var _useState69 = useState(function () {
       return new Set();
     }),
-    _useState68 = _slicedToArray(_useState67, 2),
-    checked = _useState68[0],
-    setChecked = _useState68[1];
-  var _useState69 = useState(false),
     _useState70 = _slicedToArray(_useState69, 2),
-    modalOpen = _useState70[0],
-    setModalOpen = _useState70[1];
-  var _useState71 = useState(null),
+    checked = _useState70[0],
+    setChecked = _useState70[1];
+  var _useState71 = useState(false),
     _useState72 = _slicedToArray(_useState71, 2),
-    editing = _useState72[0],
-    setEditing = _useState72[1];
-  var _useState73 = useState(false),
+    modalOpen = _useState72[0],
+    setModalOpen = _useState72[1];
+  var _useState73 = useState(null),
     _useState74 = _slicedToArray(_useState73, 2),
-    bulkOpen = _useState74[0],
-    setBulkOpen = _useState74[1];
-  var _useState75 = useState(null),
+    editing = _useState74[0],
+    setEditing = _useState74[1];
+  var _useState75 = useState(false),
     _useState76 = _slicedToArray(_useState75, 2),
-    histItem = _useState76[0],
-    setHistItem = _useState76[1];
+    bulkOpen = _useState76[0],
+    setBulkOpen = _useState76[1];
   var _useState77 = useState(null),
     _useState78 = _slicedToArray(_useState77, 2),
-    toast = _useState78[0],
-    setToast = _useState78[1];
+    histItem = _useState78[0],
+    setHistItem = _useState78[1];
+  var _useState79 = useState(null),
+    _useState80 = _slicedToArray(_useState79, 2),
+    toast = _useState80[0],
+    setToast = _useState80[1];
   var toastTimerRef = useRef(null);
   var showToast = function showToast(msg) {
     setToast(msg);
@@ -2751,13 +2880,13 @@ function App() {
       return window.removeEventListener("mouseup", up);
     };
   }, []);
-  var _useState79 = useState(function () {
+  var _useState81 = useState(function () {
       var v = new URLSearchParams(window.location.search).get("tab");
       return ["현황", "변동표", "수불부", "조정"].includes(v) ? v : "품목";
     }),
-    _useState80 = _slicedToArray(_useState79, 2),
-    tab = _useState80[0],
-    setTab = _useState80[1];
+    _useState82 = _slicedToArray(_useState81, 2),
+    tab = _useState82[0],
+    setTab = _useState82[1];
   useNavTab("items", tab, setTab);
   var tabRef = useRef(tab);
   tabRef.current = tab;
@@ -2789,18 +2918,18 @@ function App() {
     setEditing(p);
     setModalOpen(true);
   };
-  var _useState81 = useState(false),
-    _useState82 = _slicedToArray(_useState81, 2),
-    listResetAsk = _useState82[0],
-    setListResetAsk = _useState82[1];
   var _useState83 = useState(false),
     _useState84 = _slicedToArray(_useState83, 2),
-    listDonePrompt = _useState84[0],
-    setListDonePrompt = _useState84[1];
-  var _useState85 = useState({}),
+    listResetAsk = _useState84[0],
+    setListResetAsk = _useState84[1];
+  var _useState85 = useState(false),
     _useState86 = _slicedToArray(_useState85, 2),
-    tmpW = _useState86[0],
-    setTmpW = _useState86[1];
+    listDonePrompt = _useState86[0],
+    setListDonePrompt = _useState86[1];
+  var _useState87 = useState({}),
+    _useState88 = _slicedToArray(_useState87, 2),
+    tmpW = _useState88[0],
+    setTmpW = _useState88[1];
   var listCfgSnap = useRef(null);
   var enterListCfg = function enterListCfg() {
     listCfgSnap.current = cc.snapshot();
@@ -3220,7 +3349,10 @@ function App() {
   }, I.download, " excel"), React.createElement("button", {
     type: "button",
     className: "btn-ghost",
-    disabled: cc.cfg
+    disabled: cc.cfg,
+    onClick: function onClick() {
+      if (!cc.cfg) setImportOpen(true);
+    }
   }, I.upload, " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"))), window.StockApp ? React.createElement("div", {
     className: "view-row"
   }, React.createElement("div", {
@@ -3437,7 +3569,15 @@ function App() {
         return e.stopPropagation();
       }
     }));
-  })))), React.createElement(ItemModal, {
+  })))), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
+    open: true,
+    adapter: importAdapter,
+    list: items,
+    setList: setItems,
+    onClose: function onClose() {
+      return setImportOpen(false);
+    }
+  }) : null, React.createElement(ItemModal, {
     open: modalOpen,
     initial: editing,
     items: items,
