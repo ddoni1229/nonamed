@@ -556,12 +556,10 @@ var ITEM_FIELDS = [{
 }, {
   key: "name",
   label: "품목명",
-  required: true,
-  placeholder: "예: 양배추"
+  required: true
 }, {
   key: "spec",
-  label: "규격",
-  placeholder: "예: 1kg, 500g, 5입"
+  label: "규격"
 }, {
   key: "unit",
   label: "단위"
@@ -2510,7 +2508,6 @@ function BulkPriceModal(_ref10) {
     onChange: function onChange(e) {
       return setValue(e.target.value.replace(/[^\d.\-]/g, ""));
     },
-    placeholder: mode === "percent" ? "예: 5  또는  -10" : "예: 500  또는  -1000",
     autoFocus: true
   }), React.createElement("span", {
     className: "fld-suffix"

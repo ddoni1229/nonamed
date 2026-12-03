@@ -1191,7 +1191,7 @@ function ColPickModal(_ref9) {
     onChange: function onChange(e) {
       return setQ(e.target.value);
     },
-    placeholder: "\uAC80\uC0C9 (\uC608: \uC804\uD654, \uBB38\uC790\uD6153)"
+    placeholder: "\uAC80\uC0C9"
   }), React.createElement("div", {
     style: {
       maxHeight: 320,
@@ -1635,7 +1635,7 @@ function AddColModal(_ref0) {
     onChange: function onChange(e) {
       return setLabel(e.target.value);
     },
-    placeholder: "\uC5F4 \uBA85\uCE6D\uC744 \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uC5F4 \uC774\uB984"
   }), React.createElement("div", {
     className: "fld",
     style: {
@@ -1723,7 +1723,7 @@ function AddColModal(_ref0) {
       onChange: function onChange(e) {
         return setDflt(isNum ? e.target.value.replace(/[^\d.]/g, "") : e.target.value);
       },
-      placeholder: isNum ? "0" : "비워두면 빈 칸"
+      placeholder: isNum ? "0" : ""
     })), type === "source" ? React.createElement("span", {
       className: "fld-hint",
       style: {
@@ -1741,8 +1741,7 @@ function AddColModal(_ref0) {
       value: formula,
       onChange: function onChange(e) {
         return setFormula(e.target.value);
-      },
-      placeholder: "\uC608: \uC218\uB7C9*\uB2E8\uAC00*0.9"
+      }
     })) : null);
   }() : null, React.createElement("div", {
     className: "addcol-divider",
@@ -1818,8 +1817,7 @@ function AddColModal(_ref0) {
     value: formula,
     onChange: function onChange(e) {
       return setFormula(e.target.value);
-    },
-    placeholder: "\uC608: \uC218\uB7C9*\uB2E8\uAC00*0.9"
+    }
   })) : type === "source" ? React.createElement("label", {
     className: "fld",
     style: {
@@ -1881,8 +1879,7 @@ function AddColModal(_ref0) {
     value: newListName,
     onChange: function onChange(e) {
       return setNewListName(e.target.value);
-    },
-    placeholder: "\uC608: \uC9C0\uC5ED"
+    }
   })), React.createElement("div", {
     className: "fld",
     style: {
@@ -1966,8 +1963,7 @@ function AddColModal(_ref0) {
     value: autoPat,
     onChange: function onChange(e) {
       return setAutoPat(e.target.value.toUpperCase());
-    },
-    placeholder: "\uC608: ABC-00000"
+    }
   })) : null, React.createElement("div", {
     style: {
       alignItems: "center",
@@ -2016,7 +2012,7 @@ function AddColModal(_ref0) {
     onChange: function onChange(e) {
       return setDflt(type === "money" ? e.target.value.replace(/[^\d]/g, "") : e.target.value);
     },
-    placeholder: type === "money" ? "0" : type === "date" ? "" : "비워두면 빈 칸"
+    placeholder: type === "money" ? "0" : type === "date" ? "" : ""
   }))) : null)), React.createElement("aside", {
     className: "addcol-existing",
     style: {
@@ -2128,8 +2124,7 @@ function AddColModal(_ref0) {
     value: raCode,
     onChange: function onChange(e) {
       return setRaCode(e.target.value);
-    },
-    placeholder: "\uC608: 01"
+    }
   })), React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
@@ -2139,8 +2134,7 @@ function AddColModal(_ref0) {
     value: raName,
     onChange: function onChange(e) {
       return setRaName(e.target.value);
-    },
-    placeholder: "\uC608: \uC11C\uC6B8"
+    }
   }))), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
@@ -2228,8 +2222,7 @@ function AddColModal(_ref0) {
     value: npCode,
     onChange: function onChange(e) {
       return setNpCode(e.target.value);
-    },
-    placeholder: "00001"
+    }
   })), React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
@@ -2239,8 +2232,7 @@ function AddColModal(_ref0) {
     value: npName,
     onChange: function onChange(e) {
       return setNpName(e.target.value);
-    },
-    placeholder: "\uC608: \uC9C0\uC5ED"
+    }
   }))), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
@@ -2313,7 +2305,7 @@ function AddColModal(_ref0) {
     onChange: function onChange(e) {
       return setItemQ(e.target.value);
     },
-    placeholder: "\uAC80\uC0C9\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uAC80\uC0C9"
   }), React.createElement("button", {
     type: "button",
     className: "cc-lookup-btn",
@@ -2365,7 +2357,7 @@ function AddColModal(_ref0) {
     onChange: function onChange(e) {
       return setCatQ(e.target.value);
     },
-    placeholder: "\uAC80\uC0C9\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694",
+    placeholder: "\uAC80\uC0C9",
     onKeyDown: function onKeyDown(e) {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -2562,7 +2554,7 @@ function AddColModal(_ref0) {
     onChange: function onChange(e) {
       return setPickQ(e.target.value);
     },
-    placeholder: "\uAC80\uC0C9 (\uC608: \uC804\uD654, \uBB38\uC790\uD6153)"
+    placeholder: "\uAC80\uC0C9"
   }), React.createElement("div", {
     style: {
       maxHeight: 320,
@@ -3508,7 +3500,7 @@ function FlatAddColModal(_ref17) {
     onChange: function onChange(e) {
       return setLabel(e.target.value);
     },
-    placeholder: "\uC5F4 \uBA85\uCE6D\uC744 \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uC5F4 \uC774\uB984"
   })), React.createElement("button", {
     type: "button",
     className: "modal-close",
@@ -3595,8 +3587,7 @@ function FlatAddColModal(_ref17) {
     value: formula,
     onChange: function onChange(e) {
       return setFormula(e.target.value);
-    },
-    placeholder: "\uC608: \uD310\uB9E4\uB2E8\uAC00 - \uB9E4\uC785\uB2E8\uAC00"
+    }
   }), React.createElement("div", {
     className: "fx-tool"
   }, React.createElement("div", {
@@ -3684,7 +3675,7 @@ function FlatAddColModal(_ref17) {
         }
       }
     },
-    placeholder: "\uACC4\uC815\uACFC\uBAA9 \uAC80\uC0C9 (F2)"
+    placeholder: "\uACC4\uC815\uACFC\uBAA9 \uAC80\uC0C9"
   }), React.createElement("button", {
     type: "button",
     className: "cc-lookup-btn",
@@ -3710,8 +3701,7 @@ function FlatAddColModal(_ref17) {
     value: text,
     onChange: function onChange(e) {
       return setText(e.target.value);
-    },
-    placeholder: "\uBAA8\uB4E0 \uD589\uC5D0 \uB3D9\uC77C\uD558\uAC8C \uD45C\uC2DC\uB429\uB2C8\uB2E4"
+    }
   }))), dfltPick ? function () {
     var q = (dfltQ || "").trim();
     var list = CC_ACCOUNTS.filter(function (a) {
@@ -4092,7 +4082,7 @@ function PanelSettingsModal(_ref19) {
     onKeyDown: function onKeyDown(e) {
       if (e.key === "Enter") save();
     },
-    placeholder: "\uD328\uB110 \uC774\uB984\uC744 \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uD328\uB110 \uC774\uB984"
   })), React.createElement("button", {
     type: "button",
     className: "modal-close",
@@ -5430,7 +5420,7 @@ function useCcLookup(_ref26) {
     }, CC_I.search), React.createElement("input", {
       autoFocus: true,
       value: lookupFor.q || "",
-      placeholder: "\uAC80\uC0C9\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694",
+      placeholder: "\uAC80\uC0C9",
       onChange: function onChange(e) {
         return setLookupFor(function (f) {
           return _objectSpread(_objectSpread({}, f), {}, {
@@ -5575,8 +5565,7 @@ function useCcLookup(_ref26) {
             code: e.target.value.replace(/[^\d]/g, "")
           });
         });
-      },
-      placeholder: "00001"
+      }
     })), React.createElement("label", {
       className: "fld"
     }, React.createElement("span", {
@@ -5597,8 +5586,7 @@ function useCcLookup(_ref26) {
           e.preventDefault();
           saveNewEntry();
         }
-      },
-      placeholder: "\uC608: \uAD11\uC8FC"
+      }
     }))), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
@@ -6648,8 +6636,7 @@ function MobileEntry(_ref27) {
           })
         });
       });
-    },
-    placeholder: "\uC774 \uD488\uBAA9\uC5D0 \uB0A8\uAE38 \uB9D0"
+    }
   }))) : null, lineInfo(sheet.line) ? React.createElement("p", {
     className: "me-info num"
   }, lineInfo(sheet.line)) : null, React.createElement("div", {

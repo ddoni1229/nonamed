@@ -756,7 +756,7 @@ function PickerOverlay(_ref) {
         onNew && onNew();
       }
     },
-    placeholder: "\uAC80\uC0C9\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uAC80\uC0C9"
   })), React.createElement("div", {
     className: "pick-table"
   }, React.createElement("div", {
@@ -2694,7 +2694,6 @@ function SmsModal(_ref4) {
       resize: "vertical",
       font: "inherit"
     },
-    placeholder: "예)\n국민 06/04 14:22 입금 1,200,000원 한양식자재 잔액 3,400,000원",
     value: text,
     onChange: function onChange(e) {
       setText(e.target.value);
@@ -3815,7 +3814,7 @@ function App() {
     className: "ls-icon"
   }, I.search), React.createElement("input", {
     type: "text",
-    placeholder: "\uAC70\uB798\uCC98\xB7\uBA54\uBAA8\xB7\uC804\uD45C\uBC88\uD638 \uAC80\uC0C9 \xB7 \uC740\uD589 \uBB38\uC790 \uBD99\uC5EC\uB123\uAE30\uB85C \uB0B4\uC5ED \uC785\uB825",
+    placeholder: "\uAC70\uB798\uCC98\xB7\uBA54\uBAA8\xB7\uC804\uD45C\uBC88\uD638 \uAC80\uC0C9",
     value: q,
     onChange: function onChange(e) {
       return setQ(e.target.value);

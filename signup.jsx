@@ -116,10 +116,10 @@ function SignupApp() {
           {invite ? <div className="mn-note">초대코드 <b>{invite}</b></div> : null}
 
           <div className="mn-fields">
-            {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}
-            {fld("pw", "비밀번호", <span className="mn-pw"><input className={"mn-in" + (errs.pw ? " is-err" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="영문·숫자 8자 이상" value={f.pw} onChange={(e) => set("pw")(e.target.value)} /><button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? eyeOff : eyeOpen}</button></span>)}
+            {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}
+            {fld("pw", "비밀번호", <span className="mn-pw"><input className={"mn-in" + (errs.pw ? " is-err" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" value={f.pw} onChange={(e) => set("pw")(e.target.value)} /><button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? eyeOff : eyeOpen}</button></span>)}
             {fld("name", "이름", <input className={"mn-in" + (errs.name ? " is-err" : "")} type="text" autoComplete="name" value={f.name} onChange={(e) => set("name")(e.target.value)} />)}
-            {fld("phone", "휴대폰", <input className={"mn-in" + (errs.phone ? " is-err" : "")} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" value={f.phone} onChange={(e) => set("phone")(suFormatPhone(e.target.value))} />)}
+            {fld("phone", "휴대폰", <input className={"mn-in" + (errs.phone ? " is-err" : "")} type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => set("phone")(suFormatPhone(e.target.value))} />)}
           </div>
 
           <div className="mn-agree">

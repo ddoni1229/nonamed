@@ -279,7 +279,7 @@ function DbTop(_ref2) {
       }
     },
     enterKeyHint: "search",
-    placeholder: "\uAC70\uB798\uCC98 \xB7 \uD488\uBAA9 \uAC80\uC0C9 \uD6C4 Enter",
+    placeholder: "\uAC70\uB798\uCC98 \xB7 \uD488\uBAA9 \uAC80\uC0C9",
     autoComplete: "off",
     spellCheck: false
   }), q || txt ? React.createElement("button", {
@@ -2132,8 +2132,7 @@ function WidgetMaker(_ref20) {
         e.preventDefault();
         make(ask);
       }
-    },
-    placeholder: "\uC608: \uC774\uBC88 \uB2EC \uAC70\uB798\uCC98\uBCC4 \uB9E4\uCD9C \uC0C1\uC704 5\uACF3 \uB9C9\uB300\uADF8\uB798\uD504"
+    }
   }), React.createElement("button", {
     type: "button",
     className: "wm-go",
@@ -2257,7 +2256,7 @@ function WidgetMaker(_ref20) {
         refine();
       }
     },
-    placeholder: "\uACE0\uCCD0 \uB2EC\uB77C\uACE0 \uD558\uAE30 (\uC608: \uB2F4\uB2F9\uC790\uBCC4\uB85C \uBC14\uAFD4\uC918)",
+    placeholder: "\uACE0\uCCD0 \uB2EC\uB77C\uACE0 \uD558\uAE30",
     "aria-label": "\uACE0\uCCD0 \uB2EC\uB77C\uACE0 \uD558\uAE30"
   }), React.createElement("button", {
     type: "button",

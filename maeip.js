@@ -2065,8 +2065,7 @@ function NewItemModalLegacy(_ref8) {
     value: f.name,
     onChange: function onChange(e) {
       return set("name", e.target.value);
-    },
-    placeholder: "\uC608: \uC591\uBC30\uCD94"
+    }
   })), React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
@@ -2076,8 +2075,7 @@ function NewItemModalLegacy(_ref8) {
     value: f.spec,
     onChange: function onChange(e) {
       return set("spec", e.target.value);
-    },
-    placeholder: "\uC608: 1kg, 500g, 5\uC785"
+    }
   })), React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
@@ -2102,8 +2100,7 @@ function NewItemModalLegacy(_ref8) {
     value: f.category,
     onChange: function onChange(e) {
       return set("category", e.target.value);
-    },
-    placeholder: "\uC608: \uCC44\uC18C > \uC5FD\uCC44\uB958"
+    }
   })), React.createElement("div", {
     className: "fld"
   }, React.createElement("span", {
@@ -2203,7 +2200,6 @@ function NewItemModalLegacy(_ref8) {
     onChange: function onChange(e) {
       return set("barcode", e.target.value.replace(/[^\d]/g, ""));
     },
-    placeholder: "13\uC790\uB9AC",
     inputMode: "numeric"
   })))), React.createElement("section", {
     className: "fset fset-wide"
@@ -2220,8 +2216,7 @@ function NewItemModalLegacy(_ref8) {
     value: f.expiry,
     onChange: function onChange(e) {
       return set("expiry", e.target.value);
-    },
-    placeholder: "\uC608: 30\uC77C, 6\uAC1C\uC6D4"
+    }
   })), React.createElement("label", {
     className: "fld"
   }, React.createElement("span", {
@@ -2231,8 +2226,7 @@ function NewItemModalLegacy(_ref8) {
     value: f.storage,
     onChange: function onChange(e) {
       return set("storage", e.target.value);
-    },
-    placeholder: "\uC608: \uB0C9\uC7A5 0~4\u2103, \uC2E4\uC628"
+    }
   })))), React.createElement("section", {
     className: "fset fset-wide"
   }, React.createElement("h3", {
@@ -2243,7 +2237,6 @@ function NewItemModalLegacy(_ref8) {
     onChange: function onChange(e) {
       return set("note", e.target.value);
     },
-    placeholder: "\uC6D0\uC0B0\uC9C0, \uAC70\uB798 \uBA54\uBAA8, \uC8FC\uC758\uC0AC\uD56D \uB4F1\uC744 \uC801\uC5B4 \uC8FC\uC138\uC694.",
     rows: 3
   })), err ? React.createElement("div", {
     className: "fset-err fset-wide"
@@ -4807,7 +4800,7 @@ function PickerOverlay(_ref15) {
         onClose();
       }
     },
-    placeholder: "\uAC80\uC0C9\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uAC80\uC0C9"
   })), React.createElement("div", {
     className: "pick-table"
   }, React.createElement("div", {
@@ -4941,7 +4934,7 @@ function AddColModal(_ref16) {
     onChange: function onChange(e) {
       return setLabel(e.target.value);
     },
-    placeholder: "\uC5F4 \uBA85\uCE6D\uC744 \uC785\uB825\uD558\uC138\uC694"
+    placeholder: "\uC5F4 \uC774\uB984"
   })), React.createElement("button", {
     type: "button",
     className: "modal-close",
@@ -5002,8 +4995,7 @@ function AddColModal(_ref16) {
     value: formula,
     onChange: function onChange(e) {
       return setFormula(e.target.value);
-    },
-    placeholder: "\uC608: \uC218\uB7C9*\uB2E8\uAC00*0.9"
+    }
   })) : type === "source" ? React.createElement("label", {
     className: "fld",
     style: {
@@ -11460,8 +11452,7 @@ function SaveViewModal(_ref31) {
     value: name,
     onChange: function onChange(e) {
       return setName(e.target.value);
-    },
-    placeholder: "\uC608: \uC6D4\uB9D0 \uC815\uC0B0\uC6A9"
+    }
   }))), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
@@ -12966,7 +12957,7 @@ function App() {
         ocrImage(f);
       }
     },
-    placeholder: ocrBusy ? "이미지 인식 중…" : "전표번호, 매입처, 품목, 담당자 검색 · 카톡·문자·사진 붙여넣기로 전표 입력"
+    placeholder: ocrBusy ? "이미지 인식 중…" : "전표번호, 매입처, 품목, 담당자 검색"
   })), React.createElement("div", {
     className: "seg seg-sm"
   }, ["전체"].concat(STATUS_OPTIONS).map(function (k) {

@@ -100,7 +100,7 @@ function DbTop({ q, setQ }) {
       <label className="db-search">
         {ic(IC.search, 15)}
         <span className="db-sr">통합 검색</span>
-        <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setQ(String(e.target.value).trim()); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색 후 Enter" autoComplete="off" spellCheck={false} />
+        <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setQ(String(e.target.value).trim()); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색" autoComplete="off" spellCheck={false} />
         {q || txt ? <button type="button" className="db-clear" onClick={() => { setTxt(""); setQ(""); }} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
       </label>
     </header>
@@ -737,7 +737,7 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
         <div className="wm-body">
           <div className="wm-ask">
             <label className="wm-lbl" htmlFor="wm-ask">무엇을 볼까요?</label>
-            <textarea id="wm-ask" ref={askRef} rows={3} value={ask} onChange={(e) => setAsk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); make(ask); } }} placeholder="예: 이번 달 거래처별 매출 상위 5곳 막대그래프" />
+            <textarea id="wm-ask" ref={askRef} rows={3} value={ask} onChange={(e) => setAsk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); make(ask); } }} />
             <button type="button" className="wm-go" onClick={() => make(ask)} disabled={!ask.trim() || !!busy}>{busy === "make" ? "만드는 중…" : "만들기"}</button>
             <div className="wm-ideas">{W_IDEAS.map(i => <button key={i} type="button" disabled={!!busy} onClick={() => { setAsk(i); make(i); }}>{i}</button>)}</div>
           </div>
@@ -763,7 +763,7 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
                 </section>
                 <label className="wm-fix">
                   {ic("M8 1.5l1.6 4.1 4.4.3-3.4 2.8 1.1 4.3L8 10.6 4.3 13l1.1-4.3L2 5.9l4.4-.3z", 14, 1.4)}
-                  <input value={fix} onChange={(e) => setFix(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); refine(); } }} placeholder="고쳐 달라고 하기 (예: 담당자별로 바꿔줘)" aria-label="고쳐 달라고 하기" />
+                  <input value={fix} onChange={(e) => setFix(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); refine(); } }} placeholder="고쳐 달라고 하기" aria-label="고쳐 달라고 하기" />
                   <button type="button" onClick={refine} disabled={!fix.trim() || !!busy}>{busy === "fix" ? "고치는 중…" : "고치기"}</button>
                 </label>
                 {note ? <p className="wm-note" role="status">{note}</p> : null}

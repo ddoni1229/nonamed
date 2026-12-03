@@ -1518,7 +1518,6 @@ function SignupCard(_ref15) {
     type: "email",
     inputMode: "email",
     autoComplete: "email",
-    placeholder: "you@example.com",
     spellCheck: false,
     value: f.email,
     onChange: function onChange(e) {
@@ -1530,7 +1529,6 @@ function SignupCard(_ref15) {
     className: "mn-in" + (errs.pw ? " is-err" : ""),
     type: showPw ? "text" : "password",
     autoComplete: "new-password",
-    placeholder: "\uC601\uBB38\xB7\uC22B\uC790 8\uC790 \uC774\uC0C1",
     value: f.pw,
     onChange: function onChange(e) {
       return set("pw")(e.target.value);
@@ -1550,7 +1548,6 @@ function SignupCard(_ref15) {
     className: "mn-in" + (errs.pw2 || pwState === "no" ? " is-err" : pwState === "ok" ? " is-ok" : ""),
     type: showPw ? "text" : "password",
     autoComplete: "new-password",
-    placeholder: "\uBE44\uBC00\uBC88\uD638\uB97C \uD55C \uBC88 \uB354 \uC785\uB825",
     value: f.pw2,
     onChange: function onChange(e) {
       return set("pw2")(e.target.value);
@@ -1581,7 +1578,6 @@ function SignupCard(_ref15) {
     type: "tel",
     inputMode: "tel",
     autoComplete: "tel",
-    placeholder: "010-0000-0000",
     value: f.phone,
     onChange: function onChange(e) {
       return set("phone")(sgPhone(e.target.value));
@@ -1981,7 +1977,6 @@ function CompanyCard(_ref18) {
     },
     inputMode: "numeric",
     maxLength: 6,
-    placeholder: "000000",
     "aria-label": "\uD68C\uC0AC \uCF54\uB4DC (\uD06C\uAC8C \uC785\uB825)",
     autoComplete: "off"
   }), "is-ink", React.createElement(React.Fragment, null, row("code", "코드", React.createElement("input", {
@@ -1990,7 +1985,6 @@ function CompanyCard(_ref18) {
     inputMode: "numeric",
     autoComplete: "off",
     maxLength: 6,
-    placeholder: "6\uC790\uB9AC \uC22B\uC790",
     value: code,
     onChange: function onChange(e) {
       setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
@@ -2067,12 +2061,10 @@ function CompanyCard(_ref18) {
     value: co.biz,
     onChange: up("biz", cgBiz),
     inputMode: "numeric",
-    placeholder: "000-00-00000",
     "aria-label": "\uC0AC\uC5C5\uC790\uB4F1\uB85D\uBC88\uD638 (\uD06C\uAC8C \uC785\uB825)",
     autoComplete: "off"
   }), "is-paper", React.createElement(React.Fragment, null, row("biz", "등록번호", inp("biz", {
     inputMode: "numeric",
-    placeholder: "000-00-00000",
     fmt: cgBiz
   })), row("founded", "설립일자", inp("founded", {
     type: "date",
@@ -2086,8 +2078,7 @@ function CompanyCard(_ref18) {
     "aria-label": "\uC5C5\uD0DC (\uD06C\uAC8C \uC785\uB825)",
     autoComplete: "off"
   }), kind ? kind.art : "is-line", React.createElement(React.Fragment, null, row("type", "업태", inp("type", {
-    list: "cg-types",
-    placeholder: "예: 제조업"
+    list: "cg-types"
   })), row("item", "종목", inp("item", {
     placeholder: kind ? "예: " + kind.ex.split("·")[0] : "예: 금형"
   }))), false, true), panel("4", "주소", "선택", React.createElement("input", {
@@ -2707,7 +2698,6 @@ function LoginCard() {
     type: "email",
     inputMode: "email",
     autoComplete: "username email",
-    placeholder: "you@example.com",
     spellCheck: false,
     value: id,
     onChange: function onChange(e) {

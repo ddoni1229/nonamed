@@ -854,7 +854,7 @@ function ActEntryScreen(_ref) {
           type: "text",
           className: "fld-input",
           value: f.partner,
-          placeholder: "\uAC70\uB798\uCC98\uBA85 \xB7 Enter \uB610\uB294 F4 \uAC80\uC0C9",
+          placeholder: "\uAC70\uB798\uCC98\uBA85",
           onChange: function onChange(e) {
             return mark("partner", e.target.value);
           },
@@ -880,7 +880,6 @@ function ActEntryScreen(_ref) {
         return React.createElement("input", {
           className: "fld-input",
           value: f.contact,
-          placeholder: "\uC608: \uAE40\uC1A1\uD30C \uAD6C\uB9E4\uD300\uC7A5",
           onChange: function onChange(e) {
             return mark("contact", e.target.value);
           }
@@ -901,7 +900,6 @@ function ActEntryScreen(_ref) {
         return React.createElement("input", {
           className: "fld-input",
           value: f.title,
-          placeholder: "\uC608: 5\uC6D4 \uB0A9\uD488 \uB2E8\uAC00 \uD611\uC758",
           onChange: function onChange(e) {
             return mark("title", e.target.value);
           }
@@ -933,7 +931,6 @@ function ActEntryScreen(_ref) {
         return React.createElement("input", {
           className: "fld-input",
           value: f.next,
-          placeholder: "\uC608: \uACAC\uC801\uC11C \uBC1C\uC1A1",
           onChange: function onChange(e) {
             return mark("next", e.target.value);
           }
@@ -943,7 +940,6 @@ function ActEntryScreen(_ref) {
           className: "fld-input aef-memo",
           rows: 5,
           value: f.memo,
-          placeholder: "\uD1B5\uD654\xB7\uBBF8\uD305 \uB0B4\uC6A9, \uC694\uCCAD \uC0AC\uD56D, \uD569\uC758 \uB0B4\uC6A9",
           onChange: function onChange(e) {
             return mark("memo", e.target.value);
           }

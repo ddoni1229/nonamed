@@ -589,7 +589,6 @@ function OnboardModal(_ref4) {
     value: code,
     inputMode: "numeric",
     maxLength: 6,
-    placeholder: "000000",
     onChange: function onChange(e) {
       return setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
     }

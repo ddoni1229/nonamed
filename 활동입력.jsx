@@ -176,17 +176,17 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       case "type": return <div className="seg aef-seg">{AE_TYPES.map(t => <button key={t} type="button" className={`seg-item ${f.type === t ? "is-on" : ""}`} onClick={() => mark("type", t)}>{t}</button>)}</div>;
       case "partner": return (
         <div className="srch-input aef-srch">
-          <input type="text" className="fld-input" value={f.partner} placeholder="거래처명 · Enter 또는 F4 검색" onChange={(e) => mark("partner", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!partners.includes(f.partner.trim())) setLookupOpen(true); } }} onDoubleClick={() => setLookupOpen(true)} />
+          <input type="text" className="fld-input" value={f.partner} placeholder="거래처명" onChange={(e) => mark("partner", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!partners.includes(f.partner.trim())) setLookupOpen(true); } }} onDoubleClick={() => setLookupOpen(true)} />
           <button type="button" className="srch-btn" tabIndex={-1} title="거래처 검색 (F4)" onClick={() => setLookupOpen(true)}>{AE_I.search}</button>
         </div>
       );
-      case "contact": return <input className="fld-input" value={f.contact} placeholder="예: 김송파 구매팀장" onChange={(e) => mark("contact", e.target.value)} />;
+      case "contact": return <input className="fld-input" value={f.contact} onChange={(e) => mark("contact", e.target.value)} />;
       case "mgr": return <select className="fld-input" value={f.mgr} onChange={(e) => mark("mgr", e.target.value)}>{AE_MGRS.map(m => <option key={m}>{m}</option>)}</select>;
-      case "title": return <input className="fld-input" value={f.title} placeholder="예: 5월 납품 단가 협의" onChange={(e) => mark("title", e.target.value)} />;
+      case "title": return <input className="fld-input" value={f.title} onChange={(e) => mark("title", e.target.value)} />;
       case "result": return <div className="seg aef-seg">{AE_RESULTS.map(t => <button key={t} type="button" className={`seg-item ${f.result === t ? "is-on" : ""}`} onClick={() => mark("result", t)}>{t}</button>)}</div>;
       case "nextDate": return <input type="date" className="fld-input is-mono" value={f.nextDate} max="9999-12-31" onChange={(e) => mark("nextDate", e.target.value)} />;
-      case "next": return <input className="fld-input" value={f.next} placeholder="예: 견적서 발송" onChange={(e) => mark("next", e.target.value)} />;
-      case "memo": return <textarea className="fld-input aef-memo" rows={5} value={f.memo} placeholder="통화·미팅 내용, 요청 사항, 합의 내용" onChange={(e) => mark("memo", e.target.value)} />;
+      case "next": return <input className="fld-input" value={f.next} onChange={(e) => mark("next", e.target.value)} />;
+      case "memo": return <textarea className="fld-input aef-memo" rows={5} value={f.memo} onChange={(e) => mark("memo", e.target.value)} />;
       default: return null;
     }
   };

@@ -160,7 +160,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
               else if (e.key === "Enter") { e.preventDefault(); if (list[hi]) onPick(list[hi]); }
               else if (e.key === "F2") { e.preventDefault(); onNew && onNew(); }
             }}
-            placeholder="검색어를 입력하세요" />
+            placeholder="검색" />
         </div>
         <div className="pick-table">
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: tmpl }}>
@@ -727,7 +727,7 @@ function SmsModal({ open, initial, onSave, onClose }) {
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
         <div style={{ padding: "16px 26px", display: "grid", gap: 12 }}>
-          <textarea className="fld-input" style={{ minHeight: 120, resize: "vertical", font: "inherit" }} placeholder={"예)\n국민 06/04 14:22 입금 1,200,000원 한양식자재 잔액 3,400,000원"} value={text} onChange={(e) => { setText(e.target.value); setPreview(null); }} />
+          <textarea className="fld-input" style={{ minHeight: 120, resize: "vertical", font: "inherit" }} value={text} onChange={(e) => { setText(e.target.value); setPreview(null); }} />
           {preview ? (
             preview.length === 0 ? <div style={{ color: "var(--bad)", fontSize: 12.5 }}>인식된 내역이 없습니다.</div> : (
               <table className="paylist-tb">
@@ -1109,7 +1109,7 @@ function App() {
           <div className="toolbar">
             <div className="list-search">
               <span className="ls-icon">{I.search}</span>
-              <input type="text" placeholder="거래처·메모·전표번호 검색 · 은행 문자 붙여넣기로 내역 입력" value={q} onChange={(e) => setQ(e.target.value)} onPaste={(e) => { const text = (e.clipboardData || window.clipboardData)?.getData("text") || ""; const parsed = parseSms(text); if (parsed.length > 0) { e.preventDefault(); setSmsInitial(text); setSmsOpen(true); setQ(""); } }} />
+              <input type="text" placeholder="거래처·메모·전표번호 검색" value={q} onChange={(e) => setQ(e.target.value)} onPaste={(e) => { const text = (e.clipboardData || window.clipboardData)?.getData("text") || ""; const parsed = parseSms(text); if (parsed.length > 0) { e.preventDefault(); setSmsInitial(text); setSmsOpen(true); setQ(""); } }} />
             </div>
             <div className="seg seg-sm">
               {FILTER_TABS.map(k => (

@@ -56,8 +56,8 @@ const TAX_OPTIONS = ["과세", "면세"];
 const STATUS_OPTIONS = ["판매중", "단종", "품절"];
 const ITEM_FIELDS = [
   { key: "code",   label: "품목코드",  required: true, mono: true, placeholder: "자동 생성됨" },
-  { key: "name",   label: "품목명",    required: true, placeholder: "예: 양배추" },
-  { key: "spec",   label: "규격",      placeholder: "예: 1kg, 500g, 5입" },
+  { key: "name",   label: "품목명",    required: true, },
+  { key: "spec",   label: "규격",      },
   { key: "unit",   label: "단위" },
   { key: "stock",  label: "현재고",    required: true, mono: true },
   { key: "safety", label: "안전재고",  mono: true },
@@ -942,7 +942,7 @@ function BulkPriceModal({ open, count, onApply, onClose }) {
                   className="fld-input is-mono is-right"
                   value={value}
                   onChange={(e) => setValue(e.target.value.replace(/[^\d.\-]/g, ""))}
-                  placeholder={mode === "percent" ? "예: 5  또는  -10" : "예: 500  또는  -1000"}
+                 
                   autoFocus
                 />
                 <span className="fld-suffix">{mode === "percent" ? "%" : "원"}</span>

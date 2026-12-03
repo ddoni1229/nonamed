@@ -344,7 +344,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
               <b>{busy || "엑셀 파일을 끌어다 놓거나 눌러서 고르세요"}</b>
             </label>
             <div className="imx-or"><span>또는 붙여넣기</span></div>
-            <textarea className="imx-paste" aria-label="엑셀에서 복사해 붙여넣기" placeholder={"거래처명\t대표\t휴대전화\n한양식자재\t이한양\t01012345678"} value={paste} onChange={(e) => setPaste(e.target.value)} onPaste={(e) => { const t = e.clipboardData.getData("text"); if (t && /\t|\n/.test(t)) { e.preventDefault(); setPaste(t); onPasteText(t); } }} />
+            <textarea className="imx-paste" aria-label="엑셀에서 복사해 붙여넣기" value={paste} onChange={(e) => setPaste(e.target.value)} onPaste={(e) => { const t = e.clipboardData.getData("text"); if (t && /\t|\n/.test(t)) { e.preventDefault(); setPaste(t); onPasteText(t); } }} />
             {err ? <p className="imx-err" role="alert">{err}</p> : null}
             <footer className="imx-foot">
               <button type="button" className="imx-btn" onClick={downloadTemplate}>양식 받기</button>

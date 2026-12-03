@@ -735,61 +735,51 @@ var BASE_FIELDS = [{
   key: "code",
   label: "거래처코드",
   required: true,
-  mono: true,
-  placeholder: "예: P-009"
+  mono: true
 }, {
   key: "name",
   label: "거래처명",
-  required: true,
-  placeholder: "예: 한양식자재"
+  required: true
 }, {
   key: "mobile",
   label: "휴대전화",
   mono: true,
   inputMode: "tel",
-  placeholder: "010-1234-5678",
   format: formatPhone
 }, {
   key: "phone",
   label: "전화",
   mono: true,
   inputMode: "tel",
-  placeholder: "02-1234-5678",
   format: formatPhone
 }, {
   key: "fax",
   label: "팩스",
   mono: true,
-  placeholder: "02-1234-5679",
   format: formatPhone
 }, {
   key: "email",
   label: "이메일",
   mono: true,
-  type: "email",
-  placeholder: "contact@example.com"
+  type: "email"
 }, {
   key: "ceo",
-  label: "대표",
-  placeholder: "예: 이한양"
+  label: "대표"
 }, {
   key: "biz",
   label: "사업자",
   mono: true,
   inputMode: "numeric",
-  placeholder: "123-45-67890",
   format: formatBiz
 }, {
   key: "addr",
   label: "주소"
 }, {
   key: "industry",
-  label: "업태",
-  placeholder: "예: 도소매"
+  label: "업태"
 }, {
   key: "category",
-  label: "종목",
-  placeholder: "예: 식자재"
+  label: "종목"
 }, {
   key: "note",
   label: "메모"
@@ -1218,7 +1208,7 @@ function ZipFindModal(_ref6) {
     onChange: function onChange(e) {
       return setQ(e.target.value);
     },
-    placeholder: "\uB3C4\uB85C\uBA85\xB7\uC9C0\uC5ED\uBA85\xB7\uC6B0\uD3B8\uBC88\uD638"
+    placeholder: "\uC8FC\uC18C \uAC80\uC0C9"
   })), React.createElement("div", {
     className: "lk-list",
     style: {
@@ -2310,7 +2300,7 @@ function PartnerModal(_ref1) {
       onChange: function onChange(e) {
         return set("addrDetail")(e.target.value);
       },
-      placeholder: "\uC0C1\uC138 \uC8FC\uC18C (\uB3D9\xB7\uD638\uC218 \uB4F1)"
+      placeholder: "\uC0C1\uC138 \uC8FC\uC18C"
     }));
     if (k === "kind") return React.createElement("div", _extends({
       className: "fld" + (pcfg ? " is-drag" : ""),
@@ -2495,7 +2485,7 @@ function PartnerModal(_ref1) {
     }, I.search), React.createElement("input", {
       autoFocus: true,
       value: lookupFor.q || "",
-      placeholder: "\uAC80\uC0C9\uC5B4\uB97C \uC785\uB825\uD558\uC138\uC694",
+      placeholder: "\uAC80\uC0C9",
       onChange: function onChange(e) {
         return setLookupFor(function (f) {
           return _objectSpread(_objectSpread({}, f), {}, {
@@ -2644,8 +2634,7 @@ function PartnerModal(_ref1) {
             code: e.target.value.replace(/[^\d]/g, "")
           });
         });
-      },
-      placeholder: "00001"
+      }
     })), React.createElement("label", {
       className: "fld"
     }, React.createElement("span", {
@@ -2666,8 +2655,7 @@ function PartnerModal(_ref1) {
           e.preventDefault();
           saveNewEntry();
         }
-      },
-      placeholder: "\uC608: \uAD11\uC8FC"
+      }
     }))), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {

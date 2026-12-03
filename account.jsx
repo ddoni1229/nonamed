@@ -147,7 +147,7 @@ function OnboardModal({ onDone }) {
           </div>
         ) : (
           <div className="ac-grid">
-            <AcFld label="초대코드" full><input className="ac-inp is-mono ac-code-inp" autoFocus value={code} inputMode="numeric" maxLength={6} placeholder="000000" onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></AcFld>
+            <AcFld label="초대코드" full><input className="ac-inp is-mono ac-code-inp" autoFocus value={code} inputMode="numeric" maxLength={6} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></AcFld>
           </div>
         )}
         <button type="submit" hidden />

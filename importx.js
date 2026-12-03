@@ -961,7 +961,6 @@ function ImportWizard(_ref) {
   }, React.createElement("span", null, "\uB610\uB294 \uBD99\uC5EC\uB123\uAE30")), React.createElement("textarea", {
     className: "imx-paste",
     "aria-label": "\uC5D1\uC140\uC5D0\uC11C \uBCF5\uC0AC\uD574 \uBD99\uC5EC\uB123\uAE30",
-    placeholder: "거래처명\t대표\t휴대전화\n한양식자재\t이한양\t01012345678",
     value: paste,
     onChange: function onChange(e) {
       return setPaste(e.target.value);

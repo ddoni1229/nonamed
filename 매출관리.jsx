@@ -887,15 +887,15 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
               <label className="fld"><span className="fld-label">품목코드</span>
                 <input className="fld-input is-mono" value={f.code} onChange={(e) => set("code", e.target.value)} placeholder="자동 생성됨" /></label>
               <label className="fld"><span className="fld-label">품목명 <span className="req">*</span></span>
-                <input ref={nameRef} className="fld-input" value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="예: 양배추" /></label>
+                <input ref={nameRef} className="fld-input" value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
               <label className="fld"><span className="fld-label">규격 / 사이즈</span>
-                <input className="fld-input" value={f.spec} onChange={(e) => set("spec", e.target.value)} placeholder="예: 1kg, 500g, 5입" /></label>
+                <input className="fld-input" value={f.spec} onChange={(e) => set("spec", e.target.value)} /></label>
               <label className="fld"><span className="fld-label">단위</span>
                 <select className="fld-input" value={f.unit} onChange={(e) => set("unit", e.target.value)}>
                   {NI_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
                 </select></label>
               <label className="fld"><span className="fld-label">대분류 · 소분류</span>
-                <input className="fld-input" value={f.category} onChange={(e) => set("category", e.target.value)} placeholder="예: 채소 > 엽채류" /></label>
+                <input className="fld-input" value={f.category} onChange={(e) => set("category", e.target.value)} /></label>
               <div className="fld"><span className="fld-label">판매상태</span>
                 <div className="seg seg-sm">
                   {NI_STATUS.map(o => <button key={o} type="button" className={`seg-item ${f.status === o ? "is-on" : ""}`} onClick={() => set("status", o)}>{o}</button>)}
@@ -937,7 +937,7 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
                   {NI_PARTNERS.map(p => <option key={p} value={p}>{p}</option>)}
                 </select></label>
               <label className="fld"><span className="fld-label">바코드</span>
-                <input className="fld-input is-mono" value={f.barcode} onChange={(e) => set("barcode", e.target.value.replace(/[^\d]/g, ""))} placeholder="13자리" inputMode="numeric" /></label>
+                <input className="fld-input is-mono" value={f.barcode} onChange={(e) => set("barcode", e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" /></label>
             </div>
           </section>
 
@@ -945,15 +945,15 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
             <h3 className="fset-h">유통기한 / 보관</h3>
             <div className="fset-grid">
               <label className="fld"><span className="fld-label">유통기한</span>
-                <input className="fld-input" value={f.expiry} onChange={(e) => set("expiry", e.target.value)} placeholder="예: 30일, 6개월" /></label>
+                <input className="fld-input" value={f.expiry} onChange={(e) => set("expiry", e.target.value)} /></label>
               <label className="fld"><span className="fld-label">보관 방법</span>
-                <input className="fld-input" value={f.storage} onChange={(e) => set("storage", e.target.value)} placeholder="예: 냉장 0~4℃, 실온" /></label>
+                <input className="fld-input" value={f.storage} onChange={(e) => set("storage", e.target.value)} /></label>
             </div>
           </section>
 
           <section className="fset fset-wide">
             <h3 className="fset-h">비고 / 메모</h3>
-            <textarea className="fld-area" value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="원산지, 거래 메모, 주의사항 등을 적어 주세요." rows={3}></textarea>
+            <textarea className="fld-area" value={f.note} onChange={(e) => set("note", e.target.value)} rows={3}></textarea>
           </section>
 
           {err ? <div className="fset-err fset-wide">{err}</div> : null}
@@ -2243,7 +2243,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
               else if (e.key === "F2") { e.preventDefault(); onNew && onNew(); }
               else if (e.key === "Escape") { e.preventDefault(); onClose(); }
             }}
-            placeholder="검색어를 입력하세요"
+            placeholder="검색"
           />
         </div>
         <div className="pick-table">
@@ -2317,7 +2317,7 @@ function AddColModal({ nextCode, initial, existing = [], onAdd, onClose }) {
         <header className="modal-head">
           <div>
             <div className="addcol-code-badge">{initial ? (initial.code || "열 설정") : (nextCode || "열 추가")}</div>
-            <input className="modal-title-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 명칭을 입력하세요" />
+            <input className="modal-title-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 이름" />
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
@@ -2350,7 +2350,7 @@ function AddColModal({ nextCode, initial, existing = [], onAdd, onClose }) {
           </div>
           {type === "formula" ? (
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">계산식</span>
-              <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} placeholder="예: 수량*단가*0.9" />
+              <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} />
             </label>
           ) : type === "source" ? (
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">{srcCat} 항목 선택</span>
@@ -4293,7 +4293,7 @@ function SaveViewModal({ open, title = "화면 저장", code, initialName = "", 
         </header>
         <div className="ni-body">
           <label className="fld"><span className="fld-label">화면 이름 <span className="req">*</span></span>
-            <input ref={inputRef} className="fld-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 월말 정산용" /></label>
+            <input ref={inputRef} className="fld-input" value={name} onChange={(e) => setName(e.target.value)} /></label>
         </div>
         <footer className="modal-foot">
           <div className="ff-left" />
@@ -4812,7 +4812,7 @@ function App() {
                   onPaste={onSearchPaste}
                   onDragOver={(e) => { if (e.dataTransfer?.types?.includes("Files")) e.preventDefault(); }}
                   onDrop={(e) => { const f = e.dataTransfer?.files?.[0]; if (f && f.type.startsWith("image/")) { e.preventDefault(); ocrImage(f); } }}
-                  placeholder={ocrBusy ? "이미지 인식 중…" : "전표번호, 거래처, 품목, 담당자 검색 · 카톡·문자·사진 붙여넣기로 전표 입력"}
+                  placeholder={ocrBusy ? "이미지 인식 중…" : "전표번호, 거래처, 품목, 담당자 검색"}
                 />
               </div>
               <div className="seg seg-sm">

@@ -112,17 +112,17 @@ const PARTNER_IMPORT_BASE = [
 ];
 
 const BASE_FIELDS = [
-  { key: "code",     label: "거래처코드",   required: true, mono: true, placeholder: "예: P-009" },
-  { key: "name",     label: "거래처명",     required: true, placeholder: "예: 한양식자재" },
-  { key: "mobile",   label: "휴대전화",     mono: true, inputMode: "tel", placeholder: "010-1234-5678", format: formatPhone },
-  { key: "phone",    label: "전화",         mono: true, inputMode: "tel", placeholder: "02-1234-5678", format: formatPhone },
-  { key: "fax",      label: "팩스",         mono: true, placeholder: "02-1234-5679", format: formatPhone },
-  { key: "email",    label: "이메일",       mono: true, type: "email", placeholder: "contact@example.com" },
-  { key: "ceo",      label: "대표",         placeholder: "예: 이한양" },
-  { key: "biz",      label: "사업자",       mono: true, inputMode: "numeric", placeholder: "123-45-67890", format: formatBiz },
+  { key: "code",     label: "거래처코드",   required: true, mono: true, },
+  { key: "name",     label: "거래처명",     required: true, },
+  { key: "mobile",   label: "휴대전화",     mono: true, inputMode: "tel", format: formatPhone },
+  { key: "phone",    label: "전화",         mono: true, inputMode: "tel", format: formatPhone },
+  { key: "fax",      label: "팩스",         mono: true, format: formatPhone },
+  { key: "email",    label: "이메일",       mono: true, type: "email" },
+  { key: "ceo",      label: "대표",         },
+  { key: "biz",      label: "사업자",       mono: true, inputMode: "numeric", format: formatBiz },
   { key: "addr",     label: "주소" },
-  { key: "industry", label: "업태",         placeholder: "예: 도소매" },
-  { key: "category", label: "종목",         placeholder: "예: 식자재" },
+  { key: "industry", label: "업태",         },
+  { key: "category", label: "종목",         },
   { key: "note",     label: "메모" },
   { key: "grp1",     label: "그룹1" },
   { key: "grp2",     label: "그룹2" },
@@ -405,7 +405,7 @@ function ZipFindModal({ onPick, onClose }) {
         <div className="modal-body">
           <label className="fld">
             <span className="fld-label">검색</span>
-            <input className="fld-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="도로명·지역명·우편번호" />
+            <input className="fld-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="주소 검색" />
           </label>
           <div className="lk-list" style={{ marginTop: 12, maxHeight: 320, overflow: "auto", border: "1px solid var(--line)", borderRadius: 10 }}>
             {list.length ? list.map(([z, a]) => (
@@ -795,7 +795,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
                       <button type="button" className="btn-ghost btn-find" onClick={() => setZipOpen(true)}>{I.search} 우편번호 찾기</button>
                     </div>
                     <input type="text" className="fld-input" value={form.addr} onChange={(e) => set("addr")(e.target.value)} placeholder="기본 주소" />
-                    <input type="text" className="fld-input" value={form.addrDetail} onChange={(e) => set("addrDetail")(e.target.value)} placeholder="상세 주소 (동·호수 등)" />
+                    <input type="text" className="fld-input" value={form.addrDetail} onChange={(e) => set("addrDetail")(e.target.value)} placeholder="상세 주소" />
                   </div>
                 );
                 if (k === "kind") return (
@@ -894,7 +894,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
               </header>
               <div className="pick-search">
                 <span className="pick-ico">{I.search}</span>
-                <input autoFocus value={lookupFor.q || ""} placeholder="검색어를 입력하세요"
+                <input autoFocus value={lookupFor.q || ""} placeholder="검색"
                   onChange={(e) => setLookupFor(f => ({ ...f, q: e.target.value }))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") { e.preventDefault(); if (opts[0]) { set(lookupFor.key)(opts[0]); setLookupFor(null); } else addNew(); }
@@ -929,11 +929,11 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
                   <header className="modal-head"><div><h2 className="modal-title">{newEntry.orig ? "항목 수정" : "신규"}</h2><div className="modal-sub">{lookupFor.cat || lookupFor.label} 리스트{newEntry.orig ? " 항목을 수정합니다." : "에 추가합니다."}</div></div><button type="button" className="modal-close" onClick={() => setNewEntry(null)}>{I.close}</button></header>
                   <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <label className="fld"><span className="fld-label">검색코드</span>
-                      <input className="fld-input is-mono" value={newEntry.code} onChange={(e) => setNewEntry(p => ({ ...p, code: e.target.value.replace(/[^\d]/g, "") }))} placeholder="00001" />
+                      <input className="fld-input is-mono" value={newEntry.code} onChange={(e) => setNewEntry(p => ({ ...p, code: e.target.value.replace(/[^\d]/g, "") }))} />
                     </label>
                     <label className="fld"><span className="fld-label">검색명</span>
                       <input className="fld-input" autoFocus value={newEntry.name} onChange={(e) => setNewEntry(p => ({ ...p, name: e.target.value }))}
-                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveNewEntry(); } }} placeholder="예: 광주" />
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveNewEntry(); } }} />
                     </label>
                   </div>
                   <footer className="modal-foot"><div className="ff-left">{newEntry.orig ? <button type="button" className="btn-ghost" style={{ color: "var(--bad)" }} onClick={deleteEntry}>삭제</button> : null}</div><div className="ff-right">

@@ -375,7 +375,6 @@ function SignupApp() {
     type: "email",
     inputMode: "email",
     autoComplete: "email",
-    placeholder: "you@example.com",
     spellCheck: false,
     value: f.email,
     onChange: function onChange(e) {
@@ -387,7 +386,6 @@ function SignupApp() {
     className: "mn-in" + (errs.pw ? " is-err" : ""),
     type: showPw ? "text" : "password",
     autoComplete: "new-password",
-    placeholder: "\uC601\uBB38\xB7\uC22B\uC790 8\uC790 \uC774\uC0C1",
     value: f.pw,
     onChange: function onChange(e) {
       return set("pw")(e.target.value);
@@ -414,7 +412,6 @@ function SignupApp() {
     type: "tel",
     inputMode: "tel",
     autoComplete: "tel",
-    placeholder: "010-0000-0000",
     value: f.phone,
     onChange: function onChange(e) {
       return set("phone")(suFormatPhone(e.target.value));

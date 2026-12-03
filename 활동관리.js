@@ -438,8 +438,7 @@ function ActivityModal(_ref) {
   }, "\uB2F4\uB2F9\uC790(\uC0C1\uB300)"), React.createElement("input", {
     className: "fld-input",
     value: f.contact,
-    onChange: set("contact"),
-    placeholder: "\uC608: \uAE40\uC1A1\uD30C \uAD6C\uB9E4\uD300\uC7A5"
+    onChange: set("contact")
   })), React.createElement("label", {
     className: "fld act-span3"
   }, React.createElement("span", {
@@ -449,8 +448,7 @@ function ActivityModal(_ref) {
   }, "*")), React.createElement("input", {
     className: "fld-input",
     value: f.title,
-    onChange: set("title"),
-    placeholder: "\uC608: 5\uC6D4 \uB0A9\uD488 \uB2E8\uAC00 \uD611\uC758"
+    onChange: set("title")
   })), React.createElement("div", {
     className: "fld"
   }, React.createElement("span", {
@@ -498,8 +496,7 @@ function ActivityModal(_ref) {
   }, "\uB2E4\uC74C \uC561\uC158"), React.createElement("input", {
     className: "fld-input",
     value: f.next,
-    onChange: set("next"),
-    placeholder: "\uC608: \uACAC\uC801\uC11C \uBC1C\uC1A1"
+    onChange: set("next")
   })), React.createElement("label", {
     className: "fld act-span3"
   }, React.createElement("span", {
@@ -508,8 +505,7 @@ function ActivityModal(_ref) {
     className: "fld-input act-memo",
     rows: 4,
     value: f.memo,
-    onChange: set("memo"),
-    placeholder: "\uD1B5\uD654\xB7\uBBF8\uD305 \uB0B4\uC6A9, \uD2B9\uC774\uC0AC\uD56D"
+    onChange: set("memo")
   }))), err ? React.createElement("div", {
     className: "fset-err"
   }, err) : null), React.createElement("footer", {

@@ -395,7 +395,7 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
           <button type="button" className="modal-close" onClick={onClose}>{CC_I.close}</button>
         </header>
         <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <input className="fld-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색 (예: 전화, 문자형3)" />
+          <input className="fld-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색" />
           <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }} onMouseDown={(e) => e.preventDefault()}>
             {body}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없습니다.</div> : null}
           </div>
@@ -523,7 +523,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="addcol-code-badge">{initial ? (initial.code || "열 설정") : (nextCode || "열 추가")}{(slot || (initial && initial.slot)) ? <span className="addcol-slot-tag">{slot || initial.slot}</span> : null}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <input className="modal-title-input" style={{ flex: "1 1 200px", minWidth: 160 }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 명칭을 입력하세요" />
+              <input className="modal-title-input" style={{ flex: "1 1 200px", minWidth: 160 }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 이름" />
               <div className="fld" style={{ flex: "0 0 220px", display: (initial && !initial.slot) ? "none" : undefined }}>
                 <div className="cc-lookup">
                   <input className="fld-input" readOnly disabled={!!initial} value={slot || (initial && initial.slot) || ""} placeholder="추가키 슬롯 선택" onClick={() => { if (initial) return; setPickQ(""); setSlotPick(true); }} style={{ cursor: initial ? "not-allowed" : "pointer", opacity: initial ? .55 : 1 }} />
@@ -553,12 +553,12 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
                 <div className="addcol-divider"><span>{(slot || label)} 설정</span></div>
                 <label className="fld" style={{ marginTop: 12, display: type === "source" ? "none" : undefined }}><span className="fld-label">기본값</span>
                   <input className={`fld-input ${isNum ? "is-mono" : ""}`} value={dflt} inputMode={isNum ? "numeric" : undefined}
-                    onChange={(e) => setDflt(isNum ? e.target.value.replace(/[^\d.]/g, "") : e.target.value)} placeholder={isNum ? "0" : "비워두면 빈 칸"} />
+                    onChange={(e) => setDflt(isNum ? e.target.value.replace(/[^\d.]/g, "") : e.target.value)} placeholder={isNum ? "0" : ""} />
                 </label>
                 {type === "source" ? <span className="fld-hint" style={{ marginTop: 8 }}>{(slot || label)} 값을 그대로 불러옵니다.</span> : null}
                 {isNum ? (
                   <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">계산식</span>
-                    <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} placeholder="예: 수량*단가*0.9" />
+                    <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} />
                   </label>
                 ) : null}
               </React.Fragment>
@@ -596,7 +596,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
           </div>
           {type === "formula" ? (
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">계산식</span>
-              <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} placeholder="예: 수량*단가*0.9" />
+              <input className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} />
             </label>
           ) : type === "source" ? (
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">{srcCat} 항목 선택</span>
@@ -616,7 +616,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               {newListOpen ? (
                 <div className="cc-newlist">
                   <label className="fld" style={{ marginTop: 10 }}><span className="fld-label">항목명</span>
-                    <input className="fld-input" value={newListName} onChange={(e) => setNewListName(e.target.value)} placeholder="예: 지역" />
+                    <input className="fld-input" value={newListName} onChange={(e) => setNewListName(e.target.value)} />
                   </label>
                   <div className="fld" style={{ marginTop: 10 }}><span className="fld-label">항목 리스트</span>
                     <button type="button" className="fld-input cc-listbtn" onClick={() => { setRowsDraft(newListVals.split(/[\n,\/]/).map(v => v.trim()).filter(Boolean)); setRowsOpen(true); }} style={{ textAlign: "left", cursor: "pointer" }}>
@@ -642,7 +642,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               </div>
               {fmt === "auto" ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-                  <input className="fld-input is-mono" style={{ width: 160 }} value={autoPat} onChange={(e) => setAutoPat(e.target.value.toUpperCase())} placeholder="예: ABC-00000" />
+                  <input className="fld-input is-mono" style={{ width: 160 }} value={autoPat} onChange={(e) => setAutoPat(e.target.value.toUpperCase())} />
                 </div>
               ) : null}
               <div style={{ alignItems: "center", gap: 8, marginTop: 8, display: fmt === "auto" && autoPat ? "none" : "flex" }}>
@@ -655,7 +655,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
             <label className="fld" style={{ marginTop: 12 }}><span className="fld-label">유형 / 기본값</span>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <span className="ae-type" style={{ minWidth: 54 }}>{type === "money" ? "숫자" : type === "date" ? "일자" : type === "lookup" ? "검색" : "문자"}</span>
-                <input className={`fld-input ${type === "money" ? "is-mono" : ""}`} type={type === "date" ? "date" : "text"} value={dflt} onChange={(e) => setDflt(type === "money" ? e.target.value.replace(/[^\d]/g, "") : e.target.value)} placeholder={type === "money" ? "0" : type === "date" ? "" : "비워두면 빈 칸"} />
+                <input className={`fld-input ${type === "money" ? "is-mono" : ""}`} type={type === "date" ? "date" : "text"} value={dflt} onChange={(e) => setDflt(type === "money" ? e.target.value.replace(/[^\d]/g, "") : e.target.value)} placeholder={type === "money" ? "0" : type === "date" ? "" : ""} />
               </div>
             </label>
           ) : null}
@@ -712,10 +712,10 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
             </header>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <label className="fld"><span className="fld-label">항목코드</span>
-                <input className="fld-input is-mono" autoFocus value={raCode} onChange={(e) => setRaCode(e.target.value)} placeholder="예: 01" />
+                <input className="fld-input is-mono" autoFocus value={raCode} onChange={(e) => setRaCode(e.target.value)} />
               </label>
               <label className="fld"><span className="fld-label">명칭</span>
-                <input className="fld-input" value={raName} onChange={(e) => setRaName(e.target.value)} placeholder="예: 서울" />
+                <input className="fld-input" value={raName} onChange={(e) => setRaName(e.target.value)} />
               </label>
             </div>
             <footer className="modal-foot">
@@ -745,10 +745,10 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
             </header>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <label className="fld"><span className="fld-label">검색대상코드</span>
-                <input className="fld-input is-mono" autoFocus value={npCode} onChange={(e) => setNpCode(e.target.value)} placeholder="00001" />
+                <input className="fld-input is-mono" autoFocus value={npCode} onChange={(e) => setNpCode(e.target.value)} />
               </label>
               <label className="fld"><span className="fld-label">검색대상명</span>
-                <input className="fld-input" value={npName} onChange={(e) => setNpName(e.target.value)} placeholder="예: 지역" />
+                <input className="fld-input" value={npName} onChange={(e) => setNpName(e.target.value)} />
               </label>
             </div>
             <footer className="modal-foot">
@@ -778,7 +778,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               {editListName ? (
                 <React.Fragment>
                   <div className="cc-lookup">
-                    <input className="fld-input" autoFocus value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="검색어를 입력하세요" />
+                    <input className="fld-input" autoFocus value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="검색" />
                     <button type="button" className="cc-lookup-btn" tabIndex={-1}>{CC_I.search}</button>
                   </div>
                   <div style={{ maxHeight: 300, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }}>
@@ -794,7 +794,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               ) : (
                 <React.Fragment>
                   <div className="cc-lookup">
-                    <input className="fld-input" autoFocus value={catQ} onChange={(e) => setCatQ(e.target.value)} placeholder="검색어를 입력하세요"
+                    <input className="fld-input" autoFocus value={catQ} onChange={(e) => setCatQ(e.target.value)} placeholder="검색"
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const rows = [...FIELDS, ...Object.keys(customLists)].filter(f => !catQ.trim() || f.includes(catQ.trim())); const pickd = rows.includes(catSel) ? catSel : rows[0]; if (pickd) { setNewListOpen(false); setSrcCat(pickd); setCatPick(false); } } }} />
                     <button type="button" className="cc-lookup-btn" tabIndex={-1}>{CC_I.search}</button>
                   </div>
@@ -848,7 +848,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               <button type="button" className="modal-close" onClick={() => setSlotPick(false)}>{CC_I.close}</button>
             </header>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <input className="fld-input" autoFocus value={pickQ} onChange={(e) => setPickQ(e.target.value)} placeholder="검색 (예: 전화, 문자형3)" />
+              <input className="fld-input" autoFocus value={pickQ} onChange={(e) => setPickQ(e.target.value)} placeholder="검색" />
               <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }}>
                 {(() => {
                   const q = pickQ.trim();
@@ -1151,7 +1151,7 @@ function FlatAddColModal({ open, initial, baseColumns = [], srcGroups = [], onAd
         <header className="modal-head">
           <div>
             <div className="addcol-code-badge">{initial ? (initial.code || "열 설정") : "새 열"}</div>
-            <input ref={inputRef} className="modal-title-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 명칭을 입력하세요" />
+            <input ref={inputRef} className="modal-title-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 이름" />
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{CC_I.close}</button>
         </header>
@@ -1179,7 +1179,7 @@ function FlatAddColModal({ open, initial, baseColumns = [], srcGroups = [], onAd
             </div>
           ) : type === "formula" ? (
             <label className="fld"><span className="fld-label">계산식</span>
-              <input ref={fRef} className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} placeholder="예: 판매단가 - 매입단가" />
+              <input ref={fRef} className="fld-input is-mono" value={formula} onChange={(e) => setFormula(e.target.value)} />
               <div className="fx-tool">
                 <div className="fx-row">
                   {numCols.map(c => (
@@ -1204,14 +1204,14 @@ function FlatAddColModal({ open, initial, baseColumns = [], srcGroups = [], onAd
           ) : (
             <div className="fld"><span className="fld-label">기본값 · 계정과목</span>
               <div className="cc-lookup">
-                <input className="fld-input" value={dflt} onChange={(e) => setDflt(e.target.value)} onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); setDfltQ(dflt); setDfltPick(true); } if (e.key === "Enter") { e.preventDefault(); const q = dflt.trim(); const hit = CC_ACCOUNTS.find(a => a.name === q); if (!hit && q) { setDfltQ(q); setDfltPick(true); } } }} placeholder="계정과목 검색 (F2)" />
+                <input className="fld-input" value={dflt} onChange={(e) => setDflt(e.target.value)} onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); setDfltQ(dflt); setDfltPick(true); } if (e.key === "Enter") { e.preventDefault(); const q = dflt.trim(); const hit = CC_ACCOUNTS.find(a => a.name === q); if (!hit && q) { setDfltQ(q); setDfltPick(true); } } }} placeholder="계정과목 검색" />
                 <button type="button" className="cc-lookup-btn" title="계정과목 코드도움 (F2)" onMouseDown={(e) => { e.preventDefault(); setDfltQ(dflt); setDfltPick(true); }}>{CC_I.search}</button>
                 {dflt ? <button type="button" className="cc-lookup-clear" title="지우기" onClick={() => setDflt("")}>×</button> : null}
               </div>
             </div>
           )) : (
             <label className="fld"><span className="fld-label">표시할 문구</span>
-              <input className="fld-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="모든 행에 동일하게 표시됩니다" /></label>
+              <input className="fld-input" value={text} onChange={(e) => setText(e.target.value)} /></label>
           )}
         </div>
         {dfltPick ? (() => {
@@ -1345,7 +1345,7 @@ function PanelSettingsModal({ open, initialName = "", initialFields = [], onSave
         <header className="modal-head">
           <div>
             <div className="addcol-code-badge">패널 설정</div>
-            <input ref={inputRef} className="modal-title-input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") save(); }} placeholder="패널 이름을 입력하세요" />
+            <input ref={inputRef} className="modal-title-input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") save(); }} placeholder="패널 이름" />
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{CC_I.close}</button>
         </header>
@@ -2332,7 +2332,7 @@ function useCcLookup({ fldMeta, setValue, setToast, builtin }) {
           </header>
           <div className="pick-search">
             <span className="pick-ico">{CC_I.search}</span>
-            <input autoFocus value={lookupFor.q || ""} placeholder="검색어를 입력하세요"
+            <input autoFocus value={lookupFor.q || ""} placeholder="검색"
               onChange={(e) => setLookupFor(f => ({ ...f, q: e.target.value }))}
               onKeyDown={(e) => {
                 if (e.key === "Enter") { e.preventDefault(); if (opts[0]) { setValue(lookupFor.key, opts[0]); setLookupFor(null); } else addNew(); }
@@ -2371,11 +2371,11 @@ function useCcLookup({ fldMeta, setValue, setToast, builtin }) {
               <header className="modal-head"><div><h2 className="modal-title">{newEntry.orig ? "항목 수정" : "신규"}</h2><div className="modal-sub">{lookupFor.cat || lookupFor.label} 리스트{newEntry.orig ? " 항목을 수정합니다." : "에 추가합니다."}</div></div><button type="button" className="modal-close" onClick={() => setNewEntry(null)}>{CC_I.close}</button></header>
               <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <label className="fld"><span className="fld-label">검색코드</span>
-                  <input className="fld-input is-mono" value={newEntry.code} onChange={(e) => setNewEntry(p => ({ ...p, code: e.target.value.replace(/[^\d]/g, "") }))} placeholder="00001" />
+                  <input className="fld-input is-mono" value={newEntry.code} onChange={(e) => setNewEntry(p => ({ ...p, code: e.target.value.replace(/[^\d]/g, "") }))} />
                 </label>
                 <label className="fld"><span className="fld-label">검색명</span>
                   <input className="fld-input" autoFocus value={newEntry.name} onChange={(e) => setNewEntry(p => ({ ...p, name: e.target.value }))}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveNewEntry(); } }} placeholder="예: 광주" />
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveNewEntry(); } }} />
                 </label>
               </div>
               <footer className="modal-foot"><div className="ff-left">{newEntry.orig ? <button type="button" className="btn-ghost" style={{ color: "var(--bad)" }} onClick={deleteEntry}>삭제</button> : null}</div><div className="ff-right">
@@ -2717,7 +2717,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
             </label>
             {showMemo ? (
               <label className="me-fld"><span>{cfg.cols.find(c => c.key === "memo").label}</span>
-                <span className="me-input"><input value={sheet.line.memo || ""} onChange={(e) => { const v = e.target.value; setSheet(s => ({ ...s, line: { ...s.line, memo: v } })); }} placeholder="이 품목에 남길 말" /></span>
+                <span className="me-input"><input value={sheet.line.memo || ""} onChange={(e) => { const v = e.target.value; setSheet(s => ({ ...s, line: { ...s.line, memo: v } })); }} /></span>
               </label>
             ) : null}
             {lineInfo(sheet.line) ? <p className="me-info num">{lineInfo(sheet.line)}</p> : null}

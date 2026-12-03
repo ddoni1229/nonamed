@@ -449,8 +449,7 @@ var ITEM_FIELDS = [{
   key: "date",
   label: "작성일자",
   required: true,
-  mono: true,
-  placeholder: "2026-06-30"
+  mono: true
 }, {
   key: "kind",
   label: "구분",
@@ -459,8 +458,7 @@ var ITEM_FIELDS = [{
 }, {
   key: "name",
   label: "거래처",
-  required: true,
-  placeholder: "예: 한양식자재"
+  required: true
 }, {
   key: "docType",
   label: "증빙유형",
@@ -2173,7 +2171,6 @@ function BulkPriceModal(_ref10) {
     onChange: function onChange(e) {
       return setValue(e.target.value.replace(/[^\d.\-]/g, ""));
     },
-    placeholder: mode === "percent" ? "예: 5  또는  -10" : "예: 500  또는  -1000",
     autoFocus: true
   }), React.createElement("span", {
     className: "fld-suffix"
@@ -3265,8 +3262,7 @@ function App() {
               spec: e.target.value
             });
           });
-        },
-        placeholder: "2026-06"
+        }
       }))
     }, {
       key: "unit",

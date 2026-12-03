@@ -501,13 +501,13 @@ function SignupCard({ onLogin, initialEmail, onPrivacy, onVerified }) {
       <h1 className="mn-h">회원가입</h1>
       {invite ? <div className="mn-note">초대코드 <b>{invite}</b></div> : null}
       <div className="mn-fields">
-        {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}
-        {fld("pw", "비밀번호", <span className="mn-pw"><input className={"mn-in" + (errs.pw ? " is-err" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="영문·숫자 8자 이상" value={f.pw} onChange={(e) => set("pw")(e.target.value)} /><button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? SG_EYE_OFF : SG_EYE}</button></span>)}
-        {fld("pw2", "비밀번호 확인", <span className="mn-pw"><input className={"mn-in" + (errs.pw2 || pwState === "no" ? " is-err" : pwState === "ok" ? " is-ok" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력" value={f.pw2} onChange={(e) => set("pw2")(e.target.value)} aria-describedby="pw2-state" /></span>)}
+        {fld("email", "이메일", <input ref={firstRef} className={"mn-in" + (errs.email ? " is-err" : "")} type="email" inputMode="email" autoComplete="email" spellCheck={false} value={f.email} onChange={(e) => set("email")(e.target.value)} />)}
+        {fld("pw", "비밀번호", <span className="mn-pw"><input className={"mn-in" + (errs.pw ? " is-err" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" value={f.pw} onChange={(e) => set("pw")(e.target.value)} /><button type="button" className="mn-eye" onClick={() => setShowPw(s => !s)} aria-label={showPw ? "비밀번호 숨기기" : "비밀번호 표시"}>{showPw ? SG_EYE_OFF : SG_EYE}</button></span>)}
+        {fld("pw2", "비밀번호 확인", <span className="mn-pw"><input className={"mn-in" + (errs.pw2 || pwState === "no" ? " is-err" : pwState === "ok" ? " is-ok" : "")} type={showPw ? "text" : "password"} autoComplete="new-password" value={f.pw2} onChange={(e) => set("pw2")(e.target.value)} aria-describedby="pw2-state" /></span>)}
         {!errs.pw2 && pwState ? <span id="pw2-state" className={"mn-hint " + (pwState === "ok" ? "is-ok" : "is-err")} role="status" style={{ marginTop: -8 }}>{pwState === "ok" ? "비밀번호가 일치합니다." : "비밀번호가 일치하지 않습니다."}</span> : null}
         {nmHasHan(f.pw + f.pw2) ? <span className="mn-hint" style={{ marginTop: -8 }}>{NM_HAN_HINT}</span> : null}
         {fld("name", "이름", <input className={"mn-in" + (errs.name ? " is-err" : "")} type="text" autoComplete="name" value={f.name} onChange={(e) => set("name")(e.target.value)} />)}
-        {fld("phone", "휴대폰", <input className={"mn-in" + (errs.phone ? " is-err" : "")} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" value={f.phone} onChange={(e) => set("phone")(sgPhone(e.target.value))} />)}
+        {fld("phone", "휴대폰", <input className={"mn-in" + (errs.phone ? " is-err" : "")} type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => set("phone")(sgPhone(e.target.value))} />)}
       </div>
       <div className="mn-agree">
         <label className="mn-chk"><input type="checkbox" checked={f.agree} onChange={() => set("agree")(!f.agree)} /><span>이용약관 및 <a href="#privacy" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPrivacy && onPrivacy(); }}>개인정보처리방침</a>에 동의합니다</span></label>
@@ -619,8 +619,8 @@ function CompanyCard({ who, onDone, onHelp }) {
 
       {pick === "join" ? (
         <div className="hb-grid" key="join">
-          {panel("1", "회사 코드", "필수", <input className="hb-big hb-bigin is-mono" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} inputMode="numeric" maxLength={6} placeholder="000000" aria-label="회사 코드 (크게 입력)" autoComplete="off" />, "is-ink",
-            <>{row("code", "코드", <input ref={inRef} className="hb-in is-mono" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="6자리 숫자" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} />, true)}
+          {panel("1", "회사 코드", "필수", <input className="hb-big hb-bigin is-mono" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} inputMode="numeric" maxLength={6} aria-label="회사 코드 (크게 입력)" autoComplete="off" />, "is-ink",
+            <>{row("code", "코드", <input ref={inRef} className="hb-in is-mono" inputMode="numeric" autoComplete="off" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setErr(""); }} />, true)}
               </>, true, true)}
         </div>
       ) : (
@@ -647,11 +647,11 @@ function CompanyCard({ who, onDone, onHelp }) {
           {panel("1", "회사", "필수", <input className="hb-big hb-bigin" value={co.name} onChange={up("name")} placeholder="회사명" aria-label="회사명 (크게 입력)" autoComplete="off" />, "is-ink",
             <>{row("name", "회사명", inp("name", { ref: inRef, autoComplete: "organization", placeholder: "상호" }), true)}
               {row("ceo", "대표자", inp("ceo", { placeholder: "대표자 이름" }), true)}</>, false, true)}
-          {panel("2", "사업자", "선택", <input className="hb-big hb-bigin is-mono is-sm" value={co.biz} onChange={up("biz", cgBiz)} inputMode="numeric" placeholder="000-00-00000" aria-label="사업자등록번호 (크게 입력)" autoComplete="off" />, "is-paper",
-            <>{row("biz", "등록번호", inp("biz", { inputMode: "numeric", placeholder: "000-00-00000", fmt: cgBiz }))}
+          {panel("2", "사업자", "선택", <input className="hb-big hb-bigin is-mono is-sm" value={co.biz} onChange={up("biz", cgBiz)} inputMode="numeric" aria-label="사업자등록번호 (크게 입력)" autoComplete="off" />, "is-paper",
+            <>{row("biz", "등록번호", inp("biz", { inputMode: "numeric", fmt: cgBiz }))}
               {row("founded", "설립일자", inp("founded", { type: "date", max: new Date().toISOString().slice(0, 10) }))}</>, false, true)}
           {panel("3", "업태 / 종목", kind ? kind.title : "직접 입력", <input className="hb-big hb-bigin is-sm" value={co.type} onChange={up("type")} list="cg-types" placeholder={kind ? kind.mark : "업태"} aria-label="업태 (크게 입력)" autoComplete="off" />, kind ? kind.art : "is-line",
-            <>{row("type", "업태", inp("type", { list: "cg-types", placeholder: "예: 제조업" }))}
+            <>{row("type", "업태", inp("type", { list: "cg-types", }))}
               {row("item", "종목", inp("item", { placeholder: kind ? "예: " + kind.ex.split("·")[0] : "예: 금형" }))}</>, false, true)}
           {panel("4", "주소", "선택", <input className="hb-big hb-bigin is-sm" value={co.addr} onChange={up("addr")} placeholder="주소" aria-label="도로명 주소 (크게 입력)" autoComplete="off" />, "is-stripe",
             <>{row("addr", "도로명", inp("addr", { autoComplete: "street-address", placeholder: "도로명 주소" }))}
@@ -917,7 +917,7 @@ function LoginCard() {
 
           <div className="mn-fields">
             <label className="mn-fld">이메일
-              <input ref={idRef} className="mn-in" type="email" inputMode="email" autoComplete="username email" placeholder="you@example.com" spellCheck={false}
+              <input ref={idRef} className="mn-in" type="email" inputMode="email" autoComplete="username email" spellCheck={false}
                 value={id} onChange={e => { setId(e.target.value); if (status === 'error') setStatus(null); }} />
             </label>
             <label className="mn-fld">비밀번호

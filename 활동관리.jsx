@@ -106,8 +106,8 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
               <input className="fld-input" list="act-partners" value={f.partner} onChange={(e) => { const v = e.target.value; setF(p => ({ ...p, partner: v, contact: p.contact || ACT_CONTACTS[v] || "" })); }} placeholder="거래처명 입력 또는 선택" />
               <datalist id="act-partners">{partnerList.map(p => <option key={p} value={p} />)}</datalist>
             </label>
-            <label className="fld"><span className="fld-label">담당자(상대)</span><input className="fld-input" value={f.contact} onChange={set("contact")} placeholder="예: 김송파 구매팀장" /></label>
-            <label className="fld act-span3"><span className="fld-label">제목 <span className="req">*</span></span><input className="fld-input" value={f.title} onChange={set("title")} placeholder="예: 5월 납품 단가 협의" /></label>
+            <label className="fld"><span className="fld-label">담당자(상대)</span><input className="fld-input" value={f.contact} onChange={set("contact")} /></label>
+            <label className="fld act-span3"><span className="fld-label">제목 <span className="req">*</span></span><input className="fld-input" value={f.title} onChange={set("title")} /></label>
             <div className="fld"><span className="fld-label">결과</span>
               <div className="seg act-seg">{ACT_RESULTS.map(t => <button key={t} type="button" className={`seg-item ${f.result === t ? "is-on" : ""}`} onClick={() => setF(p => ({ ...p, result: t }))}>{t}</button>)}</div>
             </div>
@@ -115,8 +115,8 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
               <select className="fld-input" value={f.mgr} onChange={set("mgr")}>{ACT_MGRS.map(m => <option key={m}>{m}</option>)}</select>
             </label>
             <label className="fld"><span className="fld-label">다음 일자</span><input type="date" className="fld-input is-mono" value={f.nextDate} onChange={set("nextDate")} /></label>
-            <label className="fld act-span3"><span className="fld-label">다음 액션</span><input className="fld-input" value={f.next} onChange={set("next")} placeholder="예: 견적서 발송" /></label>
-            <label className="fld act-span3"><span className="fld-label">메모</span><textarea className="fld-input act-memo" rows={4} value={f.memo} onChange={set("memo")} placeholder="통화·미팅 내용, 특이사항" /></label>
+            <label className="fld act-span3"><span className="fld-label">다음 액션</span><input className="fld-input" value={f.next} onChange={set("next")} /></label>
+            <label className="fld act-span3"><span className="fld-label">메모</span><textarea className="fld-input act-memo" rows={4} value={f.memo} onChange={set("memo")} /></label>
           </div>
           {err ? <div className="fset-err">{err}</div> : null}
         </div>

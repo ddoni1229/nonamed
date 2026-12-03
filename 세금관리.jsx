@@ -58,9 +58,9 @@ const KIND_OPTIONS = ["매출", "매입"];
 const DOC_OPTIONS = ["전자세금계산서", "계산서", "현금영수증", "신용카드"];
 const ITEM_FIELDS = [
   { key: "code",   label: "전표번호",  required: true, mono: true, placeholder: "자동 생성됨" },
-  { key: "date",   label: "작성일자",  required: true, mono: true, placeholder: "2026-06-30" },
+  { key: "date",   label: "작성일자",  required: true, mono: true },
   { key: "kind",   label: "구분",      kind: "segment", options: KIND_OPTIONS },
-  { key: "name",   label: "거래처",    required: true, placeholder: "예: 한양식자재" },
+  { key: "name",   label: "거래처",    required: true, },
   { key: "docType",label: "증빙유형",  kind: "select", options: DOC_OPTIONS },
   { key: "supply", label: "공급가액",  required: true, mono: true, money: true },
   { key: "vat",    label: "부가세",    mono: true, money: true },
@@ -770,7 +770,7 @@ function BulkPriceModal({ open, count, onApply, onClose }) {
                   className="fld-input is-mono is-right"
                   value={value}
                   onChange={(e) => setValue(e.target.value.replace(/[^\d.\-]/g, ""))}
-                  placeholder={mode === "percent" ? "예: 5  또는  -10" : "예: 500  또는  -1000"}
+                 
                   autoFocus
                 />
                 <span className="fld-suffix">{mode === "percent" ? "%" : "원"}</span>
@@ -1235,7 +1235,7 @@ function App() {
               <input type="text" className="fld-input" value={dcond.name} onChange={(e) => setDcond(c => ({ ...c, name: e.target.value }))} placeholder="거래처" /></label>) },
           { key: "spec", label: "작성일자", node: (
             <label className="fld"><span className="fld-label">작성일자</span>
-              <input type="text" className="fld-input is-mono" value={dcond.spec} onChange={(e) => setDcond(c => ({ ...c, spec: e.target.value }))} placeholder="2026-06" /></label>) },
+              <input type="text" className="fld-input is-mono" value={dcond.spec} onChange={(e) => setDcond(c => ({ ...c, spec: e.target.value }))} /></label>) },
           { key: "unit", label: "증빙유형", node: (
             <label className="fld"><span className="fld-label">증빙유형</span>
               <input type="text" className="fld-input" value={dcond.unit || ""} onChange={(e) => setDcond(c => ({ ...c, unit: e.target.value }))} placeholder="전자세금계산서" /></label>) },
