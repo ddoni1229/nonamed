@@ -292,23 +292,22 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const codeF = fields.find(f => f.key === "code");
   const RulesBox = () => (
     <div className="imx-rules">
-      <p className="imx-rules-top">입력화면 [설정]에 정한 필수·형식·기본값·목록을 그대로 따라요. 설정을 바꾸면 여기도 같이 바뀌어요.</p>
       <div className="imx-rules-g">
         <h4><span className="dot is-err" />오류 — 이 줄은 등록되지 않아요</h4>
         <ul>
           {reqs.length ? <li><b>필수 칸이 비어 있음</b> · {reqs.join(", ")}</li> : null}
           {lim.map(f => <li key={"l" + f.key}><b>형식이 다름</b> · {f.label}: {[f.digits ? "숫자만" : "", f.maxLen ? f.maxLen + "자 이내" : ""].filter(Boolean).join(", ")}</li>)}
-          {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")} <em>(쉼표·원·₩·띄어쓰기는 알아서 빼요)</em></li> : null}
-          {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")} <em>(2026-12-03 · 2026.12.3 · 20261203 · 엑셀 날짜 모두 됨)</em></li> : null}
-          {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}{f.synonyms ? <em> (비슷한 말도 알아들어요: {Object.keys(f.synonyms).slice(0, 4).join(", ")}…)</em> : null}</li>)}
+          {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")}</li> : null}
+          {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")}</li> : null}
+          {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}</li>)}
           <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면(코드가 없으면 {fields.some(f => f.key === "biz") ? lbl("biz") + " → " : ""}{lbl("name")}) 뒤 줄을 오류로 둬요</li>
         </ul>
       </div>
       <div className="imx-rules-g">
         <h4><span className="dot is-warn" />주의 — 등록은 되지만 한 번 보세요</h4>
         <ul>
-          {ofType("biz").length ? <li><b>사업자번호</b> · 10자리가 아니거나 국세청 검증번호 계산이 맞지 않음 <em>(하이픈은 자동으로 넣어요)</em></li> : null}
-          {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 숫자가 8~11자리가 아님 <em>(하이픈은 자동으로 넣어요)</em></li> : null}
+          {ofType("biz").length ? <li><b>사업자번호</b> · 10자리가 아니거나 국세청 검증번호 계산이 맞지 않음</li> : null}
+          {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 숫자가 8~11자리가 아님</li> : null}
           {ofType("email").length ? <li><b>이메일</b> · ○○@○○.○○ 모양이 아님</li> : null}
           {lks.map(f => <li key={"k" + f.key}><b>목록에 없는 값</b> · {f.label}: '{f.cat}' 목록({f.list.slice(0, 4).join(", ")}{f.list.length > 4 ? "…" : ""})에 없음</li>)}
         </ul>
@@ -343,14 +342,12 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
               <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" onChange={(e) => { onFile(e.target.files[0]); e.target.value = ""; }} />
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <b>{busy || "엑셀 파일을 끌어다 놓거나 눌러서 고르세요"}</b>
-              <span>.xlsx · .xls · .csv · 다른 프로그램(이카운트 등)에서 내려받은 파일도 그대로</span>
             </label>
-            <div className="imx-or"><span>또는 엑셀에서 머리글 줄까지 복사해서 붙여넣기</span></div>
+            <div className="imx-or"><span>또는 붙여넣기</span></div>
             <textarea className="imx-paste" aria-label="엑셀에서 복사해 붙여넣기" placeholder={"거래처명\t대표\t휴대전화\n한양식자재\t이한양\t01012345678"} value={paste} onChange={(e) => setPaste(e.target.value)} onPaste={(e) => { const t = e.clipboardData.getData("text"); if (t && /\t|\n/.test(t)) { e.preventDefault(); setPaste(t); onPasteText(t); } }} />
             {err ? <p className="imx-err" role="alert">{err}</p> : null}
             <footer className="imx-foot">
               <button type="button" className="imx-btn" onClick={downloadTemplate}>양식 받기</button>
-              <span className="imx-hint">양식은 지금 화면의 칸 그대로예요 (바꾼 이름·켠 추가항목 포함)</span>
               <span className="imx-grow" />
               <button type="button" className="imx-btn is-main" disabled={!paste.trim()} onClick={() => onPasteText(paste)}>다음</button>
             </footer>
@@ -382,7 +379,6 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
             </div>
             <footer className="imx-foot">
               <button type="button" className="imx-btn" onClick={() => setStep(1)}>처음으로</button>
-              <span className="imx-hint">{Object.keys(map).length}칸 연결 · 한 번 맞춘 칸은 다음에도 기억해요</span>
               <span className="imx-grow" />
               <button type="button" className="imx-btn is-main" disabled={needMissing.length > 0 || !Object.keys(map).length} onClick={() => { setTab(cnt.err ? "err" : "all"); setStep(3); }}>다음</button>
             </footer>
@@ -429,12 +425,11 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
                   ))}
                 </tbody>
               </table>
-              {shown.length > LIMIT ? <p className="imx-hint" style={{ padding: "8px 10px" }}>앞 {LIMIT}줄만 보여요 · 전체 {shown.length}줄은 그대로 처리돼요</p> : null}
+              {shown.length > LIMIT ? <p className="imx-hint" style={{ padding: "8px 10px" }}>{LIMIT} / {shown.length}줄</p> : null}
               {!shown.length ? <p className="imx-hint" style={{ padding: "20px 10px" }}>해당하는 줄이 없어요</p> : null}
             </div>
             <footer className="imx-foot">
               <button type="button" className="imx-btn" onClick={() => setStep(2)}>칸 다시 맞추기</button>
-              <span className="imx-hint">{cnt.err ? "오류 칸을 눌러 바로 고칠 수 있어요 · 오류 줄은 빼고 등록돼요" : "칸을 눌러 바로 고칠 수 있어요"}</span>
               <span className="imx-grow" />
               <button type="button" className="imx-btn is-main" disabled={!((cnt.new || 0) + (cnt.upd || 0))} onClick={apply}>
                 {[(cnt.new ? cnt.new + "건 새로 등록" : ""), (cnt.upd ? cnt.upd + "건 덮어쓰기" : "")].filter(Boolean).join(" · ") || "등록할 줄이 없어요"}

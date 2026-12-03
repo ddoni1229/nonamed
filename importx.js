@@ -850,9 +850,7 @@ function ImportWizard(_ref) {
   var RulesBox = function RulesBox() {
     return React.createElement("div", {
       className: "imx-rules"
-    }, React.createElement("p", {
-      className: "imx-rules-top"
-    }, "\uC785\uB825\uD654\uBA74 [\uC124\uC815]\uC5D0 \uC815\uD55C \uD544\uC218\xB7\uD615\uC2DD\xB7\uAE30\uBCF8\uAC12\xB7\uBAA9\uB85D\uC744 \uADF8\uB300\uB85C \uB530\uB77C\uC694. \uC124\uC815\uC744 \uBC14\uAFB8\uBA74 \uC5EC\uAE30\uB3C4 \uAC19\uC774 \uBC14\uB00C\uC5B4\uC694."), React.createElement("div", {
+    }, React.createElement("div", {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot is-err"
@@ -860,19 +858,19 @@ function ImportWizard(_ref) {
       return React.createElement("li", {
         key: "l" + f.key
       }, React.createElement("b", null, "\uD615\uC2DD\uC774 \uB2E4\uB984"), " \xB7 ", f.label, ": ", [f.digits ? "숫자만" : "", f.maxLen ? f.maxLen + "자 이내" : ""].filter(Boolean).join(", "));
-    }), ofType("num").length ? React.createElement("li", null, React.createElement("b", null, "\uC22B\uC790\uAC00 \uC544\uB2D8"), " \xB7 ", ofType("num").join(", "), " ", React.createElement("em", null, "(\uC27C\uD45C\xB7\uC6D0\xB7\u20A9\xB7\uB744\uC5B4\uC4F0\uAE30\uB294 \uC54C\uC544\uC11C \uBE7C\uC694)")) : null, ofType("date").length ? React.createElement("li", null, React.createElement("b", null, "\uB0A0\uC9DC \uD615\uC2DD\uC774 \uC544\uB2D8"), " \xB7 ", ofType("date").join(", "), " ", React.createElement("em", null, "(2026-12-03 \xB7 2026.12.3 \xB7 20261203 \xB7 \uC5D1\uC140 \uB0A0\uC9DC \uBAA8\uB450 \uB428)")) : null, fields.filter(function (f) {
+    }), ofType("num").length ? React.createElement("li", null, React.createElement("b", null, "\uC22B\uC790\uAC00 \uC544\uB2D8"), " \xB7 ", ofType("num").join(", ")) : null, ofType("date").length ? React.createElement("li", null, React.createElement("b", null, "\uB0A0\uC9DC \uD615\uC2DD\uC774 \uC544\uB2D8"), " \xB7 ", ofType("date").join(", ")) : null, fields.filter(function (f) {
       return f.type === "select";
     }).map(function (f) {
       return React.createElement("li", {
         key: f.key
-      }, React.createElement("b", null, "\uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2D8"), " \xB7 ", f.label, ": ", (f.options || []).join(" / "), f.synonyms ? React.createElement("em", null, " (\uBE44\uC2B7\uD55C \uB9D0\uB3C4 \uC54C\uC544\uB4E4\uC5B4\uC694: ", Object.keys(f.synonyms).slice(0, 4).join(", "), "\u2026)") : null);
+      }, React.createElement("b", null, "\uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2D8"), " \xB7 ", f.label, ": ", (f.options || []).join(" / "));
     }), React.createElement("li", null, React.createElement("b", null, "\uD30C\uC77C \uC548\uC5D0\uC11C \uACB9\uCE68"), " \xB7 \uC704\uCABD \uC904\uACFC ", lbl("code"), "\uAC00 \uAC19\uC73C\uBA74(\uCF54\uB4DC\uAC00 \uC5C6\uC73C\uBA74 ", fields.some(function (f) {
       return f.key === "biz";
     }) ? lbl("biz") + " → " : "", lbl("name"), ") \uB4A4 \uC904\uC744 \uC624\uB958\uB85C \uB46C\uC694"))), React.createElement("div", {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot is-warn"
-    }), "\uC8FC\uC758 \u2014 \uB4F1\uB85D\uC740 \uB418\uC9C0\uB9CC \uD55C \uBC88 \uBCF4\uC138\uC694"), React.createElement("ul", null, ofType("biz").length ? React.createElement("li", null, React.createElement("b", null, "\uC0AC\uC5C5\uC790\uBC88\uD638"), " \xB7 10\uC790\uB9AC\uAC00 \uC544\uB2C8\uAC70\uB098 \uAD6D\uC138\uCCAD \uAC80\uC99D\uBC88\uD638 \uACC4\uC0B0\uC774 \uB9DE\uC9C0 \uC54A\uC74C ", React.createElement("em", null, "(\uD558\uC774\uD508\uC740 \uC790\uB3D9\uC73C\uB85C \uB123\uC5B4\uC694)")) : null, ofType("phone").length ? React.createElement("li", null, React.createElement("b", null, "\uC804\uD654\uBC88\uD638"), " \xB7 ", ofType("phone").join(", "), ": \uC22B\uC790\uAC00 8~11\uC790\uB9AC\uAC00 \uC544\uB2D8 ", React.createElement("em", null, "(\uD558\uC774\uD508\uC740 \uC790\uB3D9\uC73C\uB85C \uB123\uC5B4\uC694)")) : null, ofType("email").length ? React.createElement("li", null, React.createElement("b", null, "\uC774\uBA54\uC77C"), " \xB7 \u25CB\u25CB@\u25CB\u25CB.\u25CB\u25CB \uBAA8\uC591\uC774 \uC544\uB2D8") : null, lks.map(function (f) {
+    }), "\uC8FC\uC758 \u2014 \uB4F1\uB85D\uC740 \uB418\uC9C0\uB9CC \uD55C \uBC88 \uBCF4\uC138\uC694"), React.createElement("ul", null, ofType("biz").length ? React.createElement("li", null, React.createElement("b", null, "\uC0AC\uC5C5\uC790\uBC88\uD638"), " \xB7 10\uC790\uB9AC\uAC00 \uC544\uB2C8\uAC70\uB098 \uAD6D\uC138\uCCAD \uAC80\uC99D\uBC88\uD638 \uACC4\uC0B0\uC774 \uB9DE\uC9C0 \uC54A\uC74C") : null, ofType("phone").length ? React.createElement("li", null, React.createElement("b", null, "\uC804\uD654\uBC88\uD638"), " \xB7 ", ofType("phone").join(", "), ": \uC22B\uC790\uAC00 8~11\uC790\uB9AC\uAC00 \uC544\uB2D8") : null, ofType("email").length ? React.createElement("li", null, React.createElement("b", null, "\uC774\uBA54\uC77C"), " \xB7 \u25CB\u25CB@\u25CB\u25CB.\u25CB\u25CB \uBAA8\uC591\uC774 \uC544\uB2D8") : null, lks.map(function (f) {
       return React.createElement("li", {
         key: "k" + f.key
       }, React.createElement("b", null, "\uBAA9\uB85D\uC5D0 \uC5C6\uB294 \uAC12"), " \xB7 ", f.label, ": '", f.cat, "' \uBAA9\uB85D(", f.list.slice(0, 4).join(", "), f.list.length > 4 ? "…" : "", ")\uC5D0 \uC5C6\uC74C");
@@ -958,9 +956,9 @@ function ImportWizard(_ref) {
     strokeWidth: "1.6",
     strokeLinecap: "round",
     strokeLinejoin: "round"
-  })), React.createElement("b", null, busy || "엑셀 파일을 끌어다 놓거나 눌러서 고르세요"), React.createElement("span", null, ".xlsx \xB7 .xls \xB7 .csv \xB7 \uB2E4\uB978 \uD504\uB85C\uADF8\uB7A8(\uC774\uCE74\uC6B4\uD2B8 \uB4F1)\uC5D0\uC11C \uB0B4\uB824\uBC1B\uC740 \uD30C\uC77C\uB3C4 \uADF8\uB300\uB85C")), React.createElement("div", {
+  })), React.createElement("b", null, busy || "엑셀 파일을 끌어다 놓거나 눌러서 고르세요")), React.createElement("div", {
     className: "imx-or"
-  }, React.createElement("span", null, "\uB610\uB294 \uC5D1\uC140\uC5D0\uC11C \uBA38\uB9AC\uAE00 \uC904\uAE4C\uC9C0 \uBCF5\uC0AC\uD574\uC11C \uBD99\uC5EC\uB123\uAE30")), React.createElement("textarea", {
+  }, React.createElement("span", null, "\uB610\uB294 \uBD99\uC5EC\uB123\uAE30")), React.createElement("textarea", {
     className: "imx-paste",
     "aria-label": "\uC5D1\uC140\uC5D0\uC11C \uBCF5\uC0AC\uD574 \uBD99\uC5EC\uB123\uAE30",
     placeholder: "거래처명\t대표\t휴대전화\n한양식자재\t이한양\t01012345678",
@@ -986,8 +984,6 @@ function ImportWizard(_ref) {
     className: "imx-btn",
     onClick: downloadTemplate
   }, "\uC591\uC2DD \uBC1B\uAE30"), React.createElement("span", {
-    className: "imx-hint"
-  }, "\uC591\uC2DD\uC740 \uC9C0\uAE08 \uD654\uBA74\uC758 \uCE78 \uADF8\uB300\uB85C\uC608\uC694 (\uBC14\uAFBC \uC774\uB984\xB7\uCF20 \uCD94\uAC00\uD56D\uBAA9 \uD3EC\uD568)"), React.createElement("span", {
     className: "imx-grow"
   }), React.createElement("button", {
     type: "button",
@@ -1069,8 +1065,6 @@ function ImportWizard(_ref) {
       return setStep(1);
     }
   }, "\uCC98\uC74C\uC73C\uB85C"), React.createElement("span", {
-    className: "imx-hint"
-  }, Object.keys(map).length, "\uCE78 \uC5F0\uACB0 \xB7 \uD55C \uBC88 \uB9DE\uCD98 \uCE78\uC740 \uB2E4\uC74C\uC5D0\uB3C4 \uAE30\uC5B5\uD574\uC694"), React.createElement("span", {
     className: "imx-grow"
   }), React.createElement("button", {
     type: "button",
@@ -1205,7 +1199,7 @@ function ImportWizard(_ref) {
     style: {
       padding: "8px 10px"
     }
-  }, "\uC55E ", LIMIT, "\uC904\uB9CC \uBCF4\uC5EC\uC694 \xB7 \uC804\uCCB4 ", shown.length, "\uC904\uC740 \uADF8\uB300\uB85C \uCC98\uB9AC\uB3FC\uC694") : null, !shown.length ? React.createElement("p", {
+  }, LIMIT, " / ", shown.length, "\uC904") : null, !shown.length ? React.createElement("p", {
     className: "imx-hint",
     style: {
       padding: "20px 10px"
@@ -1219,8 +1213,6 @@ function ImportWizard(_ref) {
       return setStep(2);
     }
   }, "\uCE78 \uB2E4\uC2DC \uB9DE\uCD94\uAE30"), React.createElement("span", {
-    className: "imx-hint"
-  }, cnt.err ? "오류 칸을 눌러 바로 고칠 수 있어요 · 오류 줄은 빼고 등록돼요" : "칸을 눌러 바로 고칠 수 있어요"), React.createElement("span", {
     className: "imx-grow"
   }), React.createElement("button", {
     type: "button",
