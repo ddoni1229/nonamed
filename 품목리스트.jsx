@@ -53,7 +53,7 @@ const I = {
 
 const UNIT_OPTIONS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
 const TAX_OPTIONS = ["과세", "면세"];
-const STATUS_OPTIONS = ["판매중", "단종", "품절"];
+const STATUS_OPTIONS = ["사용중", "사용중지"];
 const ITEM_IMPORT_BASE = [
   { key: "code", label: "품목코드", required: true, aliases: ["코드", "상품코드", "품번", "제품코드", "품목 코드"] },
   { key: "name", label: "품목명", required: true, aliases: ["상품명", "품명", "제품명", "품목", "상품"], example: "양배추" },
@@ -68,7 +68,7 @@ const ITEM_IMPORT_BASE = [
   { key: "partner", label: "주거래처", aliases: ["주매입처", "매입처", "거래처", "구매처"] },
   { key: "barcode", label: "바코드", aliases: ["바코드번호", "barcode"] },
   { key: "safety", label: "안전재고", type: "num", aliases: ["적정재고", "최소재고"] },
-  { key: "status", label: "상태", type: "select", options: ["판매중", "단종", "품절"], aliases: ["판매상태", "사용여부"], synonyms: { "사용": "판매중", "y": "판매중", "판매": "판매중", "중지": "단종", "미사용": "단종", "n": "단종" } },
+  { key: "status", label: "사용여부", type: "select", options: ["사용중", "사용중지"], aliases: ["상태", "판매상태", "사용"], synonyms: { "판매중": "사용중", "사용": "사용중", "y": "사용중", "품절": "사용중", "단종": "사용중지", "중지": "사용중지", "미사용": "사용중지", "n": "사용중지" } },
 ];
 const ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];
 function itemActiveSlots() {
@@ -503,7 +503,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
     code: "",
     name: "", spec: "", category: "", unit: "개",
     cost: "", price: "",
-    tax: "과세", status: "판매중",
+    tax: "과세", status: "사용중",
     barcode: "", partner: "",
     stock: 0, safety: 0,
     expiry: "", storage: "",
@@ -950,8 +950,8 @@ function App() {
     makeCode: window.imxCodeGen("nonamed.item.fldMeta.v1", "I-0001", 4),
     toRecord: (v, prev) => {
       const day = new Date().toISOString().slice(0, 10);
-      if (prev) { const { stock, ...rest } = v; return stampSaved({ ...prev, ...rest, updated: day }); }  /* 기존 품목 재고는 조정으로만 */
-      return stampSaved({ unit: "개", tax: "과세", status: "판매중", stock: 0, safety: 0, ...v, id: "I-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), updated: day });
+      if (prev) { const { stock, ...rest } = v; return stampSaved({ ...prev, ...rest, ...(rest.status ? { stopped: rest.status === "사용중지" || undefined } : {}), updated: day }); }  /* 기존 품목 재고는 조정으로만 */
+      return stampSaved({ unit: "개", tax: "과세", status: "사용중", stock: 0, safety: 0, ...v, stopped: v.status === "사용중지" || undefined, id: "I-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), updated: day });
     },
   }), [importOpen]);
   const [query, setQuery] = useState("");
@@ -961,6 +961,7 @@ function App() {
   const [dcond, setDcond] = useState({});
   useEffect(() => { if (searchOpen) setDcond(cond); }, [searchOpen]);
   const [checked, setChecked] = useState(() => new Set());
+  const [useView, setUseView] = useState("사용중"); /* 사용중 | 사용중지 | 전체 */
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -985,6 +986,8 @@ function App() {
   const filtered = useMemo(() => {
     const has = (v, s2) => !String(v || "").trim() || (s2 || "").toLowerCase().includes(String(v).trim().toLowerCase());
     return items.filter(p => {
+      if (useView === "사용중" && nmItemStopped(p)) return false;
+      if (useView === "사용중지" && !nmItemStopped(p)) return false;
       for (const f of searchFields) {
         const v = cond[f.key];
         if (!v) continue;
@@ -994,7 +997,16 @@ function App() {
       if (!query.trim()) return true;
       return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
-  }, [items, query, cond, searchFields, cc.visibleCols]);
+  }, [items, query, cond, searchFields, cc.visibleCols, useView]);
+  const stopCnt = items.filter(nmItemStopped).length;
+  const setStopped = (on) => {
+    const ids = new Set(checked);
+    const n = items.filter(p => ids.has(p.id) && nmItemStopped(p) !== on).length;
+    if (!n) return;
+    setItems(prev => prev.map(p => ids.has(p.id) ? { ...p, stopped: on || undefined, status: on ? "사용중지" : "사용중" } : p));
+    setChecked(new Set());
+    showToast(`${n}개 ${on ? "사용중지" : "사용중으로 변경"}`);
+  };
 
   const toggle = (id) => {
     setChecked(prev => {
@@ -1194,13 +1206,25 @@ function App() {
 
             <div className="tb-meta">
               <span><b>{filtered.length}</b>개 표시</span>
-              {checked.size > 0 ? (
-                <>
-                  <span className="tb-sel">{checked.size}개 선택됨</span>
-                  <button type="button" className="btn-ghost btn-sm" onClick={() => setBulkOpen(true)}>{I.price} 가격 일괄수정</button>
-                  <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{I.trash} 선택 삭제</button>
-                </>
-              ) : null}
+              {checked.size > 0 ? (() => {
+                const sel = items.filter(p => checked.has(p.id));
+                const act = sel.filter(p => !nmItemStopped(p)).length, stp = sel.length - act;
+                return (
+                  <>
+                    <span className="tb-sel">{checked.size}개 선택</span>
+                    {act ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(true)}>사용중지{stp ? ` (${act})` : ""}</button> : null}
+                    {stp ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(false)}>사용중으로{act ? ` (${stp})` : ""}</button> : null}
+                    <button type="button" className="btn-ghost btn-sm" onClick={() => setBulkOpen(true)}>{I.price} 가격 일괄수정</button>
+                    <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{I.trash} 선택 삭제</button>
+                  </>
+                );
+              })() : (
+                <div className="use-seg" role="group" aria-label="사용 여부">
+                  {[["사용중", items.length - stopCnt], ["사용중지", stopCnt], ["전체", items.length]].map(([k, n]) => (
+                    <button key={k} type="button" className={useView === k ? "is-on" : ""} aria-pressed={useView === k} onClick={() => { setUseView(k); setChecked(new Set()); }}>{k} <span className="num">{n}</span></button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -1250,7 +1274,7 @@ function App() {
                   key={p.id}
                   role="button"
                   tabIndex={0}
-                  className={`t-row ${on ? "is-checked" : ""} ${isRecent(p) ? "row-new" : ""}`}
+                  className={`t-row ${on ? "is-checked" : ""} ${isRecent(p) ? "row-new" : ""} ${nmItemStopped(p) ? "is-stopped" : ""}`}
                   onClick={() => openEdit(p)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); openEdit(p); } }}
                 >
@@ -1267,7 +1291,7 @@ function App() {
                       {c.isCustom ? (
                         <span className="tc-val">{calcFlatCol(c.def, p, ALL_COLUMNS) || "—"}</span>
                       ) : c.kind === "name" ? (
-                        <span className="ln-text">{p.name}</span>
+                        <span className="ln-text">{p.name}{nmItemStopped(p) ? <span className="stop-chip">사용중지</span> : null}</span>
                       ) : c.kind === "chip" && c.key === "status" ? (
                         <span className={`status-chip s-${p.status}`}>{p.status}</span>
                       ) : c.kind === "price" ? (
@@ -1618,6 +1642,12 @@ const css = `
   color: var(--ink-2);
 }
 .stock-num.is-low{ color: var(--bad); font-weight: 600; }
+.use-seg{ display:inline-flex; gap:2px; padding:2px; border-radius:8px; background:#F1F1F1; margin-left:8px; }
+.use-seg button{ appearance:none; border:0; background:transparent; height:26px; padding:0 10px; border-radius:6px; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:#6B6B6B; cursor:pointer; }
+.use-seg button.is-on{ background:#fff; color:#111; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.use-seg .num{ margin-left:3px; color:#9A9A9A; font-variant-numeric:tabular-nums; }
+.t-row.is-stopped:not(.t-head) .tc-val, .t-row.is-stopped:not(.t-head) .ln-text{ color:#9A9A9A; }
+.stop-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; background:#EDEDED; color:#6B6B6B; font-size:11px; font-weight:500; vertical-align:1px; }
 .ck-chip .status-chip{ display: inline-grid; }
 
 .cbx{

@@ -55,7 +55,7 @@ const I = {
 
 const UNIT_OPTIONS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
 const TAX_OPTIONS = ["과세", "면세"];
-const STATUS_OPTIONS = ["판매중", "단종", "품절"];
+const STATUS_OPTIONS = ["사용중", "사용중지"];
 const ITEM_FIELDS = [
   { key: "code",   label: "품목코드",  required: true, mono: true, placeholder: "자동 생성됨" },
   { key: "name",   label: "품목명",    required: true, },
@@ -258,7 +258,7 @@ const ALL_COLUMNS = [
   { key:"cost",    label:"재고단가", width:"110px",                kind:"price" },
   { key:"storage", label:"보관",     width:"130px",                kind:"text" },
   { key:"updated", label:"최종반영", width:"110px",                kind:"text" },
-  { key:"status",  label:"상태",     width:"90px",                 kind:"chip" },
+  { key:"status",  label:"사용여부", width:"90px",                 kind:"chip" },
 ];
 
 const DEFAULT_VISIBLE_COLS = ["code","name","spec","unit","stock","safety","cost","status"];
@@ -633,7 +633,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
     code: "",
     name: "", spec: "", category: "", unit: "개",
     cost: "", price: "",
-    tax: "과세", status: "판매중",
+    tax: "과세", status: "사용중",
     barcode: "", partner: "",
     stock: 0, safety: 0,
     expiry: "", storage: "",
@@ -1302,7 +1302,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     // 기준일 시점 재고로 환산한 뒤 필터 → 검색·상태·건수가 날짜 기준으로 동작
     const base = asOf === STOCK_TODAY ? items : items.map(p => ({ ...p, stock: stockAsOf(p) }));
     return base.filter(p => {
-      if (statusFilter !== "전체" && p.status !== statusFilter) return false;
+      if (statusFilter !== "전체" && (nmItemStopped(p) ? "사용중지" : "사용중") !== statusFilter) return false;
       if (cond.tax !== "전체" && p.tax !== cond.tax) return false;
       if (!has(cond.code, p.code) || !has(cond.name, p.name) || !has(cond.spec, p.spec) || !has(cond.unit, p.unit)) return false;
       if (!query.trim()) return true;
@@ -1602,7 +1602,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                       ) : c.kind === "name" ? (
                         <span className="ln-text">{p.name}</span>
                       ) : c.kind === "chip" && c.key === "status" ? (
-                        <span className={`status-chip s-${p.status}`}>{p.status}</span>
+                        <span className={`status-chip s-${nmItemStopped(p) ? "단종" : "판매중"}`}>{nmItemStopped(p) ? "사용중지" : "사용중"}</span>
                       ) : c.kind === "price" ? (
                         <span className="tc-val">{formatMoney(p[c.key])}<span className="price-won">원</span></span>
                       ) : c.kind === "stock" ? (

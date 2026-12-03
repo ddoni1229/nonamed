@@ -438,7 +438,7 @@ var I = {
 };
 var UNIT_OPTIONS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
 var TAX_OPTIONS = ["과세", "면세"];
-var STATUS_OPTIONS = ["판매중", "단종", "품절"];
+var STATUS_OPTIONS = ["사용중", "사용중지"];
 var ITEM_IMPORT_BASE = [{
   key: "code",
   label: "품목코드",
@@ -515,17 +515,19 @@ var ITEM_IMPORT_BASE = [{
   aliases: ["적정재고", "최소재고"]
 }, {
   key: "status",
-  label: "상태",
+  label: "사용여부",
   type: "select",
-  options: ["판매중", "단종", "품절"],
-  aliases: ["판매상태", "사용여부"],
+  options: ["사용중", "사용중지"],
+  aliases: ["상태", "판매상태", "사용"],
   synonyms: {
-    "사용": "판매중",
-    "y": "판매중",
-    "판매": "판매중",
-    "중지": "단종",
-    "미사용": "단종",
-    "n": "단종"
+    "판매중": "사용중",
+    "사용": "사용중",
+    "y": "사용중",
+    "품절": "사용중",
+    "단종": "사용중지",
+    "중지": "사용중지",
+    "미사용": "사용중지",
+    "n": "사용중지"
   }
 }];
 var ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];
@@ -1732,7 +1734,7 @@ function ItemModal(_ref9) {
     cost: "",
     price: "",
     tax: "과세",
-    status: "판매중",
+    status: "사용중",
     barcode: "",
     partner: "",
     stock: 0,
@@ -2725,17 +2727,20 @@ function App() {
         if (prev) {
           var stock = v.stock,
             rest = _objectWithoutProperties(v, _excluded2);
-          return stampSaved(_objectSpread(_objectSpread(_objectSpread({}, prev), rest), {}, {
+          return stampSaved(_objectSpread(_objectSpread(_objectSpread(_objectSpread({}, prev), rest), rest.status ? {
+            stopped: rest.status === "사용중지" || undefined
+          } : {}), {}, {
             updated: day
           }));
         }
         return stampSaved(_objectSpread(_objectSpread({
           unit: "개",
           tax: "과세",
-          status: "판매중",
+          status: "사용중",
           stock: 0,
           safety: 0
         }, v), {}, {
+          stopped: v.status === "사용중지" || undefined,
           id: "I-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           updated: day
         }));
@@ -2771,26 +2776,30 @@ function App() {
     _useState70 = _slicedToArray(_useState69, 2),
     checked = _useState70[0],
     setChecked = _useState70[1];
-  var _useState71 = useState(false),
+  var _useState71 = useState("사용중"),
     _useState72 = _slicedToArray(_useState71, 2),
-    modalOpen = _useState72[0],
-    setModalOpen = _useState72[1];
-  var _useState73 = useState(null),
+    useView = _useState72[0],
+    setUseView = _useState72[1];
+  var _useState73 = useState(false),
     _useState74 = _slicedToArray(_useState73, 2),
-    editing = _useState74[0],
-    setEditing = _useState74[1];
-  var _useState75 = useState(false),
+    modalOpen = _useState74[0],
+    setModalOpen = _useState74[1];
+  var _useState75 = useState(null),
     _useState76 = _slicedToArray(_useState75, 2),
-    bulkOpen = _useState76[0],
-    setBulkOpen = _useState76[1];
-  var _useState77 = useState(null),
+    editing = _useState76[0],
+    setEditing = _useState76[1];
+  var _useState77 = useState(false),
     _useState78 = _slicedToArray(_useState77, 2),
-    histItem = _useState78[0],
-    setHistItem = _useState78[1];
+    bulkOpen = _useState78[0],
+    setBulkOpen = _useState78[1];
   var _useState79 = useState(null),
     _useState80 = _slicedToArray(_useState79, 2),
-    toast = _useState80[0],
-    setToast = _useState80[1];
+    histItem = _useState80[0],
+    setHistItem = _useState80[1];
+  var _useState81 = useState(null),
+    _useState82 = _slicedToArray(_useState81, 2),
+    toast = _useState82[0],
+    setToast = _useState82[1];
   var toastTimerRef = useRef(null);
   var showToast = function showToast(msg) {
     setToast(msg);
@@ -2827,6 +2836,8 @@ function App() {
       return !String(v || "").trim() || (s2 || "").toLowerCase().includes(String(v).trim().toLowerCase());
     };
     return items.filter(function (p) {
+      if (useView === "사용중" && nmItemStopped(p)) return false;
+      if (useView === "사용중지" && !nmItemStopped(p)) return false;
       var _iterator = _createForOfIteratorHelper(searchFields),
         _step;
       try {
@@ -2848,7 +2859,25 @@ function App() {
         return c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (_r$c$key = r[c.key]) !== null && _r$c$key !== void 0 ? _r$c$key : c.key === "code" ? r.id : "";
       });
     });
-  }, [items, query, cond, searchFields, cc.visibleCols]);
+  }, [items, query, cond, searchFields, cc.visibleCols, useView]);
+  var stopCnt = items.filter(nmItemStopped).length;
+  var setStopped = function setStopped(on) {
+    var ids = new Set(checked);
+    var n = items.filter(function (p) {
+      return ids.has(p.id) && nmItemStopped(p) !== on;
+    }).length;
+    if (!n) return;
+    setItems(function (prev) {
+      return prev.map(function (p) {
+        return ids.has(p.id) ? _objectSpread(_objectSpread({}, p), {}, {
+          stopped: on || undefined,
+          status: on ? "사용중지" : "사용중"
+        }) : p;
+      });
+    });
+    setChecked(new Set());
+    showToast("".concat(n, "\uAC1C ").concat(on ? "사용중지" : "사용중으로 변경"));
+  };
   var toggle = function toggle(id) {
     setChecked(function (prev) {
       var next = new Set(prev);
@@ -2879,13 +2908,13 @@ function App() {
       return window.removeEventListener("mouseup", up);
     };
   }, []);
-  var _useState81 = useState(function () {
+  var _useState83 = useState(function () {
       var v = new URLSearchParams(window.location.search).get("tab");
       return ["현황", "변동표", "수불부", "조정"].includes(v) ? v : "품목";
     }),
-    _useState82 = _slicedToArray(_useState81, 2),
-    tab = _useState82[0],
-    setTab = _useState82[1];
+    _useState84 = _slicedToArray(_useState83, 2),
+    tab = _useState84[0],
+    setTab = _useState84[1];
   useNavTab("items", tab, setTab);
   var tabRef = useRef(tab);
   tabRef.current = tab;
@@ -2917,18 +2946,18 @@ function App() {
     setEditing(p);
     setModalOpen(true);
   };
-  var _useState83 = useState(false),
-    _useState84 = _slicedToArray(_useState83, 2),
-    listResetAsk = _useState84[0],
-    setListResetAsk = _useState84[1];
   var _useState85 = useState(false),
     _useState86 = _slicedToArray(_useState85, 2),
-    listDonePrompt = _useState86[0],
-    setListDonePrompt = _useState86[1];
-  var _useState87 = useState({}),
+    listResetAsk = _useState86[0],
+    setListResetAsk = _useState86[1];
+  var _useState87 = useState(false),
     _useState88 = _slicedToArray(_useState87, 2),
-    tmpW = _useState88[0],
-    setTmpW = _useState88[1];
+    listDonePrompt = _useState88[0],
+    setListDonePrompt = _useState88[1];
+  var _useState89 = useState({}),
+    _useState90 = _slicedToArray(_useState89, 2),
+    tmpW = _useState90[0],
+    setTmpW = _useState90[1];
   var listCfgSnap = useRef(null);
   var enterListCfg = function enterListCfg() {
     listCfgSnap.current = cc.snapshot();
@@ -3389,19 +3418,60 @@ function App() {
     placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
-  }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {
-    className: "tb-sel"
-  }, checked.size, "\uAC1C \uC120\uD0DD\uB428"), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost btn-sm",
-    onClick: function onClick() {
-      return setBulkOpen(true);
-    }
-  }, I.price, " \uAC00\uACA9 \uC77C\uAD04\uC218\uC815"), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost btn-danger btn-sm",
-    onClick: handleBulkDelete
-  }, I.trash, " \uC120\uD0DD \uC0AD\uC81C")) : null)), React.createElement("div", {
+  }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), checked.size > 0 ? function () {
+    var sel = items.filter(function (p) {
+      return checked.has(p.id);
+    });
+    var act = sel.filter(function (p) {
+        return !nmItemStopped(p);
+      }).length,
+      stp = sel.length - act;
+    return React.createElement(React.Fragment, null, React.createElement("span", {
+      className: "tb-sel"
+    }, checked.size, "\uAC1C \uC120\uD0DD"), act ? React.createElement("button", {
+      type: "button",
+      className: "btn-ghost btn-sm",
+      onClick: function onClick() {
+        return setStopped(true);
+      }
+    }, "\uC0AC\uC6A9\uC911\uC9C0", stp ? " (".concat(act, ")") : "") : null, stp ? React.createElement("button", {
+      type: "button",
+      className: "btn-ghost btn-sm",
+      onClick: function onClick() {
+        return setStopped(false);
+      }
+    }, "\uC0AC\uC6A9\uC911\uC73C\uB85C", act ? " (".concat(stp, ")") : "") : null, React.createElement("button", {
+      type: "button",
+      className: "btn-ghost btn-sm",
+      onClick: function onClick() {
+        return setBulkOpen(true);
+      }
+    }, I.price, " \uAC00\uACA9 \uC77C\uAD04\uC218\uC815"), React.createElement("button", {
+      type: "button",
+      className: "btn-ghost btn-danger btn-sm",
+      onClick: handleBulkDelete
+    }, I.trash, " \uC120\uD0DD \uC0AD\uC81C"));
+  }() : React.createElement("div", {
+    className: "use-seg",
+    role: "group",
+    "aria-label": "\uC0AC\uC6A9 \uC5EC\uBD80"
+  }, [["사용중", items.length - stopCnt], ["사용중지", stopCnt], ["전체", items.length]].map(function (_ref15) {
+    var _ref16 = _slicedToArray(_ref15, 2),
+      k = _ref16[0],
+      n = _ref16[1];
+    return React.createElement("button", {
+      key: k,
+      type: "button",
+      className: useView === k ? "is-on" : "",
+      "aria-pressed": useView === k,
+      onClick: function onClick() {
+        setUseView(k);
+        setChecked(new Set());
+      }
+    }, k, " ", React.createElement("span", {
+      className: "num"
+    }, n));
+  })))), React.createElement("div", {
     className: "table-card",
     style: {
       "--cols-template": "84px " + displayCols.map(function (c) {
@@ -3493,7 +3563,7 @@ function App() {
       key: p.id,
       role: "button",
       tabIndex: 0,
-      className: "t-row ".concat(on ? "is-checked" : "", " ").concat(isRecent(p) ? "row-new" : ""),
+      className: "t-row ".concat(on ? "is-checked" : "", " ").concat(isRecent(p) ? "row-new" : "", " ").concat(nmItemStopped(p) ? "is-stopped" : ""),
       onClick: function onClick() {
         return openEdit(p);
       },
@@ -3534,7 +3604,9 @@ function App() {
         className: "tc-val"
       }, calcFlatCol(c.def, p, ALL_COLUMNS) || "—") : c.kind === "name" ? React.createElement("span", {
         className: "ln-text"
-      }, p.name) : c.kind === "chip" && c.key === "status" ? React.createElement("span", {
+      }, p.name, nmItemStopped(p) ? React.createElement("span", {
+        className: "stop-chip"
+      }, "\uC0AC\uC6A9\uC911\uC9C0") : null) : c.kind === "chip" && c.key === "status" ? React.createElement("span", {
         className: "status-chip s-".concat(p.status)
       }, p.status) : c.kind === "price" ? React.createElement("span", {
         className: "tc-val"
@@ -3815,7 +3887,7 @@ function App() {
     }
   })));
 }
-var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.content{ overflow: visible; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.tc-val{ overflow:hidden; white-space:normal; overflow-wrap:anywhere; display:inline-block; max-width:100%; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
+var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.content{ overflow: visible; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.tc-val{ overflow:hidden; white-space:normal; overflow-wrap:anywhere; display:inline-block; max-width:100%; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.use-seg{ display:inline-flex; gap:2px; padding:2px; border-radius:8px; background:#F1F1F1; margin-left:8px; }\n.use-seg button{ appearance:none; border:0; background:transparent; height:26px; padding:0 10px; border-radius:6px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:#6B6B6B; cursor:pointer; }\n.use-seg button.is-on{ background:#fff; color:#111; box-shadow:0 1px 2px rgba(0,0,0,.08); }\n.use-seg .num{ margin-left:3px; color:#9A9A9A; font-variant-numeric:tabular-nums; }\n.t-row.is-stopped:not(.t-head) .tc-val, .t-row.is-stopped:not(.t-head) .ln-text{ color:#9A9A9A; }\n.stop-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; background:#EDEDED; color:#6B6B6B; font-size:11px; font-weight:500; vertical-align:1px; }\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
 (function injectCss() {
   if (document.getElementById('items-css')) return;
   var s = document.createElement('style');
@@ -3823,10 +3895,10 @@ var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height
   s.textContent = css;
   document.head.appendChild(s);
 })();
-function ItemEntryModal(_ref15) {
-  var initialName = _ref15.initialName,
-    onSaved = _ref15.onSaved,
-    onClose = _ref15.onClose;
+function ItemEntryModal(_ref17) {
+  var initialName = _ref17.initialName,
+    onSaved = _ref17.onSaved,
+    onClose = _ref17.onClose;
   var _usePersistedList3 = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS),
     _usePersistedList4 = _slicedToArray(_usePersistedList3, 2),
     items = _usePersistedList4[0],

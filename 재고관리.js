@@ -437,7 +437,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   };
   var UNIT_OPTIONS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
   var TAX_OPTIONS = ["과세", "면세"];
-  var STATUS_OPTIONS = ["판매중", "단종", "품절"];
+  var STATUS_OPTIONS = ["사용중", "사용중지"];
   var ITEM_FIELDS = [{
     key: "code",
     label: "품목코드",
@@ -1263,7 +1263,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     kind: "text"
   }, {
     key: "status",
-    label: "상태",
+    label: "사용여부",
     width: "90px",
     kind: "chip"
   }];
@@ -2170,7 +2170,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       cost: "",
       price: "",
       tax: "과세",
-      status: "판매중",
+      status: "사용중",
       barcode: "",
       partner: "",
       stock: 0,
@@ -3888,7 +3888,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         });
       });
       return base.filter(function (p) {
-        if (statusFilter !== "전체" && p.status !== statusFilter) return false;
+        if (statusFilter !== "전체" && (nmItemStopped(p) ? "사용중지" : "사용중") !== statusFilter) return false;
         if (cond.tax !== "전체" && p.tax !== cond.tax) return false;
         if (!has(cond.code, p.code) || !has(cond.name, p.name) || !has(cond.spec, p.spec) || !has(cond.unit, p.unit)) return false;
         if (!query.trim()) return true;
@@ -4616,8 +4616,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         }, calcFlatCol(c.def, p, ALL_COLUMNS) || "—") : c.kind === "name" ? React.createElement("span", {
           className: "ln-text"
         }, p.name) : c.kind === "chip" && c.key === "status" ? React.createElement("span", {
-          className: "status-chip s-".concat(p.status)
-        }, p.status) : c.kind === "price" ? React.createElement("span", {
+          className: "status-chip s-".concat(nmItemStopped(p) ? "단종" : "판매중")
+        }, nmItemStopped(p) ? "사용중지" : "사용중") : c.kind === "price" ? React.createElement("span", {
           className: "tc-val"
         }, formatMoney(p[c.key]), React.createElement("span", {
           className: "price-won"

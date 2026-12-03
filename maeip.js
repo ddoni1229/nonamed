@@ -930,7 +930,9 @@ var ITEM_MASTER = [{
     }))));
     var its = read(NM_LIST_KEY.품목);
     var sm = its ? nmStockMap() : {};
-    if (its) ITEM_MASTER.splice.apply(ITEM_MASTER, [0, ITEM_MASTER.length].concat(_toConsumableArray(its.map(function (x) {
+    if (its) ITEM_MASTER.splice.apply(ITEM_MASTER, [0, ITEM_MASTER.length].concat(_toConsumableArray(its.filter(function (x) {
+      return !nmItemStopped(x);
+    }).map(function (x) {
       return {
         code: x.code || x.id,
         name: x.name,
@@ -1892,7 +1894,7 @@ function NewItemModalLegacy(_ref8) {
     onSave = _ref8.onSave,
     onClose = _ref8.onClose;
   var NI_UNITS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
-  var NI_STATUS = ["판매중", "단종", "품절"];
+  var NI_STATUS = ["사용중", "사용중지"];
   var NI_PARTNERS = ["한양식자재", "송파유통", "동대문푸드", "마포정육점", "성수냉동", "종로식자재마트", "강서물산", "광진수산"];
   var autoCode = function () {
     var last = ITEM_MASTER[ITEM_MASTER.length - 1];
@@ -1906,7 +1908,7 @@ function NewItemModalLegacy(_ref8) {
       spec: "",
       unit: "개",
       category: "",
-      status: "판매중",
+      status: "사용중",
       cost: "",
       price: "",
       tax: "과세",

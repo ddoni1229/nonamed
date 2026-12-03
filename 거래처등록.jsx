@@ -1055,7 +1055,7 @@ function App() {
   const [dcond, setDcond] = useState({});
   useEffect(() => { if (searchOpen) setDcond(cond); }, [searchOpen]);
   const [checked, setChecked] = useState(() => new Set());
-  const [useView, setUseView] = useState("사용"); /* 사용 | 중지 | 전체 */
+  const [useView, setUseView] = useState("사용중"); /* 사용중 | 사용중지 | 전체 */
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -1090,8 +1090,8 @@ function App() {
   const filtered = useMemo(() => {
     const has = (v, s) => !String(v || "").trim() || (s || "").toLowerCase().includes(String(v).trim().toLowerCase());
     return partners.filter(p => {
-      if (useView === "사용" && p.stopped) return false;
-      if (useView === "중지" && !p.stopped) return false;
+      if (useView === "사용중" && p.stopped) return false;
+      if (useView === "사용중지" && !p.stopped) return false;
       for (const f of searchFields) {
         const v = cond[f.key];
         if (!v) continue;
@@ -1109,7 +1109,7 @@ function App() {
     if (!n) return;
     setPartners(prev => prev.map(p => ids.has(p.id) ? { ...p, stopped: on || undefined } : p));
     setChecked(new Set());
-    showToast(`${n}곳 ${on ? "사용 중지" : "다시 사용"}`);
+    showToast(`${n}곳 ${on ? "사용중지" : "사용중으로 변경"}`);
   };
 
   const toggle = (id) => {
@@ -1284,14 +1284,14 @@ function App() {
                 return (
                   <>
                     <span className="tb-sel">{checked.size}곳 선택</span>
-                    {act ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(true)}>사용 중지{stp ? ` (${act})` : ""}</button> : null}
-                    {stp ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(false)}>다시 사용{act ? ` (${stp})` : ""}</button> : null}
+                    {act ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(true)}>사용중지{stp ? ` (${act})` : ""}</button> : null}
+                    {stp ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(false)}>사용중으로{act ? ` (${stp})` : ""}</button> : null}
                     <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{I.trash} 선택 삭제</button>
                   </>
                 );
               })() : (
               <div className="use-seg" role="group" aria-label="사용 여부">
-                {[["사용", partners.length - stopCnt], ["중지", stopCnt], ["전체", partners.length]].map(([k, n]) => (
+                {[["사용중", partners.length - stopCnt], ["사용중지", stopCnt], ["전체", partners.length]].map(([k, n]) => (
                   <button key={k} type="button" className={useView === k ? "is-on" : ""} aria-pressed={useView === k} onClick={() => { setUseView(k); setChecked(new Set()); }}>{k} <span className="num">{n}</span></button>
                 ))}
               </div>
@@ -1378,7 +1378,7 @@ function App() {
                       ) : c.kind === "chip" && c.key === "kind" ? (
                         <span className={`kind-chip k-${p.kind}`}>{p.kind}</span>
                       ) : c.kind === "name" ? (
-                        <span className="ln-text">{p.name}{p.stopped ? <span className="stop-chip">중지</span> : null}</span>
+                        <span className="ln-text">{p.name}{p.stopped ? <span className="stop-chip">사용중지</span> : null}</span>
                       ) : (
                         <span className="tc-val">{(c.key === "code" ? p.code || p.id : p[c.key]) || "—"}</span>
                       )}

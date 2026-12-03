@@ -3147,7 +3147,7 @@ function App() {
     _useState84 = _slicedToArray(_useState83, 2),
     checked = _useState84[0],
     setChecked = _useState84[1];
-  var _useState85 = useState("사용"),
+  var _useState85 = useState("사용중"),
     _useState86 = _slicedToArray(_useState85, 2),
     useView = _useState86[0],
     setUseView = _useState86[1];
@@ -3217,8 +3217,8 @@ function App() {
       return !String(v || "").trim() || (s || "").toLowerCase().includes(String(v).trim().toLowerCase());
     };
     return partners.filter(function (p) {
-      if (useView === "사용" && p.stopped) return false;
-      if (useView === "중지" && !p.stopped) return false;
+      if (useView === "사용중" && p.stopped) return false;
+      if (useView === "사용중지" && !p.stopped) return false;
       var _iterator = _createForOfIteratorHelper(searchFields),
         _step;
       try {
@@ -3258,7 +3258,7 @@ function App() {
       });
     });
     setChecked(new Set());
-    showToast("".concat(n, "\uACF3 ").concat(on ? "사용 중지" : "다시 사용"));
+    showToast("".concat(n, "\uACF3 ").concat(on ? "사용중지" : "사용중으로 변경"));
   };
   var toggle = function toggle(id) {
     setChecked(function (prev) {
@@ -3753,13 +3753,13 @@ function App() {
       onClick: function onClick() {
         return setStopped(true);
       }
-    }, "\uC0AC\uC6A9 \uC911\uC9C0", stp ? " (".concat(act, ")") : "") : null, stp ? React.createElement("button", {
+    }, "\uC0AC\uC6A9\uC911\uC9C0", stp ? " (".concat(act, ")") : "") : null, stp ? React.createElement("button", {
       type: "button",
       className: "btn-ghost btn-sm",
       onClick: function onClick() {
         return setStopped(false);
       }
-    }, "\uB2E4\uC2DC \uC0AC\uC6A9", act ? " (".concat(stp, ")") : "") : null, React.createElement("button", {
+    }, "\uC0AC\uC6A9\uC911\uC73C\uB85C", act ? " (".concat(stp, ")") : "") : null, React.createElement("button", {
       type: "button",
       className: "btn-ghost btn-danger btn-sm",
       onClick: handleBulkDelete
@@ -3768,7 +3768,7 @@ function App() {
     className: "use-seg",
     role: "group",
     "aria-label": "\uC0AC\uC6A9 \uC5EC\uBD80"
-  }, [["사용", partners.length - stopCnt], ["중지", stopCnt], ["전체", partners.length]].map(function (_ref14) {
+  }, [["사용중", partners.length - stopCnt], ["사용중지", stopCnt], ["전체", partners.length]].map(function (_ref14) {
     var _ref15 = _slicedToArray(_ref14, 2),
       k = _ref15[0],
       n = _ref15[1];
@@ -3931,7 +3931,7 @@ function App() {
         className: "ln-text"
       }, p.name, p.stopped ? React.createElement("span", {
         className: "stop-chip"
-      }, "\uC911\uC9C0") : null) : React.createElement("span", {
+      }, "\uC0AC\uC6A9\uC911\uC9C0") : null) : React.createElement("span", {
         className: "tc-val"
       }, (c.key === "code" ? p.code || p.id : p[c.key]) || "—"));
     }));

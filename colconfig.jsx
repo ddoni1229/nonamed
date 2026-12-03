@@ -1817,7 +1817,8 @@ try { nmBackfillCodes(); } catch (e) {}
 
 /* 코드도움 옵션("코드 · 이름") */
 function partnerLookupOptions() { return readPartnerList().filter(p => !p.stopped).map(p => (p.code || p.id) + " · " + p.name); }
-function itemLookupOptions() { return readItemList().map(x => (x.code || x.id) + " · " + x.name); }
+function nmItemStopped(it) { return !!(it && (it.stopped || it.status === "단종" || it.status === "사용중지")); }
+function itemLookupOptions() { return readItemList().filter(x => !nmItemStopped(x)).map(x => (x.code || x.id) + " · " + x.name); }
 /* PickerOverlay 용 거래처 항목 */
 function partnerPickerItems() { return readPartnerList().filter(p => !p.stopped).map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "", bank: p.bank || "", _key: p.code || p.id })); }
 

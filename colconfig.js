@@ -5314,8 +5314,13 @@ function partnerLookupOptions() {
     return (p.code || p.id) + " · " + p.name;
   });
 }
+function nmItemStopped(it) {
+  return !!(it && (it.stopped || it.status === "단종" || it.status === "사용중지"));
+}
 function itemLookupOptions() {
-  return readItemList().map(function (x) {
+  return readItemList().filter(function (x) {
+    return !nmItemStopped(x);
+  }).map(function (x) {
     return (x.code || x.id) + " · " + x.name;
   });
 }

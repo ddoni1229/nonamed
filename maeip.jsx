@@ -185,7 +185,7 @@ const ITEM_MASTER = [
     if (ps) PARTNER_MASTER.splice(0, PARTNER_MASTER.length, ...ps.filter(p => !p.stopped).map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "" })));
     const its = read(NM_LIST_KEY.품목);
     const sm = its ? nmStockMap() : {};
-    if (its) ITEM_MASTER.splice(0, ITEM_MASTER.length, ...its.map(x => ({ code: x.code || x.id, name: x.name, spec: x.spec || "", unit: x.unit || "", price: Number(x.cost != null ? x.cost : x.price) || 0, sell: Number(x.price) || 0, tax: x.tax || "과세", stock: sm[String(x.code || x.id)] || 0, safety: Number(x.safety) || 0 })));
+    if (its) ITEM_MASTER.splice(0, ITEM_MASTER.length, ...its.filter(x => !nmItemStopped(x)).map(x => ({ code: x.code || x.id, name: x.name, spec: x.spec || "", unit: x.unit || "", price: Number(x.cost != null ? x.cost : x.price) || 0, sell: Number(x.price) || 0, tax: x.tax || "과세", stock: sm[String(x.code || x.id)] || 0, safety: Number(x.safety) || 0 })));
   };
   apply();
   window.addEventListener("nonamed:list", apply); window.addEventListener("nonamed:docs", apply); window.addEventListener("storage", apply); window.addEventListener("focus", apply);
@@ -818,7 +818,7 @@ function NewItemModal({ initialName, onSave, onClose }) {
 }
 function NewItemModalLegacy({ initialName, onSave, onClose }) {
   const NI_UNITS = ["개", "박스", "kg", "g", "L", "병", "캔", "포"];
-  const NI_STATUS = ["판매중", "단종", "품절"];
+  const NI_STATUS = ["사용중", "사용중지"];
   const NI_PARTNERS = ["한양식자재", "송파유통", "동대문푸드", "마포정육점", "성수냉동", "종로식자재마트", "강서물산", "광진수산"];
   const autoCode = (() => {
     const last = ITEM_MASTER[ITEM_MASTER.length - 1];
@@ -826,7 +826,7 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
     if (!m) return "P-001";
     return m[1] + String(Number(m[2]) + 1).padStart(m[2].length, "0");
   })();
-  const [f, setFd] = useState({ code: autoCode, name: initialName || "", spec: "", unit: "개", category: "", status: "판매중", cost: "", price: "", tax: "과세", stock: "", safety: "", partner: "", barcode: "", expiry: "", storage: "", note: "" });
+  const [f, setFd] = useState({ code: autoCode, name: initialName || "", spec: "", unit: "개", category: "", status: "사용중", cost: "", price: "", tax: "과세", stock: "", safety: "", partner: "", barcode: "", expiry: "", storage: "", note: "" });
   const [err, setErr] = useState("");
   const nameRef = useRef(null);
 
