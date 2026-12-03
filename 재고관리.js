@@ -3812,18 +3812,53 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       };
     }();
     var linked = !!(shared.매입 || shared.매출);
+    var linkConv = useMemo(function () {
+      var idOf = {};
+      itemsRaw.forEach(function (it) {
+        idOf[String(it.code || it.id)] = it.id;
+      });
+      var m = {};
+      readItemLinks().forEach(function (L) {
+        if (!L || L.mode !== "환산") return;
+        var b = idOf[String(L.baseCode)];
+        if (!b) return;
+        (L.kids || []).forEach(function (k) {
+          var id = idOf[String(k.code)];
+          var f = (Number(k.bq) || 0) / (Number(k.kq) || 1);
+          if (id && f > 0) m[id] = {
+            b: b,
+            f: f
+          };
+        });
+      });
+      return m;
+    }, [itemsRaw, linkVer]);
+    var convMoves = function convMoves(list) {
+      return (list || []).map(function (mv) {
+        var c = linkConv[mv.itemId];
+        if (!c) return mv;
+        var it = itemsRaw.find(function (x) {
+          return x.id === mv.itemId;
+        });
+        return _objectSpread(_objectSpread({}, mv), {}, {
+          itemId: c.b,
+          qty: Math.round(mv.qty * c.f * 100) / 100,
+          ref: mv.ref + " · " + (it ? it.unit || "" : "") + " " + mv.qty
+        });
+      });
+    };
     var moves = useMemo(function () {
-      return docsToMoves(items, shared, range) || buildStockMoves(items, range);
-    }, [items, range, shared]);
+      return convMoves(docsToMoves(items, shared, range) || buildStockMoves(items, range));
+    }, [items, range, shared, linkConv]);
     var afterMoves = useMemo(function () {
       var r = {
         from: asOf,
         to: ""
       };
-      return (docsToMoves(items, shared, r) || buildStockMoves(items, r)).filter(function (m) {
+      return convMoves(docsToMoves(items, shared, r) || buildStockMoves(items, r)).filter(function (m) {
         return m.date > asOf;
       });
-    }, [items, shared, asOf]);
+    }, [items, shared, asOf, linkConv]);
     var stockAsOf = function stockAsOf(it) {
       var s = Number(it.stock) || 0;
       afterMoves.forEach(function (m) {

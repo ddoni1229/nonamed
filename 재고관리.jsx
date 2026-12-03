@@ -1276,9 +1276,19 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     showToast(`조정 전표 ${d.id} 삭제`);
   };
   const linked = !!(shared.매입 || shared.매출);
-  const moves = useMemo(() => docsToMoves(items, shared, range) || buildStockMoves(items, range), [items, range, shared]);
+  /* 단위 연결 '환산' — 연결품목 입출고를 기준품목 수량으로 바꿔 기준품목 줄에 넣음 (변동표·수불부) */
+  const linkConv = useMemo(() => {
+    const idOf = {}; itemsRaw.forEach(it => { idOf[String(it.code || it.id)] = it.id; });
+    const m = {};
+    readItemLinks().forEach(L => { if (!L || L.mode !== "환산") return; const b = idOf[String(L.baseCode)]; if (!b) return;
+      (L.kids || []).forEach(k => { const id = idOf[String(k.code)]; const f = (Number(k.bq) || 0) / (Number(k.kq) || 1); if (id && f > 0) m[id] = { b, f }; }); });
+    return m;
+  }, [itemsRaw, linkVer]);
+  const convMoves = (list) => (list || []).map(mv => { const c = linkConv[mv.itemId]; if (!c) return mv; const it = itemsRaw.find(x => x.id === mv.itemId);
+    return { ...mv, itemId: c.b, qty: Math.round(mv.qty * c.f * 100) / 100, ref: mv.ref + " · " + (it ? it.unit || "" : "") + " " + mv.qty }; });
+  const moves = useMemo(() => convMoves(docsToMoves(items, shared, range) || buildStockMoves(items, range)), [items, range, shared, linkConv]);
   // 기준일 이후 이력을 역산 → 기준일 시점 재고
-  const afterMoves = useMemo(() => { const r = { from: asOf, to: "" }; return (docsToMoves(items, shared, r) || buildStockMoves(items, r)).filter(m => m.date > asOf); }, [items, shared, asOf]);
+  const afterMoves = useMemo(() => { const r = { from: asOf, to: "" }; return convMoves(docsToMoves(items, shared, r) || buildStockMoves(items, r)).filter(m => m.date > asOf); }, [items, shared, asOf, linkConv]);
   const stockAsOf = (it) => { let s = Number(it.stock) || 0; afterMoves.forEach(m => { if (m.itemId !== it.id) return; if (m.type === "입고") s -= m.qty; else if (m.type === "출고") s += m.qty; else s -= m.qty; }); return s; };
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("전체");
