@@ -4193,10 +4193,6 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
           <span className="sm-period">미수금 현황</span>
           <span className="sm-meta">매입처 <b>{byPartner.length}</b>곳 · 잔액 합계 <b className="tb-total">{fmt(sum.bal)}원</b></span>
         </div>
-        <button type="button" className="btn-primary btn-sm" onClick={() => setPayOpen(true)}>{I.plus} 지급 입력</button>
-        <button type="button" className="btn-ghost btn-sm" onClick={() => setPayListOpen(true)}>지급 내역</button>
-        <button type="button" className="btn-ghost btn-sm" onClick={() => setAdjOpen(true)}>잔액 조정</button>
-        <button type="button" className="btn-ghost btn-sm" onClick={() => setAdjListOpen(true)}>조정 내역</button>
       </div>
       {byPartner.length === 0 ? (
         <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금(주문 대기) 전표가 없습니다.</div>

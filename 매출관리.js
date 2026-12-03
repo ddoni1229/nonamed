@@ -11235,31 +11235,7 @@ function ReceivableView(_ref33) {
     className: "sm-meta"
   }, "\uAC70\uB798\uCC98 ", React.createElement("b", null, byPartner.length), "\uACF3 \xB7 \uC794\uC561 \uD569\uACC4 ", React.createElement("b", {
     className: "tb-total"
-  }, _fmt(sum.bal), "\uC6D0"))), React.createElement("button", {
-    type: "button",
-    className: "btn-primary btn-sm",
-    onClick: function onClick() {
-      return setPayOpen(true);
-    }
-  }, I.plus, " \uC218\uAE08 \uC785\uB825"), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost btn-sm",
-    onClick: function onClick() {
-      return setPayListOpen(true);
-    }
-  }, "\uC218\uAE08 \uB0B4\uC5ED"), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost btn-sm",
-    onClick: function onClick() {
-      return setAdjOpen(true);
-    }
-  }, "\uC794\uC561 \uC870\uC815"), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost btn-sm",
-    onClick: function onClick() {
-      return setAdjListOpen(true);
-    }
-  }, "\uC870\uC815 \uB0B4\uC5ED")), byPartner.length === 0 ? React.createElement("div", {
+  }, _fmt(sum.bal), "\uC6D0")))), byPartner.length === 0 ? React.createElement("div", {
     className: "t-empty",
     style: {
       background: "var(--card)",
