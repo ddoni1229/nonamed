@@ -411,7 +411,7 @@ function CashModal({ open, onSave, onClose, initial }) {
         <div ref={topRef} style={{ padding: "16px 26px 0", display: "flex", flexDirection: "column", gap: 12 }}>
           <div className={`entry-grid ${ecfg ? "is-cfg" : ""}`}>
             <div className="fld" style={{ order: orderOf("date") }} {...fldDrag("date")}><span className={`fld-label ${ecfg ? "is-cfg-click" : ""}`} onClick={(e) => { if (!ecfg) return; const r = e.currentTarget.getBoundingClientRect(); setHdrPop({ field: { key: "__date", label: dateLabel, dflt: dateDflt, locked: true }, x: r.right + 8, y: r.top }); }}>{dateLabel}</span>
-              <input type="date" data-hdr="date" className="fld-input" style={{ width: 180 }} value={date} max="9999-12-31" onChange={(e) => setDate(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); focusField("date"); } }} /></div>
+              <NmDate data-hdr="date" className="fld-input" style={{ width: 180 }} value={date} max="9999-12-31" onChange={(e) => setDate(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); focusField("date"); } }} /></div>
             {hdrFields.map(f => (
               <div className="fld" key={f.key} style={{ order: orderOf(f.key) }} {...fldDrag(f.key)}>
                 <span className={`fld-label ${ecfg ? "is-cfg-click" : ""}`} onClick={(e) => { if (!ecfg) return; const r = e.currentTarget.getBoundingClientRect(); setHdrPop({ field: f, x: r.right + 8, y: r.top }); }}>{f.label}</span>
@@ -1091,9 +1091,9 @@ function App() {
             </div>
             {period === "기본" ? (() => { const drDirty = (range.from !== appliedRange.from || range.to !== appliedRange.to); const drOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v); const drBad = !drOk(range.from) || !drOk(range.to) || (range.from && range.to && range.to < range.from); return (
               <div className="daterange">
-                <input type="date" className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
+                <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
                 <span className="dr-sep">~</span>
-                <input type="date" className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.to} min={range.from || undefined} max="9999-12-31" onChange={(e) => setRange(r => ({ ...r, to: drFix(e.target.value) }))} />
+                <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.to} min={range.from || undefined} max="9999-12-31" onChange={(e) => setRange(r => ({ ...r, to: drFix(e.target.value) }))} />
                 {(range.from || range.to) ? (
                   <button type="button" className="dr-clear" onClick={() => { setRange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); }} title="기간 지정 해제">{I.close}</button>
                 ) : null}

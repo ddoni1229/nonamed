@@ -2242,8 +2242,7 @@ function PartnerModal(_ref1) {
           setLkSug(null);
         }
       }, o);
-    })) : null) : x.type === "date" ? React.createElement("input", {
-      type: "date",
+    })) : null) : x.type === "date" ? React.createElement(NmDate, {
       max: "9999-12-31",
       className: "fld-input is-mono ".concat(errors[k] ? "is-invalid" : ""),
       value: form[k] || "",

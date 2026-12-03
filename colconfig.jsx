@@ -1200,7 +1200,7 @@ function FlatAddColModal({ open, initial, baseColumns = [], srcGroups = [], onAd
             <div className="fld"><span className="fld-label">기본값 · 일자</span>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <button type="button" className={`field-chip ${!dflt ? "is-on" : ""}`} onClick={() => setDflt("")}>오늘</button>
-                <input className="fld-input" type="date" value={/^\d{4}-\d{2}-\d{2}$/.test(dflt) ? dflt : ""} max="9999-12-31" onChange={(e) => setDflt(e.target.value)} style={{ width: 190 }} />
+                <NmDate className="fld-input" value={/^\d{4}-\d{2}-\d{2}$/.test(dflt) ? dflt : ""} max="9999-12-31" onChange={(e) => setDflt(e.target.value)} style={{ width: 190 }} />
               </div>
             </div>
           ) : (
@@ -2905,7 +2905,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
             </div>
             <div className="me-form">
               {cfg.head.filter(h => h.key !== "partner").map(h => h.key === "date" ? (
-                <label key="date" className="me-row"><span>{h.label}</span><input type="date" value={head.date} onChange={(e) => setHead(p => ({ ...p, date: e.target.value }))} /></label>
+                <label key="date" className="me-row"><span>{h.label}</span><NmDate value={head.date} onChange={(e) => setHead(p => ({ ...p, date: e.target.value }))} /></label>
               ) : h.key === "mgr" ? (
                 <label key="mgr" className="me-row"><span>{h.label}</span>
                   <select value={head.mgr} onChange={(e) => setHead(p => ({ ...p, mgr: e.target.value }))}>
@@ -3075,3 +3075,72 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   document.head.appendChild(s);
 })();
 Object.assign(window, { MobileEntry, useNarrowScreen });
+
+/* ── 공통 날짜 입력: 연 / 월 / 일 순서 고정 (브라우저 언어와 무관) + 달력 버튼 ──
+   <input type="date"> 와 같은 쓰임: value="YYYY-MM-DD", onChange(e) → e.target.value */
+const NmDate = React.forwardRef(function NmDate(props, ref) {
+  /* 나머지 속성(...rest)은 파일 간 전역 이름(_excluded) 충돌을 피하려고 직접 고름 */
+  const { value, onChange, onKeyDown, className, style, min, max, disabled } = props;
+  const rest = {}; Object.keys(props).forEach(k => { if (/^(data-|aria-)/.test(k) || k === "id" || k === "name" || k === "onFocus" || k === "autoFocus") rest[k] = props[k]; });
+  const split = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? [m[1], m[2], m[3]] : ["", "", ""]; };
+  const [p, setP] = useState(() => split(value));
+  const yR = useRef(null), mR = useRef(null), dR = useRef(null), nR = useRef(null);
+  React.useImperativeHandle(ref, () => ({ focus: () => yR.current?.focus(), get value() { return value; } }), [value]);
+  useEffect(() => { const s = split(value); if (s.join("-") !== p.join("-")) setP(s); }, [value]);
+  const emit = (v) => onChange && onChange({ target: { value: v }, currentTarget: { value: v } });
+  const valid = (y, m, d) => { if (y.length !== 4 || !m || !d) return ""; const mm = Math.min(12, Math.max(1, +m)), last = new Date(+y, mm, 0).getDate(), dd = Math.min(last, Math.max(1, +d)); return `${y}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`; };
+  const put = (i, raw, len, next) => {
+    const v = raw.replace(/\D/g, "").slice(0, len);
+    const np = p.slice(); np[i] = v; setP(np);
+    if (np.every(x => !x)) emit("");
+    else if (np[0].length === 4 && np[1].length === 2 && np[2].length === 2) { const ok = valid(...np); if (ok) emit(ok); }
+    if (v.length === len && next) next.current?.focus();
+  };
+  const fix = () => {
+    if (p.every(x => !x)) return;
+    const y = p[0] ? p[0].padStart(4, "20").slice(-4) : String(new Date().getFullYear());
+    const ok = valid(y, p[1] || "1", p[2] || "1"); if (!ok) return;
+    setP(split(ok)); if (ok !== value) emit(ok);
+  };
+  const onBlurAll = (e) => { if (!e.currentTarget.contains(e.relatedTarget)) fix(); };
+  const key = (prev, next, last) => (e) => {
+    if (e.key === "Backspace" && !e.currentTarget.value && prev) { e.preventDefault(); prev.current?.focus(); return; }
+    if (e.key === "Enter" && !last) { e.preventDefault(); next.current?.focus(); return; }
+    if (e.key === "Enter" && last) fix();
+    if (last && onKeyDown) onKeyDown(e);
+  };
+  return (
+    <span className={"nmd " + (className || "")} style={style} onBlur={onBlurAll} data-disabled={disabled ? "1" : undefined}>
+      <input ref={yR} className="nmd-y" value={p[0]} inputMode="numeric" maxLength={4} disabled={disabled} {...rest} onChange={(e) => put(0, e.target.value, 4, mR)} onKeyDown={key(null, mR, false)} aria-label="연" />
+      <i>/</i>
+      <input ref={mR} className="nmd-m" value={p[1]} inputMode="numeric" maxLength={2} disabled={disabled} onChange={(e) => put(1, e.target.value, 2, dR)} onKeyDown={key(yR, dR, false)} aria-label="월" />
+      <i>/</i>
+      <input ref={dR} className="nmd-d" value={p[2]} inputMode="numeric" maxLength={2} disabled={disabled} onChange={(e) => put(2, e.target.value, 2, null)} onKeyDown={key(mR, null, true)} aria-label="일" />
+      <button type="button" className="nmd-cal" tabIndex={-1} title="달력" disabled={disabled}
+        onClick={() => { const n = nR.current; if (!n) return; try { n.showPicker ? n.showPicker() : n.focus(); } catch (e) { n.focus(); } }}>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+      </button>
+      <input ref={nR} type="date" className="nmd-native" tabIndex={-1} aria-hidden="true" value={/^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value : ""} min={min} max={max || "9999-12-31"}
+        onChange={(e) => { if (e.target.value) { setP(split(e.target.value)); emit(e.target.value); } }} />
+    </span>
+  );
+});
+window.NmDate = NmDate;
+(function injectNmDateCss(){
+  if (document.getElementById("nmd-css")) return;
+  const s = document.createElement("style"); s.id = "nmd-css";
+  s.textContent = `
+.nmd{ display:inline-flex !important; align-items:center; gap:1px; position:relative; box-sizing:border-box; white-space:nowrap; cursor:text; }
+.nmd > input:not(.nmd-native){ appearance:none; border:0 !important; outline:0; background:transparent !important; box-shadow:none !important; padding:0 !important; margin:0; height:auto !important; min-width:0;
+  font:inherit; font-family:Inter,"Noto Sans KR",sans-serif; font-variant-numeric:tabular-nums; color:inherit; text-align:center; }
+.nmd > input.nmd-y{ flex:none !important; width:4.4ch !important; } .nmd > input.nmd-m, .nmd > input.nmd-d{ flex:none !important; width:2.4ch !important; }
+.nmd > i{ font-style:normal; color:var(--ink-3, #999); padding:0 1px; }
+.nmd-cal{ appearance:none; border:0; background:transparent; padding:0 0 0 6px; margin-left:auto; color:var(--ink-3, #888); cursor:pointer; display:inline-grid; place-items:center; flex:none; }
+.nmd-cal:hover{ color:var(--ink, #111); }
+.nmd-cal svg{ width:16px; height:16px; }
+.nmd-native{ position:absolute; left:0; bottom:0; width:100%; height:0; padding:0; border:0; opacity:0; pointer-events:none; }
+.nmd:focus-within{ border-color: var(--ink, #111); }
+.nmd[data-disabled]{ opacity:.6; }
+`;
+  document.head.appendChild(s);
+})();

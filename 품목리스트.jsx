@@ -807,7 +807,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
                     {x.type === "lookup" ? (
                       <lk.LookupField k={k} label={labelOf(k, x.label)} value={form[k] || ""} onChange={(v) => set(k)(v)} invalid={!!errors[k]} />
                     ) : x.type === "date" ? (
-                      <input type="date" max="9999-12-31" className={`fld-input is-mono ${errors[k] ? "is-invalid" : ""}`} value={form[k] || ""} onChange={(e) => set(k)(e.target.value)} />
+                      <NmDate max="9999-12-31" className={`fld-input is-mono ${errors[k] ? "is-invalid" : ""}`} value={form[k] || ""} onChange={(e) => set(k)(e.target.value)} />
                     ) : (
                       <input className={`fld-input ${x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "is-mono" : ""} ${errors[k] ? "is-invalid" : ""}`} inputMode={x.type === "num" || (fldMeta[k] || {}).fmt === "num" ? "numeric" : undefined}
                         maxLength={(fldMeta[k] || {}).maxLen || undefined}

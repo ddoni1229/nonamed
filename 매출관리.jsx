@@ -553,7 +553,7 @@ function CopyModal({ open, count, onRun, onClose }) {
           </div>
           <div className="fld" style={{ marginTop: 14 }}>
             <span className="fld-label">복사 전표 일자</span>
-            <input type="date" className="dr-input" value={date} onChange={(e) => setDate(e.target.value)} style={{ width: "100%" }} />
+            <NmDate className="dr-input" value={date} onChange={(e) => setDate(e.target.value)} style={{ width: "100%" }} />
           </div>
         </div>
         <footer className="modal-foot">
@@ -4012,7 +4012,7 @@ function PaymentModal({ open, partners, initialPartner, onSave, onClose }) {
               {partners.map(p => <option key={p} value={p}>{p}</option>)}
             </select></label>
           <label className="fld"><span className="fld-label">입금일자</span>
-            <input type="date" className="fld-input" value={f.date} max="9999-12-31" onChange={(e) => setF(p => ({ ...p, date: e.target.value }))} /></label>
+            <NmDate className="fld-input" value={f.date} max="9999-12-31" onChange={(e) => setF(p => ({ ...p, date: e.target.value }))} /></label>
           <label className="fld"><span className="fld-label">금액</span>
             <input className="fld-input" inputMode="numeric" placeholder="0" value={f.amount ? fmt(Number(String(f.amount).replace(/[^\d]/g, "")) || 0) : ""} onChange={(e) => setF(p => ({ ...p, amount: e.target.value.replace(/[^\d]/g, "") }))} autoFocus /></label>
           <label className="fld"><span className="fld-label">메모</span>
@@ -4078,7 +4078,7 @@ function BalAdjModal({ open, kind, byPartner, initialKey, onClose, onSaved }) {
               {opts.map(o => <option key={o.k} value={o.k}>{o.k} · {o.name}</option>)}
             </select></label>
           <label className="fld"><span className="fld-label">조정일자</span>
-            <input type="date" className="fld-input" value={f.date} max="9999-12-31" onChange={(e) => setF(p => ({ ...p, date: e.target.value }))} /></label>
+            <NmDate className="fld-input" value={f.date} max="9999-12-31" onChange={(e) => setF(p => ({ ...p, date: e.target.value }))} /></label>
           <div className="fld"><span className="fld-label">지금 잔액</span><div className="fld-input is-mono" style={{ display: "flex", alignItems: "center", background: "#F6F6F6" }}>{fmt(cur)}</div></div>
           <label className="fld"><span className="fld-label">조정 후 잔액</span>
             <input className="fld-input is-mono" inputMode="numeric" autoFocus value={to == null ? (raw === "-" ? "-" : "") : (to < 0 ? "-" : "") + fmt(Math.abs(to))} onChange={(e) => setF(p => ({ ...p, to: e.target.value }))} /></label>
@@ -4853,9 +4853,9 @@ function App() {
 
               {period === "기본" ? (() => { const drDirty = (range.from !== appliedRange.from || range.to !== appliedRange.to); const drOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v); const drBad = !drOk(range.from) || !drOk(range.to) || (range.from && range.to && range.to < range.from); const drFix = (v) => { const m = /^(\d{5,})(-\d{2}-\d{2})$/.exec(v); return m ? m[1].slice(0, 4) + m[2] : v; }; return (
                 <div className="daterange">
-                  <input type="date" className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
+                  <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
                   <span className="dr-sep">~</span>
-                  <input type="date" className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.to} min={range.from || undefined} max="9999-12-31" onChange={(e) => setRange(r => ({ ...r, to: drFix(e.target.value) }))} />
+                  <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.to} min={range.from || undefined} max="9999-12-31" onChange={(e) => setRange(r => ({ ...r, to: drFix(e.target.value) }))} />
                   {(range.from || range.to) ? (
                     <button type="button" className="dr-clear" onClick={() => setRange({ from: "", to: "" })} title="기간 지정 해제">{I.close}</button>
                   ) : null}
@@ -5011,10 +5011,10 @@ function App() {
         fields={[
           { key: "from", label: "시작일", node: (
             <label className="fld"><span className="fld-label">시작일</span>
-              <input type="date" className="fld-input is-mono" value={drange.from} onChange={(e) => setDrange(r => ({ ...r, from: e.target.value }))} /></label>) },
+              <NmDate className="fld-input is-mono" value={drange.from} onChange={(e) => setDrange(r => ({ ...r, from: e.target.value }))} /></label>) },
           { key: "to", label: "종료일", node: (
             <label className="fld"><span className="fld-label">종료일</span>
-              <input type="date" className="fld-input is-mono" value={drange.to} onChange={(e) => setDrange(r => ({ ...r, to: e.target.value }))} /></label>) },
+              <NmDate className="fld-input is-mono" value={drange.to} onChange={(e) => setDrange(r => ({ ...r, to: e.target.value }))} /></label>) },
           { key: "partner", label: "거래처", node: (
             <label className="fld"><span className="fld-label">거래처</span>
               <input type="text" className="fld-input" value={dcond.partner} onChange={(e) => setDcond(c => ({ ...c, partner: e.target.value }))} placeholder="거래처명" /></label>) },

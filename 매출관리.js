@@ -1419,8 +1419,7 @@ function CopyModal(_ref3) {
     }
   }, React.createElement("span", {
     className: "fld-label"
-  }, "\uBCF5\uC0AC \uC804\uD45C \uC77C\uC790"), React.createElement("input", {
-    type: "date",
+  }, "\uBCF5\uC0AC \uC804\uD45C \uC77C\uC790"), React.createElement(NmDate, {
     className: "dr-input",
     value: date,
     onChange: function onChange(e) {
@@ -10668,8 +10667,7 @@ function PaymentModal(_ref26) {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
-  }, "\uC785\uAE08\uC77C\uC790"), React.createElement("input", {
-    type: "date",
+  }, "\uC785\uAE08\uC77C\uC790"), React.createElement(NmDate, {
     className: "fld-input",
     value: f.date,
     max: "9999-12-31",
@@ -10884,8 +10882,7 @@ function BalAdjModal(_ref27) {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
-  }, "\uC870\uC815\uC77C\uC790"), React.createElement("input", {
-    type: "date",
+  }, "\uC870\uC815\uC77C\uC790"), React.createElement(NmDate, {
     className: "fld-input",
     value: f.date,
     max: "9999-12-31",
@@ -13133,8 +13130,7 @@ function App() {
     };
     return React.createElement("div", {
       className: "daterange"
-    }, React.createElement("input", {
-      type: "date",
+    }, React.createElement(NmDate, {
       className: "dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : ""),
       value: range.from,
       max: range.to || "9999-12-31",
@@ -13147,8 +13143,7 @@ function App() {
       }
     }), React.createElement("span", {
       className: "dr-sep"
-    }, "~"), React.createElement("input", {
-      type: "date",
+    }, "~"), React.createElement(NmDate, {
       className: "dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : ""),
       value: range.to,
       min: range.from || undefined,
@@ -13685,8 +13680,7 @@ function App() {
         className: "fld"
       }, React.createElement("span", {
         className: "fld-label"
-      }, "\uC2DC\uC791\uC77C"), React.createElement("input", {
-        type: "date",
+      }, "\uC2DC\uC791\uC77C"), React.createElement(NmDate, {
         className: "fld-input is-mono",
         value: drange.from,
         onChange: function onChange(e) {
@@ -13704,8 +13698,7 @@ function App() {
         className: "fld"
       }, React.createElement("span", {
         className: "fld-label"
-      }, "\uC885\uB8CC\uC77C"), React.createElement("input", {
-        type: "date",
+      }, "\uC885\uB8CC\uC77C"), React.createElement(NmDate, {
         className: "fld-input is-mono",
         value: drange.to,
         onChange: function onChange(e) {

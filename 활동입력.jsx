@@ -171,7 +171,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       return <input className={`fld-input ${sl.type === "num" || fd.meta.fmt === "num" ? "is-mono" : ""}`} inputMode={sl.type === "num" ? "numeric" : undefined} maxLength={fd.meta.maxLen || undefined} value={f[k] || ""} onChange={(e) => mark(k, applyRule(k, sl.type, e.target.value))} />;
     }
     switch (fd.key) {
-      case "date": return <input ref={firstRef} type="date" className="fld-input is-mono" value={f.date} max="9999-12-31" onChange={(e) => mark("date", e.target.value)} />;
+      case "date": return <NmDate ref={firstRef} className="fld-input is-mono" value={f.date} max="9999-12-31" onChange={(e) => mark("date", e.target.value)} />;
       case "time": return <input type="time" className="fld-input is-mono" value={f.time} onChange={(e) => mark("time", e.target.value)} />;
       case "type": return <div className="seg aef-seg">{AE_TYPES.map(t => <button key={t} type="button" className={`seg-item ${f.type === t ? "is-on" : ""}`} onClick={() => mark("type", t)}>{t}</button>)}</div>;
       case "partner": return (
@@ -184,7 +184,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       case "mgr": return <select className="fld-input" value={f.mgr} onChange={(e) => mark("mgr", e.target.value)}>{AE_MGRS.map(m => <option key={m}>{m}</option>)}</select>;
       case "title": return <input className="fld-input" value={f.title} onChange={(e) => mark("title", e.target.value)} />;
       case "result": return <div className="seg aef-seg">{AE_RESULTS.map(t => <button key={t} type="button" className={`seg-item ${f.result === t ? "is-on" : ""}`} onClick={() => mark("result", t)}>{t}</button>)}</div>;
-      case "nextDate": return <input type="date" className="fld-input is-mono" value={f.nextDate} max="9999-12-31" onChange={(e) => mark("nextDate", e.target.value)} />;
+      case "nextDate": return <NmDate className="fld-input is-mono" value={f.nextDate} max="9999-12-31" onChange={(e) => mark("nextDate", e.target.value)} />;
       case "next": return <input className="fld-input" value={f.next} onChange={(e) => mark("next", e.target.value)} />;
       case "memo": return <textarea className="fld-input aef-memo" rows={5} value={f.memo} onChange={(e) => mark("memo", e.target.value)} />;
       default: return null;

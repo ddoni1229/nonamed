@@ -3642,9 +3642,8 @@ function FlatAddColModal(_ref17) {
     onClick: function onClick() {
       return setDflt("");
     }
-  }, "\uC624\uB298"), React.createElement("input", {
+  }, "\uC624\uB298"), React.createElement(NmDate, {
     className: "fld-input",
-    type: "date",
     value: /^\d{4}-\d{2}-\d{2}$/.test(dflt) ? dflt : "",
     max: "9999-12-31",
     onChange: function onChange(e) {
@@ -7008,8 +7007,7 @@ function MobileEntry(_ref27) {
     return h.key === "date" ? React.createElement("label", {
       key: "date",
       className: "me-row"
-    }, React.createElement("span", null, h.label), React.createElement("input", {
-      type: "date",
+    }, React.createElement("span", null, h.label), React.createElement(NmDate, {
       value: head.date,
       onChange: function onChange(e) {
         return setHead(function (p) {
@@ -7277,3 +7275,205 @@ Object.assign(window, {
   MobileEntry: MobileEntry,
   useNarrowScreen: useNarrowScreen
 });
+var NmDate = React.forwardRef(function NmDate(props, ref) {
+  var value = props.value,
+    onChange = props.onChange,
+    onKeyDown = props.onKeyDown,
+    className = props.className,
+    style = props.style,
+    min = props.min,
+    max = props.max,
+    disabled = props.disabled;
+  var rest = {};
+  Object.keys(props).forEach(function (k) {
+    if (/^(data-|aria-)/.test(k) || k === "id" || k === "name" || k === "onFocus" || k === "autoFocus") rest[k] = props[k];
+  });
+  var split = function split(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+    return m ? [m[1], m[2], m[3]] : ["", "", ""];
+  };
+  var _useState159 = useState(function () {
+      return split(value);
+    }),
+    _useState160 = _slicedToArray(_useState159, 2),
+    p = _useState160[0],
+    setP = _useState160[1];
+  var yR = useRef(null),
+    mR = useRef(null),
+    dR = useRef(null),
+    nR = useRef(null);
+  React.useImperativeHandle(ref, function () {
+    return {
+      focus: function focus() {
+        var _yR$current;
+        return (_yR$current = yR.current) === null || _yR$current === void 0 ? void 0 : _yR$current.focus();
+      },
+      get value() {
+        return value;
+      }
+    };
+  }, [value]);
+  useEffect(function () {
+    var s = split(value);
+    if (s.join("-") !== p.join("-")) setP(s);
+  }, [value]);
+  var emit = function emit(v) {
+    return onChange && onChange({
+      target: {
+        value: v
+      },
+      currentTarget: {
+        value: v
+      }
+    });
+  };
+  var valid = function valid(y, m, d) {
+    if (y.length !== 4 || !m || !d) return "";
+    var mm = Math.min(12, Math.max(1, +m)),
+      last = new Date(+y, mm, 0).getDate(),
+      dd = Math.min(last, Math.max(1, +d));
+    return "".concat(y, "-").concat(String(mm).padStart(2, "0"), "-").concat(String(dd).padStart(2, "0"));
+  };
+  var put = function put(i, raw, len, next) {
+    var _next$current;
+    var v = raw.replace(/\D/g, "").slice(0, len);
+    var np = p.slice();
+    np[i] = v;
+    setP(np);
+    if (np.every(function (x) {
+      return !x;
+    })) emit("");else if (np[0].length === 4 && np[1].length === 2 && np[2].length === 2) {
+      var ok = valid.apply(void 0, _toConsumableArray(np));
+      if (ok) emit(ok);
+    }
+    if (v.length === len && next) (_next$current = next.current) === null || _next$current === void 0 || _next$current.focus();
+  };
+  var fix = function fix() {
+    if (p.every(function (x) {
+      return !x;
+    })) return;
+    var y = p[0] ? p[0].padStart(4, "20").slice(-4) : String(new Date().getFullYear());
+    var ok = valid(y, p[1] || "1", p[2] || "1");
+    if (!ok) return;
+    setP(split(ok));
+    if (ok !== value) emit(ok);
+  };
+  var onBlurAll = function onBlurAll(e) {
+    if (!e.currentTarget.contains(e.relatedTarget)) fix();
+  };
+  var key = function key(prev, next, last) {
+    return function (e) {
+      if (e.key === "Backspace" && !e.currentTarget.value && prev) {
+        var _prev$current;
+        e.preventDefault();
+        (_prev$current = prev.current) === null || _prev$current === void 0 || _prev$current.focus();
+        return;
+      }
+      if (e.key === "Enter" && !last) {
+        var _next$current2;
+        e.preventDefault();
+        (_next$current2 = next.current) === null || _next$current2 === void 0 || _next$current2.focus();
+        return;
+      }
+      if (e.key === "Enter" && last) fix();
+      if (last && onKeyDown) onKeyDown(e);
+    };
+  };
+  return React.createElement("span", {
+    className: "nmd " + (className || ""),
+    style: style,
+    onBlur: onBlurAll,
+    "data-disabled": disabled ? "1" : undefined
+  }, React.createElement("input", _extends({
+    ref: yR,
+    className: "nmd-y",
+    value: p[0],
+    inputMode: "numeric",
+    maxLength: 4,
+    disabled: disabled
+  }, rest, {
+    onChange: function onChange(e) {
+      return put(0, e.target.value, 4, mR);
+    },
+    onKeyDown: key(null, mR, false),
+    "aria-label": "\uC5F0"
+  })), React.createElement("i", null, "/"), React.createElement("input", {
+    ref: mR,
+    className: "nmd-m",
+    value: p[1],
+    inputMode: "numeric",
+    maxLength: 2,
+    disabled: disabled,
+    onChange: function onChange(e) {
+      return put(1, e.target.value, 2, dR);
+    },
+    onKeyDown: key(yR, dR, false),
+    "aria-label": "\uC6D4"
+  }), React.createElement("i", null, "/"), React.createElement("input", {
+    ref: dR,
+    className: "nmd-d",
+    value: p[2],
+    inputMode: "numeric",
+    maxLength: 2,
+    disabled: disabled,
+    onChange: function onChange(e) {
+      return put(2, e.target.value, 2, null);
+    },
+    onKeyDown: key(mR, null, true),
+    "aria-label": "\uC77C"
+  }), React.createElement("button", {
+    type: "button",
+    className: "nmd-cal",
+    tabIndex: -1,
+    title: "\uB2EC\uB825",
+    disabled: disabled,
+    onClick: function onClick() {
+      var n = nR.current;
+      if (!n) return;
+      try {
+        n.showPicker ? n.showPicker() : n.focus();
+      } catch (e) {
+        n.focus();
+      }
+    }
+  }, React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none"
+  }, React.createElement("rect", {
+    x: "3.5",
+    y: "5",
+    width: "17",
+    height: "16",
+    rx: "2",
+    stroke: "currentColor",
+    strokeWidth: "1.6"
+  }), React.createElement("path", {
+    d: "M3.5 9.5h17M8 3v4M16 3v4",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round"
+  }))), React.createElement("input", {
+    ref: nR,
+    type: "date",
+    className: "nmd-native",
+    tabIndex: -1,
+    "aria-hidden": "true",
+    value: /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value : "",
+    min: min,
+    max: max || "9999-12-31",
+    onChange: function onChange(e) {
+      if (e.target.value) {
+        setP(split(e.target.value));
+        emit(e.target.value);
+      }
+    }
+  }));
+});
+window.NmDate = NmDate;
+(function injectNmDateCss() {
+  if (document.getElementById("nmd-css")) return;
+  var s = document.createElement("style");
+  s.id = "nmd-css";
+  s.textContent = "\n.nmd{ display:inline-flex !important; align-items:center; gap:1px; position:relative; box-sizing:border-box; white-space:nowrap; cursor:text; }\n.nmd > input:not(.nmd-native){ appearance:none; border:0 !important; outline:0; background:transparent !important; box-shadow:none !important; padding:0 !important; margin:0; height:auto !important; min-width:0;\n  font:inherit; font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric:tabular-nums; color:inherit; text-align:center; }\n.nmd > input.nmd-y{ flex:none !important; width:4.4ch !important; } .nmd > input.nmd-m, .nmd > input.nmd-d{ flex:none !important; width:2.4ch !important; }\n.nmd > i{ font-style:normal; color:var(--ink-3, #999); padding:0 1px; }\n.nmd-cal{ appearance:none; border:0; background:transparent; padding:0 0 0 6px; margin-left:auto; color:var(--ink-3, #888); cursor:pointer; display:inline-grid; place-items:center; flex:none; }\n.nmd-cal:hover{ color:var(--ink, #111); }\n.nmd-cal svg{ width:16px; height:16px; }\n.nmd-native{ position:absolute; left:0; bottom:0; width:100%; height:0; padding:0; border:0; opacity:0; pointer-events:none; }\n.nmd:focus-within{ border-color: var(--ink, #111); }\n.nmd[data-disabled]{ opacity:.6; }\n";
+  document.head.appendChild(s);
+})();

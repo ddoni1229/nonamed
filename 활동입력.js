@@ -818,9 +818,8 @@ function ActEntryScreen(_ref) {
     }
     switch (fd.key) {
       case "date":
-        return React.createElement("input", {
+        return React.createElement(NmDate, {
           ref: firstRef,
-          type: "date",
           className: "fld-input is-mono",
           value: f.date,
           max: "9999-12-31",
@@ -921,8 +920,7 @@ function ActEntryScreen(_ref) {
           }, t);
         }));
       case "nextDate":
-        return React.createElement("input", {
-          type: "date",
+        return React.createElement(NmDate, {
           className: "fld-input is-mono",
           value: f.nextDate,
           max: "9999-12-31",

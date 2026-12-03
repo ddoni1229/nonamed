@@ -228,7 +228,8 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         if (c.err) errs[f.key] = c.err;
         if (c.warn) warns[f.key] = c.warn;
       });
-      const idk = vals.code ? "c:" + imxNorm(vals.code) : "";
+      if (A.validate && !Object.keys(errs).length) Object.assign(errs, A.validate(vals) || {});
+      const idk = vals.code && !A.noCode ? "c:" + imxNorm(vals.code) : "";
       if (idk) { if (seen[idk] != null) errs._dup = (hdrRow + seen[idk] + 2) + "줄과 겹침"; else seen[idk] = ri; }
       const m = Object.keys(errs).length ? null : findPrev(vals);
       if (!m) dflts.forEach(f => { vals[f.key] = f.type === "num" ? Number(String(f.dflt).replace(/[^\d.-]/g, "")) || 0 : f.dflt; });
@@ -249,6 +250,14 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     const before = list;
     const used = list.map(r => String(r.code || r.id));
     const adds = [], upd = {};
+    if (A.toRecords) { /* 여러 줄을 묶어 기록 만들기 (예: 재고 조정 = 일자별 전표) */
+      const news = rows.filter(r => r.status === "new").map(r => ({ ...r.vals }));
+      const recs = A.toRecords(news, list) || [];
+      setList(prev => [...prev, ...recs]);
+      const m = imxReadMap(A.id); Object.keys(map).forEach(c => { const h = imxNorm(headers[c]); if (h) m[h] = map[c]; }); imxSaveMap(A.id, m);
+      setDone({ added: news.length, updated: 0, skipped: 0, errs: cnt.err || 0, before });
+      setStep(4); return;
+    }
     rows.forEach(r => {
       if (r.status === "new") {
         const vals = { ...r.vals };
@@ -312,7 +321,11 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {lks.map(f => <li key={"k" + f.key}><b>목록에 없는 값</b> · {f.label}: '{f.cat}' 목록({f.list.slice(0, 4).join(", ")}{f.list.length > 4 ? "…" : ""})에 없음</li>)}
         </ul>
       </div>
-      <div className="imx-rules-g">
+      {A.rules ? <div className="imx-rules-g">
+        <h4><span className="dot" />{A.noun}</h4>
+        <ul>{A.rules.map(([t, d]) => <li key={t}><b>{t}</b> · {d}</li>)}</ul>
+      </div> : null}
+      {A.toRecords ? null : <div className="imx-rules-g">
         <h4><span className="dot" />이미 있는 {A.noun}</h4>
         <ul>
           <li><b>코드 기준</b> · {A.match.map(lbl).join(" → ")}가 같은 {A.noun}만 이미 있는 것으로 봐요. 코드가 없으면 새로 등록</li>
@@ -322,7 +335,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {codeF && !codeF.auto ? <li><b>{codeF.label}</b> · 입력화면이 직접 입력이라 꼭 적어야 해요</li> : null}
           {dfs.length ? <li><b>기본값</b> · 새로 등록할 때 빈 칸은 입력화면 기본값으로 채워요: {dfs.map(f => f.label + "=" + f.dflt).join(", ")}</li> : null}
         </ul>
-      </div>
+      </div>}
     </div>
   );
 
@@ -389,17 +402,17 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           <div className="imx-body">
             <div className="imx-bar">
               <div className="imx-tabs" role="tablist">
-                {[["all", "전체", rows.length], ["new", "새로", cnt.new || 0], ["upd", "이미 있음", (cnt.upd || 0) + (cnt.same || 0) + (cnt.skip || 0)], ["err", "오류", cnt.err || 0]].map(([k, l, n]) => (
+                {[["all", "전체", rows.length], ["new", "새로", cnt.new || 0], ...(A.toRecords ? [] : [["upd", "이미 있음", (cnt.upd || 0) + (cnt.same || 0) + (cnt.skip || 0)]]), ["err", "오류", cnt.err || 0]].map(([k, l, n]) => (
                   <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>{l} <span className="num">{n}</span></button>
                 ))}
               </div>
               <button type="button" className={"imx-rbtn" + (rules ? " is-on" : "")} aria-expanded={rules} onClick={() => setRules(v => !v)}>검사 규칙</button>
               <span className="imx-grow" />
-              <div className="imx-dup" role="group" aria-label="이미 있는 항목">
+              {A.toRecords ? null : <div className="imx-dup" role="group" aria-label="이미 있는 항목">
                 <span>이미 있으면</span>
                 <button type="button" className={dup === "update" ? "is-on" : ""} aria-pressed={dup === "update"} onClick={() => setDup("update")}>바뀐 칸만 덮어쓰기</button>
                 <button type="button" className={dup === "skip" ? "is-on" : ""} aria-pressed={dup === "skip"} onClick={() => setDup("skip")}>건너뛰기</button>
-              </div>
+              </div>}
             </div>
             {rules ? <RulesBox /> : null}
             <div className="imx-grid-w">
@@ -444,8 +457,8 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
             <h3>{A.noun} {done.added + done.updated}건을 반영했어요</h3>
             <ul className="num">
               <li>새로 등록 <b>{done.added}</b></li>
-              <li>덮어쓰기 <b>{done.updated}</b></li>
-              <li>건너뜀·같음 <b>{done.skipped}</b></li>
+              {A.toRecords ? null : <li>덮어쓰기 <b>{done.updated}</b></li>}
+              {A.toRecords ? null : <li>건너뜀·같음 <b>{done.skipped}</b></li>}
               {done.errs ? <li className="is-err">오류로 빠짐 <b>{done.errs}</b></li> : null}
             </ul>
             <footer className="imx-foot">

@@ -2620,8 +2620,7 @@ function ItemModal(_ref11) {
         return set(k)(v);
       },
       invalid: !!errors[k]
-    }) : x.type === "date" ? React.createElement("input", {
-      type: "date",
+    }) : x.type === "date" ? React.createElement(NmDate, {
       max: "9999-12-31",
       className: "fld-input is-mono ".concat(errors[k] ? "is-invalid" : ""),
       value: form[k] || "",

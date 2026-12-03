@@ -1579,8 +1579,7 @@ function CashModal(_ref3) {
         y: r.top
       });
     }
-  }, dateLabel), React.createElement("input", {
-    type: "date",
+  }, dateLabel), React.createElement(NmDate, {
     "data-hdr": "date",
     className: "fld-input",
     style: {
@@ -3759,8 +3758,7 @@ function App() {
     var drBad = !drOk(range.from) || !drOk(range.to) || range.from && range.to && range.to < range.from;
     return React.createElement("div", {
       className: "daterange"
-    }, React.createElement("input", {
-      type: "date",
+    }, React.createElement(NmDate, {
       className: "dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : ""),
       value: range.from,
       max: range.to || "9999-12-31",
@@ -3773,8 +3771,7 @@ function App() {
       }
     }), React.createElement("span", {
       className: "dr-sep"
-    }, "~"), React.createElement("input", {
-      type: "date",
+    }, "~"), React.createElement(NmDate, {
       className: "dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : ""),
       value: range.to,
       min: range.from || undefined,

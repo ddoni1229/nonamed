@@ -371,9 +371,8 @@ function ActivityModal(_ref) {
     className: "fld-label"
   }, "\uC77C\uC790 ", React.createElement("span", {
     className: "req"
-  }, "*")), React.createElement("input", {
+  }, "*")), React.createElement(NmDate, {
     ref: firstRef,
-    type: "date",
     className: "fld-input is-mono",
     value: f.date,
     onChange: set("date")
@@ -485,8 +484,7 @@ function ActivityModal(_ref) {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
-  }, "\uB2E4\uC74C \uC77C\uC790"), React.createElement("input", {
-    type: "date",
+  }, "\uB2E4\uC74C \uC77C\uC790"), React.createElement(NmDate, {
     className: "fld-input is-mono",
     value: f.nextDate,
     onChange: set("nextDate")
@@ -1198,8 +1196,7 @@ function App() {
     }, p);
   })), React.createElement("div", {
     className: "sp-range"
-  }, React.createElement("input", {
-    type: "date",
+  }, React.createElement(NmDate, {
     className: "fld-input is-mono sp-date",
     value: draft.from,
     onChange: function onChange(e) {
@@ -1211,8 +1208,7 @@ function App() {
     }
   }), React.createElement("span", {
     className: "sp-tilde"
-  }, "~"), React.createElement("input", {
-    type: "date",
+  }, "~"), React.createElement(NmDate, {
     className: "fld-input is-mono sp-date",
     value: draft.to,
     onChange: function onChange(e) {

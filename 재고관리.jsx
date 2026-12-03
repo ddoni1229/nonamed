@@ -175,7 +175,7 @@ function AdjEntryModal({ open, initial, items, onSave, onDelete, onClose }) {
         </header>
         <div className="ae-body">
           <div className="ae-head">
-            <label className="fld"><span className="fld-label">일자</span><input type="date" className="fld-input is-mono" value={date} max="9999-12-31" onChange={(e) => setDate(clampDateStr(e.target.value))} /></label>
+            <label className="fld"><span className="fld-label">일자</span><NmDate className="fld-input is-mono" value={date} max="9999-12-31" onChange={(e) => setDate(clampDateStr(e.target.value))} /></label>
             <label className="fld"><span className="fld-label">담당자</span><input className="fld-input" value={mgr} onChange={(e) => setMgr(e.target.value)} /></label>
           </div>
           <div className="ae-tools"><button type="button" className="btn-ghost btn-sm" onClick={loadStock}>재고불러오기</button></div>
@@ -255,7 +255,7 @@ function AdjustModal({ open, items, onSave, onClose }) {
             )}
           </label>
           <div className="adj-row">
-            <label className="fld"><span className="fld-label">조정일</span><input type="date" className="fld-input is-mono" value={date} onChange={(e) => setDate(clampDateStr(e.target.value))} /></label>
+            <label className="fld"><span className="fld-label">조정일</span><NmDate className="fld-input is-mono" value={date} onChange={(e) => setDate(clampDateStr(e.target.value))} /></label>
             <label className="fld"><span className="fld-label">증감</span>
               <div className="seg adj-seg"><button type="button" className={`seg-item ${dir === "+" ? "is-on" : ""}`} onClick={() => setDir("+")}>+ 증가</button><button type="button" className={`seg-item ${dir === "-" ? "is-on" : ""}`} onClick={() => setDir("-")}>− 감소</button></div>
             </label>
@@ -1280,6 +1280,13 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
   const [customRange, setCustomRange] = useState(() => stockPeriodRange("이번 달", {}));
   const [draftRange, setDraftRange] = useState(() => stockPeriodRange("이번 달", {}));
   const range = useMemo(() => stockPeriodRange(period, customRange), [period, customRange]);
+  /* 조정 탭 기본 조회기간 = 전월 1일 ~ 이번 달 말일 (다른 탭으로 가면 이번 달) */
+  const prevViewRef = useRef(null);
+  useEffect(() => {
+    const pv = prevViewRef.current; prevViewRef.current = view;
+    if (view === "조정" && pv !== "조정") { const a = stockPeriodRange("지난 달"), b = stockPeriodRange("이번 달"); const r = { from: a.from, to: b.to }; setPeriod("기본"); setCustomRange(r); setDraftRange(r); }
+    else if (pv === "조정" && view !== "조정") { const r = stockPeriodRange("이번 달"); setPeriod("이번 달"); setCustomRange(r); setDraftRange(r); }
+  }, [view]);
   useEffect(() => {
     const fn = (e) => { if (e.key === "F8" && !document.querySelector(".modal-root, .pick-root")) { e.preventDefault(); if (view === "현황") setAsOf(draftAsOf); else { setPeriod("기본"); setCustomRange(draftRange); } } };
     window.addEventListener("keydown", fn);
@@ -1357,6 +1364,35 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     setAdjOpen(false); setAdjEdit(null);
     showToast(`조정 전표 ${id} 저장`);
   };
+  /* 재고 조정 엑셀 일괄 등록 — 같은 일자 줄은 한 전표로 묶음 (품목은 코드로만 찾음) */
+  const [adjImportOpen, setAdjImportOpen] = useState(false);
+  const setAdjDocsSaved = (fnOrList) => { const next = typeof fnOrList === "function" ? fnOrList(readAdjDocs()) : fnOrList; setAdjDocs(next); writeAdjDocs(next); };
+  const adjImportAdapter = useMemo(() => !adjImportOpen ? null : (() => {
+    const byCode = {}; itemsRaw.forEach(it => { byCode[String(it.code || it.id).trim().toLowerCase()] = it; });
+    const find = (c) => byCode[String(c || "").trim().toLowerCase()];
+    return {
+      id: "stockadj", title: "재고 조정 엑셀 일괄 등록", noun: "조정", match: [], noCode: true,
+      fields: [
+        { key: "date", label: "일자", type: "date", required: true, example: STOCK_TODAY, aliases: ["조정일", "날짜", "일자"] },
+        { key: "item", label: "품목코드", required: true, example: (itemsRaw[0] && (itemsRaw[0].code || itemsRaw[0].id)) || "", aliases: ["코드", "품목 코드"] },
+        { key: "iname", label: "품목명", example: (itemsRaw[0] && itemsRaw[0].name) || "" },
+        { key: "qty", label: "수량", type: "num", required: true, example: 10, aliases: ["실제수량", "재고수량", "조정수량"] },
+        { key: "memo", label: "적요", aliases: ["메모", "비고"] },
+      ],
+      rules: [["품목코드", "품목에 없는 코드는 오류"], ["수량", "그 일자 기준 실제 재고 수량"], ["전표", "같은 일자 줄은 전표 하나로 묶음"]],
+      validate: (v) => !v.item ? null : find(v.item) ? null : { item: "없는 품목코드" },
+      makeCode: () => "",
+      toRecords: (rows, list) => {
+        let n = (list || []).reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0), 0);
+        const byDate = {}; rows.forEach(r => { (byDate[r.date] = byDate[r.date] || []).push(r); });
+        const now = new Date().toISOString();
+        return Object.keys(byDate).sort().map(date => ({
+          id: "ADJ-" + String(++n).padStart(4, "0"), date, mgr: "", created: now, src: "엑셀",
+          lines: byDate[date].map(r => { const it = find(r.item) || {}; return { code: String(it.code || it.id || r.item), name: it.name || r.iname || "", spec: it.spec || "", unit: it.unit || "", qty: Number(r.qty) || 0, memo: r.memo || "" }; }),
+        }));
+      },
+    };
+  })(), [adjImportOpen, itemsRaw]);
   const openAdjEdit = (docId) => { const d = adjDocs.find(x => x.id === docId); if (!d) return; if (!Array.isArray(d.lines)) return; setAdjEdit(d); setAdjOpen(true); };
   const handleAdjustDelete = async (d0) => {
     const d = d0 && d0.docId ? (adjDocs.find(x => x.id === d0.docId) || d0) : d0;
@@ -1567,7 +1603,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
               <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
-              <button type="button" className="btn-ghost" disabled={cc.cfg}>{I.upload} 엑셀 일괄 등록</button>
+              {view === "조정" ? <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setAdjImportOpen(true); }}>{I.upload} 엑셀 일괄 등록</button> : null}
             </div>
           </header>
 
@@ -1591,7 +1627,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
             <div className="sp-bar">
               <span className="sp-label">기준일</span>
               <div className="sp-range">
-                <input type="date" className="fld-input is-mono sp-date" value={draftAsOf} onChange={(e) => setDraftAsOf(clampDateStr(e.target.value))} />
+                <NmDate className="fld-input is-mono sp-date" value={draftAsOf} onChange={(e) => setDraftAsOf(clampDateStr(e.target.value))} />
                 <button type="button" className="btn-primary sp-apply" onClick={() => setAsOf(draftAsOf)}>조회 <kbd className="btn-kbd">F8</kbd></button>
               </div>
             </div>
@@ -1603,9 +1639,9 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                 ))}
               </div>
               <div className="sp-range">
-                <input type="date" className="fld-input is-mono sp-date" value={draftRange.from} onChange={(e) => setDraftRange(r => ({ ...r, from: clampDateStr(e.target.value) }))} />
+                <NmDate className="fld-input is-mono sp-date" value={draftRange.from} onChange={(e) => setDraftRange(r => ({ ...r, from: clampDateStr(e.target.value) }))} />
                 <span className="sp-tilde">~</span>
-                <input type="date" className="fld-input is-mono sp-date" value={draftRange.to} onChange={(e) => setDraftRange(r => ({ ...r, to: clampDateStr(e.target.value) }))} />
+                <NmDate className="fld-input is-mono sp-date" value={draftRange.to} onChange={(e) => setDraftRange(r => ({ ...r, to: clampDateStr(e.target.value) }))} />
                 <button type="button" className="btn-primary sp-apply" onClick={() => { setPeriod("기본"); setCustomRange(draftRange); }}>조회 <kbd className="btn-kbd">F8</kbd></button>
               </div>
             </div>
@@ -1722,6 +1758,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
         </div>
       </div>
 
+      {adjImportOpen && window.ImportWizard ? <window.ImportWizard open adapter={adjImportAdapter} list={adjDocs} setList={setAdjDocsSaved} onClose={() => setAdjImportOpen(false)} /> : null}
       <AdjEntryModal open={adjOpen} initial={adjEdit} items={itemsRaw} onSave={handleAdjust} onDelete={handleAdjustDelete} onClose={() => { setAdjOpen(false); setAdjEdit(null); }} />
 
       <ItemModal

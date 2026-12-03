@@ -812,8 +812,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld"
     }, React.createElement("span", {
       className: "fld-label"
-    }, "\uC77C\uC790"), React.createElement("input", {
-      type: "date",
+    }, "\uC77C\uC790"), React.createElement(NmDate, {
       className: "fld-input is-mono",
       value: date,
       max: "9999-12-31",
@@ -1124,8 +1123,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld"
     }, React.createElement("span", {
       className: "fld-label"
-    }, "\uC870\uC815\uC77C"), React.createElement("input", {
-      type: "date",
+    }, "\uC870\uC815\uC77C"), React.createElement(NmDate, {
       className: "fld-input is-mono",
       value: date,
       onChange: function onChange(e) {
@@ -3822,6 +3820,27 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var range = useMemo(function () {
       return stockPeriodRange(period, customRange);
     }, [period, customRange]);
+    var prevViewRef = useRef(null);
+    useEffect(function () {
+      var pv = prevViewRef.current;
+      prevViewRef.current = view;
+      if (view === "조정" && pv !== "조정") {
+        var a = stockPeriodRange("지난 달"),
+          b = stockPeriodRange("이번 달");
+        var r = {
+          from: a.from,
+          to: b.to
+        };
+        setPeriod("기본");
+        setCustomRange(r);
+        setDraftRange(r);
+      } else if (pv === "조정" && view !== "조정") {
+        var _r = stockPeriodRange("이번 달");
+        setPeriod("이번 달");
+        setCustomRange(_r);
+        setDraftRange(_r);
+      }
+    }, [view]);
     useEffect(function () {
       var fn = function fn(e) {
         if (e.key === "F8" && !document.querySelector(".modal-root, .pick-root")) {
@@ -4125,6 +4144,101 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setAdjEdit(null);
       showToast("\uC870\uC815 \uC804\uD45C ".concat(id, " \uC800\uC7A5"));
     };
+    var _useState103 = useState(false),
+      _useState104 = _slicedToArray(_useState103, 2),
+      adjImportOpen = _useState104[0],
+      setAdjImportOpen = _useState104[1];
+    var setAdjDocsSaved = function setAdjDocsSaved(fnOrList) {
+      var next = typeof fnOrList === "function" ? fnOrList(readAdjDocs()) : fnOrList;
+      setAdjDocs(next);
+      writeAdjDocs(next);
+    };
+    var adjImportAdapter = useMemo(function () {
+      return !adjImportOpen ? null : function () {
+        var byCode = {};
+        itemsRaw.forEach(function (it) {
+          byCode[String(it.code || it.id).trim().toLowerCase()] = it;
+        });
+        var find = function find(c) {
+          return byCode[String(c || "").trim().toLowerCase()];
+        };
+        return {
+          id: "stockadj",
+          title: "재고 조정 엑셀 일괄 등록",
+          noun: "조정",
+          match: [],
+          noCode: true,
+          fields: [{
+            key: "date",
+            label: "일자",
+            type: "date",
+            required: true,
+            example: STOCK_TODAY,
+            aliases: ["조정일", "날짜", "일자"]
+          }, {
+            key: "item",
+            label: "품목코드",
+            required: true,
+            example: itemsRaw[0] && (itemsRaw[0].code || itemsRaw[0].id) || "",
+            aliases: ["코드", "품목 코드"]
+          }, {
+            key: "iname",
+            label: "품목명",
+            example: itemsRaw[0] && itemsRaw[0].name || ""
+          }, {
+            key: "qty",
+            label: "수량",
+            type: "num",
+            required: true,
+            example: 10,
+            aliases: ["실제수량", "재고수량", "조정수량"]
+          }, {
+            key: "memo",
+            label: "적요",
+            aliases: ["메모", "비고"]
+          }],
+          rules: [["품목코드", "품목에 없는 코드는 오류"], ["수량", "그 일자 기준 실제 재고 수량"], ["전표", "같은 일자 줄은 전표 하나로 묶음"]],
+          validate: function validate(v) {
+            return !v.item ? null : find(v.item) ? null : {
+              item: "없는 품목코드"
+            };
+          },
+          makeCode: function makeCode() {
+            return "";
+          },
+          toRecords: function toRecords(rows, list) {
+            var n = (list || []).reduce(function (m, x) {
+              return Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0);
+            }, 0);
+            var byDate = {};
+            rows.forEach(function (r) {
+              (byDate[r.date] = byDate[r.date] || []).push(r);
+            });
+            var now = new Date().toISOString();
+            return Object.keys(byDate).sort().map(function (date) {
+              return {
+                id: "ADJ-" + String(++n).padStart(4, "0"),
+                date: date,
+                mgr: "",
+                created: now,
+                src: "엑셀",
+                lines: byDate[date].map(function (r) {
+                  var it = find(r.item) || {};
+                  return {
+                    code: String(it.code || it.id || r.item),
+                    name: it.name || r.iname || "",
+                    spec: it.spec || "",
+                    unit: it.unit || "",
+                    qty: Number(r.qty) || 0,
+                    memo: r.memo || ""
+                  };
+                })
+              };
+            });
+          }
+        };
+      }();
+    }, [adjImportOpen, itemsRaw]);
     var openAdjEdit = function openAdjEdit(docId) {
       var d = adjDocs.find(function (x) {
         return x.id === docId;
@@ -4230,28 +4344,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       return s;
     };
-    var _useState103 = useState(""),
-      _useState104 = _slicedToArray(_useState103, 2),
-      query = _useState104[0],
-      setQuery = _useState104[1];
-    var _useState105 = useState("전체"),
+    var _useState105 = useState(""),
       _useState106 = _slicedToArray(_useState105, 2),
-      statusFilter = _useState106[0],
-      setStatusFilter = _useState106[1];
-    var _useState107 = useState(false),
+      query = _useState106[0],
+      setQuery = _useState106[1];
+    var _useState107 = useState("전체"),
       _useState108 = _slicedToArray(_useState107, 2),
-      searchOpen = _useState108[0],
-      setSearchOpen = _useState108[1];
-    var _useState109 = useState({
-        code: "",
-        name: "",
-        spec: "",
-        unit: "",
-        tax: "전체"
-      }),
+      statusFilter = _useState108[0],
+      setStatusFilter = _useState108[1];
+    var _useState109 = useState(false),
       _useState110 = _slicedToArray(_useState109, 2),
-      cond = _useState110[0],
-      setCond = _useState110[1];
+      searchOpen = _useState110[0],
+      setSearchOpen = _useState110[1];
     var _useState111 = useState({
         code: "",
         name: "",
@@ -4260,37 +4364,47 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         tax: "전체"
       }),
       _useState112 = _slicedToArray(_useState111, 2),
-      dcond = _useState112[0],
-      setDcond = _useState112[1];
+      cond = _useState112[0],
+      setCond = _useState112[1];
+    var _useState113 = useState({
+        code: "",
+        name: "",
+        spec: "",
+        unit: "",
+        tax: "전체"
+      }),
+      _useState114 = _slicedToArray(_useState113, 2),
+      dcond = _useState114[0],
+      setDcond = _useState114[1];
     useEffect(function () {
       if (searchOpen) setDcond(cond);
     }, [searchOpen]);
-    var _useState113 = useState(function () {
+    var _useState115 = useState(function () {
         return new Set();
       }),
-      _useState114 = _slicedToArray(_useState113, 2),
-      checked = _useState114[0],
-      setChecked = _useState114[1];
-    var _useState115 = useState(false),
       _useState116 = _slicedToArray(_useState115, 2),
-      modalOpen = _useState116[0],
-      setModalOpen = _useState116[1];
-    var _useState117 = useState(null),
+      checked = _useState116[0],
+      setChecked = _useState116[1];
+    var _useState117 = useState(false),
       _useState118 = _slicedToArray(_useState117, 2),
-      editing = _useState118[0],
-      setEditing = _useState118[1];
-    var _useState119 = useState(false),
+      modalOpen = _useState118[0],
+      setModalOpen = _useState118[1];
+    var _useState119 = useState(null),
       _useState120 = _slicedToArray(_useState119, 2),
-      bulkOpen = _useState120[0],
-      setBulkOpen = _useState120[1];
-    var _useState121 = useState(null),
+      editing = _useState120[0],
+      setEditing = _useState120[1];
+    var _useState121 = useState(false),
       _useState122 = _slicedToArray(_useState121, 2),
-      histItem = _useState122[0],
-      setHistItem = _useState122[1];
+      bulkOpen = _useState122[0],
+      setBulkOpen = _useState122[1];
     var _useState123 = useState(null),
       _useState124 = _slicedToArray(_useState123, 2),
-      toast = _useState124[0],
-      setToast = _useState124[1];
+      histItem = _useState124[0],
+      setHistItem = _useState124[1];
+    var _useState125 = useState(null),
+      _useState126 = _slicedToArray(_useState125, 2),
+      toast = _useState126[0],
+      setToast = _useState126[1];
     var toastTimerRef = useRef(null);
     var showToast = function showToast(msg) {
       setToast(msg);
@@ -4368,18 +4482,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setEditing(p);
       setModalOpen(true);
     };
-    var _useState125 = useState(false),
-      _useState126 = _slicedToArray(_useState125, 2),
-      listResetAsk = _useState126[0],
-      setListResetAsk = _useState126[1];
     var _useState127 = useState(false),
       _useState128 = _slicedToArray(_useState127, 2),
-      listDonePrompt = _useState128[0],
-      setListDonePrompt = _useState128[1];
-    var _useState129 = useState({}),
+      listResetAsk = _useState128[0],
+      setListResetAsk = _useState128[1];
+    var _useState129 = useState(false),
       _useState130 = _slicedToArray(_useState129, 2),
-      tmpW = _useState130[0],
-      setTmpW = _useState130[1];
+      listDonePrompt = _useState130[0],
+      setListDonePrompt = _useState130[1];
+    var _useState131 = useState({}),
+      _useState132 = _slicedToArray(_useState131, 2),
+      tmpW = _useState132[0],
+      setTmpW = _useState132[1];
     var rowDrag = useRef(null);
     useEffect(function () {
       var up = function up() {
@@ -4703,11 +4817,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       onClick: function onClick() {
         if (!cc.cfg) exportExcel();
       }
-    }, I.download, " excel"), React.createElement("button", {
+    }, I.download, " excel"), view === "조정" ? React.createElement("button", {
       type: "button",
       className: "btn-ghost",
-      disabled: cc.cfg
-    }, I.upload, " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"))), React.createElement("div", {
+      disabled: cc.cfg,
+      onClick: function onClick() {
+        if (!cc.cfg) setAdjImportOpen(true);
+      }
+    }, I.upload, " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D") : null)), React.createElement("div", {
       className: "view-row"
     }, React.createElement("div", {
       className: "view-tabs"
@@ -4747,8 +4864,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "sp-label"
     }, "\uAE30\uC900\uC77C"), React.createElement("div", {
       className: "sp-range"
-    }, React.createElement("input", {
-      type: "date",
+    }, React.createElement(NmDate, {
       className: "fld-input is-mono sp-date",
       value: draftAsOf,
       onChange: function onChange(e) {
@@ -4782,8 +4898,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }, p);
     })), React.createElement("div", {
       className: "sp-range"
-    }, React.createElement("input", {
-      type: "date",
+    }, React.createElement(NmDate, {
       className: "fld-input is-mono sp-date",
       value: draftRange.from,
       onChange: function onChange(e) {
@@ -4795,8 +4910,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     }), React.createElement("span", {
       className: "sp-tilde"
-    }, "~"), React.createElement("input", {
-      type: "date",
+    }, "~"), React.createElement(NmDate, {
       className: "fld-input is-mono sp-date",
       value: draftRange.to,
       onChange: function onChange(e) {
@@ -5046,7 +5160,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return e.stopPropagation();
         }
       }));
-    })) : null)), React.createElement(AdjEntryModal, {
+    })) : null)), adjImportOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
+      open: true,
+      adapter: adjImportAdapter,
+      list: adjDocs,
+      setList: setAdjDocsSaved,
+      onClose: function onClose() {
+        return setAdjImportOpen(false);
+      }
+    }) : null, React.createElement(AdjEntryModal, {
       open: adjOpen,
       initial: adjEdit,
       items: itemsRaw,

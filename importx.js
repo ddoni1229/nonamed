@@ -691,7 +691,8 @@ function ImportWizard(_ref) {
         if (c.err) errs[f.key] = c.err;
         if (c.warn) warns[f.key] = c.warn;
       });
-      var idk = vals.code ? "c:" + imxNorm(vals.code) : "";
+      if (A.validate && !Object.keys(errs).length) Object.assign(errs, A.validate(vals) || {});
+      var idk = vals.code && !A.noCode ? "c:" + imxNorm(vals.code) : "";
       if (idk) {
         if (seen[idk] != null) errs._dup = hdrRow + seen[idk] + 2 + "줄과 겹침";else seen[idk] = ri;
       }
@@ -742,6 +743,32 @@ function ImportWizard(_ref) {
     });
     var adds = [],
       upd = {};
+    if (A.toRecords) {
+      var news = rows.filter(function (r) {
+        return r.status === "new";
+      }).map(function (r) {
+        return _objectSpread({}, r.vals);
+      });
+      var recs = A.toRecords(news, list) || [];
+      setList(function (prev) {
+        return [].concat(_toConsumableArray(prev), _toConsumableArray(recs));
+      });
+      var _m = imxReadMap(A.id);
+      Object.keys(map).forEach(function (c) {
+        var h = imxNorm(headers[c]);
+        if (h) _m[h] = map[c];
+      });
+      imxSaveMap(A.id, _m);
+      setDone({
+        added: news.length,
+        updated: 0,
+        skipped: 0,
+        errs: cnt.err || 0,
+        before: before
+      });
+      setStep(4);
+      return;
+    }
     rows.forEach(function (r) {
       if (r.status === "new") {
         var vals = _objectSpread({}, r.vals);
@@ -872,7 +899,18 @@ function ImportWizard(_ref) {
       return React.createElement("li", {
         key: "k" + f.key
       }, React.createElement("b", null, "\uBAA9\uB85D\uC5D0 \uC5C6\uB294 \uAC12"), " \xB7 ", f.label, ": '", f.cat, "' \uBAA9\uB85D(", f.list.slice(0, 4).join(", "), f.list.length > 4 ? "…" : "", ")\uC5D0 \uC5C6\uC74C");
-    }))), React.createElement("div", {
+    }))), A.rules ? React.createElement("div", {
+      className: "imx-rules-g"
+    }, React.createElement("h4", null, React.createElement("span", {
+      className: "dot"
+    }), A.noun), React.createElement("ul", null, A.rules.map(function (_ref4) {
+      var _ref5 = _slicedToArray(_ref4, 2),
+        t = _ref5[0],
+        d = _ref5[1];
+      return React.createElement("li", {
+        key: t
+      }, React.createElement("b", null, t), " \xB7 ", d);
+    }))) : null, A.toRecords ? null : React.createElement("div", {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot"
@@ -1078,11 +1116,11 @@ function ImportWizard(_ref) {
   }, React.createElement("div", {
     className: "imx-tabs",
     role: "tablist"
-  }, [["all", "전체", rows.length], ["new", "새로", cnt["new"] || 0], ["upd", "이미 있음", (cnt.upd || 0) + (cnt.same || 0) + (cnt.skip || 0)], ["err", "오류", cnt.err || 0]].map(function (_ref4) {
-    var _ref5 = _slicedToArray(_ref4, 3),
-      k = _ref5[0],
-      l = _ref5[1],
-      n = _ref5[2];
+  }, [["all", "전체", rows.length], ["new", "새로", cnt["new"] || 0]].concat(_toConsumableArray(A.toRecords ? [] : [["upd", "이미 있음", (cnt.upd || 0) + (cnt.same || 0) + (cnt.skip || 0)]]), [["err", "오류", cnt.err || 0]]).map(function (_ref6) {
+    var _ref7 = _slicedToArray(_ref6, 3),
+      k = _ref7[0],
+      l = _ref7[1],
+      n = _ref7[2];
     return React.createElement("button", {
       key: k,
       type: "button",
@@ -1106,7 +1144,7 @@ function ImportWizard(_ref) {
     }
   }, "\uAC80\uC0AC \uADDC\uCE59"), React.createElement("span", {
     className: "imx-grow"
-  }), React.createElement("div", {
+  }), A.toRecords ? null : React.createElement("div", {
     className: "imx-dup",
     role: "group",
     "aria-label": "\uC774\uBBF8 \uC788\uB294 \uD56D\uBAA9"
@@ -1182,10 +1220,10 @@ function ImportWizard(_ref) {
       }, "\uC790\uB3D9") : r.vals[f.key] != null ? f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key]) : ""));
     }), React.createElement("td", {
       className: "imx-note"
-    }, notes(r).map(function (_ref6, i) {
-      var _ref7 = _slicedToArray(_ref6, 2),
-        t = _ref7[0],
-        m = _ref7[1];
+    }, notes(r).map(function (_ref8, i) {
+      var _ref9 = _slicedToArray(_ref8, 2),
+        t = _ref9[0],
+        m = _ref9[1];
       return React.createElement("span", {
         key: i,
         className: "is-" + t
@@ -1237,7 +1275,7 @@ function ImportWizard(_ref) {
     strokeLinejoin: "round"
   })), React.createElement("h3", null, A.noun, " ", done.added + done.updated, "\uAC74\uC744 \uBC18\uC601\uD588\uC5B4\uC694"), React.createElement("ul", {
     className: "num"
-  }, React.createElement("li", null, "\uC0C8\uB85C \uB4F1\uB85D ", React.createElement("b", null, done.added)), React.createElement("li", null, "\uB36E\uC5B4\uC4F0\uAE30 ", React.createElement("b", null, done.updated)), React.createElement("li", null, "\uAC74\uB108\uB700\xB7\uAC19\uC74C ", React.createElement("b", null, done.skipped)), done.errs ? React.createElement("li", {
+  }, React.createElement("li", null, "\uC0C8\uB85C \uB4F1\uB85D ", React.createElement("b", null, done.added)), A.toRecords ? null : React.createElement("li", null, "\uB36E\uC5B4\uC4F0\uAE30 ", React.createElement("b", null, done.updated)), A.toRecords ? null : React.createElement("li", null, "\uAC74\uB108\uB700\xB7\uAC19\uC74C ", React.createElement("b", null, done.skipped)), done.errs ? React.createElement("li", {
     className: "is-err"
   }, "\uC624\uB958\uB85C \uBE60\uC9D0 ", React.createElement("b", null, done.errs)) : null), React.createElement("footer", {
     className: "imx-foot"

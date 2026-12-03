@@ -97,7 +97,7 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
         </header>
         <div className="modal-body act-body">
           <div className="act-grid">
-            <label className="fld"><span className="fld-label">일자 <span className="req">*</span></span><input ref={firstRef} type="date" className="fld-input is-mono" value={f.date} onChange={set("date")} /></label>
+            <label className="fld"><span className="fld-label">일자 <span className="req">*</span></span><NmDate ref={firstRef} className="fld-input is-mono" value={f.date} onChange={set("date")} /></label>
             <label className="fld"><span className="fld-label">시간</span><input type="time" className="fld-input is-mono" value={f.time} onChange={set("time")} /></label>
             <div className="fld"><span className="fld-label">유형</span>
               <div className="seg act-seg">{ACT_TYPES.map(t => <button key={t} type="button" className={`seg-item ${f.type === t ? "is-on" : ""}`} onClick={() => setF(p => ({ ...p, type: t }))}>{t}</button>)}</div>
@@ -114,7 +114,7 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
             <label className="fld"><span className="fld-label">담당</span>
               <select className="fld-input" value={f.mgr} onChange={set("mgr")}>{ACT_MGRS.map(m => <option key={m}>{m}</option>)}</select>
             </label>
-            <label className="fld"><span className="fld-label">다음 일자</span><input type="date" className="fld-input is-mono" value={f.nextDate} onChange={set("nextDate")} /></label>
+            <label className="fld"><span className="fld-label">다음 일자</span><NmDate className="fld-input is-mono" value={f.nextDate} onChange={set("nextDate")} /></label>
             <label className="fld act-span3"><span className="fld-label">다음 액션</span><input className="fld-input" value={f.next} onChange={set("next")} /></label>
             <label className="fld act-span3"><span className="fld-label">메모</span><textarea className="fld-input act-memo" rows={4} value={f.memo} onChange={set("memo")} /></label>
           </div>
@@ -297,9 +297,9 @@ function App({ embedded = false, onView } = {}) {
           <div className="sp-bar act-sp">
             <div className="seg">{PERIODS.map(p => <button key={p} type="button" className={`seg-item ${period === p ? "is-on" : ""}`} onClick={() => pickPeriod(p)}>{p}</button>)}</div>
             <div className="sp-range">
-              <input type="date" className="fld-input is-mono sp-date" value={draft.from} onChange={(e) => setDraft(r => ({ ...r, from: e.target.value }))} />
+              <NmDate className="fld-input is-mono sp-date" value={draft.from} onChange={(e) => setDraft(r => ({ ...r, from: e.target.value }))} />
               <span className="sp-tilde">~</span>
-              <input type="date" className="fld-input is-mono sp-date" value={draft.to} onChange={(e) => setDraft(r => ({ ...r, to: e.target.value }))} />
+              <NmDate className="fld-input is-mono sp-date" value={draft.to} onChange={(e) => setDraft(r => ({ ...r, to: e.target.value }))} />
               <button type="button" className="btn-primary sp-apply" onClick={() => { setPeriod("기본"); setRange(draft); }}>조회 <kbd className="btn-kbd">F8</kbd></button>
             </div>
           </div>
