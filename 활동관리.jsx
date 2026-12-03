@@ -77,7 +77,7 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
   const submit = () => {
     if (!f.partner.trim()) { setErr("거래처를 입력해 주세요."); return; }
     if (!f.title.trim()) { setErr("제목을 입력해 주세요."); return; }
-    onSave({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }, !!initial);
+    onSave(nmWithPCode({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }), !!initial);
   };
   const isEdit = !!initial;
   const partnerList = ACT_PARTNERS.filter(p => !f.partner || p.includes(f.partner));

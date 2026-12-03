@@ -52,7 +52,8 @@ const I = {
 function mk(id, date, partner, mgr, status, lines, pcode) {
   const supply = lines.reduce((s, l) => s + l.qty * l.price, 0);
   const vat = lines.reduce((s, l) => s + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0), 0);
-  return { id, date, partner, partnerCode: pcode || nmPartnerCode(partner) || "", mgr, status, lines, supply, vat, total: supply + vat };
+  const pr = nmWithPCode({ partner, partnerCode: pcode || "" });
+  return { id, date, partner: pr.partner, partnerCode: pr.partnerCode || "", mgr, status, lines: lines.map(nmWithICode), supply, vat, total: supply + vat };
 }
 
 // ── 잔액 계산 단일 소스 ───────────────────────────────

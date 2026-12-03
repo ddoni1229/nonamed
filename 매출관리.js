@@ -408,14 +408,18 @@ function mk(id, date, partner, mgr, status, lines, pcode) {
   var vat = lines.reduce(function (s, l) {
     return s + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0);
   }, 0);
+  var pr = nmWithPCode({
+    partner: partner,
+    partnerCode: pcode || ""
+  });
   return {
     id: id,
     date: date,
-    partner: partner,
-    partnerCode: pcode || nmPartnerCode(partner) || "",
+    partner: pr.partner,
+    partnerCode: pr.partnerCode || "",
     mgr: mgr,
     status: status,
-    lines: lines,
+    lines: lines.map(nmWithICode),
     supply: supply,
     vat: vat,
     total: supply + vat

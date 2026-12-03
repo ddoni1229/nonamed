@@ -122,7 +122,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
     const miss = ec.fields.find(fd => !fd.hidden && fd.meta.required && !String(f[fd.key] || "").trim());
     if (miss) { setErr(`${miss.label}은(는) 필수 항목입니다.`); return; }
     setErr("");
-    onSave({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }, isEdit);
+    onSave(nmWithPCode({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }), isEdit);
   };
   const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current) setConfirm({ title: "입력 취소", message: "입력 중인 내용이 있습니다. 저장하지 않고 닫을까요?", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
   const enterCfg = () => { cfgSnap.current = ec.snapshot(); ec.setCfg(true); };

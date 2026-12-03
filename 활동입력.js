@@ -627,11 +627,11 @@ function ActEntryScreen(_ref) {
       return;
     }
     setErr("");
-    onSave(_objectSpread(_objectSpread({}, f), {}, {
+    onSave(nmWithPCode(_objectSpread(_objectSpread({}, f), {}, {
       partner: f.partner.trim(),
       partnerCode: nmPartnerCode(f.partner.trim()) || initial && initial.partnerCode || "",
       title: f.title.trim()
-    }), isEdit);
+    })), isEdit);
   };
   var tryClose = function tryClose() {
     if (ec.cfg) {

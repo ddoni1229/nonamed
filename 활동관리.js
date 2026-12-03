@@ -323,11 +323,11 @@ function ActivityModal(_ref) {
       setErr("제목을 입력해 주세요.");
       return;
     }
-    onSave(_objectSpread(_objectSpread({}, f), {}, {
+    onSave(nmWithPCode(_objectSpread(_objectSpread({}, f), {}, {
       partner: f.partner.trim(),
       partnerCode: nmPartnerCode(f.partner.trim()) || initial && initial.partnerCode || "",
       title: f.title.trim()
-    }), !!initial);
+    })), !!initial);
   };
   var isEdit = !!initial;
   var partnerList = ACT_PARTNERS.filter(function (p) {

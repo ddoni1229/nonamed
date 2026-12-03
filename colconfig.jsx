@@ -1669,13 +1669,22 @@ function nmIName(key, fallback) { if (!key) return fallback || ""; if (key[0] ==
 /* 같은 거래처인지 (코드 기준) */
 function nmSameP(a, b) { const x = nmPK(a), y = nmPK(b); return !!x && x === y; }
 /* 저장 직전: 기록에 코드 채우기 */
+/* 코드 채우기 + 이름은 마스터 현재 이름으로 맞춤 (전표의 거래처 칸 = 거래처 코드를 불러온 것) */
 function nmWithPCode(rec, nameKey, codeKey) {
-  if (!rec) return rec; const ck = codeKey || "partnerCode";
-  if (rec[ck]) return rec;
-  const c = nmPartnerCode(rec[nameKey || "partner"]);
-  return c ? { ...rec, [ck]: c } : rec;
+  if (!rec) return rec; const ck = codeKey || "partnerCode", nk = nameKey || "partner";
+  let x = rec;
+  if (!x[ck]) { const c = nmPartnerCode(x[nk]); if (c) x = { ...x, [ck]: c }; }
+  const m = x[ck] && __nmIndex("p").byCode[String(x[ck])];
+  if (m && m.name && x[nk] !== m.name && !/ 외 \d+$/.test(String(x[nk] || ""))) x = { ...x, [nk]: m.name };
+  return x;
 }
-function nmWithICode(line) { if (!line || line.code) return line; const c = nmItemCode(line.item || line.name); return c ? { ...line, code: c } : line; }
+function nmWithICode(line) {
+  if (!line) return line; let x = line;
+  if (!x.code) { const c = nmItemCode(x.item || x.name); if (c) x = { ...x, code: c }; }
+  const m = x.code && __nmIndex("i").byCode[String(x.code)];
+  if (m && m.name) { if ("name" in x && x.name !== m.name) x = { ...x, name: m.name }; if ("item" in x && x.item !== m.name) x = { ...x, item: m.name }; }
+  return x;
+}
 
 /* 옛 기록 코드 채우기 — 빈 것만, 이름이 마스터와 같을 때만. 저장소별로 한 번씩 */
 const NM_REF_STORES = [
@@ -1708,9 +1717,15 @@ function nmBackfillCodes() {
       }
       return x;
     });
-    if (changed) { try { localStorage.setItem(st.key, JSON.stringify(out)); } catch (e) {} }
+    if (changed) { try { localStorage.setItem(st.key, JSON.stringify(out)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: st.key } })); } catch (e) {} }
   });
 }
+/* 거래처·품목 마스터가 바뀌면(이름 변경 등) 모든 기록의 이름을 다시 맞춤 */
+(function nmWatchMasters() {
+  let t = null;
+  const run = (e) => { const k = (e && ((e.detail && e.detail.key) || e.key)) || ""; if (k && k !== NM_LIST_KEY.거래처 && k !== NM_LIST_KEY.품목) return; clearTimeout(t); t = setTimeout(() => { try { nmBackfillCodes(); } catch (err) {} }, 60); };
+  window.addEventListener("nonamed:list", run); window.addEventListener("storage", run);
+})();
 /* 코드가 기록에 쓰였는지 (마스터 코드 변경·삭제 막기용) */
 function nmCodeUsed(kind /* "partner" | "item" */, code) {
   code = String(code || ""); if (!code) return 0;

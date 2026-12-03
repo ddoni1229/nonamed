@@ -2622,9 +2622,9 @@ function App() {
   };
   var handleSave = function handleSave(form0, isEdit) {
     var form = withTotal(form0);
-    form = _objectSpread(_objectSpread({}, form), {}, {
+    form = nmWithPCode(_objectSpread(_objectSpread({}, form), {}, {
       partnerCode: nmPartnerCode(form.name) || editing && editing.partnerCode || ""
-    });
+    }), "name");
     if (isEdit) {
       setItems(function (prev) {
         return prev.map(function (it) {

@@ -989,7 +989,7 @@ function App() {
   const withTotal = (f) => ({ ...f, total: toNum(f.supply) + toNum(f.vat) });
   const handleSave = (form0, isEdit) => {
     let form = withTotal(form0);
-    form = { ...form, partnerCode: nmPartnerCode(form.name) || (editing && editing.partnerCode) || "" };
+    form = nmWithPCode({ ...form, partnerCode: nmPartnerCode(form.name) || (editing && editing.partnerCode) || "" }, "name");
     if (isEdit) {
       setItems(prev => prev.map(it => it.id === editing.id ? { ...it, ...form, updated: today() } : it));
     } else {
