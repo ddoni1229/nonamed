@@ -3607,7 +3607,7 @@ function App() {
     onClick: function onClick() {
       return setAddOpen(true);
     }
-  }, I.plus, " \uC785\xB7\uCD9C\uAE08 \uC785\uB825 ", React.createElement("kbd", {
+  }, I.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
     className: "btn-kbd"
   }, "F2")), cc.views.length > 0 ? function () {
     var av = cc.views.find(function (v) {

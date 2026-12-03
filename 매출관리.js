@@ -12973,7 +12973,7 @@ function App() {
       setEntryInitial(null);
       setEntryOpen(true);
     }
-  }, I.plus, " \uC0C8 \uB9E4\uCD9C \uC785\uB825 ", React.createElement("kbd", {
+  }, I.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
     className: "btn-kbd"
   }, "F2")), listViews.length > 0 ? function () {
     var av = listViews.find(function (v) {

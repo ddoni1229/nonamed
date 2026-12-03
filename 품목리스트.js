@@ -3270,7 +3270,7 @@ function App() {
     type: "button",
     className: "btn-primary title-add",
     onClick: openNew
-  }, I.plus, " \uC0C8 \uD488\uBAA9 ", React.createElement("kbd", {
+  }, I.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
     className: "btn-kbd"
   }, "F2")), cc.views.length > 0 ? function () {
     var av = cc.views.find(function (v) {

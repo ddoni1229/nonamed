@@ -4310,7 +4310,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "btn-primary title-add adj-btn",
       disabled: cc.cfg,
       onClick: openNew
-    }, I.plus, " \uC7AC\uACE0 \uC870\uC815 ", React.createElement("kbd", {
+    }, I.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
       className: "btn-kbd"
     }, "F2")) : null, view === "조정" && adjDocs.length ? React.createElement("span", {
       className: "sv-src is-on",

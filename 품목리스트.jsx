@@ -1143,7 +1143,7 @@ function App() {
           <header className="page-head">
             <div className="page-head-l">
               <h1 className="page-title">품목</h1>
-              <button type="button" className="btn-primary title-add" onClick={openNew}>{I.plus} 새 품목 <kbd className="btn-kbd">F2</kbd></button>
+              <button type="button" className="btn-primary title-add" onClick={openNew}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
               {cc.views.length > 0 ? (() => { const av = cc.views.find(v => v.code === cc.activeView); return (
                 <div className="active-view-wrap">
                   <button type="button" className={`active-view ${av ? "" : "is-none"}`} title="화면 선택" onClick={() => setViewPickOpen(o => !o)}>

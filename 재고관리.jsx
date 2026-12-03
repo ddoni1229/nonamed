@@ -1475,7 +1475,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                 <button key={v} type="button" className={`view-tab ${view === v ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg) setView(v); }}>{v}</button>
               ))}
             </div>
-            {view === "조정" ? <button type="button" className="btn-primary title-add adj-btn" disabled={cc.cfg} onClick={openNew}>{I.plus} 재고 조정 <kbd className="btn-kbd">F2</kbd></button> : null}
+            {view === "조정" ? <button type="button" className="btn-primary title-add adj-btn" disabled={cc.cfg} onClick={openNew}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button> : null}
             {view === "조정" && adjDocs.length ? <span className="sv-src is-on" title="저장된 조정 전표">조정 전표 {adjDocs.length}건</span> : null}
             {view !== "현황" && view !== "조정" ? (
               <span className={"sv-src " + (linked ? "is-on" : "")} title={linked ? "매입·매출 화면에서 입력한 전표를 집계합니다" : "매입·매출 화면을 한 번 열면 실제 전표로 연결됩니다"}>{linked ? "매입·매출 전표 연동" : "예시 이력"}</span>

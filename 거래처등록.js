@@ -3569,7 +3569,7 @@ function App() {
       if (cc.cfg) return;
       openNew();
     }
-  }, I.plus, " \uC0C8 \uAC70\uB798\uCC98 ", React.createElement("kbd", {
+  }, I.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
     className: "btn-kbd"
   }, "F2")), cc.views.length > 0 ? function () {
     var av = cc.views.find(function (v) {

@@ -1063,7 +1063,7 @@ function App() {
     className: "btn-primary title-add",
     disabled: cc.cfg,
     onClick: openNew
-  }, AI.plus, " \uD65C\uB3D9 \uB4F1\uB85D ", React.createElement("kbd", {
+  }, AI.plus, " \uC2E0\uADDC ", React.createElement("kbd", {
     className: "btn-kbd"
   }, "F2")), cc.views.length > 0 ? function () {
     var av = cc.views.find(function (v) {
