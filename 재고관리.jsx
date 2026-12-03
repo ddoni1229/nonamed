@@ -184,20 +184,20 @@ function AdjEntryModal({ open, initial, items, onSave, onDelete, onClose }) {
             {lines.map((l, i) => { const it = byCode(l.code); const open = pick && pick.i === i; return (
               <div className="ae-row" key={i}>
                 <span className="ae-no">{i + 1}</span>
-                <span className="ae-cell ae-pickcell">
+                <span className="ae-cell ae-pickcell ae-c-code" data-l="품목코드">
                   <input className="ae-in is-mono" value={open ? pick.q : (it ? it.code : "")} onFocus={() => setPick({ i, q: "" })} onBlur={() => setTimeout(() => setPick(p => (p && p.i === i ? null : p)), 150)} onChange={(e) => setPick({ i, q: e.target.value })}
                     onKeyDown={(e) => { if (e.key === "Enter") { const m = sugg(pick && pick.q)[0]; if (m) { e.preventDefault(); setLine(i, { code: String(m.code || m.id) }); setPick(null); } } }} />
                   {open ? <div className="ae-sug">{sugg(pick.q).map(x => <button key={x.id} type="button" onMouseDown={(e) => { e.preventDefault(); setLine(i, { code: String(x.code || x.id) }); setPick(null); }}><span className="is-mono">{x.code}</span><b>{x.name}</b><span>{x.spec || ""}</span><span>{x.unit || ""}</span></button>)}</div> : null}
                 </span>
-                <span className="ae-cell ae-ro">{it ? it.name : ""}</span>
-                <span className="ae-cell ae-ro">{it ? it.spec || "" : ""}</span>
-                <span className="ae-cell ae-ro">{it ? it.unit || "" : ""}</span>
-                <span className="ae-cell"><input className="ae-in is-mono r" inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value.replace(/[^\d.-]/g, "") })} /></span>
-                <span className="ae-cell"><input className="ae-in" value={l.memo} onChange={(e) => setLine(i, { memo: e.target.value })} /></span>
+                <span className="ae-cell ae-ro ae-c-name" data-l="품목명">{it ? it.name : ""}</span>
+                <span className="ae-cell ae-ro ae-c-spec" data-l="규격">{it ? it.spec || "" : ""}</span>
+                <span className="ae-cell ae-ro ae-c-unit" data-l="단위">{it ? it.unit || "" : ""}</span>
+                <span className="ae-cell ae-c-qty" data-l="수량"><input className="ae-in is-mono r" inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value.replace(/[^\d.-]/g, "") })} /></span>
+                <span className="ae-cell ae-c-memo" data-l="적요"><input className="ae-in" value={l.memo} onChange={(e) => setLine(i, { memo: e.target.value })} /></span>
                 <button type="button" className="ae-x" aria-label="줄 삭제" onClick={() => setLines(prev => prev.length > 1 ? prev.filter((_, j) => j !== i) : [blankLine()])}>{I.close}</button>
               </div>
             ); })}
-            <div className="ae-row ae-ft"><span /><span /><span /><span /><span /><span className="r is-mono">{formatMoney(lines.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</span><span /><span /></div>
+            <div className="ae-row ae-ft"><span /><span /><span /><span /><span /><span className="r is-mono ae-sum">{formatMoney(lines.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</span><span /><span /></div>
           </div>
           {err ? <div className="entry-err">{err}</div> : null}
         </div>
@@ -2200,6 +2200,29 @@ const css = `
 .ae-sug{ position:absolute; left:4px; top:calc(100% + 2px); z-index:40; width:360px; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }
 .ae-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; }
 .ae-sug button:hover{ background:#F3F3F3; } .ae-sug b{ font-weight:600; } .ae-sug span{ color:#6B6B6B; font-size:12.5px; }
+@media (max-width: 760px){
+  .adj-entry .ae-body{ padding:14px 16px; overflow-y:auto; }
+  .ae-head{ grid-template-columns:1fr 1fr; gap:10px; }
+  .ae-head .fld{ min-width:0; }
+  .ae-head .nmd{ width:100%; }
+  .ae-grid{ border:0; display:flex; flex-direction:column; gap:10px; }
+  .ae-hd{ display:none !important; }
+  .ae-row{ grid-template-columns:24px 1fr 1fr 28px; grid-template-areas:"no code code x" "no name name name" "no spec unit unit" "no qty memo memo";
+    gap:8px 10px; padding:12px 10px; border:1px solid #EAEAEA !important; border-radius:12px; min-height:0; align-items:start; }
+  .ae-row .ae-no{ grid-area:no; padding-top:20px; }
+  .ae-c-code{ grid-area:code; } .ae-c-name{ grid-area:name; } .ae-c-spec{ grid-area:spec; } .ae-c-unit{ grid-area:unit; }
+  .ae-c-qty{ grid-area:qty; } .ae-c-memo{ grid-area:memo; }
+  .ae-row .ae-x{ grid-area:x; align-self:start; margin-top:18px; }
+  .ae-cell{ padding:0; }
+  .ae-cell[data-l]::before{ content:attr(data-l); display:block; font-size:11.5px; font-weight:400; color:#8A8A8A; margin:0 0 4px; }
+  .ae-ro{ padding:0; font-size:14px; white-space:normal; min-height:18px; }
+  .ae-c-name{ font-weight:600; }
+  .ae-in{ height:40px; background:#F3F3F3; font-size:16px; padding:0 10px; border-radius:9px; }
+  .ae-sug{ left:0; right:0; width:auto; }
+  .ae-sug button{ grid-template-columns:64px 1fr 56px 36px; }
+  .ae-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; }
+  .ae-ft > span:not(.ae-sum){ display:none; }
+}
 .ae-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .ae-x svg{ width:13px; height:13px; } .ae-x:hover{ color:#111; }
 
 .ck-chip .status-chip{ display: inline-grid; }
