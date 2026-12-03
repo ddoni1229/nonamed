@@ -97,7 +97,9 @@ function imxDate(s) {
 }
 function imxClean(f, raw) {
   const s = String(raw == null ? "" : raw).trim();
-  if (!s) return { v: "", err: f.required ? "필수" : "" };
+  if (!s) return f.dflt ? { v: "", useDflt: true } : { v: "", err: f.required ? "필수" : "" };
+  if (f.maxLen && s.length > f.maxLen) return { v: s, err: f.maxLen + "자 넘음 (" + s.length + "자)" };
+  if (f.digits && !/^\d+$/.test(s)) return { v: s, err: "숫자만 입력" };
   switch (f.type) {
     case "phone": { const d = imxDigits(s); return { v: imxFmtPhone(s), warn: d.length < 8 || d.length > 11 ? "자릿수가 맞지 않음" : "" }; }
     case "biz": { const d = imxDigits(s); if (d.length !== 10) return { v: s, warn: "10자리가 아님" }; return { v: d.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"), warn: imxBizOk(d) ? "" : "검증번호가 맞지 않음" }; }
@@ -107,6 +109,11 @@ function imxClean(f, raw) {
     case "select": {
       const o = (f.options || []).find(x => imxNorm(x) === imxNorm(s)) || (f.synonyms && f.synonyms[imxNorm(s)]);
       return o ? { v: o } : { v: s, err: (f.options || []).join("/") + " 중 하나" };
+    }
+    case "lookup": {
+      if (!f.list || !f.list.length) return { v: s };
+      const o = f.list.find(x => imxNorm(x) === imxNorm(s));
+      return o ? { v: o } : { v: s, warn: "'" + f.cat + "' 목록에 없는 값" };
     }
     default: return { v: s };
   }
@@ -185,7 +192,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
       const ws = XLSX.utils.aoa_to_sheet([head, ex]);
       ws["!cols"] = fields.map(f => ({ wch: Math.max(10, f.label.length * 2 + 4) }));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, A.noun);
-      const guide = [["칸", "필수", "적는 법"], ...fields.map(f => [f.label, f.required ? "필수" : "", f.type === "select" ? (f.options || []).join(" / ") + " 중 하나" : f.type === "phone" ? "숫자만 적어도 됨 (하이픈 자동)" : f.type === "biz" ? "10자리 (하이픈 자동)" : f.type === "num" ? "숫자 (쉼표 있어도 됨)" : f.type === "date" ? "2026-12-03 형식" : f.key === "code" ? "비워 두면 자동으로 붙음" : ""])];
+      const guide = [["칸", "필수", "적는 법"], ...fields.map(f => [f.label, f.required ? "필수" : "", f.type === "select" ? (f.options || []).join(" / ") + " 중 하나" : f.type === "phone" ? "숫자만 적어도 됨 (하이픈 자동)" : f.type === "biz" ? "10자리 (하이픈 자동)" : f.type === "num" ? "숫자 (쉼표 있어도 됨)" : f.type === "date" ? "2026-12-03 형식" : f.key === "code" ? (f.auto ? "비워 두면 자동으로 붙음" : "직접 입력") : f.type === "lookup" && f.list && f.list.length ? "목록: " + f.list.slice(0, 6).join(" / ") : ""].map((t, i) => i === 2 ? [t, f.digits ? "숫자만" : "", f.maxLen ? f.maxLen + "자 이내" : "", f.dflt ? "비우면 " + f.dflt : ""].filter(Boolean).join(" · ") : t))];
       const g = XLSX.utils.aoa_to_sheet(guide); g["!cols"] = [{ wch: 16 }, { wch: 6 }, { wch: 36 }];
       XLSX.utils.book_append_sheet(wb, g, "적는 법");
       XLSX.writeFile(wb, fname);
@@ -210,30 +217,33 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     if (!sheet) return [];
     const seen = {};
     return body.map((r, ri) => {
-      const vals = {}, errs = {}, warns = {};
+      const vals = {}, errs = {}, warns = {}, dflts = [];
       fields.forEach(f => {
         const ci = Object.keys(map).find(c => map[c] === f.key);
         const raw = (ri + ":" + f.key) in edits ? edits[ri + ":" + f.key] : ci != null ? r[ci] : "";
-        if (ci == null && !((ri + ":" + f.key) in edits)) { if (f.required && f.key !== "code") errs[f.key] = "필수"; return; }
+        if (ci == null && !((ri + ":" + f.key) in edits)) { if (f.dflt) dflts.push(f); else if (f.required) errs[f.key] = "필수"; return; }
         const c = imxClean(f, raw);
         if (c.v !== "") vals[f.key] = c.v;
-        if (c.err && !(f.key === "code" && c.err === "필수")) errs[f.key] = c.err;
+        if (c.useDflt) dflts.push(f);
+        if (c.err) errs[f.key] = c.err;
         if (c.warn) warns[f.key] = c.warn;
       });
       const idk = vals.code ? "c:" + imxNorm(vals.code) : vals.biz ? "b:" + imxDigits(vals.biz) : vals.name ? "n:" + imxNorm(vals.name) : "";
       if (idk) { if (seen[idk] != null) errs._dup = (hdrRow + seen[idk] + 2) + "줄과 겹침"; else seen[idk] = ri; }
       const m = Object.keys(errs).length ? null : findPrev(vals);
+      if (!m) dflts.forEach(f => { vals[f.key] = f.type === "num" ? Number(String(f.dflt).replace(/[^\d.-]/g, "")) || 0 : f.dflt; });
+      const filled = m ? [] : dflts.map(f => f.key);
       let status = "new", diff = [];
       if (Object.keys(errs).length) status = "err";
       else if (m) {
         diff = fields.filter(f => vals[f.key] !== undefined && String(m.prev[f.key] ?? "") !== String(vals[f.key])).map(f => f.key);
         status = diff.length ? (dup === "skip" ? "skip" : "upd") : "same";
       }
-      return { ri, vals, errs, warns, status, prev: m && m.prev, by: m && m.by, diff };
+      return { ri, vals, errs, warns, status, prev: m && m.prev, by: m && m.by, diff, filled };
     });
   }, [sheet, hdrRow, map, edits, dup, list]);
   const cnt = uM(() => rows.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {}), [rows]);
-  const needMissing = fields.filter(f => f.required && f.key !== "code" && !Object.values(map).includes(f.key));
+  const needMissing = fields.filter(f => f.required && !f.dflt && !Object.values(map).includes(f.key));
 
   const apply = () => {
     const before = list;
@@ -270,17 +280,24 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     if (r.errs._dup) out.push(["err", "파일 안 " + r.errs._dup]);
     fields.forEach(f => { const e = r.errs[f.key]; if (e) out.push(["err", f.label + ": " + (e === "필수" ? "비어 있음 (필수)" : e)]); });
     fields.forEach(f => { const w = r.warns[f.key]; if (w) out.push(["warn", f.label + ": " + w]); });
+    if (r.status !== "err" && r.filled && r.filled.length) out.push(["info", "기본값으로 채움: " + r.filled.map(lbl).join(", ")]);
     if (r.by) out.push(["info", lbl(r.by) + " 같은 " + A.noun + " 있음" + (r.status === "upd" ? " · 바뀜: " + r.diff.map(lbl).join(", ") : r.status === "same" ? " · 바뀐 칸 없음" : r.status === "skip" ? " · 건너뜀" : "")]);
     return out;
   };
   const ofType = (t) => fields.filter(f => f.type === t).map(f => f.label);
-  const reqs = fields.filter(f => f.required && f.key !== "code").map(f => f.label);
+  const reqs = fields.filter(f => f.required).map(f => f.label + (f.dflt ? " (기본값 있음)" : ""));
+  const lim = fields.filter(f => f.maxLen || f.digits);
+  const lks = fields.filter(f => f.type === "lookup" && f.list && f.list.length);
+  const dfs = fields.filter(f => f.dflt);
+  const codeF = fields.find(f => f.key === "code");
   const RulesBox = () => (
     <div className="imx-rules">
+      <p className="imx-rules-top">입력화면 [설정]에 정한 필수·형식·기본값·목록을 그대로 따라요. 설정을 바꾸면 여기도 같이 바뀌어요.</p>
       <div className="imx-rules-g">
         <h4><span className="dot is-err" />오류 — 이 줄은 등록되지 않아요</h4>
         <ul>
           {reqs.length ? <li><b>필수 칸이 비어 있음</b> · {reqs.join(", ")}</li> : null}
+          {lim.map(f => <li key={"l" + f.key}><b>형식이 다름</b> · {f.label}: {[f.digits ? "숫자만" : "", f.maxLen ? f.maxLen + "자 이내" : ""].filter(Boolean).join(", ")}</li>)}
           {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")} <em>(쉼표·원·₩·띄어쓰기는 알아서 빼요)</em></li> : null}
           {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")} <em>(2026-12-03 · 2026.12.3 · 20261203 · 엑셀 날짜 모두 됨)</em></li> : null}
           {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}{f.synonyms ? <em> (비슷한 말도 알아들어요: {Object.keys(f.synonyms).slice(0, 4).join(", ")}…)</em> : null}</li>)}
@@ -293,6 +310,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {ofType("biz").length ? <li><b>사업자번호</b> · 10자리가 아니거나 국세청 검증번호 계산이 맞지 않음 <em>(하이픈은 자동으로 넣어요)</em></li> : null}
           {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 숫자가 8~11자리가 아님 <em>(하이픈은 자동으로 넣어요)</em></li> : null}
           {ofType("email").length ? <li><b>이메일</b> · ○○@○○.○○ 모양이 아님</li> : null}
+          {lks.map(f => <li key={"k" + f.key}><b>목록에 없는 값</b> · {f.label}: '{f.cat}' 목록({f.list.slice(0, 4).join(", ")}{f.list.length > 4 ? "…" : ""})에 없음</li>)}
         </ul>
       </div>
       <div className="imx-rules-g">
@@ -301,7 +319,9 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           <li><b>찾는 순서</b> · {A.match.map(lbl).join(" → ")} 순으로 같은 {A.noun}가 있는지 봐요</li>
           <li><b>바뀐 칸만 덮어쓰기</b> · 엑셀에 값이 있는 칸만 바꾸고, 빈 칸은 지금 값을 그대로 둬요</li>
           <li><b>건너뛰기</b> · 이미 있는 {A.noun}는 손대지 않아요</li>
-          {fields.some(f => f.key === "code") ? <li><b>{lbl("code")}가 비어 있으면</b> · 저장할 때 다음 번호를 자동으로 매겨요</li> : null}
+          {codeF && codeF.auto ? <li><b>{codeF.label}가 비어 있으면</b> · 저장할 때 다음 번호를 자동으로 매겨요 (입력화면 '자동' 설정)</li> : null}
+          {codeF && !codeF.auto ? <li><b>{codeF.label}</b> · 입력화면이 직접 입력이라 꼭 적어야 해요</li> : null}
+          {dfs.length ? <li><b>기본값</b> · 새로 등록할 때 빈 칸은 입력화면 기본값으로 채워요: {dfs.map(f => f.label + "=" + f.dflt).join(", ")}</li> : null}
         </ul>
       </div>
     </div>
@@ -400,7 +420,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
                         return (
                           <td key={f.key} className={(e ? "has-err " : w ? "has-warn " : "") + (ch ? "is-chg " : "") + (f.type === "num" ? "num is-n" : "")} title={e || w || (ch ? "지금: " + (r.prev[f.key] ?? "") : "")} onClick={() => setEditCell(k)}>
                             {isEd ? <input autoFocus defaultValue={k in edits ? edits[k] : (r.vals[f.key] ?? (body[r.ri][Object.keys(map).find(c => map[c] === f.key)] || ""))} onBlur={(ev) => { const v = ev.target.value; setEdits(x => ({ ...x, [k]: v })); setEditCell(null); }} onKeyDown={(ev) => { if (ev.key === "Enter") ev.target.blur(); if (ev.key === "Escape") { ev.stopPropagation(); setEditCell(null); } }} />
-                              : <>{f.key === "code" && !r.vals.code ? <em className="imx-auto">자동</em> : (r.vals[f.key] != null ? (f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key])) : "")}</>}
+                              : <>{f.key === "code" && f.auto && !r.vals.code ? <em className="imx-auto">자동</em> : (r.vals[f.key] != null ? (f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key])) : "")}</>}
                           </td>
                         );
                       })}
@@ -448,11 +468,30 @@ window.ImportWizard = ImportWizard;
 
 /* 화면별 설정 도우미 — 켠 추가항목과 바꾼 이름을 칸 목록에 반영 */
 function imxFieldsFrom(base, metaKey, slots) {
+  /* 입력화면 [설정] 값을 그대로 따름: 이름·숨김·필수·형식(숫자만/자릿수/자동번호)·기본값·검색형 목록 */
   let m = {}; try { m = JSON.parse(localStorage.getItem(metaKey)) || {}; } catch (e) {}
-  const out = base.filter(f => !(m[f.key] && m[f.key].hide)).map(f => (m[f.key] && m[f.key].label && m[f.key].label !== f.label) ? { ...f, label: m[f.key].label, aliases: [...(f.aliases || []), f.label] } : f);
+  let lists = {}; try { lists = JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}"); } catch (e) {}
+  const deco = (f, x) => {
+    x = x || {};
+    const g = { ...f };
+    if (x.label && x.label !== f.label) { g.label = x.label; g.aliases = [...(f.aliases || []), f.label]; }
+    if (f.key === "code") {
+      g.auto = (x.fmt || "auto") === "auto";
+      g.required = !g.auto;
+      if (x.fmt === "num") g.digits = true;
+      if (x.maxLen && !g.auto) g.maxLen = Number(x.maxLen);
+    } else {
+      g.required = !!(f.required || x.required);
+      if (x.maxLen) g.maxLen = Number(x.maxLen);
+    }
+    if (x.dflt && f.key !== "code") g.dflt = x.dflt;
+    if (g.type === "lookup" || /^grp\d+$/.test(f.key)) { g.type = "lookup"; g.cat = x.srcCat || ""; g.list = g.cat ? (lists[g.cat] || []) : []; }
+    return g;
+  };
+  const out = base.filter(f => !(m[f.key] && m[f.key].hide)).map(f => deco(f, m[f.key]));
   (slots || []).forEach(s => {
     const x = m[s.key]; if (!x || !x.on || x.hide) return;
-    out.push({ key: s.label, label: x.label || s.label, type: s.type === "num" ? "num" : "text", aliases: [s.label] });
+    out.push(deco({ key: s.label, label: s.label, type: s.type === "num" ? "num" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text", aliases: [s.label] }, x));
   });
   return out;
 }
@@ -531,6 +570,7 @@ window.imxCodeGen = imxCodeGen;
 .imx-rbtn{ height:32px; padding:0 12px; margin-left:8px; border:1px solid #E4E4E4; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#444; cursor:pointer; }
 .imx-rbtn.is-on{ background:#111; border-color:#111; color:#fff; }
 .imx-rules{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 12px; padding:14px 16px; border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; font-size:12.5px; color:#444; }
+.imx-rules-top{ grid-column:1/-1; margin:0; font-size:12px; color:#6B6B6B; }
 .imx-rules h4{ margin:0 0 6px; font-size:13px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; }
 .imx-rules .dot{ width:8px; height:8px; border-radius:50%; background:#BDBDBD; } .imx-rules .dot.is-err{ background:#B4501F; } .imx-rules .dot.is-warn{ background:#C9A227; }
 .imx-rules ul{ margin:0; padding:0; list-style:none; } .imx-rules li{ margin:0 0 4px; line-height:1.5; } .imx-rules li b{ font-weight:600; color:#111; } .imx-rules em{ font-style:normal; color:#8A8A8A; }
