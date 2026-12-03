@@ -1,3 +1,5 @@
+/* 재고관리 — 자체 범위(IIFE): 품목리스트.js 와 같은 이름의 상수(ALL_COLUMNS 등)가 서로 덮어쓰지 않도록 */
+(function () {
 // 품목리스트.jsx — nonamed ERP 품목 관리 (테이블 + 등록/수정 모달 + 화면설정 + 가격일괄수정)
 
 const { useState, useEffect, useMemo, useRef } = React;
@@ -101,6 +103,7 @@ function docsToMoves(items, shared, range) {
   const out = [];
   const push = (docs, type, refPre) => (docs || []).forEach(d => {
     if (!d.date || !inRange(String(d.date).slice(0, 10))) return;
+    if (d.deleted || (d.status && d.status !== "완료")) return; /* 재고는 '완료' 전표만 */
     (d.lines || []).forEach((l, i) => {
       const it = (l.code && byCode.get(norm(l.code))) || find(l.item); const q = Number(l.qty) || 0;
       if (!it || !q) return;
@@ -142,7 +145,7 @@ function AdjustModal({ open, items, onSave, onClose }) {
   const it = items.find(x => x.id === itemId);
   const n = Math.abs(Number(qty) || 0);
   const signed = dir === "+" ? n : -n;
-  const after = it ? Math.max(0, (Number(it.stock) || 0) + signed) : null;
+  const after = it ? (Number(it.stock) || 0) + signed : null;
   const list = items.filter(x => { const s = q.trim().toLowerCase(); return !s || [x.code, x.name, x.spec].some(v => (v || "").toLowerCase().includes(s)); }).slice(0, 8);
   const submit = () => { if (!it || !n) return; onSave({ itemId: it.id, item: it.name, date, qty: signed, reason, memo }); };
   return (
@@ -1241,32 +1244,38 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     </>
   );
 
-  const [items, setItems] = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS);
+  const [itemsRaw, setItems] = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS);
   const shared0 = useSharedDocs();
   const [adjDocs, setAdjDocs] = useState(readAdjDocs);
   useEffect(() => { const fn = () => setAdjDocs(readAdjDocs()); window.addEventListener("nonamed:docs", fn); window.addEventListener("storage", fn); return () => { window.removeEventListener("nonamed:docs", fn); window.removeEventListener("storage", fn); }; }, []);
   const shared = useMemo(() => ({ ...shared0, 조정: adjDocs }), [shared0, adjDocs]);
+  /* ★ 현재고 = 매입(완료) − 매출(완료) ± 조정 (품목 코드 기준). 저장된 stock 은 샘플 화면에서만 씀 */
+  const sampleMode = (() => { try { return localStorage.getItem(NM_LIST_KEY.품목) == null; } catch (e) { return true; } })();
+  const items = useMemo(() => {
+    const all = docsToMoves(itemsRaw, shared, { from: "", to: "" });
+    if (!all && sampleMode) return itemsRaw;
+    const cur = {}; (all || []).forEach(m => { cur[m.itemId] = (cur[m.itemId] || 0) + (m.type === "입고" ? m.qty : m.type === "출고" ? -m.qty : m.qty); });
+    return itemsRaw.map(it => ({ ...it, stock: cur[it.id] || 0 }));
+  }, [itemsRaw, shared, sampleMode]);
   const [adjOpen, setAdjOpen] = useState(false);
   const handleAdjust = (d) => {
-    const id = "ADJ-" + String(adjDocs.length + 1).padStart(4, "0");
-    const cur = items.find(it => it.id === d.itemId); const after = Math.max(0, (Number(cur && cur.stock) || 0) + d.qty);
+    const id = "ADJ-" + String(adjDocs.reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
+    const cur = items.find(it => it.id === d.itemId); const after = (Number(cur && cur.stock) || 0) + d.qty;
     const doc = { id, ...d, after, by: "나", created: new Date().toISOString() };
     const next = [...adjDocs, doc]; setAdjDocs(next); writeAdjDocs(next);
-    setItems(prev => prev.map(it => it.id === d.itemId ? { ...it, stock: after, updated: STOCK_TODAY } : it));
     setAdjOpen(false);
     showToast(`조정 전표 ${id} 저장 · ${d.item} ${d.qty > 0 ? "+" : "−"}${Math.abs(d.qty)}`);
   };
   const handleAdjustDelete = async (d) => {
     if (!(await nmConfirm({ title: "조정 전표 삭제", message: `조정 전표 ${d.id} 를 삭제할까요? ${d.item} 재고가 ${d.qty > 0 ? "−" : "+"}${Math.abs(d.qty)} 되돌려집니다.`, confirmLabel: "삭제", danger: true }))) return;
     const next = adjDocs.filter(x => x.id !== d.id); setAdjDocs(next); writeAdjDocs(next);
-    setItems(prev => prev.map(it => it.id === d.itemId ? { ...it, stock: Math.max(0, (Number(it.stock) || 0) - d.qty), updated: STOCK_TODAY } : it));
     showToast(`조정 전표 ${d.id} 삭제`);
   };
   const linked = !!(shared.매입 || shared.매출);
   const moves = useMemo(() => docsToMoves(items, shared, range) || buildStockMoves(items, range), [items, range, shared]);
   // 기준일 이후 이력을 역산 → 기준일 시점 재고
   const afterMoves = useMemo(() => { const r = { from: asOf, to: "" }; return (docsToMoves(items, shared, r) || buildStockMoves(items, r)).filter(m => m.date > asOf); }, [items, shared, asOf]);
-  const stockAsOf = (it) => { let s = Number(it.stock) || 0; afterMoves.forEach(m => { if (m.itemId !== it.id) return; if (m.type === "입고") s -= m.qty; else if (m.type === "출고") s += m.qty; else s -= m.qty; }); return Math.max(0, s); };
+  const stockAsOf = (it) => { let s = Number(it.stock) || 0; afterMoves.forEach(m => { if (m.itemId !== it.id) return; if (m.type === "입고") s -= m.qty; else if (m.type === "출고") s += m.qty; else s -= m.qty; }); return s; };
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("전체");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -2369,3 +2378,5 @@ const css = `
 
 window.StockApp = App;
 if (!window.__STOCK_NO_MOUNT) ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+
+})();

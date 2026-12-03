@@ -1692,6 +1692,23 @@ async function nmExcel(filename, headers, matrix, sheetName) {
   }
 }
 
+/* ★ 현재고(전 메뉴 공통) = 매입(완료) − 매출(완료) ± 재고 조정, 품목 코드 기준.
+   품목에 저장된 stock 숫자는 쓰지 않는다(기초재고 칸 없음 — 처음 재고는 재고 조정으로 넣음). */
+function nmStockMap() {
+  let items = []; try { items = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)) || []; } catch (e) {}
+  const byId = {}; (items || []).forEach(it => { byId[it.id] = String(it.code || it.id); });
+  const m = {};
+  const add = (k, q) => { if (!k || !q) return; m[k] = (m[k] || 0) + q; };
+  ["매입", "매출"].forEach(kind => (readDocs(kind) || []).forEach(d => {
+    if (!d || d.deleted || (d.status && d.status !== "완료")) return;
+    (d.lines || []).forEach(l => add(nmIK(l), (kind === "매입" ? 1 : -1) * (Number(l.qty) || 0)));
+  }));
+  let adj = []; try { adj = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []; } catch (e) {}
+  (adj || []).forEach(d => add(byId[d.itemId] || nmItemCode(d.item), Number(d.qty) || 0));
+  return m;
+}
+function nmStockOf(code) { return nmStockMap()[String(code)] || 0; }
+
 /* 잔액 조정 (미수금·미지급 현황에서 입력) — 거래처 코드 기준. amount: +면 잔액 늘림, -면 줄임 */
 const NM_BALADJ_KEY = { 매입: "nonamed.baladj.purchase.v1", 매출: "nonamed.baladj.sales.v1" };
 function readBalAdj(kind) { try { const v = JSON.parse(localStorage.getItem(NM_BALADJ_KEY[kind])); return Array.isArray(v) ? v : []; } catch (e) { return []; } }

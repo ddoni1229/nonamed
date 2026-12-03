@@ -5028,6 +5028,40 @@ function _nmExcel() {
   }));
   return _nmExcel.apply(this, arguments);
 }
+function nmStockMap() {
+  var items = [];
+  try {
+    items = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)) || [];
+  } catch (e) {}
+  var byId = {};
+  (items || []).forEach(function (it) {
+    byId[it.id] = String(it.code || it.id);
+  });
+  var m = {};
+  var add = function add(k, q) {
+    if (!k || !q) return;
+    m[k] = (m[k] || 0) + q;
+  };
+  ["매입", "매출"].forEach(function (kind) {
+    return (readDocs(kind) || []).forEach(function (d) {
+      if (!d || d.deleted || d.status && d.status !== "완료") return;
+      (d.lines || []).forEach(function (l) {
+        return add(nmIK(l), (kind === "매입" ? 1 : -1) * (Number(l.qty) || 0));
+      });
+    });
+  });
+  var adj = [];
+  try {
+    adj = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || [];
+  } catch (e) {}
+  (adj || []).forEach(function (d) {
+    return add(byId[d.itemId] || nmItemCode(d.item), Number(d.qty) || 0);
+  });
+  return m;
+}
+function nmStockOf(code) {
+  return nmStockMap()[String(code)] || 0;
+}
 var NM_BALADJ_KEY = {
   매입: "nonamed.baladj.purchase.v1",
   매출: "nonamed.baladj.sales.v1"

@@ -68,7 +68,6 @@ const ITEM_IMPORT_BASE = [
   { key: "partner", label: "주거래처", aliases: ["주매입처", "매입처", "거래처", "구매처"] },
   { key: "barcode", label: "바코드", aliases: ["바코드번호", "barcode"] },
   { key: "safety", label: "안전재고", type: "num", aliases: ["적정재고", "최소재고"] },
-  { key: "stock", label: "기초재고", type: "num", aliases: ["현재고", "재고", "재고수량", "기초수량"] },
   { key: "status", label: "상태", type: "select", options: ["판매중", "단종", "품절"], aliases: ["판매상태", "사용여부"], synonyms: { "사용": "판매중", "y": "판매중", "판매": "판매중", "중지": "단종", "미사용": "단종", "n": "단종" } },
 ];
 const ITEM_BASE_KEYS = ["품목코드", "품목명", "규격", "단위", "입고가", "판매가", "면세여부", "그룹1", "그룹2"];

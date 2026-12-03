@@ -514,11 +514,6 @@ var ITEM_IMPORT_BASE = [{
   type: "num",
   aliases: ["적정재고", "최소재고"]
 }, {
-  key: "stock",
-  label: "기초재고",
-  type: "num",
-  aliases: ["현재고", "재고", "재고수량", "기초수량"]
-}, {
   key: "status",
   label: "상태",
   type: "select",

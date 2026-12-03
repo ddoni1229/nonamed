@@ -929,6 +929,7 @@ var ITEM_MASTER = [{
       };
     }))));
     var its = read(NM_LIST_KEY.품목);
+    var sm = its ? nmStockMap() : {};
     if (its) ITEM_MASTER.splice.apply(ITEM_MASTER, [0, ITEM_MASTER.length].concat(_toConsumableArray(its.map(function (x) {
       return {
         code: x.code || x.id,
@@ -938,13 +939,14 @@ var ITEM_MASTER = [{
         price: Number(x.cost != null ? x.cost : x.price) || 0,
         sell: Number(x.price) || 0,
         tax: x.tax || "과세",
-        stock: Number(x.stock) || 0,
+        stock: sm[String(x.code || x.id)] || 0,
         safety: Number(x.safety) || 0
       };
     }))));
   };
   apply();
   window.addEventListener("nonamed:list", apply);
+  window.addEventListener("nonamed:docs", apply);
   window.addEventListener("storage", apply);
   window.addEventListener("focus", apply);
 })();
