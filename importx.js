@@ -259,7 +259,7 @@ function imxClean(f, raw) {
         var d = imxDigits(s);
         return {
           v: imxFmtPhone(s),
-          warn: d.length < 8 || d.length > 11 ? "번호 자릿수 확인" : ""
+          warn: d.length < 8 || d.length > 11 ? "자릿수가 맞지 않음" : ""
         };
       }
     case "biz":
@@ -267,17 +267,17 @@ function imxClean(f, raw) {
         var _d = imxDigits(s);
         if (_d.length !== 10) return {
           v: s,
-          warn: "사업자번호는 10자리"
+          warn: "10자리가 아님"
         };
         return {
           v: _d.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"),
-          warn: imxBizOk(_d) ? "" : "사업자번호 확인"
+          warn: imxBizOk(_d) ? "" : "검증번호가 맞지 않음"
         };
       }
     case "email":
       return {
         v: s,
-        warn: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? "" : "이메일 형식 확인"
+        warn: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? "" : "이메일 모양이 아님"
       };
     case "num":
       {
@@ -400,6 +400,10 @@ function ImportWizard(_ref) {
     _uS26 = _slicedToArray(_uS25, 2),
     editCell = _uS26[0],
     setEditCell = _uS26[1];
+  var _uS27 = uS(false),
+    _uS28 = _slicedToArray(_uS27, 2),
+    rules = _uS28[0],
+    setRules = _uS28[1];
   var fileRef = uR(null);
   uE(function () {
     if (open) {
@@ -762,6 +766,64 @@ function ImportWizard(_ref) {
     });
   });
   var STEPS = ["올리기", "칸 맞추기", "확인", "완료"];
+  var lbl = function lbl(k) {
+    return (fields.find(function (f) {
+      return f.key === k;
+    }) || {}).label || k;
+  };
+  var notes = function notes(r) {
+    var out = [];
+    if (r.errs._dup) out.push(["err", "파일 안 " + r.errs._dup]);
+    fields.forEach(function (f) {
+      var e = r.errs[f.key];
+      if (e) out.push(["err", f.label + ": " + (e === "필수" ? "비어 있음 (필수)" : e)]);
+    });
+    fields.forEach(function (f) {
+      var w = r.warns[f.key];
+      if (w) out.push(["warn", f.label + ": " + w]);
+    });
+    if (r.by) out.push(["info", lbl(r.by) + " 같은 " + A.noun + " 있음" + (r.status === "upd" ? " · 바뀜: " + r.diff.map(lbl).join(", ") : r.status === "same" ? " · 바뀐 칸 없음" : r.status === "skip" ? " · 건너뜀" : "")]);
+    return out;
+  };
+  var ofType = function ofType(t) {
+    return fields.filter(function (f) {
+      return f.type === t;
+    }).map(function (f) {
+      return f.label;
+    });
+  };
+  var reqs = fields.filter(function (f) {
+    return f.required && f.key !== "code";
+  }).map(function (f) {
+    return f.label;
+  });
+  var RulesBox = function RulesBox() {
+    return React.createElement("div", {
+      className: "imx-rules"
+    }, React.createElement("div", {
+      className: "imx-rules-g"
+    }, React.createElement("h4", null, React.createElement("span", {
+      className: "dot is-err"
+    }), "\uC624\uB958 \u2014 \uC774 \uC904\uC740 \uB4F1\uB85D\uB418\uC9C0 \uC54A\uC544\uC694"), React.createElement("ul", null, reqs.length ? React.createElement("li", null, React.createElement("b", null, "\uD544\uC218 \uCE78\uC774 \uBE44\uC5B4 \uC788\uC74C"), " \xB7 ", reqs.join(", ")) : null, ofType("num").length ? React.createElement("li", null, React.createElement("b", null, "\uC22B\uC790\uAC00 \uC544\uB2D8"), " \xB7 ", ofType("num").join(", "), " ", React.createElement("em", null, "(\uC27C\uD45C\xB7\uC6D0\xB7\u20A9\xB7\uB744\uC5B4\uC4F0\uAE30\uB294 \uC54C\uC544\uC11C \uBE7C\uC694)")) : null, ofType("date").length ? React.createElement("li", null, React.createElement("b", null, "\uB0A0\uC9DC \uD615\uC2DD\uC774 \uC544\uB2D8"), " \xB7 ", ofType("date").join(", "), " ", React.createElement("em", null, "(2026-12-03 \xB7 2026.12.3 \xB7 20261203 \xB7 \uC5D1\uC140 \uB0A0\uC9DC \uBAA8\uB450 \uB428)")) : null, fields.filter(function (f) {
+      return f.type === "select";
+    }).map(function (f) {
+      return React.createElement("li", {
+        key: f.key
+      }, React.createElement("b", null, "\uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2D8"), " \xB7 ", f.label, ": ", (f.options || []).join(" / "), f.synonyms ? React.createElement("em", null, " (\uBE44\uC2B7\uD55C \uB9D0\uB3C4 \uC54C\uC544\uB4E4\uC5B4\uC694: ", Object.keys(f.synonyms).slice(0, 4).join(", "), "\u2026)") : null);
+    }), React.createElement("li", null, React.createElement("b", null, "\uD30C\uC77C \uC548\uC5D0\uC11C \uACB9\uCE68"), " \xB7 \uC704\uCABD \uC904\uACFC ", lbl("code"), "\uAC00 \uAC19\uC73C\uBA74(\uCF54\uB4DC\uAC00 \uC5C6\uC73C\uBA74 ", fields.some(function (f) {
+      return f.key === "biz";
+    }) ? lbl("biz") + " → " : "", lbl("name"), ") \uB4A4 \uC904\uC744 \uC624\uB958\uB85C \uB46C\uC694"))), React.createElement("div", {
+      className: "imx-rules-g"
+    }, React.createElement("h4", null, React.createElement("span", {
+      className: "dot is-warn"
+    }), "\uC8FC\uC758 \u2014 \uB4F1\uB85D\uC740 \uB418\uC9C0\uB9CC \uD55C \uBC88 \uBCF4\uC138\uC694"), React.createElement("ul", null, ofType("biz").length ? React.createElement("li", null, React.createElement("b", null, "\uC0AC\uC5C5\uC790\uBC88\uD638"), " \xB7 10\uC790\uB9AC\uAC00 \uC544\uB2C8\uAC70\uB098 \uAD6D\uC138\uCCAD \uAC80\uC99D\uBC88\uD638 \uACC4\uC0B0\uC774 \uB9DE\uC9C0 \uC54A\uC74C ", React.createElement("em", null, "(\uD558\uC774\uD508\uC740 \uC790\uB3D9\uC73C\uB85C \uB123\uC5B4\uC694)")) : null, ofType("phone").length ? React.createElement("li", null, React.createElement("b", null, "\uC804\uD654\uBC88\uD638"), " \xB7 ", ofType("phone").join(", "), ": \uC22B\uC790\uAC00 8~11\uC790\uB9AC\uAC00 \uC544\uB2D8 ", React.createElement("em", null, "(\uD558\uC774\uD508\uC740 \uC790\uB3D9\uC73C\uB85C \uB123\uC5B4\uC694)")) : null, ofType("email").length ? React.createElement("li", null, React.createElement("b", null, "\uC774\uBA54\uC77C"), " \xB7 \u25CB\u25CB@\u25CB\u25CB.\u25CB\u25CB \uBAA8\uC591\uC774 \uC544\uB2D8") : null)), React.createElement("div", {
+      className: "imx-rules-g"
+    }, React.createElement("h4", null, React.createElement("span", {
+      className: "dot"
+    }), "\uC774\uBBF8 \uC788\uB294 ", A.noun), React.createElement("ul", null, React.createElement("li", null, React.createElement("b", null, "\uCC3E\uB294 \uC21C\uC11C"), " \xB7 ", A.match.map(lbl).join(" → "), " \uC21C\uC73C\uB85C \uAC19\uC740 ", A.noun, "\uAC00 \uC788\uB294\uC9C0 \uBD10\uC694"), React.createElement("li", null, React.createElement("b", null, "\uBC14\uB010 \uCE78\uB9CC \uB36E\uC5B4\uC4F0\uAE30"), " \xB7 \uC5D1\uC140\uC5D0 \uAC12\uC774 \uC788\uB294 \uCE78\uB9CC \uBC14\uAFB8\uACE0, \uBE48 \uCE78\uC740 \uC9C0\uAE08 \uAC12\uC744 \uADF8\uB300\uB85C \uB46C\uC694"), React.createElement("li", null, React.createElement("b", null, "\uAC74\uB108\uB6F0\uAE30"), " \xB7 \uC774\uBBF8 \uC788\uB294 ", A.noun, "\uB294 \uC190\uB300\uC9C0 \uC54A\uC544\uC694"), fields.some(function (f) {
+      return f.key === "code";
+    }) ? React.createElement("li", null, React.createElement("b", null, lbl("code"), "\uAC00 \uBE44\uC5B4 \uC788\uC73C\uBA74"), " \xB7 \uC800\uC7A5\uD560 \uB54C \uB2E4\uC74C \uBC88\uD638\uB97C \uC790\uB3D9\uC73C\uB85C \uB9E4\uACA8\uC694") : null)));
+  };
   return React.createElement("div", {
     className: "imx-root",
     role: "dialog",
@@ -982,7 +1044,16 @@ function ImportWizard(_ref) {
     }, l, " ", React.createElement("span", {
       className: "num"
     }, n));
-  })), React.createElement("span", {
+  })), React.createElement("button", {
+    type: "button",
+    className: "imx-rbtn" + (rules ? " is-on" : ""),
+    "aria-expanded": rules,
+    onClick: function onClick() {
+      return setRules(function (v) {
+        return !v;
+      });
+    }
+  }, "\uAC80\uC0AC \uADDC\uCE59"), React.createElement("span", {
     className: "imx-grow"
   }), React.createElement("div", {
     className: "imx-dup",
@@ -1002,7 +1073,7 @@ function ImportWizard(_ref) {
     onClick: function onClick() {
       return setDup("skip");
     }
-  }, "\uAC74\uB108\uB6F0\uAE30"))), React.createElement("div", {
+  }, "\uAC74\uB108\uB6F0\uAE30"))), rules ? React.createElement(RulesBox, null) : null, React.createElement("div", {
     className: "imx-grid-w"
   }, React.createElement("table", {
     className: "imx-grid"
@@ -1012,7 +1083,9 @@ function ImportWizard(_ref) {
     return React.createElement("th", {
       key: f.key
     }, f.label);
-  }))), React.createElement("tbody", null, shown.slice(0, LIMIT).map(function (r) {
+  }), React.createElement("th", {
+    className: "imx-note-h"
+  }, "\uD655\uC778\uD560 \uC810"))), React.createElement("tbody", null, shown.slice(0, LIMIT).map(function (r) {
     return React.createElement("tr", {
       key: r.ri,
       className: "is-" + r.status
@@ -1020,15 +1093,7 @@ function ImportWizard(_ref) {
       className: "num imx-rn"
     }, hdrRow + r.ri + 2), React.createElement("td", null, React.createElement("span", {
       className: "imx-st " + ST[r.status][1]
-    }, ST[r.status][0]), r.errs._dup ? React.createElement("small", {
-      className: "imx-why is-err"
-    }, r.errs._dup) : r.by ? React.createElement("small", {
-      className: "imx-why"
-    }, {
-      code: "코드",
-      biz: "사업자번호",
-      name: "이름"
-    }[r.by] || r.by, " \uAC19\uC74C") : null), mappedFields.map(function (f) {
+    }, ST[r.status][0])), mappedFields.map(function (f) {
       var _r$prev$f$key, _r$vals$f$key;
       var k = r.ri + ":" + f.key,
         e = r.errs[f.key],
@@ -1063,8 +1128,18 @@ function ImportWizard(_ref) {
         }
       }) : React.createElement(React.Fragment, null, f.key === "code" && !r.vals.code ? React.createElement("em", {
         className: "imx-auto"
-      }, "\uC790\uB3D9") : r.vals[f.key] != null ? f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key]) : "", e ? React.createElement("small", null, e) : w ? React.createElement("small", null, w) : null));
-    }));
+      }, "\uC790\uB3D9") : r.vals[f.key] != null ? f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key]) : ""));
+    }), React.createElement("td", {
+      className: "imx-note"
+    }, notes(r).map(function (_ref6, i) {
+      var _ref7 = _slicedToArray(_ref6, 2),
+        t = _ref7[0],
+        m = _ref7[1];
+      return React.createElement("span", {
+        key: i,
+        className: "is-" + t
+      }, m);
+    })));
   }))), shown.length > LIMIT ? React.createElement("p", {
     className: "imx-hint",
     style: {
@@ -1173,6 +1248,6 @@ window.imxCodeGen = imxCodeGen;
   if (document.getElementById("imx-style")) return;
   var st = document.createElement("style");
   st.id = "imx-style";
-  st.textContent = "\n.imx-root{ position:fixed; inset:0; z-index:400; display:grid; place-items:center; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; color:#111; }\n.imx-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }\n.imx-box{ position:relative; width:min(1080px,94vw); max-height:90vh; background:#fff; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; overflow:hidden; }\n.imx-head{ display:flex; align-items:center; gap:16px; padding:18px 22px 14px; border-bottom:1px solid #F0F0F0; }\n.imx-head h2{ margin:0; font-size:18px; font-weight:700; white-space:nowrap; }\n.imx-steps{ display:flex; gap:4px; list-style:none; margin:0 auto 0 8px; padding:0; }\n.imx-steps li{ display:flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; font-size:12px; color:#9A9A9A; }\n.imx-steps li .num{ width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#EEEEEE; font-size:11px; font-weight:600; color:#6B6B6B; }\n.imx-steps li.is-on{ color:#111; font-weight:600; background:#F3F3F3; } .imx-steps li.is-on .num{ background:#111; color:#fff; }\n.imx-steps li.is-done{ color:#444; } .imx-steps li.is-done .num{ background:#444; color:#fff; }\n.imx-x{ width:34px; height:34px; border:0; border-radius:9px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; } .imx-x:hover{ background:#F1F1F1; }\n.imx-body{ display:flex; flex-direction:column; gap:12px; padding:16px 22px 0; min-height:0; flex:1; overflow:hidden; }\n.imx-drop{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:200px; border:1.5px dashed #CFCFCF; border-radius:12px; background:#FAFAFA; color:#444; cursor:pointer; text-align:center; padding:20px; }\n.imx-drop:hover, .imx-drop.is-drag{ border-color:#111; background:#F3F3F3; }\n.imx-drop input{ position:absolute; inset:0; opacity:0; cursor:pointer; }\n.imx-drop b{ font-size:15px; font-weight:600; color:#111; } .imx-drop span{ font-size:12px; color:#6B6B6B; }\n.imx-or{ display:flex; align-items:center; gap:10px; font-size:12px; color:#6B6B6B; } .imx-or::before,.imx-or::after{ content:\"\"; flex:1; height:1px; background:#EEEEEE; }\n.imx-paste{ min-height:90px; resize:vertical; border:1px solid #E2E2E2; border-radius:10px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; outline:none; }\n.imx-paste:focus{ border-color:#111; }\n.imx-err{ margin:0; padding:9px 12px; border-radius:9px; background:#FBEDE4; color:#9A3F14; font-size:13px; }\n.imx-foot{ display:flex; align-items:center; gap:10px; padding:14px 0 18px; border-top:1px solid #F0F0F0; margin-top:auto; flex-wrap:wrap; }\n.imx-grow{ flex:1; }\n.imx-hint{ font-size:12px; color:#6B6B6B; }\n.imx-btn{ height:40px; padding:0 16px; border:1px solid #DADADA; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#111; }\n.imx-btn:hover{ background:#F6F6F6; } .imx-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; } .imx-btn.is-main:hover{ background:#2A2A2A; }\n.imx-btn:disabled{ opacity:.4; cursor:default; }\n.imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }\n.imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.imx-sel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }\n.imx-sel select, .imx-map-r select{ height:32px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; color:#111; max-width:260px; }\n.imx-map{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:0; }\n.imx-map-h, .imx-map-r{ display:grid; grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr) 220px; gap:12px; align-items:center; padding:8px 12px; }\n.imx-map-h{ position:sticky; top:0; background:#FAFAFA; font-size:12px; color:#6B6B6B; border-bottom:1px solid #EEEEEE; }\n.imx-map-r{ border-bottom:1px solid #F3F3F3; font-size:13px; } .imx-map-r b{ font-weight:600; } .imx-map-r b em{ color:#9A9A9A; font-weight:400; }\n.imx-map-r.is-off b{ color:#9A9A9A; } .imx-map-r.is-off select{ color:#9A9A9A; }\n.imx-ex{ color:#6B6B6B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }\n.imx-tabs{ display:flex; gap:3px; background:#EEEEEE; border-radius:10px; padding:3px; }\n.imx-tabs button{ height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-tabs button.is-on{ background:#fff; color:#111; font-weight:600; } .imx-tabs .num{ color:#9A9A9A; margin-left:2px; }\n.imx-dup{ display:flex; align-items:center; gap:4px; font-size:12px; color:#6B6B6B; }\n.imx-dup button{ height:30px; padding:0 10px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:12px; cursor:pointer; color:#444; }\n.imx-dup button.is-on{ border-color:#111; color:#111; font-weight:600; }\n.imx-grid-w{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:120px; flex:1; }\n.imx-grid{ border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }\n.imx-grid th{ position:sticky; top:0; z-index:1; background:#FAFAFA; text-align:left; font-weight:500; font-size:12px; color:#6B6B6B; padding:8px 10px; border-bottom:1px solid #EEEEEE; white-space:nowrap; }\n.imx-grid td{ padding:7px 10px; border-bottom:1px solid #F3F3F3; white-space:nowrap; max-width:240px; overflow:hidden; text-overflow:ellipsis; cursor:text; vertical-align:top; }\n.imx-grid td.is-n{ text-align:right; }\n.imx-grid td small{ display:block; font-size:11px; margin-top:2px; }\n.imx-grid td.has-err{ background:#FDF1EA; } .imx-grid td.has-err small{ color:#B4501F; font-weight:600; }\n.imx-grid td.has-warn small{ color:#8A6D1F; }\n.imx-grid td.is-chg{ background:#F3F7FF; }\n.imx-grid td input{ width:100%; min-width:100px; height:28px; border:1.5px solid #111; border-radius:6px; padding:0 6px; font:inherit; outline:none; }\n.imx-rn{ color:#9A9A9A; font-size:11px; cursor:default !important; }\n.imx-why{ display:block; font-size:11px; color:#6B6B6B; margin-top:3px; } .imx-why.is-err{ color:#B4501F; font-weight:600; }\n.imx-auto{ font-style:normal; font-size:11px; color:#9A9A9A; }\n.imx-st{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; }\n.imx-st.is-new{ background:#E6F2EB; color:#1F7A4D; } .imx-st.is-upd{ background:#E8EEFB; color:#2C4A7C; }\n.imx-st.is-same{ background:#F1F1F1; color:#6B6B6B; } .imx-st.is-err{ background:#FBEDE4; color:#B4501F; }\n.imx-done{ align-items:center; text-align:center; padding-top:36px; }\n.imx-done h3{ margin:6px 0 0; font-size:18px; }\n.imx-done ul{ list-style:none; padding:0; margin:6px 0 20px; display:flex; gap:18px; font-size:13px; color:#444; flex-wrap:wrap; justify-content:center; }\n.imx-done li b{ margin-left:4px; color:#111; } .imx-done li.is-err b{ color:#B4501F; }\n.imx-done .imx-foot{ width:100%; }\n@media (max-width:760px){\n  .imx-root{ place-items:end stretch; }\n  .imx-box{ width:100vw; max-height:94vh; border-radius:18px 18px 0 0; }\n  .imx-head{ flex-wrap:wrap; gap:8px; padding:14px 16px 10px; } .imx-steps{ order:3; width:100%; margin:0; overflow-x:auto; }\n  .imx-body{ padding:12px 16px 0; }\n  .imx-map-h{ display:none; } .imx-map-r{ grid-template-columns:1fr; gap:4px; } .imx-map-r select{ max-width:none; width:100%; }\n  .imx-dup{ width:100%; }\n}";
+  st.textContent = "\n.imx-root{ position:fixed; inset:0; z-index:400; display:grid; place-items:center; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; color:#111; }\n.imx-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }\n.imx-box{ position:relative; width:min(1080px,94vw); max-height:90vh; background:#fff; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; overflow:hidden; }\n.imx-head{ display:flex; align-items:center; gap:16px; padding:18px 22px 14px; border-bottom:1px solid #F0F0F0; }\n.imx-head h2{ margin:0; font-size:18px; font-weight:700; white-space:nowrap; }\n.imx-steps{ display:flex; gap:4px; list-style:none; margin:0 auto 0 8px; padding:0; }\n.imx-steps li{ display:flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; font-size:12px; color:#9A9A9A; }\n.imx-steps li .num{ width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#EEEEEE; font-size:11px; font-weight:600; color:#6B6B6B; }\n.imx-steps li.is-on{ color:#111; font-weight:600; background:#F3F3F3; } .imx-steps li.is-on .num{ background:#111; color:#fff; }\n.imx-steps li.is-done{ color:#444; } .imx-steps li.is-done .num{ background:#444; color:#fff; }\n.imx-x{ width:34px; height:34px; border:0; border-radius:9px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; } .imx-x:hover{ background:#F1F1F1; }\n.imx-body{ display:flex; flex-direction:column; gap:12px; padding:16px 22px 0; min-height:0; flex:1; overflow:hidden; }\n.imx-drop{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:200px; border:1.5px dashed #CFCFCF; border-radius:12px; background:#FAFAFA; color:#444; cursor:pointer; text-align:center; padding:20px; }\n.imx-drop:hover, .imx-drop.is-drag{ border-color:#111; background:#F3F3F3; }\n.imx-drop input{ position:absolute; inset:0; opacity:0; cursor:pointer; }\n.imx-drop b{ font-size:15px; font-weight:600; color:#111; } .imx-drop span{ font-size:12px; color:#6B6B6B; }\n.imx-or{ display:flex; align-items:center; gap:10px; font-size:12px; color:#6B6B6B; } .imx-or::before,.imx-or::after{ content:\"\"; flex:1; height:1px; background:#EEEEEE; }\n.imx-paste{ min-height:90px; resize:vertical; border:1px solid #E2E2E2; border-radius:10px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; outline:none; }\n.imx-paste:focus{ border-color:#111; }\n.imx-err{ margin:0; padding:9px 12px; border-radius:9px; background:#FBEDE4; color:#9A3F14; font-size:13px; }\n.imx-foot{ display:flex; align-items:center; gap:10px; padding:14px 0 18px; border-top:1px solid #F0F0F0; margin-top:auto; flex-wrap:wrap; }\n.imx-grow{ flex:1; }\n.imx-hint{ font-size:12px; color:#6B6B6B; }\n.imx-btn{ height:40px; padding:0 16px; border:1px solid #DADADA; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#111; }\n.imx-btn:hover{ background:#F6F6F6; } .imx-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; } .imx-btn.is-main:hover{ background:#2A2A2A; }\n.imx-btn:disabled{ opacity:.4; cursor:default; }\n.imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }\n.imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.imx-sel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }\n.imx-sel select, .imx-map-r select{ height:32px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; color:#111; max-width:260px; }\n.imx-map{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:0; }\n.imx-map-h, .imx-map-r{ display:grid; grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr) 220px; gap:12px; align-items:center; padding:8px 12px; }\n.imx-map-h{ position:sticky; top:0; background:#FAFAFA; font-size:12px; color:#6B6B6B; border-bottom:1px solid #EEEEEE; }\n.imx-map-r{ border-bottom:1px solid #F3F3F3; font-size:13px; } .imx-map-r b{ font-weight:600; } .imx-map-r b em{ color:#9A9A9A; font-weight:400; }\n.imx-map-r.is-off b{ color:#9A9A9A; } .imx-map-r.is-off select{ color:#9A9A9A; }\n.imx-ex{ color:#6B6B6B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }\n.imx-tabs{ display:flex; gap:3px; background:#EEEEEE; border-radius:10px; padding:3px; }\n.imx-tabs button{ height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-tabs button.is-on{ background:#fff; color:#111; font-weight:600; } .imx-tabs .num{ color:#9A9A9A; margin-left:2px; }\n.imx-dup{ display:flex; align-items:center; gap:4px; font-size:12px; color:#6B6B6B; }\n.imx-dup button{ height:30px; padding:0 10px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:12px; cursor:pointer; color:#444; }\n.imx-dup button.is-on{ border-color:#111; color:#111; font-weight:600; }\n.imx-grid-w{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:120px; flex:1; }\n.imx-grid{ border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }\n.imx-grid th{ position:sticky; top:0; z-index:1; background:#FAFAFA; text-align:left; font-weight:500; font-size:12px; color:#6B6B6B; padding:8px 10px; border-bottom:1px solid #EEEEEE; white-space:nowrap; }\n.imx-grid td{ padding:7px 10px; border-bottom:1px solid #F3F3F3; white-space:nowrap; max-width:240px; overflow:hidden; text-overflow:ellipsis; cursor:text; vertical-align:top; }\n.imx-grid td.is-n{ text-align:right; }\n.imx-grid td small{ display:block; font-size:11px; margin-top:2px; }\n.imx-grid td.has-err{ background:#FDF1EA; } .imx-grid td.has-err small{ color:#B4501F; font-weight:600; }\n.imx-grid td.has-warn small{ color:#8A6D1F; }\n.imx-grid td.is-chg{ background:#F3F7FF; }\n.imx-grid td input{ width:100%; min-width:100px; height:28px; border:1.5px solid #111; border-radius:6px; padding:0 6px; font:inherit; outline:none; }\n.imx-rn{ color:#9A9A9A; font-size:11px; cursor:default !important; }\n.imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:sticky; right:0; background:#fff; border-left:1px solid #EEEEEE; min-width:220px; max-width:300px; white-space:normal; }\n.imx-grid th.imx-note-h{ background:#FAFAFA; z-index:2; }\n.imx-grid td.imx-note span{ display:block; font-size:12px; line-height:1.5; color:#6B6B6B; }\n.imx-grid td.imx-note span.is-err{ color:#B4501F; font-weight:600; } .imx-grid td.imx-note span.is-warn{ color:#8A6D1F; }\n.imx-grid td.has-warn{ background:#FBF6E6; }\n.imx-rbtn{ height:32px; padding:0 12px; margin-left:8px; border:1px solid #E4E4E4; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-rbtn.is-on{ background:#111; border-color:#111; color:#fff; }\n.imx-rules{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 12px; padding:14px 16px; border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; font-size:12.5px; color:#444; }\n.imx-rules h4{ margin:0 0 6px; font-size:13px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; }\n.imx-rules .dot{ width:8px; height:8px; border-radius:50%; background:#BDBDBD; } .imx-rules .dot.is-err{ background:#B4501F; } .imx-rules .dot.is-warn{ background:#C9A227; }\n.imx-rules ul{ margin:0; padding:0; list-style:none; } .imx-rules li{ margin:0 0 4px; line-height:1.5; } .imx-rules li b{ font-weight:600; color:#111; } .imx-rules em{ font-style:normal; color:#8A8A8A; }\n@media (max-width:760px){ .imx-rules{ grid-template-columns:1fr; } .imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:static; min-width:180px; } }\n.imx-why{ display:block; font-size:11px; color:#6B6B6B; margin-top:3px; } .imx-why.is-err{ color:#B4501F; font-weight:600; }\n.imx-auto{ font-style:normal; font-size:11px; color:#9A9A9A; }\n.imx-st{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; }\n.imx-st.is-new{ background:#E6F2EB; color:#1F7A4D; } .imx-st.is-upd{ background:#E8EEFB; color:#2C4A7C; }\n.imx-st.is-same{ background:#F1F1F1; color:#6B6B6B; } .imx-st.is-err{ background:#FBEDE4; color:#B4501F; }\n.imx-done{ align-items:center; text-align:center; padding-top:36px; }\n.imx-done h3{ margin:6px 0 0; font-size:18px; }\n.imx-done ul{ list-style:none; padding:0; margin:6px 0 20px; display:flex; gap:18px; font-size:13px; color:#444; flex-wrap:wrap; justify-content:center; }\n.imx-done li b{ margin-left:4px; color:#111; } .imx-done li.is-err b{ color:#B4501F; }\n.imx-done .imx-foot{ width:100%; }\n@media (max-width:760px){\n  .imx-root{ place-items:end stretch; }\n  .imx-box{ width:100vw; max-height:94vh; border-radius:18px 18px 0 0; }\n  .imx-head{ flex-wrap:wrap; gap:8px; padding:14px 16px 10px; } .imx-steps{ order:3; width:100%; margin:0; overflow-x:auto; }\n  .imx-body{ padding:12px 16px 0; }\n  .imx-map-h{ display:none; } .imx-map-r{ grid-template-columns:1fr; gap:4px; } .imx-map-r select{ max-width:none; width:100%; }\n  .imx-dup{ width:100%; }\n}";
   document.head.appendChild(st);
 })();

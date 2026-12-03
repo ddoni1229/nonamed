@@ -99,9 +99,9 @@ function imxClean(f, raw) {
   const s = String(raw == null ? "" : raw).trim();
   if (!s) return { v: "", err: f.required ? "필수" : "" };
   switch (f.type) {
-    case "phone": { const d = imxDigits(s); return { v: imxFmtPhone(s), warn: d.length < 8 || d.length > 11 ? "번호 자릿수 확인" : "" }; }
-    case "biz": { const d = imxDigits(s); if (d.length !== 10) return { v: s, warn: "사업자번호는 10자리" }; return { v: d.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"), warn: imxBizOk(d) ? "" : "사업자번호 확인" }; }
-    case "email": return { v: s, warn: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? "" : "이메일 형식 확인" };
+    case "phone": { const d = imxDigits(s); return { v: imxFmtPhone(s), warn: d.length < 8 || d.length > 11 ? "자릿수가 맞지 않음" : "" }; }
+    case "biz": { const d = imxDigits(s); if (d.length !== 10) return { v: s, warn: "10자리가 아님" }; return { v: d.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"), warn: imxBizOk(d) ? "" : "검증번호가 맞지 않음" }; }
+    case "email": return { v: s, warn: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? "" : "이메일 모양이 아님" };
     case "num": { const n = Number(s.replace(/[,\s원₩]/g, "")); return isNaN(n) ? { v: s, err: "숫자가 아님" } : { v: n }; }
     case "date": { const d = imxDate(s); return d ? { v: d } : { v: s, err: "날짜 형식" }; }
     case "select": {
@@ -133,6 +133,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const [paste, setPaste] = uS("");
   const [done, setDone] = uS(null);      /* { added, updated, skipped, before } */
   const [editCell, setEditCell] = uS(null);
+  const [rules, setRules] = uS(false);
   const fileRef = uR(null);
 
   uE(() => { if (open) { setStep(1); setBook(null); setErr(""); setEdits({}); setDone(null); setPaste(""); setTab("all"); } }, [open]);
@@ -263,6 +264,48 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const LIMIT = 300;
   const mappedFields = fields.filter(f => Object.values(map).includes(f.key) || Object.keys(edits).some(k => k.endsWith(":" + f.key)));
   const STEPS = ["올리기", "칸 맞추기", "확인", "완료"];
+  const lbl = (k) => (fields.find(f => f.key === k) || {}).label || k;
+  const notes = (r) => {
+    const out = [];
+    if (r.errs._dup) out.push(["err", "파일 안 " + r.errs._dup]);
+    fields.forEach(f => { const e = r.errs[f.key]; if (e) out.push(["err", f.label + ": " + (e === "필수" ? "비어 있음 (필수)" : e)]); });
+    fields.forEach(f => { const w = r.warns[f.key]; if (w) out.push(["warn", f.label + ": " + w]); });
+    if (r.by) out.push(["info", lbl(r.by) + " 같은 " + A.noun + " 있음" + (r.status === "upd" ? " · 바뀜: " + r.diff.map(lbl).join(", ") : r.status === "same" ? " · 바뀐 칸 없음" : r.status === "skip" ? " · 건너뜀" : "")]);
+    return out;
+  };
+  const ofType = (t) => fields.filter(f => f.type === t).map(f => f.label);
+  const reqs = fields.filter(f => f.required && f.key !== "code").map(f => f.label);
+  const RulesBox = () => (
+    <div className="imx-rules">
+      <div className="imx-rules-g">
+        <h4><span className="dot is-err" />오류 — 이 줄은 등록되지 않아요</h4>
+        <ul>
+          {reqs.length ? <li><b>필수 칸이 비어 있음</b> · {reqs.join(", ")}</li> : null}
+          {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")} <em>(쉼표·원·₩·띄어쓰기는 알아서 빼요)</em></li> : null}
+          {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")} <em>(2026-12-03 · 2026.12.3 · 20261203 · 엑셀 날짜 모두 됨)</em></li> : null}
+          {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}{f.synonyms ? <em> (비슷한 말도 알아들어요: {Object.keys(f.synonyms).slice(0, 4).join(", ")}…)</em> : null}</li>)}
+          <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면(코드가 없으면 {fields.some(f => f.key === "biz") ? lbl("biz") + " → " : ""}{lbl("name")}) 뒤 줄을 오류로 둬요</li>
+        </ul>
+      </div>
+      <div className="imx-rules-g">
+        <h4><span className="dot is-warn" />주의 — 등록은 되지만 한 번 보세요</h4>
+        <ul>
+          {ofType("biz").length ? <li><b>사업자번호</b> · 10자리가 아니거나 국세청 검증번호 계산이 맞지 않음 <em>(하이픈은 자동으로 넣어요)</em></li> : null}
+          {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 숫자가 8~11자리가 아님 <em>(하이픈은 자동으로 넣어요)</em></li> : null}
+          {ofType("email").length ? <li><b>이메일</b> · ○○@○○.○○ 모양이 아님</li> : null}
+        </ul>
+      </div>
+      <div className="imx-rules-g">
+        <h4><span className="dot" />이미 있는 {A.noun}</h4>
+        <ul>
+          <li><b>찾는 순서</b> · {A.match.map(lbl).join(" → ")} 순으로 같은 {A.noun}가 있는지 봐요</li>
+          <li><b>바뀐 칸만 덮어쓰기</b> · 엑셀에 값이 있는 칸만 바꾸고, 빈 칸은 지금 값을 그대로 둬요</li>
+          <li><b>건너뛰기</b> · 이미 있는 {A.noun}는 손대지 않아요</li>
+          {fields.some(f => f.key === "code") ? <li><b>{lbl("code")}가 비어 있으면</b> · 저장할 때 다음 번호를 자동으로 매겨요</li> : null}
+        </ul>
+      </div>
+    </div>
+  );
 
   return (
     <div className="imx-root" role="dialog" aria-modal="true" aria-label={A.title}>
@@ -334,6 +377,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
                   <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>{l} <span className="num">{n}</span></button>
                 ))}
               </div>
+              <button type="button" className={"imx-rbtn" + (rules ? " is-on" : "")} aria-expanded={rules} onClick={() => setRules(v => !v)}>검사 규칙</button>
               <span className="imx-grow" />
               <div className="imx-dup" role="group" aria-label="이미 있는 항목">
                 <span>이미 있으면</span>
@@ -341,24 +385,26 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
                 <button type="button" className={dup === "skip" ? "is-on" : ""} aria-pressed={dup === "skip"} onClick={() => setDup("skip")}>건너뛰기</button>
               </div>
             </div>
+            {rules ? <RulesBox /> : null}
             <div className="imx-grid-w">
               <table className="imx-grid">
-                <thead><tr><th className="num">줄</th><th>상태</th>{mappedFields.map(f => <th key={f.key}>{f.label}</th>)}</tr></thead>
+                <thead><tr><th className="num">줄</th><th>상태</th>{mappedFields.map(f => <th key={f.key}>{f.label}</th>)}<th className="imx-note-h">확인할 점</th></tr></thead>
                 <tbody>
                   {shown.slice(0, LIMIT).map(r => (
                     <tr key={r.ri} className={"is-" + r.status}>
                       <td className="num imx-rn">{hdrRow + r.ri + 2}</td>
-                      <td><span className={"imx-st " + ST[r.status][1]}>{ST[r.status][0]}</span>{r.errs._dup ? <small className="imx-why is-err">{r.errs._dup}</small> : r.by ? <small className="imx-why">{({ code: "코드", biz: "사업자번호", name: "이름" }[r.by] || r.by)} 같음</small> : null}</td>
+                      <td><span className={"imx-st " + ST[r.status][1]}>{ST[r.status][0]}</span></td>
                       {mappedFields.map(f => {
                         const k = r.ri + ":" + f.key, e = r.errs[f.key], w = r.warns[f.key], ch = r.status === "upd" && r.diff.includes(f.key);
                         const isEd = editCell === k;
                         return (
                           <td key={f.key} className={(e ? "has-err " : w ? "has-warn " : "") + (ch ? "is-chg " : "") + (f.type === "num" ? "num is-n" : "")} title={e || w || (ch ? "지금: " + (r.prev[f.key] ?? "") : "")} onClick={() => setEditCell(k)}>
                             {isEd ? <input autoFocus defaultValue={k in edits ? edits[k] : (r.vals[f.key] ?? (body[r.ri][Object.keys(map).find(c => map[c] === f.key)] || ""))} onBlur={(ev) => { const v = ev.target.value; setEdits(x => ({ ...x, [k]: v })); setEditCell(null); }} onKeyDown={(ev) => { if (ev.key === "Enter") ev.target.blur(); if (ev.key === "Escape") { ev.stopPropagation(); setEditCell(null); } }} />
-                              : <>{f.key === "code" && !r.vals.code ? <em className="imx-auto">자동</em> : (r.vals[f.key] != null ? (f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key])) : "")}{e ? <small>{e}</small> : w ? <small>{w}</small> : null}</>}
+                              : <>{f.key === "code" && !r.vals.code ? <em className="imx-auto">자동</em> : (r.vals[f.key] != null ? (f.type === "num" && typeof r.vals[f.key] === "number" ? r.vals[f.key].toLocaleString("ko-KR") : String(r.vals[f.key])) : "")}</>}
                           </td>
                         );
                       })}
+                      <td className="imx-note">{notes(r).map(([t, m], i) => <span key={i} className={"is-" + t}>{m}</span>)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -477,6 +523,18 @@ window.imxCodeGen = imxCodeGen;
 .imx-grid td.is-chg{ background:#F3F7FF; }
 .imx-grid td input{ width:100%; min-width:100px; height:28px; border:1.5px solid #111; border-radius:6px; padding:0 6px; font:inherit; outline:none; }
 .imx-rn{ color:#9A9A9A; font-size:11px; cursor:default !important; }
+.imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:sticky; right:0; background:#fff; border-left:1px solid #EEEEEE; min-width:220px; max-width:300px; white-space:normal; }
+.imx-grid th.imx-note-h{ background:#FAFAFA; z-index:2; }
+.imx-grid td.imx-note span{ display:block; font-size:12px; line-height:1.5; color:#6B6B6B; }
+.imx-grid td.imx-note span.is-err{ color:#B4501F; font-weight:600; } .imx-grid td.imx-note span.is-warn{ color:#8A6D1F; }
+.imx-grid td.has-warn{ background:#FBF6E6; }
+.imx-rbtn{ height:32px; padding:0 12px; margin-left:8px; border:1px solid #E4E4E4; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#444; cursor:pointer; }
+.imx-rbtn.is-on{ background:#111; border-color:#111; color:#fff; }
+.imx-rules{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 12px; padding:14px 16px; border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; font-size:12.5px; color:#444; }
+.imx-rules h4{ margin:0 0 6px; font-size:13px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; }
+.imx-rules .dot{ width:8px; height:8px; border-radius:50%; background:#BDBDBD; } .imx-rules .dot.is-err{ background:#B4501F; } .imx-rules .dot.is-warn{ background:#C9A227; }
+.imx-rules ul{ margin:0; padding:0; list-style:none; } .imx-rules li{ margin:0 0 4px; line-height:1.5; } .imx-rules li b{ font-weight:600; color:#111; } .imx-rules em{ font-style:normal; color:#8A8A8A; }
+@media (max-width:760px){ .imx-rules{ grid-template-columns:1fr; } .imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:static; min-width:180px; } }
 .imx-why{ display:block; font-size:11px; color:#6B6B6B; margin-top:3px; } .imx-why.is-err{ color:#B4501F; font-weight:600; }
 .imx-auto{ font-style:normal; font-size:11px; color:#9A9A9A; }
 .imx-st{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; }
