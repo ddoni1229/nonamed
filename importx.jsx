@@ -228,7 +228,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         if (c.err) errs[f.key] = c.err;
         if (c.warn) warns[f.key] = c.warn;
       });
-      const idk = vals.code ? "c:" + imxNorm(vals.code) : vals.biz ? "b:" + imxDigits(vals.biz) : vals.name ? "n:" + imxNorm(vals.name) : "";
+      const idk = vals.code ? "c:" + imxNorm(vals.code) : vals.name ? "n:" + imxNorm(vals.name) : "";
       if (idk) { if (seen[idk] != null) errs._dup = (hdrRow + seen[idk] + 2) + "줄과 겹침"; else seen[idk] = ri; }
       const m = Object.keys(errs).length ? null : findPrev(vals);
       if (!m) dflts.forEach(f => { vals[f.key] = f.type === "num" ? Number(String(f.dflt).replace(/[^\d.-]/g, "")) || 0 : f.dflt; });
@@ -300,7 +300,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")}</li> : null}
           {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")}</li> : null}
           {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}</li>)}
-          <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면(코드가 없으면 {fields.some(f => f.key === "biz") ? lbl("biz") + " → " : ""}{lbl("name")}) 뒤 줄을 오류로 둬요</li>
+          <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면(코드가 없으면 {lbl("name")}) 뒤 줄을 오류로 둬요</li>
         </ul>
       </div>
       <div className="imx-rules-g">

@@ -3106,7 +3106,7 @@ function App() {
       title: "거래처 엑셀 일괄 등록",
       noun: "거래처",
       fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, "nonamed.partner.fldMeta.v1", EXTRA_SLOTS),
-      match: ["code", "biz", "name"],
+      match: ["code", "name"],
       makeCode: window.imxCodeGen("nonamed.partner.fldMeta.v1", "", 5),
       toRecord: function toRecord(v, prev) {
         return prev ? stampSaved(_objectSpread(_objectSpread(_objectSpread({}, prev), v), {}, {

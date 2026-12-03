@@ -691,7 +691,7 @@ function ImportWizard(_ref) {
         if (c.err) errs[f.key] = c.err;
         if (c.warn) warns[f.key] = c.warn;
       });
-      var idk = vals.code ? "c:" + imxNorm(vals.code) : vals.biz ? "b:" + imxDigits(vals.biz) : vals.name ? "n:" + imxNorm(vals.name) : "";
+      var idk = vals.code ? "c:" + imxNorm(vals.code) : vals.name ? "n:" + imxNorm(vals.name) : "";
       if (idk) {
         if (seen[idk] != null) errs._dup = hdrRow + seen[idk] + 2 + "줄과 겹침";else seen[idk] = ri;
       }
@@ -864,9 +864,7 @@ function ImportWizard(_ref) {
       return React.createElement("li", {
         key: f.key
       }, React.createElement("b", null, "\uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2D8"), " \xB7 ", f.label, ": ", (f.options || []).join(" / "));
-    }), React.createElement("li", null, React.createElement("b", null, "\uD30C\uC77C \uC548\uC5D0\uC11C \uACB9\uCE68"), " \xB7 \uC704\uCABD \uC904\uACFC ", lbl("code"), "\uAC00 \uAC19\uC73C\uBA74(\uCF54\uB4DC\uAC00 \uC5C6\uC73C\uBA74 ", fields.some(function (f) {
-      return f.key === "biz";
-    }) ? lbl("biz") + " → " : "", lbl("name"), ") \uB4A4 \uC904\uC744 \uC624\uB958\uB85C \uB46C\uC694"))), React.createElement("div", {
+    }), React.createElement("li", null, React.createElement("b", null, "\uD30C\uC77C \uC548\uC5D0\uC11C \uACB9\uCE68"), " \xB7 \uC704\uCABD \uC904\uACFC ", lbl("code"), "\uAC00 \uAC19\uC73C\uBA74(\uCF54\uB4DC\uAC00 \uC5C6\uC73C\uBA74 ", lbl("name"), ") \uB4A4 \uC904\uC744 \uC624\uB958\uB85C \uB46C\uC694"))), React.createElement("div", {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot is-warn"

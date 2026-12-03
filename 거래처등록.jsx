@@ -1041,7 +1041,7 @@ function App() {
   const importAdapter = useMemo(() => !importOpen ? null : ({
     id: "partner", title: "거래처 엑셀 일괄 등록", noun: "거래처",
     fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, "nonamed.partner.fldMeta.v1", EXTRA_SLOTS),
-    match: ["code", "biz", "name"],
+    match: ["code", "name"],
     makeCode: window.imxCodeGen("nonamed.partner.fldMeta.v1", "", 5),
     toRecord: (v, prev) => prev ? stampSaved({ ...prev, ...v, id: prev.id, code: prev.code || prev.id })
       : stampSaved({ kind: "납품처", payment: "외상", mgr: "—", ...v, id: v.code, code: v.code }),
