@@ -228,7 +228,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         if (c.err) errs[f.key] = c.err;
         if (c.warn) warns[f.key] = c.warn;
       });
-      const idk = vals.code ? "c:" + imxNorm(vals.code) : vals.name ? "n:" + imxNorm(vals.name) : "";
+      const idk = vals.code ? "c:" + imxNorm(vals.code) : "";
       if (idk) { if (seen[idk] != null) errs._dup = (hdrRow + seen[idk] + 2) + "줄과 겹침"; else seen[idk] = ri; }
       const m = Object.keys(errs).length ? null : findPrev(vals);
       if (!m) dflts.forEach(f => { vals[f.key] = f.type === "num" ? Number(String(f.dflt).replace(/[^\d.-]/g, "")) || 0 : f.dflt; });
@@ -300,7 +300,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")}</li> : null}
           {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")}</li> : null}
           {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}</li>)}
-          <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면(코드가 없으면 {lbl("name")}) 뒤 줄을 오류로 둬요</li>
+          <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면 뒤 줄을 오류로 둬요</li>
         </ul>
       </div>
       <div className="imx-rules-g">
@@ -315,7 +315,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
       <div className="imx-rules-g">
         <h4><span className="dot" />이미 있는 {A.noun}</h4>
         <ul>
-          <li><b>찾는 순서</b> · {A.match.map(lbl).join(" → ")} 순으로 같은 {A.noun}가 있는지 봐요</li>
+          <li><b>코드 기준</b> · {A.match.map(lbl).join(" → ")}가 같은 {A.noun}만 이미 있는 것으로 봐요. 코드가 없으면 새로 등록</li>
           <li><b>바뀐 칸만 덮어쓰기</b> · 엑셀에 값이 있는 칸만 바꾸고, 빈 칸은 지금 값을 그대로 둬요</li>
           <li><b>건너뛰기</b> · 이미 있는 {A.noun}는 손대지 않아요</li>
           {codeF && codeF.auto ? <li><b>{codeF.label}가 비어 있으면</b> · 저장할 때 다음 번호를 자동으로 매겨요 (입력화면 '자동' 설정)</li> : null}

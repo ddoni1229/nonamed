@@ -943,7 +943,7 @@ function App() {
   const importAdapter = useMemo(() => !importOpen ? null : ({
     id: "item", title: "품목 엑셀 일괄 등록", noun: "품목",
     fields: window.imxFieldsFrom(ITEM_IMPORT_BASE, "nonamed.item.fldMeta.v1", ITEM_EXTRA_SLOTS),
-    match: ["code", "barcode", "name"],
+    match: ["code"],
     makeCode: window.imxCodeGen("nonamed.item.fldMeta.v1", "I-0001", 4),
     toRecord: (v, prev) => {
       const day = new Date().toISOString().slice(0, 10);
