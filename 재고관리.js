@@ -570,7 +570,7 @@ function docsToMoves(items, shared, range) {
     return (docs || []).forEach(function (d) {
       if (!d.date || !inRange(String(d.date).slice(0, 10))) return;
       (d.lines || []).forEach(function (l, i) {
-        var it = find(l.item);
+        var it = l.code && byCode.get(norm(l.code)) || find(l.item);
         var q = Number(l.qty) || 0;
         if (!it || !q) return;
         out.push({

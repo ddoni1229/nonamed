@@ -22,6 +22,13 @@
 
 - **데이터 저장** — 각 화면 목록은 `usePersistedList(NM_LIST_KEY.x)`(colconfig.jsx)로 localStorage 에 저장. 품목·재고는 `NM_LIST_KEY.품목` 하나를 공유. 매입·매출의 PARTNER_MASTER/ITEM_MASTER 는 `syncMasters()`가 거래처·품목 저장소에서 채움(저장소 비었을 때만 샘플 유지).
 
+## ★ 코드 기준 연결 (모든 코드형 공통: 거래처·품목·계정과목·계좌)
+- 모든 기록(매입·매출 전표, 입출금, 세금, 활동, 매핑)은 **코드로** 거래처·품목을 기억한다: `partnerCode`, 라인 `code`, 입출금 `jrpartnerCode`·`accountCode`.
+- 기록에 적힌 이름은 그 기록에만 보이는 글자. **집계·원장·잔액·재고·대시보드는 코드로 묶고**, 이름은 마스터 현재 이름(`nmPName`/`nmIName`)으로 보인다.
+- 공통 함수(colconfig.jsx): `nmPK(rec)`·`nmIK(line)`(키), `nmPartnerCode(name)`·`nmItemCode(name)`, `nmWithPCode`, `nmBackfillCodes()`(코드 없는 옛 기록을 이름으로 한 번 채움 — 화면 열 때·마스터 저장 직전), `nmCodeUsed(kind, code)`.
+- 새 저장 경로를 만들면 반드시 코드를 함께 저장하고, 비교·묶음은 이름이 아니라 `nmPK`/`nmIK` 로 한다.
+- 기록에 쓰인 코드는 마스터에서 바꿀 수 없다(거래처·품목 수정 창에서 막음). 삭제 확인도 코드 기준.
+
 ## 휴대폰 목록형 규칙 (shell.jsx 공통, 760px 이하)
 - 모든 `.table-card` 표는 휴대폰에서 줄 = 카드. 카드 칸·순서 = 그 화면 [조회] 설정(숨긴 칸 제외). 날짜 묶음 없음.
 - 역할: 제목 = 머리 글자가 거래처명/거래처/품목명/품목/이름/제목/계정과목/적요인 첫 칸(없으면 첫 글자 칸), 금액 = 합계/금액/공급가/잔액… 첫 칸(오른쪽 굵게), 상태 = 상태/결과/발행상태/구분, 숨김 = 체크·No·인쇄·tc-go·빈 값('—').

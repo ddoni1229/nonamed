@@ -574,14 +574,18 @@ function nmConfirm() {
 function nmUsedDocs() {
   var _ref4 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
     partner = _ref4.partner,
-    item = _ref4.item;
+    partnerCode = _ref4.partnerCode,
+    item = _ref4.item,
+    itemCode = _ref4.itemCode;
   var out = [];
+  var pk = partner || partnerCode ? String(partnerCode || nmPartnerCode(partner) || "~" + nmNorm(partner)) : "";
+  var ik = item || itemCode ? String(itemCode || nmItemCode(item) || "~" + nmNorm(item)) : "";
   ["매입", "매출"].forEach(function (kind) {
     return (readDocs(kind) || []).forEach(function (d) {
       if (d.deleted) return;
-      if (partner && d.partner !== partner) return;
-      if (item && !(d.lines || []).some(function (l) {
-        return l.item === item || l.name === item;
+      if (pk && nmPK(d) !== pk) return;
+      if (ik && !(d.lines || []).some(function (l) {
+        return nmIK(l) === ik;
       })) return;
       out.push({
         kind: kind,
@@ -4760,9 +4764,11 @@ function publishDocs(kind, docs) {
         id: d.id,
         date: d.date,
         partner: d.partner,
+        partnerCode: nmPK(d),
         status: d.status,
         lines: (d.lines || []).map(function (l) {
           return {
+            code: nmIK(l),
             item: l.item || l.name,
             spec: l.spec || "",
             qty: Number(l.qty) || 0
@@ -4872,6 +4878,209 @@ function readItemList() {
     return [];
   }
 }
+var __nmIdx = {
+  p: {},
+  i: {}
+};
+function nmNorm(s) {
+  return String(s == null ? "" : s).trim().toLowerCase();
+}
+function __nmIndex(kind) {
+  var key = kind === "p" ? NM_LIST_KEY.거래처 : NM_LIST_KEY.품목;
+  var raw = null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch (e) {}
+  var c = __nmIdx[kind];
+  if (c.raw !== raw || !c.byCode) {
+    var list = [];
+    try {
+      list = JSON.parse(raw) || [];
+    } catch (e) {}
+    if (!Array.isArray(list)) list = [];
+    var byCode = {},
+      byName = {};
+    list.forEach(function (x) {
+      var code = String(x.code || x.id || "");
+      if (!code) return;
+      byCode[code] = x;
+      var n = nmNorm(x.name);
+      if (n && !(n in byName)) byName[n] = code;
+    });
+    c.raw = raw;
+    c.byCode = byCode;
+    c.byName = byName;
+  }
+  return c;
+}
+function nmPartnerCode(name) {
+  return __nmIndex("p").byName[nmNorm(name)] || "";
+}
+function nmItemCode(name) {
+  return __nmIndex("i").byName[nmNorm(name)] || "";
+}
+function nmPK(rec, nameKey, codeKey) {
+  if (!rec) return "";
+  var n = rec[nameKey || "partner"],
+    c = rec[codeKey || "partnerCode"];
+  return String(c || nmPartnerCode(n) || (nmNorm(n) ? "~" + nmNorm(n) : ""));
+}
+function nmPName(key, fallback) {
+  if (!key) return fallback || "";
+  if (key[0] === "~") return fallback || key.slice(1);
+  var p = __nmIndex("p").byCode[key];
+  return p ? p.name : fallback || key;
+}
+function nmPRec(key) {
+  return key && key[0] !== "~" ? __nmIndex("p").byCode[key] || null : null;
+}
+function nmIK(line) {
+  if (!line) return "";
+  var n = line.item || line.name;
+  return String(line.code || line.itemCode || nmItemCode(n) || (nmNorm(n) ? "~" + nmNorm(n) : ""));
+}
+function nmIName(key, fallback) {
+  if (!key) return fallback || "";
+  if (key[0] === "~") return fallback || key.slice(1);
+  var p = __nmIndex("i").byCode[key];
+  return p ? p.name : fallback || key;
+}
+function nmSameP(a, b) {
+  var x = nmPK(a),
+    y = nmPK(b);
+  return !!x && x === y;
+}
+function nmWithPCode(rec, nameKey, codeKey) {
+  if (!rec) return rec;
+  var ck = codeKey || "partnerCode";
+  if (rec[ck]) return rec;
+  var c = nmPartnerCode(rec[nameKey || "partner"]);
+  return c ? _objectSpread(_objectSpread({}, rec), {}, _defineProperty({}, ck, c)) : rec;
+}
+function nmWithICode(line) {
+  if (!line || line.code) return line;
+  var c = nmItemCode(line.item || line.name);
+  return c ? _objectSpread(_objectSpread({}, line), {}, {
+    code: c
+  }) : line;
+}
+var NM_REF_STORES = [{
+  key: "nonamed.list.purchase.v1",
+  doc: true
+}, {
+  key: "nonamed.list.sales.v1",
+  doc: true
+}, {
+  key: "hana.cash.records.v1",
+  cash: true
+}, {
+  key: "nonamed.list.tax.v1",
+  nameKey: "name"
+}, {
+  key: "nonamed.activity.docs.v1"
+}];
+function nmBackfillCodes() {
+  if (!__nmIndex("p").raw && !__nmIndex("i").raw) return;
+  NM_REF_STORES.forEach(function (st) {
+    var arr;
+    try {
+      arr = JSON.parse(localStorage.getItem(st.key));
+    } catch (e) {
+      return;
+    }
+    if (!Array.isArray(arr)) return;
+    var changed = false;
+    var out = arr.map(function (r) {
+      if (!r || _typeof(r) !== "object") return r;
+      var x = r;
+      if (st.cash) {
+        if (Array.isArray(r.lines)) {
+          var ls = r.lines.map(function (l) {
+            var y = nmWithPCode(l);
+            y = nmWithPCode(y, "jrpartner", "jrpartnerCode");
+            return y;
+          });
+          if (ls.some(function (l, i) {
+            return l !== r.lines[i];
+          })) {
+            x = _objectSpread(_objectSpread({}, r), {}, {
+              lines: ls
+            });
+            changed = true;
+          }
+        }
+        var _y = nmWithPCode(x);
+        if (_y !== x) {
+          x = _y;
+          changed = true;
+        }
+        return x;
+      }
+      var y = nmWithPCode(x, st.nameKey || "partner");
+      if (y !== x) {
+        x = y;
+        changed = true;
+      }
+      if (st.doc && Array.isArray(x.lines)) {
+        var _ls = x.lines.map(nmWithICode);
+        if (_ls.some(function (l, i) {
+          return l !== x.lines[i];
+        })) {
+          x = _objectSpread(_objectSpread({}, x), {}, {
+            lines: _ls
+          });
+          changed = true;
+        }
+      }
+      return x;
+    });
+    if (changed) {
+      try {
+        localStorage.setItem(st.key, JSON.stringify(out));
+      } catch (e) {}
+    }
+  });
+}
+function nmCodeUsed(kind, code) {
+  code = String(code || "");
+  if (!code) return 0;
+  var n = 0;
+  var rd = function rd(k) {
+    try {
+      var v = JSON.parse(localStorage.getItem(k));
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  if (kind === "partner") {
+    ["nonamed.list.purchase.v1", "nonamed.list.sales.v1", "nonamed.activity.docs.v1"].forEach(function (k) {
+      return rd(k).forEach(function (r) {
+        if (r && !r.deleted && nmPK(r) === code) n++;
+      });
+    });
+    rd("nonamed.list.tax.v1").forEach(function (r) {
+      if (r && nmPK(r, "name") === code) n++;
+    });
+    rd("hana.cash.records.v1").forEach(function (r) {
+      if ((r && r.lines || [r]).some(function (l) {
+        return l && (nmPK(l) === code || nmPK(l, "jrpartner", "jrpartnerCode") === code);
+      })) n++;
+    });
+  } else {
+    ["nonamed.list.purchase.v1", "nonamed.list.sales.v1"].forEach(function (k) {
+      return rd(k).forEach(function (r) {
+        if (r && !r.deleted && (r.lines || []).some(function (l) {
+          return nmIK(l) === code;
+        })) n++;
+      });
+    });
+  }
+  return n;
+}
+try {
+  nmBackfillCodes();
+} catch (e) {}
 function partnerLookupOptions() {
   return readPartnerList().map(function (p) {
     return (p.code || p.id) + " · " + p.name;
@@ -4917,6 +5126,7 @@ function cashPaymentsFor(kind) {
         id: r.id,
         date: r.date,
         partner: partner,
+        partnerCode: l.partnerCode || nmPartnerCode(partner) || "",
         amount: amount,
         memo: l.memo || r.memo || (kind === "매출" ? "수금" : "지급"),
         source: "입출금",
@@ -6195,6 +6405,13 @@ function MobileEntry(_ref27) {
       editId: initial && initial.editId,
       date: head.date,
       partner: partner.trim(),
+      partnerCode: function () {
+        if (initial && initial.partnerCode && partner.trim() === initial.partner) return initial.partnerCode;
+        var pm = (partners || []).find(function (p) {
+          return p.name === partner.trim();
+        });
+        return pm && pm.code ? String(pm.code) : nmPartnerCode(partner.trim());
+      }(),
       mgr: head.mgr.trim() || "—",
       status: head.status,
       hdr: head.hdr,

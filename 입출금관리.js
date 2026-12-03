@@ -1408,7 +1408,9 @@ function CashModal(_ref3) {
   var activeLine = activeRow != null ? lines[activeRow] : null;
   var panelCtx = {
     item: null,
-    partner: activeLine ? PARTNER_MASTER.find(function (p) {
+    partner: activeLine ? activeLine.partnerCode && PARTNER_MASTER.find(function (p) {
+      return String(p.code) === String(activeLine.partnerCode);
+    }) || PARTNER_MASTER.find(function (p) {
       return p.name === (activeLine.partner || "").trim();
     }) || null : null,
     line: activeLine
@@ -1457,6 +1459,13 @@ function CashModal(_ref3) {
         var d = c.def && (c.def.dflt || c.def.text) || c.dflt;
         if (d && (o[c.key] == null || o[c.key] === "")) o[c.key] = d;
       });
+      o = nmWithPCode(nmWithPCode(o), "jrpartner", "jrpartnerCode");
+      if (!o.accountCode) {
+        var am = ACCOUNT_MASTER.find(function (a) {
+          return a.name === String(o.account || "").trim();
+        });
+        if (am) o.accountCode = am.code;
+      }
       return o;
     });
     var gset = new Set(vl.map(function (l) {
@@ -1954,18 +1963,19 @@ function CashModal(_ref3) {
           alignItems: "center"
         }
       }, function () {
-        var pc = PARTNER_MASTER.find(function (p) {
+        var code = l.partnerCode || (PARTNER_MASTER.find(function (p) {
           return p.name === l.partner.trim();
-        });
-        return pc ? React.createElement("span", {
+        }) || {}).code;
+        return code ? React.createElement("span", {
           className: "srch-code",
           title: "\uAC70\uB798\uCC98 \uCF54\uB4DC"
-        }, pc.code) : null;
+        }, code) : null;
       }(), React.createElement("input", {
         "data-cell": "".concat(i, "-partner"),
         value: dv(c, l, "partner"),
         onChange: function onChange(e) {
-          return upd(i, "partner", e.target.value);
+          upd(i, "partner", e.target.value);
+          if (!e.target.value.trim()) upd(i, "partnerCode", "");
         },
         onKeyDown: function onKeyDown(e) {
           if (e.key === "Enter") {
@@ -1982,6 +1992,7 @@ function CashModal(_ref3) {
               });
               return;
             }
+            if (exact && !l.partnerCode) upd(i, "partnerCode", String(exact.code || ""));
           }
           onCellKey(e, i, "partner");
         }
@@ -2007,20 +2018,21 @@ function CashModal(_ref3) {
             alignItems: "center"
           }
         }, function () {
-          var pc = PARTNER_MASTER.find(function (p) {
+          var code = l.jrpartnerCode || (PARTNER_MASTER.find(function (p) {
             return p.name === (l.jrpartner || "").trim();
-          });
-          return pc ? React.createElement("span", {
+          }) || {}).code;
+          return code ? React.createElement("span", {
             className: "srch-code",
             title: "\uAC70\uB798\uCC98 \uCF54\uB4DC"
-          }, pc.code) : null;
+          }, code) : null;
         }(), React.createElement("input", {
           "data-cell": "".concat(i, "-jrpartner"),
           value: _isJournal ? dv(c, l, "jrpartner") : "",
           disabled: !_isJournal,
           placeholder: _isJournal ? l.gubun + " 거래처" : "",
           onChange: function onChange(e) {
-            return upd(i, "jrpartner", e.target.value);
+            upd(i, "jrpartner", e.target.value);
+            if (!e.target.value.trim()) upd(i, "jrpartnerCode", "");
           },
           onKeyDown: function onKeyDown(e) {
             if (e.key === "Enter") {
@@ -2037,6 +2049,7 @@ function CashModal(_ref3) {
                 });
                 return;
               }
+              if (exact && !l.jrpartnerCode) upd(i, "jrpartnerCode", String(exact.code || ""));
             }
             onCellKey(e, i, "jrpartner");
           }
@@ -2323,6 +2336,7 @@ function CashModal(_ref3) {
     initialQuery: picker.q,
     onPick: function onPick(it) {
       upd(picker.row, "jrpartner", it.name);
+      upd(picker.row, "jrpartnerCode", String(it.code || ""));
       var r = picker.row;
       setPicker(null);
       setTimeout(function () {
@@ -2353,6 +2367,7 @@ function CashModal(_ref3) {
     initialQuery: picker.q,
     onPick: function onPick(it) {
       upd(picker.row, "account", it.name);
+      upd(picker.row, "accountCode", String(it.code || ""));
       var r = picker.row;
       setPicker(null);
       setTimeout(function () {
@@ -2402,6 +2417,7 @@ function CashModal(_ref3) {
     initialQuery: picker.q,
     onPick: function onPick(it) {
       upd(picker.row, "partner", it.name);
+      upd(picker.row, "partnerCode", String(it.code || ""));
       var r = picker.row;
       setPicker(null);
       setTimeout(function () {

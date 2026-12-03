@@ -198,12 +198,14 @@ function nmConfirm({ title = "확인", message, confirmLabel = "확인", danger 
 }
 
 /* 전표 내역 팝업 — 거래처·품목이 어느 전표에 쓰이고 있는지 보여주고, 해당 화면으로 열기 */
-function nmUsedDocs({ partner, item } = {}) {
+function nmUsedDocs({ partner, partnerCode, item, itemCode } = {}) {
   const out = [];
+  const pk = partner || partnerCode ? String(partnerCode || nmPartnerCode(partner) || "~" + nmNorm(partner)) : "";
+  const ik = item || itemCode ? String(itemCode || nmItemCode(item) || "~" + nmNorm(item)) : "";
   ["매입", "매출"].forEach(kind => (readDocs(kind) || []).forEach(d => {
     if (d.deleted) return;
-    if (partner && d.partner !== partner) return;
-    if (item && !(d.lines || []).some(l => l.item === item || l.name === item)) return;
+    if (pk && nmPK(d) !== pk) return;
+    if (ik && !(d.lines || []).some(l => nmIK(l) === ik)) return;
     out.push({ kind, id: d.id, date: d.date, partner: d.partner, status: d.status, summary: (d.lines || []).map(l => l.item || l.name).filter(Boolean).slice(0, 3).join(", ") + ((d.lines || []).length > 3 ? ` 외 ${(d.lines || []).length - 3}건` : "") });
   }));
   if (item) { try { (JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []).forEach(d => { if (d.item === item) out.push({ kind: "조정", id: d.id, date: d.date, partner: "", status: d.reason || "", summary: `${d.item} ${d.qty > 0 ? "+" : ""}${d.qty}` }); }); } catch (e) {} }
@@ -1595,7 +1597,7 @@ function SearchCondChips({ items = [], onClear }) {
 const CC_DOC_KEY = { 매입: "nonamed.docs.purchase.v1", 매출: "nonamed.docs.sales.v1" };
 function publishDocs(kind, docs) {
   try {
-    const slim = (docs || []).filter(d => d && !d.deleted).map(d => ({ id: d.id, date: d.date, partner: d.partner, status: d.status, lines: (d.lines || []).map(l => ({ item: l.item || l.name, spec: l.spec || "", qty: Number(l.qty) || 0 })) }));
+    const slim = (docs || []).filter(d => d && !d.deleted).map(d => ({ id: d.id, date: d.date, partner: d.partner, partnerCode: nmPK(d), status: d.status, lines: (d.lines || []).map(l => ({ code: nmIK(l), item: l.item || l.name, spec: l.spec || "", qty: Number(l.qty) || 0 })) }));
     localStorage.setItem(CC_DOC_KEY[kind], JSON.stringify(slim));
     window.dispatchEvent(new CustomEvent("nonamed:docs", { detail: { kind } }));
   } catch (e) {}
@@ -1630,6 +1632,101 @@ const NM_LIST_KEY = { 매입: "nonamed.list.purchase.v1", 매출: "nonamed.list.
 /* 거래처·품목 테이블(거래처등록·품목리스트 화면이 저장)에서 검색용 목록을 읽는 공통 함수 — 전 화면 거래처/품목 검색은 이것을 쓴다 */
 function readPartnerList() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.거래처)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function readItemList() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+/* ★ 코드 기준 연결 — 모든 코드형(거래처·품목·계정과목·계좌) 공통 규칙
+   - 전표·입출금·세금·활동 등 모든 기록은 코드로 거래처·품목을 기억한다 (partnerCode, line.code).
+   - 기록에 적힌 이름은 그 기록에 보이는 글자일 뿐, 집계·원장·잔액·재고는 전부 코드로 묶는다.
+   - 집계 화면의 이름은 마스터의 현재 이름(nmPName)으로 보인다.
+   - 코드가 없는 옛 기록은 nmBackfillCodes() 가 이름으로 한 번 찾아 코드를 채운다(화면 열 때마다, 빈 것만).
+   - 기록에 쓰인 코드는 마스터에서 바꿀 수 없다(nmCodeUsed). */
+const __nmIdx = { p: {}, i: {} };
+function nmNorm(s) { return String(s == null ? "" : s).trim().toLowerCase(); }
+function __nmIndex(kind) {
+  const key = kind === "p" ? NM_LIST_KEY.거래처 : NM_LIST_KEY.품목;
+  let raw = null; try { raw = localStorage.getItem(key); } catch (e) {}
+  const c = __nmIdx[kind];
+  if (c.raw !== raw || !c.byCode) {
+    let list = []; try { list = JSON.parse(raw) || []; } catch (e) {}
+    if (!Array.isArray(list)) list = [];
+    const byCode = {}, byName = {};
+    list.forEach(x => { const code = String(x.code || x.id || ""); if (!code) return; byCode[code] = x; const n = nmNorm(x.name); if (n && !(n in byName)) byName[n] = code; });
+    c.raw = raw; c.byCode = byCode; c.byName = byName;
+  }
+  return c;
+}
+function nmPartnerCode(name) { return __nmIndex("p").byName[nmNorm(name)] || ""; }
+function nmItemCode(name) { return __nmIndex("i").byName[nmNorm(name)] || ""; }
+/* 거래처 키: 코드 → (없으면) 이름으로 찾은 코드 → (마스터에도 없으면) "~이름" */
+function nmPK(rec, nameKey, codeKey) {
+  if (!rec) return "";
+  const n = rec[nameKey || "partner"], c = rec[codeKey || "partnerCode"];
+  return String(c || nmPartnerCode(n) || (nmNorm(n) ? "~" + nmNorm(n) : ""));
+}
+function nmPName(key, fallback) { if (!key) return fallback || ""; if (key[0] === "~") return fallback || key.slice(1); const p = __nmIndex("p").byCode[key]; return p ? p.name : (fallback || key); }
+function nmPRec(key) { return key && key[0] !== "~" ? (__nmIndex("p").byCode[key] || null) : null; }
+/* 품목 키 */
+function nmIK(line) { if (!line) return ""; const n = line.item || line.name; return String(line.code || line.itemCode || nmItemCode(n) || (nmNorm(n) ? "~" + nmNorm(n) : "")); }
+function nmIName(key, fallback) { if (!key) return fallback || ""; if (key[0] === "~") return fallback || key.slice(1); const p = __nmIndex("i").byCode[key]; return p ? p.name : (fallback || key); }
+/* 같은 거래처인지 (코드 기준) */
+function nmSameP(a, b) { const x = nmPK(a), y = nmPK(b); return !!x && x === y; }
+/* 저장 직전: 기록에 코드 채우기 */
+function nmWithPCode(rec, nameKey, codeKey) {
+  if (!rec) return rec; const ck = codeKey || "partnerCode";
+  if (rec[ck]) return rec;
+  const c = nmPartnerCode(rec[nameKey || "partner"]);
+  return c ? { ...rec, [ck]: c } : rec;
+}
+function nmWithICode(line) { if (!line || line.code) return line; const c = nmItemCode(line.item || line.name); return c ? { ...line, code: c } : line; }
+
+/* 옛 기록 코드 채우기 — 빈 것만, 이름이 마스터와 같을 때만. 저장소별로 한 번씩 */
+const NM_REF_STORES = [
+  { key: "nonamed.list.purchase.v1", doc: true }, { key: "nonamed.list.sales.v1", doc: true },
+  { key: "hana.cash.records.v1", cash: true },
+  { key: "nonamed.list.tax.v1", nameKey: "name" },
+  { key: "nonamed.activity.docs.v1" },
+];
+function nmBackfillCodes() {
+  if (!__nmIndex("p").raw && !__nmIndex("i").raw) return;
+  NM_REF_STORES.forEach(st => {
+    let arr; try { arr = JSON.parse(localStorage.getItem(st.key)); } catch (e) { return; }
+    if (!Array.isArray(arr)) return;
+    let changed = false;
+    const out = arr.map(r => {
+      if (!r || typeof r !== "object") return r;
+      let x = r;
+      if (st.cash) {
+        if (Array.isArray(r.lines)) {
+          const ls = r.lines.map(l => { let y = nmWithPCode(l); y = nmWithPCode(y, "jrpartner", "jrpartnerCode"); return y; });
+          if (ls.some((l, i) => l !== r.lines[i])) { x = { ...r, lines: ls }; changed = true; }
+        }
+        const y = nmWithPCode(x); if (y !== x) { x = y; changed = true; }
+        return x;
+      }
+      const y = nmWithPCode(x, st.nameKey || "partner"); if (y !== x) { x = y; changed = true; }
+      if (st.doc && Array.isArray(x.lines)) {
+        const ls = x.lines.map(nmWithICode);
+        if (ls.some((l, i) => l !== x.lines[i])) { x = { ...x, lines: ls }; changed = true; }
+      }
+      return x;
+    });
+    if (changed) { try { localStorage.setItem(st.key, JSON.stringify(out)); } catch (e) {} }
+  });
+}
+/* 코드가 기록에 쓰였는지 (마스터 코드 변경·삭제 막기용) */
+function nmCodeUsed(kind /* "partner" | "item" */, code) {
+  code = String(code || ""); if (!code) return 0;
+  let n = 0;
+  const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  if (kind === "partner") {
+    ["nonamed.list.purchase.v1", "nonamed.list.sales.v1", "nonamed.activity.docs.v1"].forEach(k => rd(k).forEach(r => { if (r && !r.deleted && nmPK(r) === code) n++; }));
+    rd("nonamed.list.tax.v1").forEach(r => { if (r && nmPK(r, "name") === code) n++; });
+    rd("hana.cash.records.v1").forEach(r => { if (((r && r.lines) || [r]).some(l => l && (nmPK(l) === code || nmPK(l, "jrpartner", "jrpartnerCode") === code))) n++; });
+  } else {
+    ["nonamed.list.purchase.v1", "nonamed.list.sales.v1"].forEach(k => rd(k).forEach(r => { if (r && !r.deleted && (r.lines || []).some(l => nmIK(l) === code)) n++; }));
+  }
+  return n;
+}
+try { nmBackfillCodes(); } catch (e) {}
+
 /* 코드도움 옵션("코드 · 이름") */
 function partnerLookupOptions() { return readPartnerList().map(p => (p.code || p.id) + " · " + p.name); }
 function itemLookupOptions() { return readItemList().map(x => (x.code || x.id) + " · " + x.name); }
@@ -1651,7 +1748,7 @@ function cashPaymentsFor(kind /* "매입" | "매출" */) {
       if (!partner || !amount) return;
       const isRecv = (g === "입금" || g === "차변") && acc === "외상매출금";
       const isPay = (g === "지급" || g === "대변") && acc === "외상매입금";
-      if ((kind === "매출" && isRecv) || (kind === "매입" && isPay)) out.push({ id: r.id, date: r.date, partner, amount, memo: l.memo || r.memo || (kind === "매출" ? "수금" : "지급"), source: "입출금", acct: l.acct || r.acct || "" });
+      if ((kind === "매출" && isRecv) || (kind === "매입" && isPay)) out.push({ id: r.id, date: r.date, partner, partnerCode: l.partnerCode || nmPartnerCode(partner) || "", amount, memo: l.memo || r.memo || (kind === "매출" ? "수금" : "지급"), source: "입출금", acct: l.acct || r.acct || "" });
     });
   });
   return out.sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -2579,7 +2676,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   const save = () => {
     if (!partner.trim()) { setErr(cfg.partnerLabel + "를 골라 주세요."); setStep(1); return; }
     if (!lines.length) { setErr("품목을 1개 이상 담아 주세요."); setStep(2); return; }
-    onSave({ editId: initial && initial.editId, date: head.date, partner: partner.trim(), mgr: head.mgr.trim() || "—", status: head.status, hdr: head.hdr,
+    onSave({ editId: initial && initial.editId, date: head.date, partner: partner.trim(), partnerCode: (() => { if (initial && initial.partnerCode && partner.trim() === initial.partner) return initial.partnerCode; const pm = (partners || []).find(p => p.name === partner.trim()); return pm && pm.code ? String(pm.code) : nmPartnerCode(partner.trim()); })(), mgr: head.mgr.trim() || "—", status: head.status, hdr: head.hdr,
       lines: lines.map(l => ({ code: l.code, name: l.name, spec: l.spec, qty: l.qty, price: l.price, tax: l.tax, memo: l.memo || "" })) });
   };
   const close = () => { if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫을까요?")) return; onClose(); };

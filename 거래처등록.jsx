@@ -650,6 +650,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     const next = {};
     if (!form.code.trim())  next.code  = "거래처코드를 입력해 주세요.";
     else if ((existingCodes || []).some(c => c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id))) next.code = "이미 사용 중인 거래처코드입니다.";
+    else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없어요.";
     if (!form.name.trim())  next.name  = "거래처명을 입력해 주세요.";
     xf.forEach(f => { if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다."; });
     setErrors(next);
@@ -1148,6 +1149,7 @@ function App() {
   }, [searchOpen]);
 
   const handleSave = (form, isEdit) => {
+    try { nmBackfillCodes(); } catch (e) {}
     if (isEdit) {
       setPartners(prev => prev.map(p => p.id === editing.id ? stampSaved({
         ...p,
@@ -1173,10 +1175,10 @@ function App() {
   };
 
   // 매입·매출 전표에 쓰인 거래처는 삭제 불가
-  const partnerDocCount = (name) => { let n = 0; ["매입", "매출"].forEach(k => { (readDocs(k) || []).forEach(d => { if (d.partner === name && !d.deleted) n++; }); }); return n; };
+  const partnerDocCount = (p) => nmCodeUsed("partner", String(p.code || p.id));
   const handleDelete = async (p) => {
-    const used = partnerDocCount(p.name);
-    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 거래처는 매입·매출 전표 ${used}건에 사용 중입니다. 전표를 바꾼 뒤 삭제해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ partner: p.name }) }); return; }
+    const used = partnerDocCount(p);
+    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 거래처는 매입·매출 전표 ${used}건에 사용 중입니다. 전표를 바꾼 뒤 삭제해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ partnerCode: String(p.code || p.id) }) }); return; }
     if (!(await nmConfirm({ title: "거래처 삭제", message: `「${p.name}」 거래처를 삭제할까요?`, confirmLabel: "삭제", danger: true }))) return;
     setPartners(prev => prev.filter(x => x.id !== p.id));
     setModalOpen(false);
@@ -1185,8 +1187,8 @@ function App() {
 
   const handleBulkDelete = async () => {
     if (checked.size === 0) return;
-    const blocked = partners.filter(p => checked.has(p.id) && partnerDocCount(p.name) > 0);
-    if (blocked.length) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `${blocked.map(p => "「" + p.name + "」").join(", ")} — 매입·매출 전표에 사용 중인 거래처가 포함되어 있습니다. 해당 거래처를 선택 해제한 뒤 다시 시도해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: "사용 중인 전표", docs: blocked.flatMap(p => nmUsedDocs({ partner: p.name })) }); return; }
+    const blocked = partners.filter(p => checked.has(p.id) && partnerDocCount(p) > 0);
+    if (blocked.length) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `${blocked.map(p => "「" + p.name + "」").join(", ")} — 매입·매출 전표에 사용 중인 거래처가 포함되어 있습니다. 해당 거래처를 선택 해제한 뒤 다시 시도해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: "사용 중인 전표", docs: blocked.flatMap(p => nmUsedDocs({ partnerCode: String(p.code || p.id) })) }); return; }
     if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}개 거래처를 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.`, confirmLabel: "삭제", danger: true }))) return;
     setPartners(prev => prev.filter(p => !checked.has(p.id)));
     showToast(`${checked.size}개 거래처가 삭제되었습니다.`);

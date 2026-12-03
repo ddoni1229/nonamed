@@ -1837,6 +1837,7 @@ function ItemModal(_ref9) {
     e.preventDefault();
     var next = {};
     if (!form.name.trim()) next.name = "품목명을 입력해 주세요.";
+    if (isEdit && initial && String(form.code || "").trim() && String(form.code).trim() !== String(initial.code || initial.id) && nmCodeUsed("item", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없어요.";
     ITEM_FIELDS.forEach(function (d) {
       var _form$d$key;
       if (d.required || d.key === "code") return;
@@ -3016,6 +3017,9 @@ function App() {
     return new Date().toISOString().slice(0, 10);
   };
   var handleSave = function handleSave(form, isEdit) {
+    try {
+      nmBackfillCodes();
+    } catch (e) {}
     if (isEdit) {
       setItems(function (prev) {
         return prev.map(function (it) {
@@ -3035,18 +3039,11 @@ function App() {
       });
     }
   };
-  var itemDocCount = function itemDocCount(name) {
-    var n = 0;
-    ["매입", "매출"].forEach(function (k) {
-      (readDocs(k) || []).forEach(function (d) {
-        if (!d.deleted && (d.lines || []).some(function (l) {
-          return l.item === name || l.name === name;
-        })) n++;
-      });
-    });
+  var itemDocCount = function itemDocCount(p) {
+    var n = nmCodeUsed("item", String(p.code || p.id));
     try {
       (JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []).forEach(function (d) {
-        if (d.item === name) n++;
+        if (d.itemId === p.id || !d.itemId && d.item === p.name) n++;
       });
     } catch (e) {}
     return n;
@@ -3057,7 +3054,7 @@ function App() {
       return _regenerator().w(function (_context) {
         while (1) switch (_context.n) {
           case 0:
-            used = itemDocCount(p.name);
+            used = itemDocCount(p);
             if (!used) {
               _context.n = 3;
               break;
@@ -3079,7 +3076,8 @@ function App() {
             return nmDocList({
               title: "\u300C".concat(p.name, "\u300D \uC0AC\uC6A9 \uC804\uD45C"),
               docs: nmUsedDocs({
-                item: p.name
+                item: p.name,
+                itemCode: String(p.code || p.id)
               })
             });
           case 2:
@@ -3128,7 +3126,7 @@ function App() {
             return _context2.a(2);
           case 1:
             blocked = items.filter(function (p) {
-              return checked.has(p.id) && itemDocCount(p.name) > 0;
+              return checked.has(p.id) && itemDocCount(p) > 0;
             });
             if (!blocked.length) {
               _context2.n = 4;
@@ -3154,7 +3152,8 @@ function App() {
               title: "사용 중인 전표",
               docs: blocked.flatMap(function (p) {
                 return nmUsedDocs({
-                  item: p.name
+                  item: p.name,
+                  itemCode: String(p.code || p.id)
                 });
               })
             });

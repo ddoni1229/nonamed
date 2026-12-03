@@ -102,7 +102,7 @@ function docsToMoves(items, shared, range) {
   const push = (docs, type, refPre) => (docs || []).forEach(d => {
     if (!d.date || !inRange(String(d.date).slice(0, 10))) return;
     (d.lines || []).forEach((l, i) => {
-      const it = find(l.item); const q = Number(l.qty) || 0;
+      const it = (l.code && byCode.get(norm(l.code))) || find(l.item); const q = Number(l.qty) || 0;
       if (!it || !q) return;
       out.push({ id: d.id + "-" + i, date: d.date, itemId: it.id, type, qty: Math.abs(q), ref: refPre + " " + d.id, partner: d.partner || "", by: "" });
     });

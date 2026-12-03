@@ -180,17 +180,17 @@ function wDerived(data) {
   return { tax, act, adj };
 }
 function wBalance(docs, cash, kind) {
-  const m = {}, last = {};
-  cash.filter(c => c.kind === kind).forEach(c => { if (!last[c.partner] || c.date > last[c.partner]) last[c.partner] = c.date; });
-  docs.forEach(d => { m[d.partner] = (m[d.partner] || 0) + d.total; });
-  cash.filter(c => c.kind === kind).forEach(c => { m[c.partner] = (m[c.partner] || 0) - c.amount; });
-  return Object.entries(m).filter(([, v]) => v > 0).map(([k, v]) => ({ 거래처: k, 금액: v, _last: last[k] || "" }));
+  const m = {}, last = {}, nm = {};
+  cash.filter(c => c.kind === kind).forEach(c => { const k = nmPK(c); nm[k] = nm[k] || c.partner; if (!last[k] || c.date > last[k]) last[k] = c.date; });
+  docs.forEach(d => { const k = nmPK(d); nm[k] = nm[k] || d.partner; m[k] = (m[k] || 0) + d.total; });
+  cash.filter(c => c.kind === kind).forEach(c => { const k = nmPK(c); m[k] = (m[k] || 0) - c.amount; });
+  return Object.entries(m).filter(([, v]) => v > 0).map(([k, v]) => ({ 거래처: nmPName(k, nm[k]), _pk: k, 금액: v, _last: last[k] || "" }));
 }
 function wDocRows(docs, ns) {
   const ex = wDocExtras(ns), out = [];
   docs.forEach(d => (d.lines.length ? d.lines : [{}]).forEach(l => {
     const sup = (l.qty || 0) * (l.price || 0), vat = l.tax === "과세" ? Math.round(sup * 0.1) : 0;
-    const r = { _doc: d.id, 전표번호: d.id, 일자: d.date, 거래처: d.partner, 상태: d.status, 담당자: d.mgr || "",
+    const r = { _doc: d.id, _pk: nmPK(d), _ik: nmIK(l), 전표번호: d.id, 일자: d.date, 거래처: d.partner, 상태: d.status, 담당자: d.mgr || "",
       품목: l.name || "", 규격: l.spec || "", 단위: l.unit || "", 과세구분: l.tax || "", 수량: l.qty || 0, 단가: l.price || 0, 공급가액: sup, 부가세: vat, 합계금액: sup + vat, 적요: l.memo || "" };
     ex.forEach(f => { const v = f.src === "hdr" ? (d.hdr || {})[f.key] : l[f.key]; r[f.k] = f.t === "숫자" ? Number(String(v || "").replace(/[^0-9.-]/g, "")) || 0 : (v || ""); });
     out.push(r);
@@ -204,9 +204,9 @@ const W_MENU_DEFS = {
   매출: { date: true, fields: () => wDocFields("매출"), rows: (D) => wDocRows(D.sales, "sales"), d: { group: "거래처", value: "합계금액" } },
   매입: { date: true, fields: () => wDocFields("매입"), rows: (D) => wDocRows(D.purch, "purchase"), d: { group: "거래처", value: "합계금액" } },
   수금: { date: true, fields: () => [F("일자", "날짜"), F("거래처", "코드"), F("금액", "숫자"), F("메모", "문자")],
-    rows: (D) => D.cash.filter(c => c.kind === "입금").map(c => ({ 일자: c.date, 거래처: c.partner, 금액: c.amount, 메모: c.memo || "" })), d: { group: "거래처", value: "금액" } },
+    rows: (D) => D.cash.filter(c => c.kind === "입금").map(c => ({ _pk: nmPK(c), 일자: c.date, 거래처: c.partner, 금액: c.amount, 메모: c.memo || "" })), d: { group: "거래처", value: "금액" } },
   지급: { date: true, fields: () => [F("일자", "날짜"), F("거래처", "코드"), F("금액", "숫자"), F("메모", "문자")],
-    rows: (D) => D.cash.filter(c => c.kind !== "입금").map(c => ({ 일자: c.date, 거래처: c.partner, 금액: c.amount, 메모: c.memo || "" })), d: { group: "거래처", value: "금액" } },
+    rows: (D) => D.cash.filter(c => c.kind !== "입금").map(c => ({ _pk: nmPK(c), 일자: c.date, 거래처: c.partner, 금액: c.amount, 메모: c.memo || "" })), d: { group: "거래처", value: "금액" } },
   입출금: { date: true, fields: () => [F("전표번호", "코드"), F("일자", "날짜"), F("구분", "선택", true, ["입금", "출금"]), F("계좌", "코드"), F("계정과목", "코드"), F("거래처", "코드"), F("금액", "숫자"), F("적요", "문자", false)],
     rows: (D) => D.cash.map(c => ({ _doc: c.id, 전표번호: c.id, 일자: c.date, 구분: c.kind === "입금" ? "입금" : "출금", 계좌: c.account || "기본 계좌", 계정과목: c.kind === "입금" ? "외상매출금" : "외상매입금", 거래처: c.partner, 금액: c.amount, 적요: c.memo || "" })), d: { group: "구분", value: "금액" } },
   미수금: { date: false, fields: () => [F("거래처", "코드"), F("금액", "숫자")], rows: (D) => wBalance(D.sales, D.cash, "입금"), d: { group: "거래처", value: "금액", shape: "list" } },
@@ -453,7 +453,12 @@ function wCompute(sp, data, anchor) {
   rows.forEach(r => {
     let id, k, o;
     if (s.group === "건별") { id = r._doc || r.전표번호 || r.활동번호 || ("#" + rows.indexOf(r)); k = r.거래처 || r.제목 || r.품목 || id; o = String(r.일자 || "") + id; }
-    else { [k, o] = !s.group ? ["전체", ""] : W_BUCKETS.includes(s.group) ? bucket(r.일자) : [String(r[s.group] == null || r[s.group] === "" ? "(없음)" : r[s.group]), ""]; id = k; }
+    else {
+      [k, o] = !s.group ? ["전체", ""] : W_BUCKETS.includes(s.group) ? bucket(r.일자) : [String(r[s.group] == null || r[s.group] === "" ? "(없음)" : r[s.group]), ""]; id = k;
+      /* 거래처·품목 묶음은 코드 기준, 이름은 마스터 현재 이름 */
+      if (s.group === "거래처" && r._pk) { id = "p:" + r._pk; k = nmPName(r._pk, k); }
+      else if (s.group === "품목" && r._ik) { id = "i:" + r._ik; k = nmIName(r._ik, k); }
+    }
     let e = g.get(id); if (!e) { e = { id, k, o, n: 0, sum: 0, max: -Infinity, min: Infinity, docs: new Set(), sub: "", r: 0, first: r }; g.set(id, e); }
     const v = s.value === "건수" ? 0 : Number(r[s.value]) || 0;
     e.n++; e.sum += v; e.max = Math.max(e.max, v); e.min = Math.min(e.min, v); e.docs.add(r._doc || e.n + ":" + k);

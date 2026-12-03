@@ -51,10 +51,10 @@ const I = {
    ───────────────────────────────────────────── */
 
 // 매출 전표. supply = 공급가액, items = 라인아이템
-function mk(id, date, partner, mgr, status, lines) {
+function mk(id, date, partner, mgr, status, lines, pcode) {
   const supply = lines.reduce((s, l) => s + l.qty * l.price, 0);
   const vat = lines.reduce((s, l) => s + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0), 0);
-  return { id, date, partner, mgr, status, lines, supply, vat, total: supply + vat };
+  return { id, date, partner, partnerCode: pcode || nmPartnerCode(partner) || "", mgr, status, lines, supply, vat, total: supply + vat };
 }
 
 // ── 잔액 계산 단일 소스 ───────────────────────────────
@@ -64,10 +64,11 @@ function openingFor(partner) { return 0; } // 전기이월 (저장소 연동 전
 // 수금 레코드는 입출금관리 전표(외상매출금 계정)에서 온다 — cashPaymentsFor("매출")
 function buildPayments(list) { return []; }
 // 거래처 원장/잔액: 전기이월 + Σ매출 − Σ수금, 시간순 entries 포함
-function partnerLedger(partner, list, payments) {
-  const sales = list.filter(s => !s.deleted && s.partner === partner);
-  const pays = (payments || []).filter(p => p.partner === partner);
-  const prev = openingFor(partner);
+function partnerLedger(key, list, payments) {
+  const sales = list.filter(s => !s.deleted && nmPK(s) === key);
+  const pays = (payments || []).filter(p => nmPK(p) === key);
+  const prev = openingFor(key);
+  const partner = nmPName(key, sales[0] ? sales[0].partner : pays[0] ? pays[0].partner : "");
   const sale = sales.reduce((a, s) => a + s.total, 0);
   const paid = pays.reduce((a, p) => a + p.amount, 0);
   const rawEntries = [
@@ -76,7 +77,7 @@ function partnerLedger(partner, list, payments) {
   ].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.kind === "매출" ? -1 : 1));
   let run = prev;
   rawEntries.forEach(e => { run += e.kind === "수금" ? -e.amount : e.amount; e.bal = run; });
-  return { partner, prev, sale, paid, bal: prev + sale - paid, sales: sales.length, entries: rawEntries };
+  return { key, partner, prev, sale, paid, bal: prev + sale - paid, sales: sales.length, entries: rawEntries };
 }
 
 const SALES = [
@@ -1273,7 +1274,7 @@ function calcUnifiedCustom(col, vars, ctx) {
   if (col.type === "source") {
     const c2 = ctx || {};
     if (col.srcCat === "거래처") {
-      const p = PARTNER_MASTER.find(x => x.name === (c2.partner || ""));
+      const p = (c2.partnerCode && PARTNER_MASTER.find(x => String(x.code) === String(c2.partnerCode))) || PARTNER_MASTER.find(x => x.name === (c2.partner || ""));
       if (!p) return "";
       const map = { "거래처명": p.name, "대표자": p.ceo, "사업자번호": p.code, "전화번호": p.phone, "주소": p.region };
       return map[col.source] || "";
@@ -1497,7 +1498,8 @@ function buildSummary(rows) {
   // 거래처별 그룹 + 품목 집계
   const byPartner = {};
   rows.forEach(s => {
-    const g = byPartner[s.partner] || (byPartner[s.partner] = { partner: s.partner, count: 0, supply: 0, vat: 0, total: 0, items: {} });
+    const gk = nmPK(s);
+    const g = byPartner[gk] || (byPartner[gk] = { key: gk, partner: nmPName(gk, s.partner), count: 0, supply: 0, vat: 0, total: 0, items: {} });
     g.count += 1; g.supply += s.supply; g.vat += s.vat; g.total += s.total;
     s.lines.forEach(l => {
       const it = g.items[l.name] || (g.items[l.name] = { name: l.name, spec: l.spec, qty: 0, amount: 0 });
@@ -2673,7 +2675,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
 
   useEffect(() => {
     if (open) {
-      const base = { date: TODAY, partner: "", mgr: "", status: "완료", lines: makeRows(ENTRY_ROWS) };
+      const base = { date: TODAY, partner: "", partnerCode: "", mgr: "", status: "완료", lines: makeRows(ENTRY_ROWS) };
       if (initial) {
         const lines = (initial.lines && initial.lines.length ? initial.lines : []).map(l => ({ ...blankLine(), ...l }));
         while (lines.length < ENTRY_ROWS) lines.push(blankLine());
@@ -2742,7 +2744,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const renderZone = (zone) => {
     const activeLine = activeRow != null ? form.lines[activeRow] : null;
     const curItem = activeLine ? ITEM_MASTER.find(x => (activeLine.code && x.code === activeLine.code) || (activeLine.name && x.name === activeLine.name)) : null;
-    const curPartner = PARTNER_MASTER.find(p => p.name === (form.partner || "").trim()) || null;
+    const curPartner = (form.partnerCode && PARTNER_MASTER.find(p => String(p.code) === String(form.partnerCode))) || PARTNER_MASTER.find(p => p.name === (form.partner || "").trim()) || null;
     const panelCtx = { item: curItem, partner: curPartner, line: activeLine };
     const baseId = (panelApi.panels[0] || {}).id;
     return (
@@ -2859,11 +2861,11 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     records.forEach(s => (s.lines || []).forEach(l => {
       const nk = (l.name || "").replace(/\s/g, "").toLowerCase();
       const ck = (l.code || "").replace(/\s/g, "").toLowerCase();
-      if ((nk && keys.has(nk)) || (ck && keys.has(ck))) out.push({ price: l.price, partner: s.partner, date: s.date });
+      if ((nk && keys.has(nk)) || (ck && keys.has(ck))) out.push({ price: l.price, partner: s.partner, pk: nmPK(s), date: s.date });
     }));
     out.sort((a, b) => (b.date > a.date ? 1 : -1));
-    const p = form.partner.trim();
-    out.sort((a, b) => (a.partner === p ? -1 : 0) - (b.partner === p ? -1 : 0));
+    const p = form.partnerCode || nmPK({ partner: form.partner.trim() });
+    out.sort((a, b) => (a.pk === p ? -1 : 0) - (b.pk === p ? -1 : 0));
     const seen = new Set(); const uniq = [];
     for (const r of out) { if (!seen.has(r.price)) { seen.add(r.price); uniq.push(r); } if (uniq.length >= 6) break; }
     return uniq;
@@ -2972,7 +2974,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     }
     onSave({
       editId: form.editId,
-      date: form.date, partner: form.partner.trim(), mgr: form.mgr.trim() || "—",
+      date: form.date, partner: form.partner.trim(), partnerCode: form.partnerCode || nmPartnerCode(form.partner.trim()) || "", mgr: form.mgr.trim() || "—",
       status: hasUnmapped ? "주문" : form.status,
       lines: valid.map(l => ({ code: l.code, name: l.name.trim(), spec: l.spec.trim(), qty: Number(l.qty), price: Number(l.price), tax: l.tax, memo: (l.memo || "").trim() })),
       hdr: form.hdr || {},
@@ -3042,13 +3044,14 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                 {(() => { const pc = PARTNER_MASTER.find(p => p.name === form.partner.trim()); return pc ? <span className="srch-code" title="거래처 코드">{pc.code}</span> : null; })()}
                 <input type="text" value={form.partner}
                   onDoubleClick={() => setPicker({ kind: "partner", q: form.partner })}
-                  onChange={(e) => setF("partner", e.target.value)}
+                  onChange={(e) => { const v = e.target.value; setForm(p => ({ ...p, partner: v, partnerCode: v.trim() ? p.partnerCode : "" })); }}
                   onKeyDown={(e) => {
                     if (e.key !== "Enter") return;
                     e.preventDefault();
                     const name = form.partner.trim();
                     if (!name) { focusField("partner"); return; }
                     if (PARTNER_MASTER.some(p => p.name === name)) {
+                      { const pm = PARTNER_MASTER.find(p => p.name === name); setForm(p => ({ ...p, partnerCode: String(pm.code || "") })); }
                       if (resolvePartnerItems) setForm(p => ({ ...p, lines: resolvePartnerItems(name, p.lines) }));
                       focusField("partner");
                     } else setPicker({ kind: "partner", q: form.partner });
@@ -3367,7 +3370,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             setF("partner", it.name);
             // 거래처 선택 시: 비어있는 품목 단가를 거래처 매핑에서 불러와 채움
             if (resolvePartnerItems) {
-              setForm(p => ({ ...p, partner: it.name, lines: resolvePartnerItems(it.name, p.lines) }));
+              setForm(p => ({ ...p, partner: it.name, partnerCode: String(it.code || ""), lines: resolvePartnerItems(it.name, p.lines) }));
             }
             setPicker(null);
             setTimeout(() => focusSel(mgrRef), 20);
@@ -3569,10 +3572,11 @@ function LedgerModal({ info, rows, payments, onClose, onOpen }) {
     return () => window.removeEventListener("keydown", fn, true);
   }, [info, onClose]);
   if (!info) return null;
-  const partner = info.partner;
-  const mp = PARTNER_MASTER.find(p => p.name === partner);
-  const list = rows.filter(s => !s.deleted && s.partner === partner).slice().sort((a, b) => a.date < b.date ? -1 : 1);
-  const led = partnerLedger(partner, rows, payments);
+  const pkey = info.key || nmPK(info);
+  const partner = nmPName(pkey, info.partner);
+  const mp = PARTNER_MASTER.find(p => String(p.code) === pkey) || PARTNER_MASTER.find(p => p.name === partner);
+  const list = rows.filter(s => !s.deleted && nmPK(s) === pkey).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const led = partnerLedger(pkey, rows, payments);
   const entries = led.entries;
   const run = led.bal;
   const buyTotal = led.sale;
@@ -3987,7 +3991,7 @@ function PaymentModal({ open, partners, initialPartner, onSave, onClose }) {
     if (!f.partner) { setErr("거래처를 선택해 주세요."); return; }
     const amt = Number(String(f.amount).replace(/[^\d]/g, ""));
     if (!amt) { setErr("금액을 입력해 주세요."); return; }
-    onSave({ date: f.date, partner: f.partner, amount: amt, memo: f.memo.trim() || "입금" });
+    onSave({ date: f.date, partner: f.partner, partnerCode: nmPartnerCode(f.partner), amount: amt, memo: f.memo.trim() || "입금" });
   };
   return (
     <div className="modal-root">
@@ -4094,14 +4098,14 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
   }, []);
   const displayCols = cfg ? cc.allCols : cc.visibleCols;
   const byPartner = useMemo(() => {
-    const names = [...new Set(rows.filter(s => !s.deleted).map(s => s.partner))];
+    const names = [...new Set(rows.filter(s => !s.deleted).map(s => nmPK(s)))];
     return names.map(p => partnerLedger(p, rows, payments)).sort((a, b) => b.bal - a.bal);
   }, [rows, payments]);
   const sum = byPartner.reduce((a, g) => ({
     prev: a.prev + g.prev, sale: a.sale + g.sale, paid: a.paid + g.paid, bal: a.bal + g.bal,
   }), { prev: 0, sale: 0, paid: 0, bal: 0 });
   const tmpl = "40px " + displayCols.map(c => c.width).join(" ");
-  const allOn = byPartner.length > 0 && byPartner.every(g => rsel[g.partner]);
+  const allOn = byPartner.length > 0 && byPartner.every(g => rsel[g.key]);
 
   return (
     <div className="recv">
@@ -4118,7 +4122,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
       ) : (
         <div className="table-card" style={{ "--cols-template": tmpl, position: "relative" }}>
           <div className="t-row t-head">
-            <div className="tc-check"><button type="button" className={`cbx ${allOn ? "is-on" : ""}`} aria-label="전체 선택" onClick={() => { const m = {}; if (!allOn) byPartner.forEach(g => m[g.partner] = true); setRsel(m); }}>{allOn ? I.check : null}</button></div>
+            <div className="tc-check"><button type="button" className={`cbx ${allOn ? "is-on" : ""}`} aria-label="전체 선택" onClick={() => { const m = {}; if (!allOn) byPartner.forEach(g => m[g.key] = true); setRsel(m); }}>{allOn ? I.check : null}</button></div>
             {displayCols.map((c, i) => (
               <div key={c.key} className={`tc th-drag ${c.key === "bal" ? "ck-total" : i > 0 ? "ck-price" : ""} ${cfg && c.hidden ? "is-colhidden" : ""}`}
                 draggable={!!cfg}
@@ -4133,8 +4137,8 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
             ))}
           </div>
           {byPartner.map(g => (
-            <div key={g.partner} className={`t-row recv-row ${rsel[g.partner] ? "is-checked" : ""}`} style={{ cursor: "pointer" }} onClick={() => setLedgerPartner(g)} title="원장 보기">
-              <div className="tc-check" onClick={(e) => e.stopPropagation()}><button type="button" className={`cbx ${rsel[g.partner] ? "is-on" : ""}`} aria-label="선택" onClick={() => setRsel(p => ({ ...p, [g.partner]: !p[g.partner] }))}>{rsel[g.partner] ? I.check : null}</button></div>
+            <div key={g.key} className={`t-row recv-row ${rsel[g.key] ? "is-checked" : ""}`} style={{ cursor: "pointer" }} onClick={() => setLedgerPartner(g)} title="원장 보기">
+              <div className="tc-check" onClick={(e) => e.stopPropagation()}><button type="button" className={`cbx ${rsel[g.key] ? "is-on" : ""}`} aria-label="선택" onClick={() => setRsel(p => ({ ...p, [g.key]: !p[g.key] }))}>{rsel[g.key] ? I.check : null}</button></div>
               {displayCols.map((c, i) => (
                 <div key={c.key} className={`tc ${c.key === "bal" ? "ck-total" : i > 0 ? "ck-price" : ""} ${cfg && c.hidden ? "is-colhidden" : ""}`}>
                   {c.key === "partner" ? <span className="ln-text ln-link">{g.partner}</span>
@@ -4162,7 +4166,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
       {addColOpen ? <AddColModal nextCode={"열추가 " + String.fromCharCode(65 + cc.custom.length)} existing={cc.custom} onAdd={(c) => { cc.addCustom(c); setAddColOpen(false); }} onClose={() => setAddColOpen(false)} /> : null}
       {editCol ? <AddColModal initial={editCol} existing={cc.custom} onAdd={(c) => { if (editCol._base) cc.renameCol(editCol.key, c.label); else cc.updateCustom(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} /> : null}
       <LedgerModal info={ledgerPartner} rows={rows} payments={payments} onClose={() => setLedgerPartner(null)} onOpen={onOpen} />
-      <PaymentModal open={payOpen} partners={byPartner.map(g => g.partner)} initialPartner={Object.keys(rsel).find(k => rsel[k]) || ""} onSave={(p) => { onAddPayment(p); setPayOpen(false); showToast(`${p.partner} 지급 ${fmt(p.amount)}원이 반영되었습니다.`); }} onClose={() => setPayOpen(false)} />
+      <PaymentModal open={payOpen} partners={byPartner.map(g => g.partner)} initialPartner={(byPartner.find(g => rsel[g.key]) || {}).partner || ""} onSave={(p) => { onAddPayment(p); setPayOpen(false); showToast(`${p.partner} 지급 ${fmt(p.amount)}원이 반영되었습니다.`); }} onClose={() => setPayOpen(false)} />
       <PaymentListModal open={payListOpen} payments={payments} kindLabel="수금" onRemove={(p) => onRemovePayment && onRemovePayment(p)} onClose={() => setPayListOpen(false)} />
     </div>
   );
@@ -4439,18 +4443,20 @@ function App() {
 
   // 거래처+품목명 → 품목코드 매핑 등록
   const addMapping = (partner, name, it) => {
-    const key = (partner || "*") + "|" + name.replace(/\s/g, "");
+    const pc = partner ? (nmPartnerCode(partner) || partner) : "*";
+    const key = pc + "|" + name.replace(/\s/g, "");
     setMappings(prev => {
       const rest = prev.filter(m => m.key !== key);
-      return [{ key, partner: partner || "", rawName: name, code: it.code, itemName: it.name, spec: it.spec, unit: it.unit || "", price: it.price, tax: it.tax }, ...rest];
+      return [{ key, partner: partner || "", partnerCode: pc === "*" ? "" : pc, rawName: name, code: it.code, itemName: it.name, spec: it.spec, unit: it.unit || "", price: it.price, tax: it.tax }, ...rest];
     });
   };
   // 저장된 매핑 적용 (붙여넣기 파싱 결과에)
   const applyMappings = (partner, lines) => lines.map(l => {
     if (l.code) return l;
-    const k1 = (partner || "*") + "|" + l.name.replace(/\s/g, "");
+    const k1 = (partner ? (nmPartnerCode(partner) || partner) : "*") + "|" + l.name.replace(/\s/g, "");
+    const k0 = (partner || "*") + "|" + l.name.replace(/\s/g, "");
     const k2 = "*|" + l.name.replace(/\s/g, "");
-    const hit = mappings.find(m => m.key === k1) || mappings.find(m => m.key === k2);
+    const hit = mappings.find(m => m.key === k1) || mappings.find(m => m.key === k0) || mappings.find(m => m.key === k2);
     return hit ? { ...l, code: hit.code, name: hit.itemName, spec: hit.spec, price: hit.price, tax: hit.tax } : l;
   });
 
@@ -4536,7 +4542,7 @@ function App() {
       if (s.deleted) return false;
       if (!inPeriod(s.date, period, appliedRange)) return false;
       if (statusFilter !== "전체" && s.status !== statusFilter) return false;
-      if (cond.partner && !(s.partner || "").toLowerCase().includes(cond.partner.toLowerCase())) return false;
+      if (cond.partner && !((s.partner || "") + " " + nmPName(nmPK(s), "") + " " + (s.partnerCode || "")).toLowerCase().includes(cond.partner.toLowerCase())) return false;
       if (cond.mgr && !(s.mgr || "").toLowerCase().includes(cond.mgr.toLowerCase())) return false;
       if (cond.item && !s.lines.some(l => (l.name || "").toLowerCase().includes(cond.item.toLowerCase()))) return false;
       if (!query.trim()) return true;
@@ -4568,7 +4574,7 @@ function App() {
       downloadCSV(`매출_상세_${stamp}.csv`, ["일자", "전표번호", "거래처", "품목", "규격", "수량", "단가", "세", "금액"], m);
     } else if (view === "미수금") {
       const src = salesList.filter(s => inPeriod(s.date, period, appliedRange));
-      const names = [...new Set(src.filter(s => !s.deleted).map(s => s.partner))];
+      const names = [...new Set(src.filter(s => !s.deleted).map(s => nmPK(s)))];
       const m = names.map(p => partnerLedger(p, src, payments)).sort((a, b) => b.bal - a.bal).map(g => [g.partner, g.prev, g.sale, g.paid, g.bal]);
       downloadCSV(`매출_미수금_${stamp}.csv`, ["거래처명", "전일잔액", "매출액", "수금액", "잔액"], m);
     } else {
@@ -4617,10 +4623,10 @@ function App() {
     let copies = [];
     if (mode === "merge") {
       const byP = {};
-      sel.forEach(s => { (byP[s.partner] = byP[s.partner] || { partner: s.partner, mgr: s.mgr, lines: [] }).lines.push(...s.lines.map(l => ({ ...l }))); });
-      copies = Object.values(byP).map(g => mk(nextId(), date, g.partner, g.mgr, "주문", g.lines));
+      sel.forEach(s => { const k = nmPK(s); (byP[k] = byP[k] || { partner: s.partner, partnerCode: s.partnerCode, mgr: s.mgr, lines: [] }).lines.push(...s.lines.map(l => ({ ...l }))); });
+      copies = Object.values(byP).map(g => mk(nextId(), date, g.partner, g.mgr, "주문", g.lines, g.partnerCode));
     } else {
-      copies = sel.map(s => mk(nextId(), date, s.partner, s.mgr, s.status, s.lines.map(l => ({ ...l }))));
+      copies = sel.map(s => mk(nextId(), date, s.partner, s.mgr, s.status, s.lines.map(l => ({ ...l })), s.partnerCode));
     }
     setSalesList(prev => [...copies, ...prev]);
     setChecked(new Set());
@@ -4634,9 +4640,9 @@ function App() {
     if (mode === "merge") {
       const lines = [];
       sel.forEach(s => lines.push(...s.lines.map(l => ({ ...l }))));
-      payload = [{ date: sel[0].date, partner: partner || sel[0].partner, mgr: sel[0].mgr, lines }];
+      payload = [{ date: sel[0].date, partner: partner || sel[0].partner, partnerCode: partner ? nmPartnerCode(partner) : sel[0].partnerCode, mgr: sel[0].mgr, lines }];
     } else {
-      payload = sel.map(s => ({ date: s.date, partner: s.partner, mgr: s.mgr, lines: s.lines.map(l => ({ ...l })) }));
+      payload = sel.map(s => ({ date: s.date, partner: s.partner, partnerCode: s.partnerCode, mgr: s.mgr, lines: s.lines.map(l => ({ ...l })) }));
     }
     try {
       const prev = JSON.parse(localStorage.getItem("nonamed.sales.inbox.v1")) || [];
@@ -4650,14 +4656,14 @@ function App() {
   const handleEntrySave = (data) => {
     if (data.editId) {
       setSalesList(prev => prev.map(s => s.id === data.editId
-        ? stampSaved({ ...mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines), hdr: data.hdr || {} })
+        ? stampSaved({ ...mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode), hdr: data.hdr || {} })
         : s));
       setEntryOpen(false);
       return;
     }
     const n = salesList.length + 1;
     const id = "S-26-" + String(1000 + n).slice(1);
-    setSalesList(prev => [stampSaved({ ...mk(id, data.date, data.partner, data.mgr, data.status, data.lines), hdr: data.hdr || {} }), ...prev]);
+    setSalesList(prev => [stampSaved({ ...mk(id, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode), hdr: data.hdr || {} }), ...prev]);
     setEntryOpen(false);
   };
 
@@ -4665,7 +4671,7 @@ function App() {
   const openSaleEdit = (sale) => {
     setEntryInitial({
       editId: sale.id,
-      date: sale.date, partner: sale.partner, mgr: sale.mgr, status: sale.status, hdr: { ...(sale.hdr || {}) },
+      date: sale.date, partner: sale.partner, partnerCode: nmPK(sale)[0] === "~" ? "" : nmPK(sale), mgr: sale.mgr, status: sale.status, hdr: { ...(sale.hdr || {}) },
       lines: sale.lines.map(l => ({ code: l.code || "", name: l.name, spec: l.spec, qty: String(l.qty), price: l.price, tax: l.tax, memo: l.memo || "" })),
     });
     setEntryOpen(true);

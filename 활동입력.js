@@ -554,7 +554,9 @@ function ActEntryScreen(_ref) {
     }, 40);
   }, []);
   var pActs = (activities || []).filter(function (a) {
-    return a.partner === f.partner;
+    return nmPK(a) === (nmPartnerCode(f.partner) || initial && initial.partner === f.partner && initial.partnerCode || nmPK({
+      partner: f.partner
+    }));
   });
   var since = new Date(AE_TODAY);
   since.setMonth(since.getMonth() - 3);
@@ -627,6 +629,7 @@ function ActEntryScreen(_ref) {
     setErr("");
     onSave(_objectSpread(_objectSpread({}, f), {}, {
       partner: f.partner.trim(),
+      partnerCode: nmPartnerCode(f.partner.trim()) || initial && initial.partnerCode || "",
       title: f.title.trim()
     }), isEdit);
   };

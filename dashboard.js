@@ -448,19 +448,25 @@ function wDerived(data) {
 }
 function wBalance(docs, cash, kind) {
   var m = {},
-    last = {};
+    last = {},
+    nm = {};
   cash.filter(function (c) {
     return c.kind === kind;
   }).forEach(function (c) {
-    if (!last[c.partner] || c.date > last[c.partner]) last[c.partner] = c.date;
+    var k = nmPK(c);
+    nm[k] = nm[k] || c.partner;
+    if (!last[k] || c.date > last[k]) last[k] = c.date;
   });
   docs.forEach(function (d) {
-    m[d.partner] = (m[d.partner] || 0) + d.total;
+    var k = nmPK(d);
+    nm[k] = nm[k] || d.partner;
+    m[k] = (m[k] || 0) + d.total;
   });
   cash.filter(function (c) {
     return c.kind === kind;
   }).forEach(function (c) {
-    m[c.partner] = (m[c.partner] || 0) - c.amount;
+    var k = nmPK(c);
+    m[k] = (m[k] || 0) - c.amount;
   });
   return Object.entries(m).filter(function (_ref5) {
     var _ref6 = _slicedToArray(_ref5, 2),
@@ -471,7 +477,8 @@ function wBalance(docs, cash, kind) {
       k = _ref8[0],
       v = _ref8[1];
     return {
-      거래처: k,
+      거래처: nmPName(k, nm[k]),
+      _pk: k,
       금액: v,
       _last: last[k] || ""
     };
@@ -486,6 +493,8 @@ function wDocRows(docs, ns) {
         vat = l.tax === "과세" ? Math.round(sup * 0.1) : 0;
       var r = {
         _doc: d.id,
+        _pk: nmPK(d),
+        _ik: nmIK(l),
         전표번호: d.id,
         일자: d.date,
         거래처: d.partner,
@@ -555,6 +564,7 @@ var W_MENU_DEFS = {
         return c.kind === "입금";
       }).map(function (c) {
         return {
+          _pk: nmPK(c),
           일자: c.date,
           거래처: c.partner,
           금액: c.amount,
@@ -577,6 +587,7 @@ var W_MENU_DEFS = {
         return c.kind !== "입금";
       }).map(function (c) {
         return {
+          _pk: nmPK(c),
           일자: c.date,
           거래처: c.partner,
           금액: c.amount,
@@ -1229,6 +1240,13 @@ function wCompute(sp, data, anchor) {
       k = _ref10[0];
       o = _ref10[1];
       id = k;
+      if (s.group === "거래처" && r._pk) {
+        id = "p:" + r._pk;
+        k = nmPName(r._pk, k);
+      } else if (s.group === "품목" && r._ik) {
+        id = "i:" + r._ik;
+        k = nmIName(r._ik, k);
+      }
     }
     var e = g.get(id);
     if (!e) {

@@ -988,7 +988,8 @@ function App() {
   const toNum = (v) => { const n = Number(String(v == null ? "" : v).replace(/[^0-9.-]/g, "")); return isNaN(n) ? 0 : n; };
   const withTotal = (f) => ({ ...f, total: toNum(f.supply) + toNum(f.vat) });
   const handleSave = (form0, isEdit) => {
-    const form = withTotal(form0);
+    let form = withTotal(form0);
+    form = { ...form, partnerCode: nmPartnerCode(form.name) || (editing && editing.partnerCode) || "" };
     if (isEdit) {
       setItems(prev => prev.map(it => it.id === editing.id ? { ...it, ...form, updated: today() } : it));
     } else {

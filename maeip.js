@@ -412,7 +412,7 @@ var I = {
     strokeLinejoin: "round"
   }))
 };
-function mk(id, date, partner, mgr, status, lines) {
+function mk(id, date, partner, mgr, status, lines, pcode) {
   var supply = lines.reduce(function (s, l) {
     return s + l.qty * l.price;
   }, 0);
@@ -423,6 +423,7 @@ function mk(id, date, partner, mgr, status, lines) {
     id: id,
     date: date,
     partner: partner,
+    partnerCode: pcode || nmPartnerCode(partner) || "",
     mgr: mgr,
     status: status,
     lines: lines,
@@ -453,14 +454,15 @@ function openingFor(partner) {
 function buildPayments(list) {
   return [];
 }
-function partnerLedger(partner, list, payments) {
+function partnerLedger(key, list, payments) {
   var sales = list.filter(function (s) {
-    return !s.deleted && s.partner === partner;
+    return !s.deleted && nmPK(s) === key;
   });
   var pays = (payments || []).filter(function (p) {
-    return p.partner === partner;
+    return nmPK(p) === key;
   });
-  var prev = openingFor(partner);
+  var prev = openingFor(key);
+  var partner = nmPName(key, sales[0] ? sales[0].partner : pays[0] ? pays[0].partner : "");
   var sale = sales.reduce(function (a, s) {
     return a + s.total;
   }, 0);
@@ -494,6 +496,7 @@ function partnerLedger(partner, list, payments) {
     e.bal = run;
   });
   return {
+    key: key,
     partner: partner,
     prev: prev,
     sale: sale,
@@ -2683,7 +2686,9 @@ function calcUnifiedCustom(col, vars, ctx) {
   if (col.type === "source") {
     var c2 = ctx || {};
     if (col.srcCat === "거래처") {
-      var p = PARTNER_MASTER.find(function (x) {
+      var p = c2.partnerCode && PARTNER_MASTER.find(function (x) {
+        return String(x.code) === String(c2.partnerCode);
+      }) || PARTNER_MASTER.find(function (x) {
         return x.name === (c2.partner || "");
       });
       if (!p) return "";
@@ -3110,8 +3115,10 @@ function periodLabel(period, range) {
 function buildSummary(rows) {
   var byPartner = {};
   rows.forEach(function (s) {
-    var g = byPartner[s.partner] || (byPartner[s.partner] = {
-      partner: s.partner,
+    var gk = nmPK(s);
+    var g = byPartner[gk] || (byPartner[gk] = {
+      key: gk,
+      partner: nmPName(gk, s.partner),
       count: 0,
       supply: 0,
       vat: 0,
@@ -6039,6 +6046,7 @@ function SalesEntryModal(_ref19) {
       var base = {
         date: TODAY,
         partner: "",
+        partnerCode: "",
         mgr: "",
         status: "완료",
         lines: makeRows(ENTRY_ROWS)
@@ -6167,7 +6175,9 @@ function SalesEntryModal(_ref19) {
     var curItem = activeLine ? ITEM_MASTER.find(function (x) {
       return activeLine.code && x.code === activeLine.code || activeLine.name && x.name === activeLine.name;
     }) : null;
-    var curPartner = PARTNER_MASTER.find(function (p) {
+    var curPartner = form.partnerCode && PARTNER_MASTER.find(function (p) {
+      return String(p.code) === String(form.partnerCode);
+    }) || PARTNER_MASTER.find(function (p) {
       return p.name === (form.partner || "").trim();
     }) || null;
     var panelCtx = {
@@ -6395,6 +6405,7 @@ function SalesEntryModal(_ref19) {
         if (nk && keys.has(nk) || ck && keys.has(ck)) out.push({
           price: l.price,
           partner: s.partner,
+          pk: nmPK(s),
           date: s.date
         });
       });
@@ -6402,9 +6413,11 @@ function SalesEntryModal(_ref19) {
     out.sort(function (a, b) {
       return b.date > a.date ? 1 : -1;
     });
-    var p = form.partner.trim();
+    var p = form.partnerCode || nmPK({
+      partner: form.partner.trim()
+    });
     out.sort(function (a, b) {
-      return (a.partner === p ? -1 : 0) - (b.partner === p ? -1 : 0);
+      return (a.pk === p ? -1 : 0) - (b.pk === p ? -1 : 0);
     });
     var seen = new Set();
     var uniq = [];
@@ -6633,6 +6646,7 @@ function SalesEntryModal(_ref19) {
       editId: form.editId,
       date: form.date,
       partner: form.partner.trim(),
+      partnerCode: form.partnerCode || nmPartnerCode(form.partner.trim()) || "",
       mgr: form.mgr.trim() || "—",
       status: hasUnmapped ? "주문" : form.status,
       lines: valid.map(function (l) {
@@ -6876,7 +6890,13 @@ function SalesEntryModal(_ref19) {
       });
     },
     onChange: function onChange(e) {
-      return setF("partner", e.target.value);
+      var v = e.target.value;
+      setForm(function (p) {
+        return _objectSpread(_objectSpread({}, p), {}, {
+          partner: v,
+          partnerCode: v.trim() ? p.partnerCode : ""
+        });
+      });
     },
     onKeyDown: function onKeyDown(e) {
       if (e.key !== "Enter") return;
@@ -6889,6 +6909,16 @@ function SalesEntryModal(_ref19) {
       if (PARTNER_MASTER.some(function (p) {
         return p.name === name;
       })) {
+        {
+          var pm = PARTNER_MASTER.find(function (p) {
+            return p.name === name;
+          });
+          setForm(function (p) {
+            return _objectSpread(_objectSpread({}, p), {}, {
+              partnerCode: String(pm.code || "")
+            });
+          });
+        }
         if (resolvePartnerItems) setForm(function (p) {
           return _objectSpread(_objectSpread({}, p), {}, {
             lines: resolvePartnerItems(name, p.lines)
@@ -7784,6 +7814,7 @@ function SalesEntryModal(_ref19) {
         setForm(function (p) {
           return _objectSpread(_objectSpread({}, p), {}, {
             partner: it.name,
+            partnerCode: String(it.code || ""),
             lines: resolvePartnerItems(it.name, p.lines)
           });
         });
@@ -8800,16 +8831,19 @@ function LedgerModal(_ref21) {
     };
   }, [info, onClose]);
   if (!info) return null;
-  var partner = info.partner;
+  var pkey = info.key || nmPK(info);
+  var partner = nmPName(pkey, info.partner);
   var mp = PARTNER_MASTER.find(function (p) {
+    return String(p.code) === pkey;
+  }) || PARTNER_MASTER.find(function (p) {
     return p.name === partner;
   });
   var list = rows.filter(function (s) {
-    return !s.deleted && s.partner === partner;
+    return !s.deleted && nmPK(s) === pkey;
   }).slice().sort(function (a, b) {
     return a.date < b.date ? -1 : 1;
   });
-  var led = partnerLedger(partner, rows, payments);
+  var led = partnerLedger(pkey, rows, payments);
   var entries = led.entries;
   var run = led.bal;
   var buyTotal = led.sale;
@@ -10567,6 +10601,7 @@ function PaymentModal(_ref26) {
     onSave({
       date: f.date,
       partner: f.partner,
+      partnerCode: nmPartnerCode(f.partner),
       amount: amt,
       memo: f.memo.trim() || "출금"
     });
@@ -10884,7 +10919,7 @@ function ReceivableView(_ref28) {
     var names = _toConsumableArray(new Set(rows.filter(function (s) {
       return !s.deleted;
     }).map(function (s) {
-      return s.partner;
+      return nmPK(s);
     })));
     return names.map(function (p) {
       return partnerLedger(p, rows, payments);
@@ -10909,7 +10944,7 @@ function ReceivableView(_ref28) {
     return c.width;
   }).join(" ");
   var allOn = byPartner.length > 0 && byPartner.every(function (g) {
-    return rsel[g.partner];
+    return rsel[g.key];
   });
   return React.createElement("div", {
     className: "recv"
@@ -10959,7 +10994,7 @@ function ReceivableView(_ref28) {
     onClick: function onClick() {
       var m = {};
       if (!allOn) byPartner.forEach(function (g) {
-        return m[g.partner] = true;
+        return m[g.key] = true;
       });
       setRsel(m);
     }
@@ -11010,8 +11045,8 @@ function ReceivableView(_ref28) {
     }));
   })), byPartner.map(function (g) {
     return React.createElement("div", {
-      key: g.partner,
-      className: "t-row recv-row ".concat(rsel[g.partner] ? "is-checked" : ""),
+      key: g.key,
+      className: "t-row recv-row ".concat(rsel[g.key] ? "is-checked" : ""),
       style: {
         cursor: "pointer"
       },
@@ -11026,14 +11061,14 @@ function ReceivableView(_ref28) {
       }
     }, React.createElement("button", {
       type: "button",
-      className: "cbx ".concat(rsel[g.partner] ? "is-on" : ""),
+      className: "cbx ".concat(rsel[g.key] ? "is-on" : ""),
       "aria-label": "\uC120\uD0DD",
       onClick: function onClick() {
         return setRsel(function (p) {
-          return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, g.partner, !p[g.partner]));
+          return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, g.key, !p[g.key]));
         });
       }
-    }, rsel[g.partner] ? I.check : null)), displayCols.map(function (c, i) {
+    }, rsel[g.key] ? I.check : null)), displayCols.map(function (c, i) {
       return React.createElement("div", {
         key: c.key,
         className: "tc ".concat(c.key === "bal" ? "ck-total" : i > 0 ? "ck-price" : "", " ").concat(cfg && c.hidden ? "is-colhidden" : "")
@@ -11131,9 +11166,9 @@ function ReceivableView(_ref28) {
     partners: byPartner.map(function (g) {
       return g.partner;
     }),
-    initialPartner: Object.keys(rsel).find(function (k) {
-      return rsel[k];
-    }) || "",
+    initialPartner: (byPartner.find(function (g) {
+      return rsel[g.key];
+    }) || {}).partner || "",
     onSave: function onSave(p) {
       onAddPayment(p);
       setPayOpen(false);
@@ -12073,7 +12108,8 @@ function App() {
     } catch (e) {}
   }, [mappings]);
   var addMapping = function addMapping(partner, name, it) {
-    var key = (partner || "*") + "|" + name.replace(/\s/g, "");
+    var pc = partner ? nmPartnerCode(partner) || partner : "*";
+    var key = pc + "|" + name.replace(/\s/g, "");
     setMappings(function (prev) {
       var rest = prev.filter(function (m) {
         return m.key !== key;
@@ -12081,6 +12117,7 @@ function App() {
       return [{
         key: key,
         partner: partner || "",
+        partnerCode: pc === "*" ? "" : pc,
         rawName: name,
         code: it.code,
         itemName: it.name,
@@ -12094,10 +12131,13 @@ function App() {
   var applyMappings = function applyMappings(partner, lines) {
     return lines.map(function (l) {
       if (l.code) return l;
-      var k1 = (partner || "*") + "|" + l.name.replace(/\s/g, "");
+      var k1 = (partner ? nmPartnerCode(partner) || partner : "*") + "|" + l.name.replace(/\s/g, "");
+      var k0 = (partner || "*") + "|" + l.name.replace(/\s/g, "");
       var k2 = "*|" + l.name.replace(/\s/g, "");
       var hit = mappings.find(function (m) {
         return m.key === k1;
+      }) || mappings.find(function (m) {
+        return m.key === k0;
       }) || mappings.find(function (m) {
         return m.key === k2;
       });
@@ -12312,7 +12352,7 @@ function App() {
       if (s.deleted) return false;
       if (!inPeriod(s.date, period, appliedRange)) return false;
       if (statusFilter !== "전체" && s.status !== statusFilter) return false;
-      if (cond.partner && !(s.partner || "").toLowerCase().includes(cond.partner.toLowerCase())) return false;
+      if (cond.partner && !((s.partner || "") + " " + nmPName(nmPK(s), "") + " " + (s.partnerCode || "")).toLowerCase().includes(cond.partner.toLowerCase())) return false;
       if (cond.mgr && !(s.mgr || "").toLowerCase().includes(cond.mgr.toLowerCase())) return false;
       if (cond.item && !s.lines.some(function (l) {
         return (l.name || "").toLowerCase().includes(cond.item.toLowerCase());
@@ -12367,7 +12407,7 @@ function App() {
       var names = _toConsumableArray(new Set(src.filter(function (s) {
         return !s.deleted;
       }).map(function (s) {
-        return s.partner;
+        return nmPK(s);
       })));
       var _m = names.map(function (p) {
         return partnerLedger(p, src, payments);
@@ -12485,23 +12525,25 @@ function App() {
     if (mode === "merge") {
       var byP = {};
       sel.forEach(function (s) {
-        var _byP$s$partner$lines;
-        (_byP$s$partner$lines = (byP[s.partner] = byP[s.partner] || {
+        var _byP$k$lines;
+        var k = nmPK(s);
+        (_byP$k$lines = (byP[k] = byP[k] || {
           partner: s.partner,
+          partnerCode: s.partnerCode,
           mgr: s.mgr,
           lines: []
-        }).lines).push.apply(_byP$s$partner$lines, _toConsumableArray(s.lines.map(function (l) {
+        }).lines).push.apply(_byP$k$lines, _toConsumableArray(s.lines.map(function (l) {
           return _objectSpread({}, l);
         })));
       });
       copies = Object.values(byP).map(function (g) {
-        return mk(nextId(), date, g.partner, g.mgr, "주문", g.lines);
+        return mk(nextId(), date, g.partner, g.mgr, "주문", g.lines, g.partnerCode);
       });
     } else {
       copies = sel.map(function (s) {
         return mk(nextId(), date, s.partner, s.mgr, s.status, s.lines.map(function (l) {
           return _objectSpread({}, l);
-        }));
+        }), s.partnerCode);
       });
     }
     setSalesList(function (prev) {
@@ -12531,6 +12573,7 @@ function App() {
       payload = [{
         date: sel[0].date,
         partner: partner || sel[0].partner,
+        partnerCode: partner ? nmPartnerCode(partner) : sel[0].partnerCode,
         mgr: sel[0].mgr,
         lines: lines
       }];
@@ -12539,6 +12582,7 @@ function App() {
         return {
           date: s.date,
           partner: s.partner,
+          partnerCode: s.partnerCode,
           mgr: s.mgr,
           lines: s.lines.map(function (l) {
             return _objectSpread({}, l);
@@ -12558,7 +12602,7 @@ function App() {
     if (data.editId) {
       setSalesList(function (prev) {
         return prev.map(function (s) {
-          return s.id === data.editId ? stampSaved(_objectSpread(_objectSpread({}, mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines)), {}, {
+          return s.id === data.editId ? stampSaved(_objectSpread(_objectSpread({}, mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode)), {}, {
             hdr: data.hdr || {}
           })) : s;
         });
@@ -12569,7 +12613,7 @@ function App() {
     var n = salesList.length + 1;
     var id = "P-26-" + String(1000 + n).slice(1);
     setSalesList(function (prev) {
-      return [stampSaved(_objectSpread(_objectSpread({}, mk(id, data.date, data.partner, data.mgr, data.status, data.lines)), {}, {
+      return [stampSaved(_objectSpread(_objectSpread({}, mk(id, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode)), {}, {
         hdr: data.hdr || {}
       }))].concat(_toConsumableArray(prev));
     });
@@ -12580,6 +12624,7 @@ function App() {
       editId: sale.id,
       date: sale.date,
       partner: sale.partner,
+      partnerCode: nmPK(sale)[0] === "~" ? "" : nmPK(sale),
       mgr: sale.mgr,
       status: sale.status,
       hdr: _objectSpread({}, sale.hdr || {}),

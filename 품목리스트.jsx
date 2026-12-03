@@ -562,6 +562,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
     e.preventDefault();
     const next = {};
     if (!form.name.trim())  next.name  = "품목명을 입력해 주세요.";
+    if (isEdit && initial && String(form.code || "").trim() && String(form.code).trim() !== String(initial.code || initial.id) && nmCodeUsed("item", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없어요.";
     // 그 외 기본 항목은 화면설정(fldMeta.required)을 따른다
     ITEM_FIELDS.forEach(d => { if (d.required || d.key === "code") return; if ((fldMeta[d.key] || {}).required && !String(form[d.key] ?? "").trim()) next[d.key] = "필수 값입니다."; });
     xf.forEach(f => { if ((fldMeta[f.key] || {}).required && !String(form[f.key] || "").trim()) next[f.key] = "필수 값입니다."; });
@@ -1072,6 +1073,7 @@ function App() {
   const today = () => new Date().toISOString().slice(0, 10);
 
   const handleSave = (form, isEdit) => {
+    try { nmBackfillCodes(); } catch (e) {}
     if (isEdit) {
       setItems(prev => prev.map(it => it.id === editing.id ? stampSaved({ ...it, ...form, updated: today() }) : it));
     } else {
@@ -1081,10 +1083,10 @@ function App() {
   };
 
   // 매입·매출·조정 전표에 쓰인 품목은 삭제 불가
-  const itemDocCount = (name) => { let n = 0; ["매입", "매출"].forEach(k => { (readDocs(k) || []).forEach(d => { if (!d.deleted && (d.lines || []).some(l => l.item === name || l.name === name)) n++; }); }); try { (JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []).forEach(d => { if (d.item === name) n++; }); } catch (e) {} return n; };
+  const itemDocCount = (p) => { let n = nmCodeUsed("item", String(p.code || p.id)); try { (JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []).forEach(d => { if (d.itemId === p.id || (!d.itemId && d.item === p.name)) n++; }); } catch (e) {} return n; };
   const handleDelete = async (p) => {
-    const used = itemDocCount(p.name);
-    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 품목은 전표 ${used}건에 사용 중입니다. 전표를 먼저 삭제한 뒤 삭제해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ item: p.name }) }); return; }
+    const used = itemDocCount(p);
+    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 품목은 전표 ${used}건에 사용 중입니다. 전표를 먼저 삭제한 뒤 삭제해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ item: p.name, itemCode: String(p.code || p.id) }) }); return; }
     if (!(await nmConfirm({ title: "품목 삭제", message: `「${p.name}」 품목을 삭제할까요?`, confirmLabel: "삭제", danger: true }))) return;
     setItems(prev => prev.filter(x => x.id !== p.id));
     setModalOpen(false);
@@ -1093,8 +1095,8 @@ function App() {
 
   const handleBulkDelete = async () => {
     if (checked.size === 0) return;
-    const blocked = items.filter(p => checked.has(p.id) && itemDocCount(p.name) > 0);
-    if (blocked.length) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `${blocked.map(p => "「" + p.name + "」").join(", ")} — 전표에 사용 중인 품목이 포함되어 있습니다. 해당 품목을 선택 해제한 뒤 다시 시도해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: "사용 중인 전표", docs: blocked.flatMap(p => nmUsedDocs({ item: p.name })) }); return; }
+    const blocked = items.filter(p => checked.has(p.id) && itemDocCount(p) > 0);
+    if (blocked.length) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `${blocked.map(p => "「" + p.name + "」").join(", ")} — 전표에 사용 중인 품목이 포함되어 있습니다. 해당 품목을 선택 해제한 뒤 다시 시도해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: "사용 중인 전표", docs: blocked.flatMap(p => nmUsedDocs({ item: p.name, itemCode: String(p.code || p.id) })) }); return; }
     if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}개 품목을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.`, confirmLabel: "삭제", danger: true }))) return;
     setItems(prev => prev.filter(p => !checked.has(p.id)));
     showToast(`${checked.size}개 품목이 삭제되었습니다.`);

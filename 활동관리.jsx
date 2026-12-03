@@ -77,7 +77,7 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
   const submit = () => {
     if (!f.partner.trim()) { setErr("거래처를 입력해 주세요."); return; }
     if (!f.title.trim()) { setErr("제목을 입력해 주세요."); return; }
-    onSave({ ...f, partner: f.partner.trim(), title: f.title.trim() }, !!initial);
+    onSave({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }, !!initial);
   };
   const isEdit = !!initial;
   const partnerList = ACT_PARTNERS.filter(p => !f.partner || p.includes(f.partner));
@@ -134,8 +134,10 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
 }
 
 /* ── 우측 타임라인 (선택 거래처 이력) ── */
-function ActivityTimeline({ partner, acts, onOpen, onClose }) {
-  const list = acts.filter(a => a.partner === partner);
+function ActivityTimeline({ partner: sel, acts, onOpen, onClose }) {
+  const pk = typeof sel === "object" && sel ? sel.key : nmPK({ partner: sel });
+  const partner = nmPName(pk, typeof sel === "object" && sel ? sel.name : sel);
+  const list = acts.filter(a => nmPK(a) === pk);
   return (
     <aside className="act-side">
       <div className="act-side-h"><div><b>{partner}</b><span className="act-side-sub">{ACT_CONTACTS[partner] || ""} · {list.length}건</span></div><button type="button" className="modal-close" onClick={onClose} aria-label="닫기">{AI.close}</button></div>
@@ -246,7 +248,7 @@ function App({ embedded = false, onView } = {}) {
     const v = a[c.key];
     if (c.key === "type") return <span className={"act-chip t-" + v}>{v}</span>;
     if (c.key === "result") return <span className={"act-chip r-" + v}>{v}</span>;
-    if (c.key === "partner") return <button type="button" className="act-partner-link" onClick={(e) => { e.stopPropagation(); setSidePartner(v); }}>{v}</button>;
+    if (c.key === "partner") return <button type="button" className="act-partner-link" onClick={(e) => { e.stopPropagation(); setSidePartner({ key: nmPK(a), name: v }); }}>{v}</button>;
     if (c.kind === "mono") return <span className="tc-val is-mono">{v || "—"}</span>;
     return <span className={"tc-val " + (c.kind === "muted" ? "is-muted" : "")}>{v || "—"}</span>;
   };

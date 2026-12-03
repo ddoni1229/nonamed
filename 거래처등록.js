@@ -1919,7 +1919,7 @@ function PartnerModal(_ref1) {
     var next = {};
     if (!form.code.trim()) next.code = "거래처코드를 입력해 주세요.";else if ((existingCodes || []).some(function (c) {
       return c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id);
-    })) next.code = "이미 사용 중인 거래처코드입니다.";
+    })) next.code = "이미 사용 중인 거래처코드입니다.";else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없어요.";
     if (!form.name.trim()) next.name = "거래처명을 입력해 주세요.";
     xf.forEach(function (f) {
       if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다.";
@@ -3358,6 +3358,9 @@ function App() {
     };
   }, [searchOpen]);
   var handleSave = function handleSave(form, isEdit) {
+    try {
+      nmBackfillCodes();
+    } catch (e) {}
     if (isEdit) {
       setPartners(function (prev) {
         return prev.map(function (p) {
@@ -3392,14 +3395,8 @@ function App() {
       });
     }
   };
-  var partnerDocCount = function partnerDocCount(name) {
-    var n = 0;
-    ["매입", "매출"].forEach(function (k) {
-      (readDocs(k) || []).forEach(function (d) {
-        if (d.partner === name && !d.deleted) n++;
-      });
-    });
-    return n;
+  var partnerDocCount = function partnerDocCount(p) {
+    return nmCodeUsed("partner", String(p.code || p.id));
   };
   var handleDelete = function () {
     var _ref12 = _asyncToGenerator(_regenerator().m(function _callee(p) {
@@ -3407,7 +3404,7 @@ function App() {
       return _regenerator().w(function (_context) {
         while (1) switch (_context.n) {
           case 0:
-            used = partnerDocCount(p.name);
+            used = partnerDocCount(p);
             if (!used) {
               _context.n = 3;
               break;
@@ -3429,7 +3426,7 @@ function App() {
             return nmDocList({
               title: "\u300C".concat(p.name, "\u300D \uC0AC\uC6A9 \uC804\uD45C"),
               docs: nmUsedDocs({
-                partner: p.name
+                partnerCode: String(p.code || p.id)
               })
             });
           case 2:
@@ -3478,7 +3475,7 @@ function App() {
             return _context2.a(2);
           case 1:
             blocked = partners.filter(function (p) {
-              return checked.has(p.id) && partnerDocCount(p.name) > 0;
+              return checked.has(p.id) && partnerDocCount(p) > 0;
             });
             if (!blocked.length) {
               _context2.n = 4;
@@ -3504,7 +3501,7 @@ function App() {
               title: "사용 중인 전표",
               docs: blocked.flatMap(function (p) {
                 return nmUsedDocs({
-                  partner: p.name
+                  partnerCode: String(p.code || p.id)
                 });
               })
             });
