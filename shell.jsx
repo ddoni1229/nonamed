@@ -415,7 +415,7 @@ function Sidebar({ active }) {
           const subs = m.expand ? SUB_MENUS[m.key] : null;
           const on = active === m.key, open = dockOpen === m.key;
           return (
-            <div key={m.key} className="ndk-cell">
+            <div key={m.key} className="ndk-cell" onMouseEnter={subs ? () => setDockOpen(m.key) : undefined} onMouseLeave={subs ? () => setDockOpen(o => (o === m.key ? null : o)) : undefined}>
               {open ? (
                 <div className="ndk-pop" role="menu" aria-label={m.label}>
                   <span className="ndk-pop-h">{m.label}</span>
@@ -427,7 +427,7 @@ function Sidebar({ active }) {
               ) : null}
               <button type="button" className={"ndk-item" + (on ? " is-on" : open ? " is-open" : "")} title={m.label}
                 aria-expanded={subs ? open : undefined} aria-current={on && !subs ? "page" : undefined}
-                onClick={() => subs ? setDockOpen(open ? null : m.key) : go(m.key)}>
+                onClick={() => { setDockOpen(null); if (on) { if (subs) go(m.key, subs[0]); return; } go(m.key); }}>
                 {sbIcon(m.key)}<span className="ndk-lab">{m.label}</span>
               </button>
             </div>
@@ -568,6 +568,7 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '.ndk-tool{padding:0;width:44px;justify-content:center;}' +
     '.ndk-sep{width:1px;height:24px;background:#3A3A3A;margin:0 6px;}' +
     '.ndk-item:focus-visible,.ndk-sub:focus-visible{outline:2px solid #F28A55;outline-offset:1px;}' +
+    '.ndk-pop::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;}' +
     '.ndk-pop{position:absolute;bottom:54px;left:0;min-width:168px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:2px;}' +
     '.ndk-pop-h{font-size:11px;color:#6B6B6B;padding:6px 10px 4px;}' +
     '.ndk-sub{appearance:none;height:38px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:8px;font:400 14px Inter,"Noto Sans KR",sans-serif;color:#111;background:#F8F8F8;text-align:left;cursor:pointer;white-space:nowrap;}' +
