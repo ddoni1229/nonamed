@@ -293,6 +293,18 @@ function DbTop(_ref2) {
   }, "\u2715") : React.createElement("kbd", null, "Ctrl K")));
 }
 var W_KEY = "nonamed.dash.widgets.v1";
+var wPK = function wPK(r) {
+  return typeof nmPK === "function" ? nmPK(r) : String(r && r.partnerCode || "~" + (r && r.partner || ""));
+};
+var wIK = function wIK(l) {
+  return typeof nmIK === "function" ? nmIK(l) : String(l && l.code || "~" + (l && (l.item || l.name) || ""));
+};
+var wPName = function wPName(k, f) {
+  return typeof nmPName === "function" ? nmPName(k, f) : f || String(k || "").replace(/^~/, "");
+};
+var wIName = function wIName(k, f) {
+  return typeof nmIName === "function" ? nmIName(k, f) : f || String(k || "").replace(/^~/, "");
+};
 var W_BUCKETS = ["월", "주", "일", "요일"];
 var W_AGGS = ["합계", "평균", "최대", "최소"];
 var W_SHAPES = {
@@ -453,19 +465,19 @@ function wBalance(docs, cash, kind) {
   cash.filter(function (c) {
     return c.kind === kind;
   }).forEach(function (c) {
-    var k = nmPK(c);
+    var k = wPK(c);
     nm[k] = nm[k] || c.partner;
     if (!last[k] || c.date > last[k]) last[k] = c.date;
   });
   docs.forEach(function (d) {
-    var k = nmPK(d);
+    var k = wPK(d);
     nm[k] = nm[k] || d.partner;
     m[k] = (m[k] || 0) + d.total;
   });
   cash.filter(function (c) {
     return c.kind === kind;
   }).forEach(function (c) {
-    var k = nmPK(c);
+    var k = wPK(c);
     m[k] = (m[k] || 0) - c.amount;
   });
   return Object.entries(m).filter(function (_ref5) {
@@ -477,7 +489,7 @@ function wBalance(docs, cash, kind) {
       k = _ref8[0],
       v = _ref8[1];
     return {
-      거래처: nmPName(k, nm[k]),
+      거래처: wPName(k, nm[k]),
       _pk: k,
       금액: v,
       _last: last[k] || ""
@@ -493,8 +505,8 @@ function wDocRows(docs, ns) {
         vat = l.tax === "과세" ? Math.round(sup * 0.1) : 0;
       var r = {
         _doc: d.id,
-        _pk: nmPK(d),
-        _ik: nmIK(l),
+        _pk: wPK(d),
+        _ik: wIK(l),
         전표번호: d.id,
         일자: d.date,
         거래처: d.partner,
@@ -564,7 +576,7 @@ var W_MENU_DEFS = {
         return c.kind === "입금";
       }).map(function (c) {
         return {
-          _pk: nmPK(c),
+          _pk: wPK(c),
           일자: c.date,
           거래처: c.partner,
           금액: c.amount,
@@ -587,7 +599,7 @@ var W_MENU_DEFS = {
         return c.kind !== "입금";
       }).map(function (c) {
         return {
-          _pk: nmPK(c),
+          _pk: wPK(c),
           일자: c.date,
           거래처: c.partner,
           금액: c.amount,
@@ -1242,10 +1254,10 @@ function wCompute(sp, data, anchor) {
       id = k;
       if (s.group === "거래처" && r._pk) {
         id = "p:" + r._pk;
-        k = nmPName(r._pk, k);
+        k = wPName(r._pk, k);
       } else if (s.group === "품목" && r._ik) {
         id = "i:" + r._ik;
-        k = nmIName(r._ik, k);
+        k = wIName(r._ik, k);
       }
     }
     var e = g.get(id);
