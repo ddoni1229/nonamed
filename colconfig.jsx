@@ -1703,9 +1703,49 @@ function nmStockMap() {
     if (!d || d.deleted || (d.status && d.status !== "완료")) return;
     (d.lines || []).forEach(l => add(nmIK(l), (kind === "매입" ? 1 : -1) * (Number(l.qty) || 0)));
   }));
-  let adj = []; try { adj = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []; } catch (e) {}
-  (adj || []).forEach(d => add(byId[d.itemId] || nmItemCode(d.item), Number(d.qty) || 0));
+  nmResolveAdj().forEach(e => add(e.code, e.qty));
   return nmApplyLinks(m).stock;
+}
+/* ★ 재고 조정 = 그 일자 기준 실제 수량 입력.
+   조정 전표 {id, date, mgr, lines:[{code, qty(그날 맞출 수량), memo}]} → 그날 재고가 그 수량이 되도록 차이(증감)를 매번 다시 계산.
+   (옛 조정 {itemId, qty=증감} 은 증감 그대로.) 같은 날은 매입·매출 → 옛 증감 → 실사 순서. */
+function nmAdjEvents(adjDocs, opt) {
+  opt = opt || {};
+  let items = []; try { items = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)) || []; } catch (e) {}
+  const byId = {}; (items || []).forEach(it => { byId[it.id] = String(it.code || it.id); });
+  if (!adjDocs) { try { adjDocs = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []; } catch (e) { adjDocs = []; } }
+  const ev = [];
+  ["매입", "매출"].forEach(kind => (readDocs(kind) || []).forEach(d => {
+    if (!d || d.deleted || (d.status && d.status !== "완료")) return;
+    (d.lines || []).forEach(l => { const q = Number(l.qty) || 0; if (q) ev.push({ date: String(d.date).slice(0, 10), ord: 0, id: d.id, code: nmIK(l), d: (kind === "매입" ? 1 : -1) * q }); });
+  }));
+  (adjDocs || []).forEach(doc => {
+    if (!doc || doc.id === opt.excludeDocId) return;
+    const date = String(doc.date || "").slice(0, 10);
+    if (Array.isArray(doc.lines)) doc.lines.forEach((l, i) => { if (!l || !l.code || l.qty === "" || l.qty == null || isNaN(Number(l.qty))) return; ev.push({ date, ord: 2, id: doc.id, i, doc, line: l, code: String(l.code), set: Number(l.qty) }); });
+    else { const code = byId[doc.itemId] || nmItemCode(doc.item); if (code) ev.push({ date, ord: 1, id: doc.id, doc, code, d: Number(doc.qty) || 0 }); }
+  });
+  ev.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ord - b.ord || (a.id < b.id ? -1 : a.id > b.id ? 1 : (a.i || 0) - (b.i || 0)));
+  return ev;
+}
+function nmResolveAdj(adjDocs) {
+  const run = {}, out = [];
+  nmAdjEvents(adjDocs).forEach(e => {
+    const cur = run[e.code] || 0;
+    if (e.ord === 0) { run[e.code] = cur + e.d; return; }
+    const q = e.ord === 2 ? e.set - cur : e.d;
+    run[e.code] = cur + q;
+    const multi = e.ord === 2 && (e.doc.lines || []).filter(l => l && l.code).length > 1;
+    out.push({ id: e.id + (multi ? "-" + (e.i + 1) : ""), docId: e.id, doc: e.doc, date: e.date, code: e.code, qty: Math.round(q * 100) / 100, after: run[e.code], target: e.ord === 2 ? e.set : null,
+      memo: e.ord === 2 ? (e.line.memo || "") : (e.doc.memo || ""), reason: e.ord === 2 ? "" : (e.doc.reason || ""), by: e.doc.mgr || e.doc.by || "" });
+  });
+  return out;
+}
+/* 그 일자(포함) 기준 품목 재고 — 조정 입력 창의 [재고불러오기]용. excludeDocId: 지금 고치는 조정 전표는 빼고 계산 */
+function nmStockAt(code, date, excludeDocId) {
+  const run = {}; const d0 = String(date || "").slice(0, 10);
+  nmAdjEvents(null, { excludeDocId }).forEach(e => { if (d0 && e.date > d0) return; const cur = run[e.code] || 0; run[e.code] = e.ord === 0 || e.ord === 1 ? cur + e.d : e.set; });
+  return run[String(code)] || 0;
 }
 function nmStockOf(code) { return nmStockMap()[String(code)] || 0; }
 /* ★ 단위 연결(품목 화면 [단위 연결]) — 기준품목 + 연결품목(연결수량 : 기준수량). 재고 '환산'이면 연결품목 재고를 기준품목으로 합쳐 봄 */

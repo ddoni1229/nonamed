@@ -5050,14 +5050,117 @@ function nmStockMap() {
       });
     });
   });
-  var adj = [];
-  try {
-    adj = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || [];
-  } catch (e) {}
-  (adj || []).forEach(function (d) {
-    return add(byId[d.itemId] || nmItemCode(d.item), Number(d.qty) || 0);
+  nmResolveAdj().forEach(function (e) {
+    return add(e.code, e.qty);
   });
   return nmApplyLinks(m).stock;
+}
+function nmAdjEvents(adjDocs, opt) {
+  opt = opt || {};
+  var items = [];
+  try {
+    items = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)) || [];
+  } catch (e) {}
+  var byId = {};
+  (items || []).forEach(function (it) {
+    byId[it.id] = String(it.code || it.id);
+  });
+  if (!adjDocs) {
+    try {
+      adjDocs = JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || [];
+    } catch (e) {
+      adjDocs = [];
+    }
+  }
+  var ev = [];
+  ["매입", "매출"].forEach(function (kind) {
+    return (readDocs(kind) || []).forEach(function (d) {
+      if (!d || d.deleted || d.status && d.status !== "완료") return;
+      (d.lines || []).forEach(function (l) {
+        var q = Number(l.qty) || 0;
+        if (q) ev.push({
+          date: String(d.date).slice(0, 10),
+          ord: 0,
+          id: d.id,
+          code: nmIK(l),
+          d: (kind === "매입" ? 1 : -1) * q
+        });
+      });
+    });
+  });
+  (adjDocs || []).forEach(function (doc) {
+    if (!doc || doc.id === opt.excludeDocId) return;
+    var date = String(doc.date || "").slice(0, 10);
+    if (Array.isArray(doc.lines)) doc.lines.forEach(function (l, i) {
+      if (!l || !l.code || l.qty === "" || l.qty == null || isNaN(Number(l.qty))) return;
+      ev.push({
+        date: date,
+        ord: 2,
+        id: doc.id,
+        i: i,
+        doc: doc,
+        line: l,
+        code: String(l.code),
+        set: Number(l.qty)
+      });
+    });else {
+      var code = byId[doc.itemId] || nmItemCode(doc.item);
+      if (code) ev.push({
+        date: date,
+        ord: 1,
+        id: doc.id,
+        doc: doc,
+        code: code,
+        d: Number(doc.qty) || 0
+      });
+    }
+  });
+  ev.sort(function (a, b) {
+    return a.date < b.date ? -1 : a.date > b.date ? 1 : a.ord - b.ord || (a.id < b.id ? -1 : a.id > b.id ? 1 : (a.i || 0) - (b.i || 0));
+  });
+  return ev;
+}
+function nmResolveAdj(adjDocs) {
+  var run = {},
+    out = [];
+  nmAdjEvents(adjDocs).forEach(function (e) {
+    var cur = run[e.code] || 0;
+    if (e.ord === 0) {
+      run[e.code] = cur + e.d;
+      return;
+    }
+    var q = e.ord === 2 ? e.set - cur : e.d;
+    run[e.code] = cur + q;
+    var multi = e.ord === 2 && (e.doc.lines || []).filter(function (l) {
+      return l && l.code;
+    }).length > 1;
+    out.push({
+      id: e.id + (multi ? "-" + (e.i + 1) : ""),
+      docId: e.id,
+      doc: e.doc,
+      date: e.date,
+      code: e.code,
+      qty: Math.round(q * 100) / 100,
+      after: run[e.code],
+      target: e.ord === 2 ? e.set : null,
+      memo: e.ord === 2 ? e.line.memo || "" : e.doc.memo || "",
+      reason: e.ord === 2 ? "" : e.doc.reason || "",
+      by: e.doc.mgr || e.doc.by || ""
+    });
+  });
+  return out;
+}
+function nmStockAt(code, date, excludeDocId) {
+  var run = {};
+  var d0 = String(date || "").slice(0, 10);
+  nmAdjEvents(null, {
+    excludeDocId: excludeDocId
+  }).forEach(function (e) {
+    if (d0 && e.date > d0) return;
+    var cur = run[e.code] || 0;
+    run[e.code] = e.ord === 0 || e.ord === 1 ? cur + e.d : e.set;
+  });
+  return run[String(code)] || 0;
 }
 function nmStockOf(code) {
   return nmStockMap()[String(code)] || 0;

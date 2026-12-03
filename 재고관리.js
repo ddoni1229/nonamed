@@ -590,22 +590,20 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     };
     push(P, "입고", "매입");
     push(S, "출고", "매출");
-    (shared.조정 || []).forEach(function (d) {
-      if (!d.date || !inRange(String(d.date).slice(0, 10))) return;
-      var it = items.find(function (x) {
-        return x.id === d.itemId;
-      }) || find(d.item);
-      var q = Number(d.qty) || 0;
+    nmResolveAdj(shared.조정 || []).forEach(function (e) {
+      if (!e.date || !inRange(e.date)) return;
+      var it = byCode.get(norm(e.code));
+      var q = Number(e.qty) || 0;
       if (!it || !q) return;
       out.push({
-        id: d.id,
-        date: d.date,
+        id: e.id,
+        date: e.date,
         itemId: it.id,
         type: "조정",
         qty: q,
-        ref: "조정 " + d.id + (d.reason ? " · " + d.reason : ""),
+        ref: "조정 " + e.docId + (e.reason ? " · " + e.reason : ""),
         partner: "",
-        by: d.by || ""
+        by: e.by || ""
       });
     });
     return out.sort(function (a, b) {
@@ -632,39 +630,376 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }));
   }
   var ADJ_REASONS = ["실사 차이", "파손·폐기", "분실", "샘플 사용", "기타"];
-  function AdjustModal(_ref) {
+  function AdjEntryModal(_ref) {
     var open = _ref.open,
+      initial = _ref.initial,
       items = _ref.items,
       onSave = _ref.onSave,
+      onDelete = _ref.onDelete,
       onClose = _ref.onClose;
-    var _useState = useState(""),
+    var wf = useWinFrame("nonamed.stock.adjentry", 900, open);
+    var blankLine = function blankLine() {
+      return {
+        code: "",
+        qty: "",
+        memo: ""
+      };
+    };
+    var _useState = useState(STOCK_TODAY),
       _useState2 = _slicedToArray(_useState, 2),
-      itemId = _useState2[0],
-      setItemId = _useState2[1];
-    var _useState3 = useState(STOCK_TODAY),
+      date = _useState2[0],
+      setDate = _useState2[1];
+    var _useState3 = useState(""),
       _useState4 = _slicedToArray(_useState3, 2),
-      date = _useState4[0],
-      setDate = _useState4[1];
-    var _useState5 = useState("+"),
+      mgr = _useState4[0],
+      setMgr = _useState4[1];
+    var _useState5 = useState([blankLine(), blankLine(), blankLine()]),
       _useState6 = _slicedToArray(_useState5, 2),
-      dir = _useState6[0],
-      setDir = _useState6[1];
-    var _useState7 = useState(""),
+      lines = _useState6[0],
+      setLines = _useState6[1];
+    var _useState7 = useState(null),
       _useState8 = _slicedToArray(_useState7, 2),
-      qty = _useState8[0],
-      setQty = _useState8[1];
-    var _useState9 = useState(ADJ_REASONS[0]),
+      pick = _useState8[0],
+      setPick = _useState8[1];
+    var _useState9 = useState(""),
       _useState0 = _slicedToArray(_useState9, 2),
-      reason = _useState0[0],
-      setReason = _useState0[1];
+      err = _useState0[0],
+      setErr = _useState0[1];
+    useEffect(function () {
+      if (!open) return;
+      setErr("");
+      setPick(null);
+      if (initial) {
+        setDate(initial.date || STOCK_TODAY);
+        setMgr(initial.mgr || "");
+        var ls = (initial.lines || []).map(function (l) {
+          var _l$qty;
+          return {
+            code: l.code,
+            qty: String((_l$qty = l.qty) !== null && _l$qty !== void 0 ? _l$qty : ""),
+            memo: l.memo || ""
+          };
+        });
+        while (ls.length < 3) ls.push(blankLine());
+        setLines(ls);
+      } else {
+        setDate(STOCK_TODAY);
+        setMgr("");
+        setLines([blankLine(), blankLine(), blankLine()]);
+      }
+    }, [open]);
+    var byCode = function byCode(c) {
+      return items.find(function (x) {
+        return String(x.code || x.id) === String(c);
+      }) || null;
+    };
+    var setLine = function setLine(i, patch) {
+      return setLines(function (prev) {
+        var next = prev.map(function (l, j) {
+          return j === i ? _objectSpread(_objectSpread({}, l), patch) : l;
+        });
+        if (i === next.length - 1 && (next[i].code || next[i].qty)) next.push(blankLine());
+        return next;
+      });
+    };
+    var save = function save() {
+      var ls = lines.filter(function (l) {
+        return l.code;
+      }).map(function (l) {
+        var it = byCode(l.code);
+        return {
+          code: l.code,
+          name: it ? it.name : "",
+          spec: it ? it.spec || "" : "",
+          unit: it ? it.unit || "" : "",
+          qty: Number(String(l.qty).replace(/[^\d.-]/g, "")),
+          memo: l.memo.trim()
+        };
+      });
+      if (!date) {
+        setErr("일자를 입력하세요.");
+        return;
+      }
+      if (!ls.length) {
+        setErr("품목을 입력하세요.");
+        return;
+      }
+      if (ls.some(function (l) {
+        return lines.find(function (x) {
+          return x.code === l.code;
+        }).qty === "" || isNaN(l.qty);
+      })) {
+        setErr("수량을 입력하세요.");
+        return;
+      }
+      if (new Set(ls.map(function (l) {
+        return l.code;
+      })).size !== ls.length) {
+        setErr("같은 품목이 두 줄 있어요.");
+        return;
+      }
+      onSave(_objectSpread(_objectSpread({}, initial || {}), {}, {
+        date: date,
+        mgr: mgr.trim(),
+        lines: ls
+      }));
+    };
+    useEffect(function () {
+      if (!open) return;
+      var fn = function fn(e) {
+        if (e.key === "Escape") {
+          e.stopImmediatePropagation();
+          if (pick) setPick(null);else onClose();
+        } else if (e.key === "F8") {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          save();
+        }
+      };
+      window.addEventListener("keydown", fn, true);
+      return function () {
+        return window.removeEventListener("keydown", fn, true);
+      };
+    });
+    if (!open) return null;
+    var loadStock = function loadStock() {
+      setLines(function (prev) {
+        return prev.map(function (l) {
+          return l.code ? _objectSpread(_objectSpread({}, l), {}, {
+            qty: String(nmStockAt(l.code, date, initial && initial.id))
+          }) : l;
+        });
+      });
+    };
+    var sugg = function sugg(q) {
+      var t = String(q || "").trim().toLowerCase();
+      return items.filter(function (x) {
+        return !nmItemStopped(x) && (!t || ((x.code || "") + " " + x.name + " " + (x.spec || "")).toLowerCase().includes(t));
+      }).slice(0, 10);
+    };
+    return React.createElement("div", {
+      className: "modal-root",
+      role: "dialog",
+      "aria-modal": "true"
+    }, React.createElement("div", {
+      className: "modal-scrim",
+      onClick: onClose
+    }), React.createElement("div", {
+      className: "modal adj-entry",
+      style: wf.winStyle
+    }, React.createElement(wf.WinResize, null), React.createElement("header", {
+      className: "modal-head modal-head-drag",
+      onMouseDown: wf.onWinDragDown
+    }, React.createElement("div", null, React.createElement("h2", {
+      className: "modal-title"
+    }, initial ? "재고 조정 수정" : "재고 조정")), React.createElement("div", {
+      className: "modal-head-actions"
+    }, React.createElement(wf.WinTools, null), initial ? React.createElement("button", {
+      type: "button",
+      className: "btn-ghost btn-danger",
+      onClick: function onClick() {
+        return onDelete(initial);
+      }
+    }, I.trash, " \uC0AD\uC81C") : null, React.createElement("button", {
+      type: "button",
+      className: "modal-close",
+      onClick: onClose
+    }, I.close))), React.createElement("div", {
+      className: "ae-body"
+    }, React.createElement("div", {
+      className: "ae-head"
+    }, React.createElement("label", {
+      className: "fld"
+    }, React.createElement("span", {
+      className: "fld-label"
+    }, "\uC77C\uC790"), React.createElement("input", {
+      type: "date",
+      className: "fld-input is-mono",
+      value: date,
+      max: "9999-12-31",
+      onChange: function onChange(e) {
+        return setDate(clampDateStr(e.target.value));
+      }
+    })), React.createElement("label", {
+      className: "fld"
+    }, React.createElement("span", {
+      className: "fld-label"
+    }, "\uB2F4\uB2F9\uC790"), React.createElement("input", {
+      className: "fld-input",
+      value: mgr,
+      onChange: function onChange(e) {
+        return setMgr(e.target.value);
+      }
+    }))), React.createElement("div", {
+      className: "ae-tools"
+    }, React.createElement("button", {
+      type: "button",
+      className: "btn-ghost btn-sm",
+      onClick: loadStock
+    }, "\uC7AC\uACE0\uBD88\uB7EC\uC624\uAE30")), React.createElement("div", {
+      className: "ae-grid"
+    }, React.createElement("div", {
+      className: "ae-row ae-hd"
+    }, React.createElement("span", null, "No"), React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBAA9\uBA85"), React.createElement("span", null, "\uADDC\uACA9"), React.createElement("span", null, "\uB2E8\uC704"), React.createElement("span", {
+      className: "r"
+    }, "\uC218\uB7C9"), React.createElement("span", null, "\uC801\uC694"), React.createElement("span", null)), lines.map(function (l, i) {
+      var it = byCode(l.code);
+      var open = pick && pick.i === i;
+      return React.createElement("div", {
+        className: "ae-row",
+        key: i
+      }, React.createElement("span", {
+        className: "ae-no"
+      }, i + 1), React.createElement("span", {
+        className: "ae-cell ae-pickcell"
+      }, React.createElement("input", {
+        className: "ae-in is-mono",
+        value: open ? pick.q : it ? it.code : "",
+        onFocus: function onFocus() {
+          return setPick({
+            i: i,
+            q: ""
+          });
+        },
+        onBlur: function onBlur() {
+          return setTimeout(function () {
+            return setPick(function (p) {
+              return p && p.i === i ? null : p;
+            });
+          }, 150);
+        },
+        onChange: function onChange(e) {
+          return setPick({
+            i: i,
+            q: e.target.value
+          });
+        },
+        onKeyDown: function onKeyDown(e) {
+          if (e.key === "Enter") {
+            var m = sugg(pick && pick.q)[0];
+            if (m) {
+              e.preventDefault();
+              setLine(i, {
+                code: String(m.code || m.id)
+              });
+              setPick(null);
+            }
+          }
+        }
+      }), open ? React.createElement("div", {
+        className: "ae-sug"
+      }, sugg(pick.q).map(function (x) {
+        return React.createElement("button", {
+          key: x.id,
+          type: "button",
+          onMouseDown: function onMouseDown(e) {
+            e.preventDefault();
+            setLine(i, {
+              code: String(x.code || x.id)
+            });
+            setPick(null);
+          }
+        }, React.createElement("span", {
+          className: "is-mono"
+        }, x.code), React.createElement("b", null, x.name), React.createElement("span", null, x.spec || ""), React.createElement("span", null, x.unit || ""));
+      })) : null), React.createElement("span", {
+        className: "ae-cell ae-ro"
+      }, it ? it.name : ""), React.createElement("span", {
+        className: "ae-cell ae-ro"
+      }, it ? it.spec || "" : ""), React.createElement("span", {
+        className: "ae-cell ae-ro"
+      }, it ? it.unit || "" : ""), React.createElement("span", {
+        className: "ae-cell"
+      }, React.createElement("input", {
+        className: "ae-in is-mono r",
+        inputMode: "decimal",
+        value: l.qty,
+        onChange: function onChange(e) {
+          return setLine(i, {
+            qty: e.target.value.replace(/[^\d.-]/g, "")
+          });
+        }
+      })), React.createElement("span", {
+        className: "ae-cell"
+      }, React.createElement("input", {
+        className: "ae-in",
+        value: l.memo,
+        onChange: function onChange(e) {
+          return setLine(i, {
+            memo: e.target.value
+          });
+        }
+      })), React.createElement("button", {
+        type: "button",
+        className: "ae-x",
+        "aria-label": "\uC904 \uC0AD\uC81C",
+        onClick: function onClick() {
+          return setLines(function (prev) {
+            return prev.length > 1 ? prev.filter(function (_, j) {
+              return j !== i;
+            }) : [blankLine()];
+          });
+        }
+      }, I.close));
+    }), React.createElement("div", {
+      className: "ae-row ae-ft"
+    }, React.createElement("span", null), React.createElement("span", null), React.createElement("span", null), React.createElement("span", null), React.createElement("span", null), React.createElement("span", {
+      className: "r is-mono"
+    }, formatMoney(lines.reduce(function (a, l) {
+      return a + (Number(l.qty) || 0);
+    }, 0))), React.createElement("span", null), React.createElement("span", null))), err ? React.createElement("div", {
+      className: "entry-err"
+    }, err) : null), React.createElement("footer", {
+      className: "modal-foot"
+    }, React.createElement("div", {
+      className: "ff-left"
+    }), React.createElement("div", {
+      className: "ff-right"
+    }, React.createElement("button", {
+      type: "button",
+      className: "btn-ghost",
+      onClick: onClose
+    }, "\uB2EB\uAE30"), React.createElement("button", {
+      type: "button",
+      className: "btn-primary",
+      onClick: save
+    }, "\uC800\uC7A5 ", React.createElement("kbd", {
+      className: "btn-kbd"
+    }, "F8"))))));
+  }
+  function AdjustModal(_ref2) {
+    var open = _ref2.open,
+      items = _ref2.items,
+      onSave = _ref2.onSave,
+      onClose = _ref2.onClose;
     var _useState1 = useState(""),
       _useState10 = _slicedToArray(_useState1, 2),
-      memo = _useState10[0],
-      setMemo = _useState10[1];
-    var _useState11 = useState(""),
+      itemId = _useState10[0],
+      setItemId = _useState10[1];
+    var _useState11 = useState(STOCK_TODAY),
       _useState12 = _slicedToArray(_useState11, 2),
-      q = _useState12[0],
-      setQ = _useState12[1];
+      date = _useState12[0],
+      setDate = _useState12[1];
+    var _useState13 = useState("+"),
+      _useState14 = _slicedToArray(_useState13, 2),
+      dir = _useState14[0],
+      setDir = _useState14[1];
+    var _useState15 = useState(""),
+      _useState16 = _slicedToArray(_useState15, 2),
+      qty = _useState16[0],
+      setQty = _useState16[1];
+    var _useState17 = useState(ADJ_REASONS[0]),
+      _useState18 = _slicedToArray(_useState17, 2),
+      reason = _useState18[0],
+      setReason = _useState18[1];
+    var _useState19 = useState(""),
+      _useState20 = _slicedToArray(_useState19, 2),
+      memo = _useState20[0],
+      setMemo = _useState20[1];
+    var _useState21 = useState(""),
+      _useState22 = _slicedToArray(_useState21, 2),
+      q = _useState22[0],
+      setQ = _useState22[1];
     useEffect(function () {
       if (open) {
         setItemId("");
@@ -1451,10 +1786,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         };
       });
     }, []);
-    var _useState13 = useState(initial),
-      _useState14 = _slicedToArray(_useState13, 2),
-      settings = _useState14[0],
-      setSettings = _useState14[1];
+    var _useState23 = useState(initial),
+      _useState24 = _slicedToArray(_useState23, 2),
+      settings = _useState24[0],
+      setSettings = _useState24[1];
     useEffect(function () {
       try {
         localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(settings));
@@ -1486,9 +1821,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         var next = _toConsumableArray(prev);
         var to = idx + dir;
         if (to < 0 || to >= next.length) return prev;
-        var _ref2 = [next[to], next[idx]];
-        next[idx] = _ref2[0];
-        next[to] = _ref2[1];
+        var _ref3 = [next[to], next[idx]];
+        next[idx] = _ref3[0];
+        next[to] = _ref3[1];
         return next;
       });
     };
@@ -1511,13 +1846,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       reset: reset
     };
   }
-  function ColumnSettingsModal(_ref3) {
-    var open = _ref3.open,
-      settings = _ref3.settings,
-      toggle = _ref3.toggle,
-      move = _ref3.move,
-      reset = _ref3.reset,
-      onClose = _ref3.onClose;
+  function ColumnSettingsModal(_ref4) {
+    var open = _ref4.open,
+      settings = _ref4.settings,
+      toggle = _ref4.toggle,
+      move = _ref4.move,
+      reset = _ref4.reset,
+      onClose = _ref4.onClose;
     useEffect(function () {
       if (!open) return;
       var fn = function fn(e) {
@@ -1627,10 +1962,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       crumb: "\uC7AC\uACE0"
     });
   }
-  function Label(_ref4) {
-    var required = _ref4.required,
-      children = _ref4.children,
-      hint = _ref4.hint;
+  function Label(_ref5) {
+    var required = _ref5.required,
+      children = _ref5.children,
+      hint = _ref5.hint;
     return React.createElement("span", {
       className: "fld-label"
     }, children, required ? React.createElement("span", {
@@ -1639,16 +1974,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld-hint"
     }, hint) : null);
   }
-  function TextField(_ref5) {
-    var label = _ref5.label,
-      value = _ref5.value,
-      _onChange = _ref5.onChange,
-      placeholder = _ref5.placeholder,
-      required = _ref5.required,
-      hint = _ref5.hint,
-      monospace = _ref5.monospace,
-      suffix = _ref5.suffix,
-      rest = _objectWithoutProperties(_ref5, _excluded);
+  function TextField(_ref6) {
+    var label = _ref6.label,
+      value = _ref6.value,
+      _onChange = _ref6.onChange,
+      placeholder = _ref6.placeholder,
+      required = _ref6.required,
+      hint = _ref6.hint,
+      monospace = _ref6.monospace,
+      suffix = _ref6.suffix,
+      rest = _objectWithoutProperties(_ref6, _excluded);
     return React.createElement("label", {
       className: "fld"
     }, React.createElement(Label, {
@@ -1668,12 +2003,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld-suffix"
     }, suffix) : null));
   }
-  function MoneyField(_ref6) {
-    var label = _ref6.label,
-      value = _ref6.value,
-      _onChange2 = _ref6.onChange,
-      placeholder = _ref6.placeholder,
-      required = _ref6.required;
+  function MoneyField(_ref7) {
+    var label = _ref7.label,
+      value = _ref7.value,
+      _onChange2 = _ref7.onChange,
+      placeholder = _ref7.placeholder,
+      required = _ref7.required;
     return React.createElement("label", {
       className: "fld"
     }, React.createElement(Label, {
@@ -1694,12 +2029,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld-suffix"
     }, "\uC6D0")));
   }
-  function NumberField(_ref7) {
-    var label = _ref7.label,
-      value = _ref7.value,
-      _onChange3 = _ref7.onChange,
-      placeholder = _ref7.placeholder,
-      suffix = _ref7.suffix;
+  function NumberField(_ref8) {
+    var label = _ref8.label,
+      value = _ref8.value,
+      _onChange3 = _ref8.onChange,
+      placeholder = _ref8.placeholder,
+      suffix = _ref8.suffix;
     return React.createElement("label", {
       className: "fld"
     }, React.createElement(Label, null, label), React.createElement("div", {
@@ -1718,12 +2053,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld-suffix"
     }, suffix) : null));
   }
-  function SegmentField(_ref8) {
-    var label = _ref8.label,
-      value = _ref8.value,
-      onChange = _ref8.onChange,
-      options = _ref8.options,
-      required = _ref8.required;
+  function SegmentField(_ref9) {
+    var label = _ref9.label,
+      value = _ref9.value,
+      onChange = _ref9.onChange,
+      options = _ref9.options,
+      required = _ref9.required;
     return React.createElement("div", {
       className: "fld"
     }, React.createElement(Label, {
@@ -1741,12 +2076,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }, o);
     })));
   }
-  function SelectField(_ref9) {
-    var label = _ref9.label,
-      value = _ref9.value,
-      _onChange4 = _ref9.onChange,
-      options = _ref9.options,
-      placeholder = _ref9.placeholder;
+  function SelectField(_ref0) {
+    var label = _ref0.label,
+      value = _ref0.value,
+      _onChange4 = _ref0.onChange,
+      options = _ref0.options,
+      placeholder = _ref0.placeholder;
     return React.createElement("label", {
       className: "fld"
     }, React.createElement(Label, null, label), React.createElement("div", {
@@ -1768,24 +2103,24 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "fld-chev"
     }, I.chevron)));
   }
-  function ItemModal(_ref0) {
-    var open = _ref0.open,
-      initial = _ref0.initial,
-      items = _ref0.items,
-      formLayout = _ref0.formLayout,
-      afterSave = _ref0.afterSave,
-      setAfterSave = _ref0.setAfterSave,
-      showHelper = _ref0.showHelper,
-      onSave = _ref0.onSave,
-      onDelete = _ref0.onDelete,
-      onClose = _ref0.onClose,
-      setToast = _ref0.setToast,
-      openHistory = _ref0.openHistory;
+  function ItemModal(_ref1) {
+    var open = _ref1.open,
+      initial = _ref1.initial,
+      items = _ref1.items,
+      formLayout = _ref1.formLayout,
+      afterSave = _ref1.afterSave,
+      setAfterSave = _ref1.setAfterSave,
+      showHelper = _ref1.showHelper,
+      onSave = _ref1.onSave,
+      onDelete = _ref1.onDelete,
+      onClose = _ref1.onClose,
+      setToast = _ref1.setToast,
+      openHistory = _ref1.openHistory;
     var wf = useWinFrame("nonamed.item.entry", 860, open);
-    var _useState15 = useState(false),
-      _useState16 = _slicedToArray(_useState15, 2),
-      pcfg = _useState16[0],
-      setPcfg = _useState16[1];
+    var _useState25 = useState(false),
+      _useState26 = _slicedToArray(_useState25, 2),
+      pcfg = _useState26[0],
+      setPcfg = _useState26[1];
     var psnap = useRef(null);
     useEffect(function () {
       if (pcfg) psnap.current = {
@@ -1794,7 +2129,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         fldMeta: _objectSpread({}, fldMeta)
       };
     }, [pcfg]);
-    var _useState17 = useState(function () {
+    var _useState27 = useState(function () {
         try {
           var v = JSON.parse(localStorage.getItem("nonamed.item.entryViews.v1"));
           return Array.isArray(v) ? v : [];
@@ -1802,45 +2137,45 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return [];
         }
       }),
-      _useState18 = _slicedToArray(_useState17, 2),
-      pViews = _useState18[0],
-      setPViews = _useState18[1];
-    var _useState19 = useState(function () {
+      _useState28 = _slicedToArray(_useState27, 2),
+      pViews = _useState28[0],
+      setPViews = _useState28[1];
+    var _useState29 = useState(function () {
         try {
           return localStorage.getItem("nonamed.item.entryView") || null;
         } catch (e) {
           return null;
         }
       }),
-      _useState20 = _slicedToArray(_useState19, 2),
-      pActive = _useState20[0],
-      setPActive = _useState20[1];
+      _useState30 = _slicedToArray(_useState29, 2),
+      pActive = _useState30[0],
+      setPActive = _useState30[1];
     useEffect(function () {
       try {
         localStorage.setItem("nonamed.item.entryViews.v1", JSON.stringify(pViews));
         if (pActive) localStorage.setItem("nonamed.item.entryView", pActive);
       } catch (e) {}
     }, [pViews, pActive]);
-    var _useState21 = useState(false),
-      _useState22 = _slicedToArray(_useState21, 2),
-      pSaveOpen = _useState22[0],
-      setPSaveOpen = _useState22[1];
-    var _useState23 = useState(null),
-      _useState24 = _slicedToArray(_useState23, 2),
-      pOwCode = _useState24[0],
-      setPOwCode = _useState24[1];
-    var _useState25 = useState(null),
-      _useState26 = _slicedToArray(_useState25, 2),
-      pRenameCode = _useState26[0],
-      setPRenameCode = _useState26[1];
-    var _useState27 = useState(null),
-      _useState28 = _slicedToArray(_useState27, 2),
-      pDelCode = _useState28[0],
-      setPDelCode = _useState28[1];
-    var _useState29 = useState(false),
-      _useState30 = _slicedToArray(_useState29, 2),
-      pDonePrompt = _useState30[0],
-      setPDonePrompt = _useState30[1];
+    var _useState31 = useState(false),
+      _useState32 = _slicedToArray(_useState31, 2),
+      pSaveOpen = _useState32[0],
+      setPSaveOpen = _useState32[1];
+    var _useState33 = useState(null),
+      _useState34 = _slicedToArray(_useState33, 2),
+      pOwCode = _useState34[0],
+      setPOwCode = _useState34[1];
+    var _useState35 = useState(null),
+      _useState36 = _slicedToArray(_useState35, 2),
+      pRenameCode = _useState36[0],
+      setPRenameCode = _useState36[1];
+    var _useState37 = useState(null),
+      _useState38 = _slicedToArray(_useState37, 2),
+      pDelCode = _useState38[0],
+      setPDelCode = _useState38[1];
+    var _useState39 = useState(false),
+      _useState40 = _slicedToArray(_useState39, 2),
+      pDonePrompt = _useState40[0],
+      setPDonePrompt = _useState40[1];
     var applyPView = function applyPView(code) {
       var v = pViews.find(function (x) {
         return x.code === code;
@@ -1852,7 +2187,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setFldMeta(c.fldMeta || {});
       setPActive(code);
     };
-    var _useState31 = useState(function () {
+    var _useState41 = useState(function () {
         try {
           var v = JSON.parse(localStorage.getItem("nonamed.item.fldOrder.v1"));
           return Array.isArray(v) ? v : null;
@@ -1860,15 +2195,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return null;
         }
       }),
-      _useState32 = _slicedToArray(_useState31, 2),
-      fldOrder = _useState32[0],
-      setFldOrder = _useState32[1];
+      _useState42 = _slicedToArray(_useState41, 2),
+      fldOrder = _useState42[0],
+      setFldOrder = _useState42[1];
     useEffect(function () {
       try {
         localStorage.setItem("nonamed.item.fldOrder.v1", JSON.stringify(fldOrder));
       } catch (e) {}
     }, [fldOrder]);
-    var _useState33 = useState(function () {
+    var _useState43 = useState(function () {
         try {
           var v = JSON.parse(localStorage.getItem("nonamed.item.fldMeta.v1"));
           return v && _typeof(v) === "object" ? _objectSpread(_objectSpread(_objectSpread({}, CODE_FLD_DEFAULT), v), {}, {
@@ -1878,9 +2213,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return _objectSpread({}, CODE_FLD_DEFAULT);
         }
       }),
-      _useState34 = _slicedToArray(_useState33, 2),
-      fldMeta = _useState34[0],
-      setFldMeta = _useState34[1];
+      _useState44 = _slicedToArray(_useState43, 2),
+      fldMeta = _useState44[0],
+      setFldMeta = _useState44[1];
     useEffect(function () {
       try {
         localStorage.setItem("nonamed.item.fldMeta.v1", JSON.stringify(fldMeta));
@@ -1900,7 +2235,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         "재고": ["창고A", "창고B", "냉윅1", "냉동1"]
       }
     });
-    var _useState35 = useState(function () {
+    var _useState45 = useState(function () {
         try {
           var v = JSON.parse(localStorage.getItem("nonamed.item.fldSpan.v1"));
           return v && _typeof(v) === "object" ? v : {};
@@ -1908,26 +2243,26 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return {};
         }
       }),
-      _useState36 = _slicedToArray(_useState35, 2),
-      fldSpan = _useState36[0],
-      setFldSpan = _useState36[1];
+      _useState46 = _slicedToArray(_useState45, 2),
+      fldSpan = _useState46[0],
+      setFldSpan = _useState46[1];
     useEffect(function () {
       try {
         localStorage.setItem("nonamed.item.fldSpan.v1", JSON.stringify(fldSpan));
       } catch (e) {}
     }, [fldSpan]);
-    var _useState37 = useState(null),
-      _useState38 = _slicedToArray(_useState37, 2),
-      fldCfgFor = _useState38[0],
-      setFldCfgFor = _useState38[1];
-    var _useState39 = useState(null),
-      _useState40 = _slicedToArray(_useState39, 2),
-      fldMenu = _useState40[0],
-      setFldMenu = _useState40[1];
-    var _useState41 = useState(false),
-      _useState42 = _slicedToArray(_useState41, 2),
-      addSlotOpen = _useState42[0],
-      setAddSlotOpen = _useState42[1];
+    var _useState47 = useState(null),
+      _useState48 = _slicedToArray(_useState47, 2),
+      fldCfgFor = _useState48[0],
+      setFldCfgFor = _useState48[1];
+    var _useState49 = useState(null),
+      _useState50 = _slicedToArray(_useState49, 2),
+      fldMenu = _useState50[0],
+      setFldMenu = _useState50[1];
+    var _useState51 = useState(false),
+      _useState52 = _slicedToArray(_useState51, 2),
+      addSlotOpen = _useState52[0],
+      setAddSlotOpen = _useState52[1];
     var labelOf = function labelOf(k, fallback) {
       return fldMeta[k] && fldMeta[k].label || fallback;
     };
@@ -2000,8 +2335,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       window.addEventListener("mousemove", mv);
       window.addEventListener("mouseup", _up);
     };
-    var RzBtn = function RzBtn(_ref1) {
-      var k = _ref1.k;
+    var RzBtn = function RzBtn(_ref10) {
+      var k = _ref10.k;
       return pcfg ? React.createElement("span", {
         className: "fld-rz",
         title: "\uB4DC\uB798\uADF8\uD574\uC11C \uB108\uBE44 \uC870\uC808",
@@ -2013,9 +2348,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         }
       }) : null;
     };
-    var CfgBtn = function CfgBtn(_ref10) {
-      var k = _ref10.k,
-        label = _ref10.label;
+    var CfgBtn = function CfgBtn(_ref11) {
+      var k = _ref11.k,
+        label = _ref11.label;
       return pcfg ? React.createElement("span", {
         className: "fld-menu-wrap"
       }, fldMenu && fldMenu.key === k ? React.createElement("div", {
@@ -2175,18 +2510,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       storage: "",
       note: ""
     };
-    var _useState43 = useState(blank),
-      _useState44 = _slicedToArray(_useState43, 2),
-      form = _useState44[0],
-      setForm = _useState44[1];
-    var _useState45 = useState({}),
-      _useState46 = _slicedToArray(_useState45, 2),
-      errors = _useState46[0],
-      setErrors = _useState46[1];
-    var _useState47 = useState(true),
-      _useState48 = _slicedToArray(_useState47, 2),
-      autoCode = _useState48[0],
-      setAutoCode = _useState48[1];
+    var _useState53 = useState(blank),
+      _useState54 = _slicedToArray(_useState53, 2),
+      form = _useState54[0],
+      setForm = _useState54[1];
+    var _useState55 = useState({}),
+      _useState56 = _slicedToArray(_useState55, 2),
+      errors = _useState56[0],
+      setErrors = _useState56[1];
+    var _useState57 = useState(true),
+      _useState58 = _slicedToArray(_useState57, 2),
+      autoCode = _useState58[0],
+      setAutoCode = _useState58[1];
     var margin = useMemoMargin(form.cost, form.price);
     useEffect(function () {
       if (open) {
@@ -2751,23 +3086,23 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       };
     }, [cost, price]);
   }
-  function BulkPriceModal(_ref11) {
-    var open = _ref11.open,
-      count = _ref11.count,
-      onApply = _ref11.onApply,
-      onClose = _ref11.onClose;
-    var _useState49 = useState("percent"),
-      _useState50 = _slicedToArray(_useState49, 2),
-      mode = _useState50[0],
-      setMode = _useState50[1];
-    var _useState51 = useState("price"),
-      _useState52 = _slicedToArray(_useState51, 2),
-      target = _useState52[0],
-      setTarget = _useState52[1];
-    var _useState53 = useState(""),
-      _useState54 = _slicedToArray(_useState53, 2),
-      value = _useState54[0],
-      setValue = _useState54[1];
+  function BulkPriceModal(_ref12) {
+    var open = _ref12.open,
+      count = _ref12.count,
+      onApply = _ref12.onApply,
+      onClose = _ref12.onClose;
+    var _useState59 = useState("percent"),
+      _useState60 = _slicedToArray(_useState59, 2),
+      mode = _useState60[0],
+      setMode = _useState60[1];
+    var _useState61 = useState("price"),
+      _useState62 = _slicedToArray(_useState61, 2),
+      target = _useState62[0],
+      setTarget = _useState62[1];
+    var _useState63 = useState(""),
+      _useState64 = _slicedToArray(_useState63, 2),
+      value = _useState64[0],
+      setValue = _useState64[1];
     useEffect(function () {
       if (open) {
         setValue("");
@@ -2895,10 +3230,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       disabled: value === ""
     }, "\uC801\uC6A9\uD558\uAE30")))));
   }
-  function HistoryModal(_ref12) {
-    var open = _ref12.open,
-      item = _ref12.item,
-      onClose = _ref12.onClose;
+  function HistoryModal(_ref13) {
+    var open = _ref13.open,
+      item = _ref13.item,
+      onClose = _ref13.onClose;
     useEffect(function () {
       if (!open) return;
       var fn = function fn(e) {
@@ -2989,14 +3324,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       onClick: onClose
     }, "\uB2EB\uAE30")))));
   }
-  function StockMoveView(_ref13) {
-    var items = _ref13.items,
-      moves = _ref13.moves,
-      onOpen = _ref13.onOpen,
-      cols = _ref13.cols,
-      cfg = _ref13.cfg,
-      head = _ref13.head,
-      extra = _ref13.extra;
+  function StockMoveView(_ref14) {
+    var items = _ref14.items,
+      moves = _ref14.moves,
+      onOpen = _ref14.onOpen,
+      cols = _ref14.cols,
+      cfg = _ref14.cfg,
+      head = _ref14.head,
+      extra = _ref14.extra;
     var rows = items.map(function (it) {
       return {
         it: it,
@@ -3095,9 +3430,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "t-row t-head"
     }, head), rows.length === 0 ? React.createElement("div", {
       className: "t-empty"
-    }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : null, rows.map(function (_ref14) {
-      var it = _ref14.it,
-        s = _ref14.s;
+    }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : null, rows.map(function (_ref15) {
+      var it = _ref15.it,
+        s = _ref15.s;
       return React.createElement("div", {
         key: it.id,
         role: "button",
@@ -3129,21 +3464,22 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }, foot(c)));
     })) : null);
   }
-  function StockAdjustView(_ref15) {
-    var docs = _ref15.docs,
-      items = _ref15.items,
-      range = _ref15.range,
-      onDelete = _ref15.onDelete,
-      onNew = _ref15.onNew,
-      cols = _ref15.cols,
-      cfg = _ref15.cfg,
-      head = _ref15.head,
-      extra = _ref15.extra;
+  function StockAdjustView(_ref16) {
+    var docs = _ref16.docs,
+      items = _ref16.items,
+      range = _ref16.range,
+      onDelete = _ref16.onDelete,
+      onEdit = _ref16.onEdit,
+      onNew = _ref16.onNew,
+      cols = _ref16.cols,
+      cfg = _ref16.cfg,
+      head = _ref16.head,
+      extra = _ref16.extra;
     var inRange = function inRange(dt) {
       return (!range.from || dt >= range.from) && (!range.to || dt <= range.to);
     };
-    var rows = docs.filter(function (d) {
-      return inRange(String(d.date).slice(0, 10));
+    var rows = nmResolveAdj(docs).filter(function (d) {
+      return inRange(d.date);
     }).slice().sort(function (a, b) {
       return a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1;
     });
@@ -3169,21 +3505,19 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "code":
           return React.createElement("span", {
             className: "tc-val"
-          }, it ? it.code : "—");
+          }, d.code || "—");
         case "item":
           return React.createElement("span", {
             className: "tc-val"
-          }, d.item, it && it.spec ? React.createElement("em", {
-            className: "adj-spec"
-          }, " ", it.spec) : null);
+          }, it ? it.name : d.doc && d.doc.item || "—");
         case "unit":
           return React.createElement("span", {
             className: "tc-val"
           }, it ? it.unit : "");
         case "qty":
           return React.createElement("span", {
-            className: "tc-val " + (d.qty > 0 ? "sv-in" : "sv-out")
-          }, d.qty > 0 ? "+" : "−", formatMoney(Math.abs(d.qty)));
+            className: "tc-val " + (d.qty > 0 ? "sv-in" : d.qty < 0 ? "sv-out" : "")
+          }, d.qty > 0 ? "+" : d.qty < 0 ? "−" : "", formatMoney(Math.abs(d.qty)));
         case "after":
           return React.createElement("span", {
             className: "tc-val"
@@ -3242,11 +3576,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       onClick: onNew
     }, "\uC7AC\uACE0 \uC870\uC815")) : null, rows.map(function (d) {
       var it = items.find(function (x) {
-        return x.id === d.itemId;
+        return String(x.code || x.id) === String(d.code);
       });
       return React.createElement("div", {
         key: d.id,
-        className: "t-row"
+        className: "t-row",
+        style: {
+          cursor: d.doc && Array.isArray(d.doc.lines) && !cfg ? "pointer" : undefined
+        },
+        onClick: function onClick() {
+          if (!cfg && onEdit) onEdit(d.docId);
+        }
       }, cols.map(function (c) {
         return React.createElement("div", {
           key: c.key,
@@ -3257,10 +3597,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }, React.createElement("button", {
         type: "button",
         className: "iconbtn iconbtn-sm",
-        title: "\uC804\uD45C \uC0AD\uC81C (\uC7AC\uACE0 \uB418\uB3CC\uB9BC)",
+        title: "\uC804\uD45C \uC0AD\uC81C",
         disabled: cfg,
-        onClick: function onClick() {
-          return onDelete(d);
+        onClick: function onClick(e) {
+          e.stopPropagation();
+          onDelete(d);
         }
       }, I.trash)));
     }), rows.length ? React.createElement("div", {
@@ -3276,16 +3617,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "tc"
     })) : null);
   }
-  function StockLedgerView(_ref16) {
-    var items = _ref16.items,
-      moves = _ref16.moves,
-      selId = _ref16.selId,
-      onSelect = _ref16.onSelect,
-      range = _ref16.range,
-      cols = _ref16.cols,
-      cfg = _ref16.cfg,
-      head = _ref16.head,
-      extra = _ref16.extra;
+  function StockLedgerView(_ref17) {
+    var items = _ref17.items,
+      moves = _ref17.moves,
+      selId = _ref17.selId,
+      onSelect = _ref17.onSelect,
+      range = _ref17.range,
+      cols = _ref17.cols,
+      cfg = _ref17.cfg,
+      head = _ref17.head,
+      extra = _ref17.extra;
     var cls = function cls(c) {
       return "tc ck-".concat(c.kind, " ").concat(cfg && c.hidden ? "is-colhidden" : "");
     };
@@ -3447,37 +3788,37 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }, "\uC88C\uCE21\uC5D0\uC11C \uD488\uBAA9\uC744 \uC120\uD0DD\uD558\uC138\uC694.")));
   }
   function App() {
-    var _ref17 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
-      _ref17$embedded = _ref17.embedded,
-      embedded = _ref17$embedded === void 0 ? false : _ref17$embedded,
-      viewProp = _ref17.view,
-      onView = _ref17.onView;
+    var _ref18 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+      _ref18$embedded = _ref18.embedded,
+      embedded = _ref18$embedded === void 0 ? false : _ref18$embedded,
+      viewProp = _ref18.view,
+      onView = _ref18.onView;
     var _useTweaks = useTweaks(TWEAK_DEFAULTS),
       _useTweaks2 = _slicedToArray(_useTweaks, 2),
       t = _useTweaks2[0],
       setTweak = _useTweaks2[1];
-    var _useState55 = useState("현황"),
-      _useState56 = _slicedToArray(_useState55, 2),
-      viewLocal = _useState56[0],
-      setViewLocal = _useState56[1];
+    var _useState65 = useState("현황"),
+      _useState66 = _slicedToArray(_useState65, 2),
+      viewLocal = _useState66[0],
+      setViewLocal = _useState66[1];
     var view = embedded ? viewProp : viewLocal;
     var setView = embedded ? onView : setViewLocal;
-    var _useState57 = useState("이번 달"),
-      _useState58 = _slicedToArray(_useState57, 2),
-      period = _useState58[0],
-      setPeriod = _useState58[1];
-    var _useState59 = useState(function () {
+    var _useState67 = useState("이번 달"),
+      _useState68 = _slicedToArray(_useState67, 2),
+      period = _useState68[0],
+      setPeriod = _useState68[1];
+    var _useState69 = useState(function () {
         return stockPeriodRange("이번 달", {});
       }),
-      _useState60 = _slicedToArray(_useState59, 2),
-      customRange = _useState60[0],
-      setCustomRange = _useState60[1];
-    var _useState61 = useState(function () {
+      _useState70 = _slicedToArray(_useState69, 2),
+      customRange = _useState70[0],
+      setCustomRange = _useState70[1];
+    var _useState71 = useState(function () {
         return stockPeriodRange("이번 달", {});
       }),
-      _useState62 = _slicedToArray(_useState61, 2),
-      draftRange = _useState62[0],
-      setDraftRange = _useState62[1];
+      _useState72 = _slicedToArray(_useState71, 2),
+      draftRange = _useState72[0],
+      setDraftRange = _useState72[1];
     var range = useMemo(function () {
       return stockPeriodRange(period, customRange);
     }, [period, customRange]);
@@ -3496,18 +3837,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return window.removeEventListener("keydown", fn);
       };
     }, [view, draftRange, draftAsOf]);
-    var _useState63 = useState(null),
-      _useState64 = _slicedToArray(_useState63, 2),
-      ledgerId = _useState64[0],
-      setLedgerId = _useState64[1];
-    var _useState65 = useState(STOCK_TODAY),
-      _useState66 = _slicedToArray(_useState65, 2),
-      asOf = _useState66[0],
-      setAsOf = _useState66[1];
-    var _useState67 = useState(STOCK_TODAY),
-      _useState68 = _slicedToArray(_useState67, 2),
-      draftAsOf = _useState68[0],
-      setDraftAsOf = _useState68[1];
+    var _useState73 = useState(null),
+      _useState74 = _slicedToArray(_useState73, 2),
+      ledgerId = _useState74[0],
+      setLedgerId = _useState74[1];
+    var _useState75 = useState(STOCK_TODAY),
+      _useState76 = _slicedToArray(_useState75, 2),
+      asOf = _useState76[0],
+      setAsOf = _useState76[1];
+    var _useState77 = useState(STOCK_TODAY),
+      _useState78 = _slicedToArray(_useState77, 2),
+      draftAsOf = _useState78[0],
+      setDraftAsOf = _useState78[1];
     var ccStatus = useColConfig({
       allColumns: ALL_COLUMNS,
       defaultVisible: DEFAULT_VISIBLE_COLS,
@@ -3549,38 +3890,38 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var visibleColumns = cc.visibleCols;
     var displayCols = cc.cfg ? cc.allCols : cc.visibleCols;
     var dragKey = useRef(null);
-    var _useState69 = useState(null),
-      _useState70 = _slicedToArray(_useState69, 2),
-      colPop = _useState70[0],
-      setColPop = _useState70[1];
-    var _useState71 = useState(false),
-      _useState72 = _slicedToArray(_useState71, 2),
-      addColOpen = _useState72[0],
-      setAddColOpen = _useState72[1];
-    var _useState73 = useState(null),
-      _useState74 = _slicedToArray(_useState73, 2),
-      editCol = _useState74[0],
-      setEditCol = _useState74[1];
-    var _useState75 = useState(false),
-      _useState76 = _slicedToArray(_useState75, 2),
-      saveOpen = _useState76[0],
-      setSaveOpen = _useState76[1];
-    var _useState77 = useState(false),
-      _useState78 = _slicedToArray(_useState77, 2),
-      viewPickOpen = _useState78[0],
-      setViewPickOpen = _useState78[1];
     var _useState79 = useState(null),
       _useState80 = _slicedToArray(_useState79, 2),
-      renameCode = _useState80[0],
-      setRenameCode = _useState80[1];
-    var _useState81 = useState(null),
+      colPop = _useState80[0],
+      setColPop = _useState80[1];
+    var _useState81 = useState(false),
       _useState82 = _slicedToArray(_useState81, 2),
-      owCode = _useState82[0],
-      setOwCode = _useState82[1];
+      addColOpen = _useState82[0],
+      setAddColOpen = _useState82[1];
     var _useState83 = useState(null),
       _useState84 = _slicedToArray(_useState83, 2),
-      delCode = _useState84[0],
-      setDelCode = _useState84[1];
+      editCol = _useState84[0],
+      setEditCol = _useState84[1];
+    var _useState85 = useState(false),
+      _useState86 = _slicedToArray(_useState85, 2),
+      saveOpen = _useState86[0],
+      setSaveOpen = _useState86[1];
+    var _useState87 = useState(false),
+      _useState88 = _slicedToArray(_useState87, 2),
+      viewPickOpen = _useState88[0],
+      setViewPickOpen = _useState88[1];
+    var _useState89 = useState(null),
+      _useState90 = _slicedToArray(_useState89, 2),
+      renameCode = _useState90[0],
+      setRenameCode = _useState90[1];
+    var _useState91 = useState(null),
+      _useState92 = _slicedToArray(_useState91, 2),
+      owCode = _useState92[0],
+      setOwCode = _useState92[1];
+    var _useState93 = useState(null),
+      _useState94 = _slicedToArray(_useState93, 2),
+      delCode = _useState94[0],
+      setDelCode = _useState94[1];
     var openColPop = function openColPop(e, col) {
       var cell = e.currentTarget;
       var card = cell.closest(".table-card");
@@ -3681,10 +4022,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       itemsRaw = _usePersistedList2[0],
       setItems = _usePersistedList2[1];
     var shared0 = useSharedDocs();
-    var _useState85 = useState(readAdjDocs),
-      _useState86 = _slicedToArray(_useState85, 2),
-      adjDocs = _useState86[0],
-      setAdjDocs = _useState86[1];
+    var _useState95 = useState(readAdjDocs),
+      _useState96 = _slicedToArray(_useState95, 2),
+      adjDocs = _useState96[0],
+      setAdjDocs = _useState96[1];
     useEffect(function () {
       var fn = function fn() {
         return setAdjDocs(readAdjDocs());
@@ -3701,10 +4042,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         조정: adjDocs
       });
     }, [shared0, adjDocs]);
-    var _useState87 = useState(0),
-      _useState88 = _slicedToArray(_useState87, 2),
-      linkVer = _useState88[0],
-      setLinkVer = _useState88[1];
+    var _useState97 = useState(0),
+      _useState98 = _slicedToArray(_useState97, 2),
+      linkVer = _useState98[0],
+      setLinkVer = _useState98[1];
     useEffect(function () {
       var h = function h(e) {
         if (e && e.detail && e.detail.key === NM_ITEM_LINK_KEY) setLinkVer(function (v) {
@@ -3747,41 +4088,65 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         });
       });
     }, [itemsRaw, shared, sampleMode, linkVer]);
-    var _useState89 = useState(false),
-      _useState90 = _slicedToArray(_useState89, 2),
-      adjOpen = _useState90[0],
-      setAdjOpen = _useState90[1];
+    var _useState99 = useState(false),
+      _useState100 = _slicedToArray(_useState99, 2),
+      adjOpen = _useState100[0],
+      setAdjOpen = _useState100[1];
+    var _useState101 = useState(null),
+      _useState102 = _slicedToArray(_useState101, 2),
+      adjEdit = _useState102[0],
+      setAdjEdit = _useState102[1];
     var handleAdjust = function handleAdjust(d) {
+      if (d.id) {
+        var _next = adjDocs.map(function (x) {
+          return x.id === d.id ? _objectSpread(_objectSpread({}, d), {}, {
+            updatedAt: new Date().toISOString()
+          }) : x;
+        });
+        setAdjDocs(_next);
+        writeAdjDocs(_next);
+        setAdjOpen(false);
+        setAdjEdit(null);
+        showToast("\uC870\uC815 \uC804\uD45C ".concat(d.id, " \uC218\uC815"));
+        return;
+      }
       var id = "ADJ-" + String(adjDocs.reduce(function (m, x) {
         return Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0);
       }, 0) + 1).padStart(4, "0");
-      var cur = items.find(function (it) {
-        return it.id === d.itemId;
-      });
-      var after = (Number(cur && cur.stock) || 0) + d.qty;
       var doc = _objectSpread(_objectSpread({
         id: id
       }, d), {}, {
-        after: after,
-        by: "나",
         created: new Date().toISOString()
       });
       var next = [].concat(_toConsumableArray(adjDocs), [doc]);
       setAdjDocs(next);
       writeAdjDocs(next);
       setAdjOpen(false);
-      showToast("\uC870\uC815 \uC804\uD45C ".concat(id, " \uC800\uC7A5 \xB7 ").concat(d.item, " ").concat(d.qty > 0 ? "+" : "−").concat(Math.abs(d.qty)));
+      setAdjEdit(null);
+      showToast("\uC870\uC815 \uC804\uD45C ".concat(id, " \uC800\uC7A5"));
+    };
+    var openAdjEdit = function openAdjEdit(docId) {
+      var d = adjDocs.find(function (x) {
+        return x.id === docId;
+      });
+      if (!d) return;
+      if (!Array.isArray(d.lines)) return;
+      setAdjEdit(d);
+      setAdjOpen(true);
     };
     var handleAdjustDelete = function () {
-      var _ref18 = _asyncToGenerator(_regenerator().m(function _callee(d) {
-        var next;
+      var _ref19 = _asyncToGenerator(_regenerator().m(function _callee(d0) {
+        var d, next;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.n) {
             case 0:
+              d = d0 && d0.docId ? adjDocs.find(function (x) {
+                return x.id === d0.docId;
+              }) || d0 : d0;
               _context.n = 1;
               return nmConfirm({
                 title: "조정 전표 삭제",
-                message: "\uC870\uC815 \uC804\uD45C ".concat(d.id, " \uB97C \uC0AD\uC81C\uD560\uAE4C\uC694? ").concat(d.item, " \uC7AC\uACE0\uAC00 ").concat(d.qty > 0 ? "−" : "+").concat(Math.abs(d.qty), " \uB418\uB3CC\uB824\uC9D1\uB2C8\uB2E4."),
+                message: "\uC870\uC815 \uC804\uD45C ".concat(d.id, " \uB97C \uC0AD\uC81C\uD560\uAE4C\uC694?"),
                 confirmLabel: "삭제",
                 danger: true
               });
@@ -3797,6 +4162,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               });
               setAdjDocs(next);
               writeAdjDocs(next);
+              setAdjOpen(false);
+              setAdjEdit(null);
               showToast("\uC870\uC815 \uC804\uD45C ".concat(d.id, " \uC0AD\uC81C"));
             case 3:
               return _context.a(2);
@@ -3804,7 +4171,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         }, _callee);
       }));
       return function handleAdjustDelete(_x) {
-        return _ref18.apply(this, arguments);
+        return _ref19.apply(this, arguments);
       };
     }();
     var linked = !!(shared.매입 || shared.매출);
@@ -3863,67 +4230,67 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       return s;
     };
-    var _useState91 = useState(""),
-      _useState92 = _slicedToArray(_useState91, 2),
-      query = _useState92[0],
-      setQuery = _useState92[1];
-    var _useState93 = useState("전체"),
-      _useState94 = _slicedToArray(_useState93, 2),
-      statusFilter = _useState94[0],
-      setStatusFilter = _useState94[1];
-    var _useState95 = useState(false),
-      _useState96 = _slicedToArray(_useState95, 2),
-      searchOpen = _useState96[0],
-      setSearchOpen = _useState96[1];
-    var _useState97 = useState({
+    var _useState103 = useState(""),
+      _useState104 = _slicedToArray(_useState103, 2),
+      query = _useState104[0],
+      setQuery = _useState104[1];
+    var _useState105 = useState("전체"),
+      _useState106 = _slicedToArray(_useState105, 2),
+      statusFilter = _useState106[0],
+      setStatusFilter = _useState106[1];
+    var _useState107 = useState(false),
+      _useState108 = _slicedToArray(_useState107, 2),
+      searchOpen = _useState108[0],
+      setSearchOpen = _useState108[1];
+    var _useState109 = useState({
         code: "",
         name: "",
         spec: "",
         unit: "",
         tax: "전체"
       }),
-      _useState98 = _slicedToArray(_useState97, 2),
-      cond = _useState98[0],
-      setCond = _useState98[1];
-    var _useState99 = useState({
+      _useState110 = _slicedToArray(_useState109, 2),
+      cond = _useState110[0],
+      setCond = _useState110[1];
+    var _useState111 = useState({
         code: "",
         name: "",
         spec: "",
         unit: "",
         tax: "전체"
       }),
-      _useState100 = _slicedToArray(_useState99, 2),
-      dcond = _useState100[0],
-      setDcond = _useState100[1];
+      _useState112 = _slicedToArray(_useState111, 2),
+      dcond = _useState112[0],
+      setDcond = _useState112[1];
     useEffect(function () {
       if (searchOpen) setDcond(cond);
     }, [searchOpen]);
-    var _useState101 = useState(function () {
+    var _useState113 = useState(function () {
         return new Set();
       }),
-      _useState102 = _slicedToArray(_useState101, 2),
-      checked = _useState102[0],
-      setChecked = _useState102[1];
-    var _useState103 = useState(false),
-      _useState104 = _slicedToArray(_useState103, 2),
-      modalOpen = _useState104[0],
-      setModalOpen = _useState104[1];
-    var _useState105 = useState(null),
-      _useState106 = _slicedToArray(_useState105, 2),
-      editing = _useState106[0],
-      setEditing = _useState106[1];
-    var _useState107 = useState(false),
-      _useState108 = _slicedToArray(_useState107, 2),
-      bulkOpen = _useState108[0],
-      setBulkOpen = _useState108[1];
-    var _useState109 = useState(null),
-      _useState110 = _slicedToArray(_useState109, 2),
-      histItem = _useState110[0],
-      setHistItem = _useState110[1];
-    var _useState111 = useState(null),
-      _useState112 = _slicedToArray(_useState111, 2),
-      toast = _useState112[0],
-      setToast = _useState112[1];
+      _useState114 = _slicedToArray(_useState113, 2),
+      checked = _useState114[0],
+      setChecked = _useState114[1];
+    var _useState115 = useState(false),
+      _useState116 = _slicedToArray(_useState115, 2),
+      modalOpen = _useState116[0],
+      setModalOpen = _useState116[1];
+    var _useState117 = useState(null),
+      _useState118 = _slicedToArray(_useState117, 2),
+      editing = _useState118[0],
+      setEditing = _useState118[1];
+    var _useState119 = useState(false),
+      _useState120 = _slicedToArray(_useState119, 2),
+      bulkOpen = _useState120[0],
+      setBulkOpen = _useState120[1];
+    var _useState121 = useState(null),
+      _useState122 = _slicedToArray(_useState121, 2),
+      histItem = _useState122[0],
+      setHistItem = _useState122[1];
+    var _useState123 = useState(null),
+      _useState124 = _slicedToArray(_useState123, 2),
+      toast = _useState124[0],
+      setToast = _useState124[1];
     var toastTimerRef = useRef(null);
     var showToast = function showToast(msg) {
       setToast(msg);
@@ -3968,6 +4335,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var allChecked = filtered.length > 0 && checked.size === filtered.length;
     var openNew = function openNew() {
       if (cc.cfg) return;
+      setAdjEdit(null);
       setAdjOpen(true);
     };
     var cfgRef = useRef(false);
@@ -4000,18 +4368,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setEditing(p);
       setModalOpen(true);
     };
-    var _useState113 = useState(false),
-      _useState114 = _slicedToArray(_useState113, 2),
-      listResetAsk = _useState114[0],
-      setListResetAsk = _useState114[1];
-    var _useState115 = useState(false),
-      _useState116 = _slicedToArray(_useState115, 2),
-      listDonePrompt = _useState116[0],
-      setListDonePrompt = _useState116[1];
-    var _useState117 = useState({}),
-      _useState118 = _slicedToArray(_useState117, 2),
-      tmpW = _useState118[0],
-      setTmpW = _useState118[1];
+    var _useState125 = useState(false),
+      _useState126 = _slicedToArray(_useState125, 2),
+      listResetAsk = _useState126[0],
+      setListResetAsk = _useState126[1];
+    var _useState127 = useState(false),
+      _useState128 = _slicedToArray(_useState127, 2),
+      listDonePrompt = _useState128[0],
+      setListDonePrompt = _useState128[1];
+    var _useState129 = useState({}),
+      _useState130 = _slicedToArray(_useState129, 2),
+      tmpW = _useState130[0],
+      setTmpW = _useState130[1];
     var rowDrag = useRef(null);
     useEffect(function () {
       var up = function up() {
@@ -4122,7 +4490,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     };
     var handleDelete = function () {
-      var _ref19 = _asyncToGenerator(_regenerator().m(function _callee2(p) {
+      var _ref20 = _asyncToGenerator(_regenerator().m(function _callee2(p) {
         return _regenerator().w(function (_context2) {
           while (1) switch (_context2.n) {
             case 0:
@@ -4153,11 +4521,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         }, _callee2);
       }));
       return function handleDelete(_x2) {
-        return _ref19.apply(this, arguments);
+        return _ref20.apply(this, arguments);
       };
     }();
     var handleBulkDelete = function () {
-      var _ref20 = _asyncToGenerator(_regenerator().m(function _callee3() {
+      var _ref21 = _asyncToGenerator(_regenerator().m(function _callee3() {
         return _regenerator().w(function (_context3) {
           while (1) switch (_context3.n) {
             case 0:
@@ -4194,13 +4562,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         }, _callee3);
       }));
       return function handleBulkDelete() {
-        return _ref20.apply(this, arguments);
+        return _ref21.apply(this, arguments);
       };
     }();
-    var handleBulkPrice = function handleBulkPrice(_ref21) {
-      var mode = _ref21.mode,
-        target = _ref21.target,
-        value = _ref21.value;
+    var handleBulkPrice = function handleBulkPrice(_ref22) {
+      var mode = _ref22.mode,
+        target = _ref22.target,
+        value = _ref22.value;
       setItems(function (prev) {
         return prev.map(function (it) {
           if (!checked.has(it.id)) return it;
@@ -4509,14 +4877,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }, view === "현황" && checked.size > 0 ? React.createElement("span", {
       className: "tb-sel"
     }, checked.size, "\uAC1C \uC120\uD0DD\uB428") : null)), view === "조정" ? React.createElement(StockAdjustView, {
-      docs: adjDocs.filter(function (d) {
-        return filtered.some(function (p) {
-          return p.id === d.itemId;
-        }) || !items.some(function (p) {
-          return p.id === d.itemId;
-        });
-      }),
-      items: items,
+      docs: adjDocs,
+      items: itemsRaw,
+      onEdit: openAdjEdit,
       range: range,
       onDelete: handleAdjustDelete,
       onNew: openNew,
@@ -4683,12 +5046,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return e.stopPropagation();
         }
       }));
-    })) : null)), React.createElement(AdjustModal, {
+    })) : null)), React.createElement(AdjEntryModal, {
       open: adjOpen,
-      items: items,
+      initial: adjEdit,
+      items: itemsRaw,
       onSave: handleAdjust,
+      onDelete: handleAdjustDelete,
       onClose: function onClose() {
-        return setAdjOpen(false);
+        setAdjOpen(false);
+        setAdjEdit(null);
       }
     }), React.createElement(ItemModal, {
       open: modalOpen,
@@ -5047,7 +5413,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     })));
   }
-  var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.view-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }\n.view-row .title-add{ margin-left:0; }\n.view-row .sv-src{ margin-left:0; }\n.adj-body{ padding:6px 24px 18px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; flex:1 1 auto; min-height:0; }\n.adj-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }\n.adj-seg .seg-item{ flex:1; }\n.adj-pick{ display:flex; flex-direction:column; gap:6px; }\n.adj-list{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }\n.adj-opt{ display:grid; grid-template-columns:96px 1fr auto auto; gap:12px; align-items:center; text-align:left; padding:9px 12px; border:0; border-bottom:1px solid var(--line-soft); background:transparent; cursor:pointer; font:500 13.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.adj-opt:last-child{ border-bottom:0; } .adj-opt:hover{ background:var(--card-2); }\n.adj-code{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size:12px; color:var(--ink-3); }\n.adj-spec{ font-size:12px; color:var(--ink-3); } .adj-stock{ font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }\n.adj-empty{ padding:14px; font-size:13px; color:var(--ink-3); text-align:center; }\n.adj-picked{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card-2); font-size:14px; }\n.adj-picked .btn-sm{ margin-left:auto; }\n.adj-preview{ padding:10px 14px; border-radius:10px; background:var(--card-2); font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; }\n.adj-preview b{ color:var(--ink); font-size:16px; }\n.view-tabs{ display:inline-flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px; align-self:flex-start; }\n.view-tab{ appearance:none; cursor:pointer; border:0; background:transparent; font:600 14px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); padding:9px 22px; border-radius:9px; transition:background .12s,color .12s; white-space:nowrap; }\n.view-tab:hover{ color:var(--ink); }\n.view-tab.is-on{ background:var(--ink); color:var(--card); }\n.view-tab.is-disabled{ opacity:.4; cursor:not-allowed; }\n.sp-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }\n.sp-bar .seg{ flex:none; }\n.sp-bar .seg-item{ white-space:nowrap; }\n.sp-range{ display:flex; align-items:center; gap:6px; }\n.sp-date{ width:140px; padding:7px 10px; }\n.sp-tilde{ color:var(--ink-3); font-size:13px; }\n.sp-apply{ padding:7px 12px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; }\n.sp-meta{ margin-left:auto; display:flex; align-items:center; gap:12px; font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums; }\n.sp-label{ font-size:12.5px; font-weight:600; color:var(--ink-2); white-space:nowrap; }\n.sp-only{ display:inline-flex; align-items:center; gap:6px; color:var(--ink-2); cursor:pointer; padding-right:12px; border-right:1px solid var(--line); }\n.sp-only input{ accent-color:var(--accent); }\n.sp-meta b{ color:var(--ink); }\n.sv-ym-wrap{ display:flex; align-items:center; gap:12px; }\n.sv-src{ padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-3); }\n.sv-src.is-on{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-ym{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-3); }\n.sv-ym .fld-input{ width:150px; padding:7px 10px; }\n.sv-in{ color:var(--good); font-weight:600; }\n.sv-out{ color:var(--bad); font-weight:600; }\n.sv-card .t-row:not(.t-head):not(.sv-foot){ cursor:default; }\n.sv-card{ position:relative; }\n.sv-card .tc.is-colhidden{ opacity:.45; }\n.sv-card .t-row.sv-foot{ background:var(--card-2); font-weight:600; cursor:default; border-top:2px solid var(--line); }\n.sv-card .t-row.sv-foot:hover{ background:var(--card-2); }\n.sv-type{ display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-2); white-space:nowrap; }\n.sv-type.is-\uC785\uACE0{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-type.is-\uCD9C\uACE0{ background:color-mix(in oklab, var(--bad) 14%, transparent); color:var(--bad); }\n.sv-type.is-\uC870\uC815{ background:color-mix(in oklab, var(--warn) 22%, transparent); color:oklch(0.5 0.12 75); }\n.sv-type.is-open{ background:var(--accent-soft); color:var(--accent-ink); }\n.sl-open{ background:color-mix(in oklab, var(--card-2) 60%, var(--card)); }\n.sl-wrap{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:14px; align-items:start; }\n@media (max-width:1100px){ .sl-wrap{ grid-template-columns:minmax(0,1fr); } .sl-side{ position:static; } .sl-list{ max-height:220px; } }\n.sl-side{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; position:sticky; top:12px; }\n.sl-side-h{ display:flex; justify-content:space-between; align-items:center; padding:12px 14px; font:600 12px Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); background:var(--card-2); border-bottom:1px solid var(--line); white-space:nowrap; }\n.sl-side-h span{ color:var(--ink-2); }\n.sl-list{ max-height:calc(100vh - 300px); overflow-y:auto; display:flex; flex-direction:column; }\n.sl-item{ appearance:none; border:0; background:transparent; cursor:pointer; text-align:left; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line-soft); }\n.sl-item:hover{ background:var(--card-2); }\n.sl-item.is-on{ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }\n.sl-code{ font:500 11px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.sl-name{ font-size:13px; font-weight:600; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.sl-name em{ font-style:normal; font-weight:400; color:var(--ink-3); margin-left:6px; font-size:11.5px; }\n.sl-bal{ font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.sl-bal i{ font-style:normal; font-size:10.5px; color:var(--ink-3); margin-left:3px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.sl-main{ display:flex; flex-direction:column; gap:12px; min-width:0; }\n.sl-main .table-card{ width:100%; overflow-x:auto; }\n.sl-main .table-card .t-row{ min-width:max-content; }\n.sv-foot .tc-val{ white-space:nowrap; }\n.sl-head{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; }\n.sl-title{ font:700 18px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.sl-spec{ font:400 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); margin-left:6px; }\n.sl-sub{ font-size:12px; color:var(--ink-3); margin-top:3px; }\n.sl-kpis{ display:flex; gap:6px; }\n.sl-kpi{ display:flex; flex-direction:column; gap:2px; min-width:82px; padding:8px 12px; border-radius:10px; background:var(--card-2); }\n.sl-kpi span{ font-size:10.5px; color:var(--ink-3); letter-spacing:0; }\n.sl-kpi b{ font:600 15px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.content{ overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n.tc-val{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; max-width:100%; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
+  var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.view-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }\n.view-row .title-add{ margin-left:0; }\n.view-row .sv-src{ margin-left:0; }\n.adj-body{ padding:6px 24px 18px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; flex:1 1 auto; min-height:0; }\n.adj-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }\n.adj-seg .seg-item{ flex:1; }\n.adj-pick{ display:flex; flex-direction:column; gap:6px; }\n.adj-list{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }\n.adj-opt{ display:grid; grid-template-columns:96px 1fr auto auto; gap:12px; align-items:center; text-align:left; padding:9px 12px; border:0; border-bottom:1px solid var(--line-soft); background:transparent; cursor:pointer; font:500 13.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.adj-opt:last-child{ border-bottom:0; } .adj-opt:hover{ background:var(--card-2); }\n.adj-code{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size:12px; color:var(--ink-3); }\n.adj-spec{ font-size:12px; color:var(--ink-3); } .adj-stock{ font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }\n.adj-empty{ padding:14px; font-size:13px; color:var(--ink-3); text-align:center; }\n.adj-picked{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card-2); font-size:14px; }\n.adj-picked .btn-sm{ margin-left:auto; }\n.adj-preview{ padding:10px 14px; border-radius:10px; background:var(--card-2); font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; }\n.adj-preview b{ color:var(--ink); font-size:16px; }\n.view-tabs{ display:inline-flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px; align-self:flex-start; }\n.view-tab{ appearance:none; cursor:pointer; border:0; background:transparent; font:600 14px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); padding:9px 22px; border-radius:9px; transition:background .12s,color .12s; white-space:nowrap; }\n.view-tab:hover{ color:var(--ink); }\n.view-tab.is-on{ background:var(--ink); color:var(--card); }\n.view-tab.is-disabled{ opacity:.4; cursor:not-allowed; }\n.sp-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }\n.sp-bar .seg{ flex:none; }\n.sp-bar .seg-item{ white-space:nowrap; }\n.sp-range{ display:flex; align-items:center; gap:6px; }\n.sp-date{ width:140px; padding:7px 10px; }\n.sp-tilde{ color:var(--ink-3); font-size:13px; }\n.sp-apply{ padding:7px 12px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; }\n.sp-meta{ margin-left:auto; display:flex; align-items:center; gap:12px; font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums; }\n.sp-label{ font-size:12.5px; font-weight:600; color:var(--ink-2); white-space:nowrap; }\n.sp-only{ display:inline-flex; align-items:center; gap:6px; color:var(--ink-2); cursor:pointer; padding-right:12px; border-right:1px solid var(--line); }\n.sp-only input{ accent-color:var(--accent); }\n.sp-meta b{ color:var(--ink); }\n.sv-ym-wrap{ display:flex; align-items:center; gap:12px; }\n.sv-src{ padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-3); }\n.sv-src.is-on{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-ym{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-3); }\n.sv-ym .fld-input{ width:150px; padding:7px 10px; }\n.sv-in{ color:var(--good); font-weight:600; }\n.sv-out{ color:var(--bad); font-weight:600; }\n.sv-card .t-row:not(.t-head):not(.sv-foot){ cursor:default; }\n.sv-card{ position:relative; }\n.sv-card .tc.is-colhidden{ opacity:.45; }\n.sv-card .t-row.sv-foot{ background:var(--card-2); font-weight:600; cursor:default; border-top:2px solid var(--line); }\n.sv-card .t-row.sv-foot:hover{ background:var(--card-2); }\n.sv-type{ display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-2); white-space:nowrap; }\n.sv-type.is-\uC785\uACE0{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-type.is-\uCD9C\uACE0{ background:color-mix(in oklab, var(--bad) 14%, transparent); color:var(--bad); }\n.sv-type.is-\uC870\uC815{ background:color-mix(in oklab, var(--warn) 22%, transparent); color:oklch(0.5 0.12 75); }\n.sv-type.is-open{ background:var(--accent-soft); color:var(--accent-ink); }\n.sl-open{ background:color-mix(in oklab, var(--card-2) 60%, var(--card)); }\n.sl-wrap{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:14px; align-items:start; }\n@media (max-width:1100px){ .sl-wrap{ grid-template-columns:minmax(0,1fr); } .sl-side{ position:static; } .sl-list{ max-height:220px; } }\n.sl-side{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; position:sticky; top:12px; }\n.sl-side-h{ display:flex; justify-content:space-between; align-items:center; padding:12px 14px; font:600 12px Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); background:var(--card-2); border-bottom:1px solid var(--line); white-space:nowrap; }\n.sl-side-h span{ color:var(--ink-2); }\n.sl-list{ max-height:calc(100vh - 300px); overflow-y:auto; display:flex; flex-direction:column; }\n.sl-item{ appearance:none; border:0; background:transparent; cursor:pointer; text-align:left; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line-soft); }\n.sl-item:hover{ background:var(--card-2); }\n.sl-item.is-on{ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }\n.sl-code{ font:500 11px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.sl-name{ font-size:13px; font-weight:600; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.sl-name em{ font-style:normal; font-weight:400; color:var(--ink-3); margin-left:6px; font-size:11.5px; }\n.sl-bal{ font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.sl-bal i{ font-style:normal; font-size:10.5px; color:var(--ink-3); margin-left:3px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.sl-main{ display:flex; flex-direction:column; gap:12px; min-width:0; }\n.sl-main .table-card{ width:100%; overflow-x:auto; }\n.sl-main .table-card .t-row{ min-width:max-content; }\n.sv-foot .tc-val{ white-space:nowrap; }\n.sl-head{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; }\n.sl-title{ font:700 18px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.sl-spec{ font:400 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); margin-left:6px; }\n.sl-sub{ font-size:12px; color:var(--ink-3); margin-top:3px; }\n.sl-kpis{ display:flex; gap:6px; }\n.sl-kpi{ display:flex; flex-direction:column; gap:2px; min-width:82px; padding:8px 12px; border-radius:10px; background:var(--card-2); }\n.sl-kpi span{ font-size:10.5px; color:var(--ink-3); letter-spacing:0; }\n.sl-kpi b{ font:600 15px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.content{ overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n.tc-val{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; max-width:100%; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.adj-entry{ display:flex; flex-direction:column; }\n.ae-body{ padding:18px 24px; display:flex; flex-direction:column; gap:10px; }\n.ae-head{ display:grid; grid-template-columns:200px 240px; gap:12px; }\n.ae-tools{ display:flex; gap:6px; }\n.ae-grid{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; }\n.ae-row{ display:grid; grid-template-columns:44px 120px minmax(140px,1.4fr) 100px 70px 100px minmax(120px,1fr) 32px; align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }\n.ae-row:first-child{ border-top:0; }\n.ae-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }\n.ae-hd > span, .ae-ft > span{ padding:0 10px; } .ae-row .r{ text-align:right; }\n.ae-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }\n.ae-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }\n.ae-cell{ padding:0 4px; min-width:0; } .ae-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ae-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,\"Noto Sans KR\",sans-serif; color:#111; box-sizing:border-box; }\n.ae-in:focus{ outline:0; border-color:#111; background:#fff; } .ae-in.r{ text-align:right; }\n.ae-pickcell{ position:relative; }\n.ae-sug{ position:absolute; left:4px; top:calc(100% + 2px); z-index:40; width:360px; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }\n.ae-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; }\n.ae-sug button:hover{ background:#F3F3F3; } .ae-sug b{ font-weight:600; } .ae-sug span{ color:#6B6B6B; font-size:12.5px; }\n.ae-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .ae-x svg{ width:13px; height:13px; } .ae-x:hover{ color:#111; }\n\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
   (function injectCss() {
     if (document.getElementById('stock-css')) return;
     var s = document.createElement('style');

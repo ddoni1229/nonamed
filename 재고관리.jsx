@@ -111,11 +111,11 @@ function docsToMoves(items, shared, range) {
     });
   });
   push(P, "입고", "매입"); push(S, "출고", "매출");
-  (shared.조정 || []).forEach(d => {
-    if (!d.date || !inRange(String(d.date).slice(0, 10))) return;
-    const it = items.find(x => x.id === d.itemId) || find(d.item); const q = Number(d.qty) || 0;
+  nmResolveAdj(shared.조정 || []).forEach(e => {
+    if (!e.date || !inRange(e.date)) return;
+    const it = byCode.get(norm(e.code)); const q = Number(e.qty) || 0;
     if (!it || !q) return;
-    out.push({ id: d.id, date: d.date, itemId: it.id, type: "조정", qty: q, ref: "조정 " + d.id + (d.reason ? " · " + d.reason : ""), partner: "", by: d.by || "" });
+    out.push({ id: e.id, date: e.date, itemId: it.id, type: "조정", qty: q, ref: "조정 " + e.docId + (e.reason ? " · " + e.reason : ""), partner: "", by: e.by || "" });
   });
   return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1);
 }
@@ -125,6 +125,93 @@ const ADJ_DOC_KEY = "nonamed.docs.adjust.v1";
 function readAdjDocs() { try { const v = JSON.parse(localStorage.getItem(ADJ_DOC_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function writeAdjDocs(docs) { try { localStorage.setItem(ADJ_DOC_KEY, JSON.stringify(docs)); } catch (e) {} window.dispatchEvent(new CustomEvent("nonamed:docs", { detail: { kind: "조정" } })); }
 const ADJ_REASONS = ["실사 차이", "파손·폐기", "분실", "샘플 사용", "기타"];
+
+/* ★ 재고 조정 입력 — 일자·담당자 + 품목 줄(품목코드/품목명/규격/단위/수량/적요). 수량 = 그 일자 기준 실제 재고 */
+function AdjEntryModal({ open, initial, items, onSave, onDelete, onClose }) {
+  const wf = useWinFrame("nonamed.stock.adjentry", 900, open);
+  const blankLine = () => ({ code: "", qty: "", memo: "" });
+  const [date, setDate] = useState(STOCK_TODAY);
+  const [mgr, setMgr] = useState("");
+  const [lines, setLines] = useState([blankLine(), blankLine(), blankLine()]);
+  const [pick, setPick] = useState(null); /* { i, q } */
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    setErr(""); setPick(null);
+    if (initial) { setDate(initial.date || STOCK_TODAY); setMgr(initial.mgr || ""); const ls = (initial.lines || []).map(l => ({ code: l.code, qty: String(l.qty ?? ""), memo: l.memo || "" })); while (ls.length < 3) ls.push(blankLine()); setLines(ls); }
+    else { setDate(STOCK_TODAY); setMgr(""); setLines([blankLine(), blankLine(), blankLine()]); }
+  }, [open]);
+  const byCode = (c) => items.find(x => String(x.code || x.id) === String(c)) || null;
+  const setLine = (i, patch) => setLines(prev => { const next = prev.map((l, j) => j === i ? { ...l, ...patch } : l); if (i === next.length - 1 && (next[i].code || next[i].qty)) next.push(blankLine()); return next; });
+  const save = () => {
+    const ls = lines.filter(l => l.code).map(l => { const it = byCode(l.code); return { code: l.code, name: it ? it.name : "", spec: it ? it.spec || "" : "", unit: it ? it.unit || "" : "", qty: Number(String(l.qty).replace(/[^\d.-]/g, "")), memo: l.memo.trim() }; });
+    if (!date) { setErr("일자를 입력하세요."); return; }
+    if (!ls.length) { setErr("품목을 입력하세요."); return; }
+    if (ls.some(l => lines.find(x => x.code === l.code).qty === "" || isNaN(l.qty))) { setErr("수량을 입력하세요."); return; }
+    if (new Set(ls.map(l => l.code)).size !== ls.length) { setErr("같은 품목이 두 줄 있어요."); return; }
+    onSave({ ...(initial || {}), date, mgr: mgr.trim(), lines: ls });
+  };
+  useEffect(() => {
+    if (!open) return;
+    const fn = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); if (pick) setPick(null); else onClose(); } else if (e.key === "F8") { e.stopImmediatePropagation(); e.preventDefault(); save(); } };
+    window.addEventListener("keydown", fn, true);
+    return () => window.removeEventListener("keydown", fn, true);
+  });
+  if (!open) return null;
+  const loadStock = () => { setLines(prev => prev.map(l => l.code ? { ...l, qty: String(nmStockAt(l.code, date, initial && initial.id)) } : l)); };
+  const sugg = (q) => { const t = String(q || "").trim().toLowerCase(); return items.filter(x => !nmItemStopped(x) && (!t || ((x.code || "") + " " + x.name + " " + (x.spec || "")).toLowerCase().includes(t))).slice(0, 10); };
+  return (
+    <div className="modal-root" role="dialog" aria-modal="true">
+      <div className="modal-scrim" onClick={onClose} />
+      <div className="modal adj-entry" style={wf.winStyle}>
+        <wf.WinResize />
+        <header className="modal-head modal-head-drag" onMouseDown={wf.onWinDragDown}>
+          <div><h2 className="modal-title">{initial ? "재고 조정 수정" : "재고 조정"}</h2></div>
+          <div className="modal-head-actions">
+            <wf.WinTools />
+            {initial ? <button type="button" className="btn-ghost btn-danger" onClick={() => onDelete(initial)}>{I.trash} 삭제</button> : null}
+            <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
+          </div>
+        </header>
+        <div className="ae-body">
+          <div className="ae-head">
+            <label className="fld"><span className="fld-label">일자</span><input type="date" className="fld-input is-mono" value={date} max="9999-12-31" onChange={(e) => setDate(clampDateStr(e.target.value))} /></label>
+            <label className="fld"><span className="fld-label">담당자</span><input className="fld-input" value={mgr} onChange={(e) => setMgr(e.target.value)} /></label>
+          </div>
+          <div className="ae-tools"><button type="button" className="btn-ghost btn-sm" onClick={loadStock}>재고불러오기</button></div>
+          <div className="ae-grid">
+            <div className="ae-row ae-hd"><span>No</span><span>품목코드</span><span>품목명</span><span>규격</span><span>단위</span><span className="r">수량</span><span>적요</span><span /></div>
+            {lines.map((l, i) => { const it = byCode(l.code); const open = pick && pick.i === i; return (
+              <div className="ae-row" key={i}>
+                <span className="ae-no">{i + 1}</span>
+                <span className="ae-cell ae-pickcell">
+                  <input className="ae-in is-mono" value={open ? pick.q : (it ? it.code : "")} onFocus={() => setPick({ i, q: "" })} onBlur={() => setTimeout(() => setPick(p => (p && p.i === i ? null : p)), 150)} onChange={(e) => setPick({ i, q: e.target.value })}
+                    onKeyDown={(e) => { if (e.key === "Enter") { const m = sugg(pick && pick.q)[0]; if (m) { e.preventDefault(); setLine(i, { code: String(m.code || m.id) }); setPick(null); } } }} />
+                  {open ? <div className="ae-sug">{sugg(pick.q).map(x => <button key={x.id} type="button" onMouseDown={(e) => { e.preventDefault(); setLine(i, { code: String(x.code || x.id) }); setPick(null); }}><span className="is-mono">{x.code}</span><b>{x.name}</b><span>{x.spec || ""}</span><span>{x.unit || ""}</span></button>)}</div> : null}
+                </span>
+                <span className="ae-cell ae-ro">{it ? it.name : ""}</span>
+                <span className="ae-cell ae-ro">{it ? it.spec || "" : ""}</span>
+                <span className="ae-cell ae-ro">{it ? it.unit || "" : ""}</span>
+                <span className="ae-cell"><input className="ae-in is-mono r" inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value.replace(/[^\d.-]/g, "") })} /></span>
+                <span className="ae-cell"><input className="ae-in" value={l.memo} onChange={(e) => setLine(i, { memo: e.target.value })} /></span>
+                <button type="button" className="ae-x" aria-label="줄 삭제" onClick={() => setLines(prev => prev.length > 1 ? prev.filter((_, j) => j !== i) : [blankLine()])}>{I.close}</button>
+              </div>
+            ); })}
+            <div className="ae-row ae-ft"><span /><span /><span /><span /><span /><span className="r is-mono">{formatMoney(lines.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</span><span /><span /></div>
+          </div>
+          {err ? <div className="entry-err">{err}</div> : null}
+        </div>
+        <footer className="modal-foot">
+          <div className="ff-left"></div>
+          <div className="ff-right">
+            <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
+            <button type="button" className="btn-primary" onClick={save}>저장 <kbd className="btn-kbd">F8</kbd></button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
+}
 
 function AdjustModal({ open, items, onSave, onClose }) {
   const [itemId, setItemId] = useState("");
@@ -1070,18 +1157,18 @@ function StockMoveView({ items, moves, onOpen, cols, cfg, head, extra }) {
 }
 
 /* 조정 전표 리스트 — 매입 조회 리스트와 같은 테이블 구조 */
-function StockAdjustView({ docs, items, range, onDelete, onNew, cols, cfg, head, extra }) {
+function StockAdjustView({ docs, items, range, onDelete, onEdit, onNew, cols, cfg, head, extra }) {
   const inRange = (dt) => (!range.from || dt >= range.from) && (!range.to || dt <= range.to);
-  const rows = docs.filter(d => inRange(String(d.date).slice(0, 10))).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1);
+  const rows = nmResolveAdj(docs).filter(d => inRange(d.date)).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1);
   const tot = rows.reduce((a, d) => ({ plus: a.plus + (d.qty > 0 ? d.qty : 0), minus: a.minus + (d.qty < 0 ? -d.qty : 0) }), { plus: 0, minus: 0 });
   const cell = (c, d, it) => {
     switch (c.key) {
       case "id": return <span className="tc-val">{d.id}</span>;
       case "date": return <span className="tc-val is-mono">{d.date}</span>;
-      case "code": return <span className="tc-val">{it ? it.code : "—"}</span>;
-      case "item": return <span className="tc-val">{d.item}{it && it.spec ? <em className="adj-spec"> {it.spec}</em> : null}</span>;
+      case "code": return <span className="tc-val">{d.code || "—"}</span>;
+      case "item": return <span className="tc-val">{it ? it.name : ((d.doc && d.doc.item) || "—")}</span>;
       case "unit": return <span className="tc-val">{it ? it.unit : ""}</span>;
-      case "qty": return <span className={"tc-val " + (d.qty > 0 ? "sv-in" : "sv-out")}>{d.qty > 0 ? "+" : "−"}{formatMoney(Math.abs(d.qty))}</span>;
+      case "qty": return <span className={"tc-val " + (d.qty > 0 ? "sv-in" : d.qty < 0 ? "sv-out" : "")}>{d.qty > 0 ? "+" : d.qty < 0 ? "−" : ""}{formatMoney(Math.abs(d.qty))}</span>;
       case "after": return <span className="tc-val">{d.after != null ? formatMoney(d.after) : "—"}</span>;
       case "reason": return <span className="tc-val">{d.reason}</span>;
       case "memo": return <span className="tc-val">{d.memo || "—"}</span>;
@@ -1097,11 +1184,11 @@ function StockAdjustView({ docs, items, range, onDelete, onNew, cols, cfg, head,
       <div className="t-row t-head">{head}<div className="tc"></div></div>
       {rows.length === 0 ? <div className="t-empty">기간 내 조정 전표가 없습니다. <button type="button" className="btn-ghost btn-sm" onClick={onNew}>재고 조정</button></div> : null}
       {rows.map(d => {
-        const it = items.find(x => x.id === d.itemId);
+        const it = items.find(x => String(x.code || x.id) === String(d.code));
         return (
-          <div key={d.id} className="t-row">
+          <div key={d.id} className="t-row" style={{ cursor: d.doc && Array.isArray(d.doc.lines) && !cfg ? "pointer" : undefined }} onClick={() => { if (!cfg && onEdit) onEdit(d.docId); }}>
             {cols.map(c => <div key={c.key} className={cls(c)}>{cell(c, d, it)}</div>)}
-            <div className="tc"><button type="button" className="iconbtn iconbtn-sm" title="전표 삭제 (재고 되돌림)" disabled={cfg} onClick={() => onDelete(d)}>{I.trash}</button></div>
+            <div className="tc"><button type="button" className="iconbtn iconbtn-sm" title="전표 삭제" disabled={cfg} onClick={(e) => { e.stopPropagation(); onDelete(d); }}>{I.trash}</button></div>
           </div>
         );
       })}
@@ -1261,17 +1348,20 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     return itemsRaw.map(it => ({ ...it, stock: lk.stock[it.id] || 0, _mergedInto: lk.merged[it.id] || undefined }));
   }, [itemsRaw, shared, sampleMode, linkVer]);
   const [adjOpen, setAdjOpen] = useState(false);
+  const [adjEdit, setAdjEdit] = useState(null);
   const handleAdjust = (d) => {
+    if (d.id) { const next = adjDocs.map(x => x.id === d.id ? { ...d, updatedAt: new Date().toISOString() } : x); setAdjDocs(next); writeAdjDocs(next); setAdjOpen(false); setAdjEdit(null); showToast(`조정 전표 ${d.id} 수정`); return; }
     const id = "ADJ-" + String(adjDocs.reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
-    const cur = items.find(it => it.id === d.itemId); const after = (Number(cur && cur.stock) || 0) + d.qty;
-    const doc = { id, ...d, after, by: "나", created: new Date().toISOString() };
+    const doc = { id, ...d, created: new Date().toISOString() };
     const next = [...adjDocs, doc]; setAdjDocs(next); writeAdjDocs(next);
-    setAdjOpen(false);
-    showToast(`조정 전표 ${id} 저장 · ${d.item} ${d.qty > 0 ? "+" : "−"}${Math.abs(d.qty)}`);
+    setAdjOpen(false); setAdjEdit(null);
+    showToast(`조정 전표 ${id} 저장`);
   };
-  const handleAdjustDelete = async (d) => {
-    if (!(await nmConfirm({ title: "조정 전표 삭제", message: `조정 전표 ${d.id} 를 삭제할까요? ${d.item} 재고가 ${d.qty > 0 ? "−" : "+"}${Math.abs(d.qty)} 되돌려집니다.`, confirmLabel: "삭제", danger: true }))) return;
-    const next = adjDocs.filter(x => x.id !== d.id); setAdjDocs(next); writeAdjDocs(next);
+  const openAdjEdit = (docId) => { const d = adjDocs.find(x => x.id === docId); if (!d) return; if (!Array.isArray(d.lines)) return; setAdjEdit(d); setAdjOpen(true); };
+  const handleAdjustDelete = async (d0) => {
+    const d = d0 && d0.docId ? (adjDocs.find(x => x.id === d0.docId) || d0) : d0;
+    if (!(await nmConfirm({ title: "조정 전표 삭제", message: `조정 전표 ${d.id} 를 삭제할까요?`, confirmLabel: "삭제", danger: true }))) return;
+    const next = adjDocs.filter(x => x.id !== d.id); setAdjDocs(next); writeAdjDocs(next); setAdjOpen(false); setAdjEdit(null);
     showToast(`조정 전표 ${d.id} 삭제`);
   };
   const linked = !!(shared.매입 || shared.매출);
@@ -1337,7 +1427,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
   };
   const allChecked = filtered.length > 0 && checked.size === filtered.length;
 
-  const openNew = () => { if (cc.cfg) return; setAdjOpen(true); };
+  const openNew = () => { if (cc.cfg) return; setAdjEdit(null); setAdjOpen(true); };
   const cfgRef = useRef(false);
   cfgRef.current = cc.cfg;
   useEffect(() => { const fn = (e) => { if (e.key === "F2" && !modalOpen && !cfgRef.current) { e.preventDefault(); openNew(); } }; window.addEventListener("keydown", fn); return () => window.removeEventListener("keydown", fn); }, [modalOpen]);
@@ -1547,7 +1637,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
           </div>
 
           {/* table */}
-          {view === "조정" ? <StockAdjustView docs={adjDocs.filter(d => filtered.some(p => p.id === d.itemId) || !items.some(p => p.id === d.itemId))} items={items} range={range} onDelete={handleAdjustDelete} onNew={openNew} cols={displayCols} cfg={cc.cfg} head={renderHead(displayCols)} extra={renderExtra()} /> : null}
+          {view === "조정" ? <StockAdjustView docs={adjDocs} items={itemsRaw} onEdit={openAdjEdit} range={range} onDelete={handleAdjustDelete} onNew={openNew} cols={displayCols} cfg={cc.cfg} head={renderHead(displayCols)} extra={renderExtra()} /> : null}
           {view === "변동표" ? <StockMoveView items={filtered} moves={moves} onOpen={openEdit} cols={displayCols} cfg={cc.cfg} head={renderHead(displayCols)} extra={renderExtra()} /> : null}
           {view === "수불부" ? <StockLedgerView items={filtered} moves={moves} selId={ledgerId} onSelect={setLedgerId} range={range} cols={displayCols} cfg={cc.cfg} head={renderHead(displayCols)} extra={renderExtra()} /> : null}
           {view === "현황" ? <div
@@ -1632,7 +1722,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
         </div>
       </div>
 
-      <AdjustModal open={adjOpen} items={items} onSave={handleAdjust} onClose={() => setAdjOpen(false)} />
+      <AdjEntryModal open={adjOpen} initial={adjEdit} items={itemsRaw} onSave={handleAdjust} onDelete={handleAdjustDelete} onClose={() => { setAdjOpen(false); setAdjEdit(null); }} />
 
       <ItemModal
         open={modalOpen}
@@ -2055,6 +2145,26 @@ const css = `
   color: var(--ink-2);
 }
 .stock-num.is-low{ color: var(--bad); font-weight: 600; }
+.adj-entry{ display:flex; flex-direction:column; }
+.ae-body{ padding:18px 24px; display:flex; flex-direction:column; gap:10px; }
+.ae-head{ display:grid; grid-template-columns:200px 240px; gap:12px; }
+.ae-tools{ display:flex; gap:6px; }
+.ae-grid{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; }
+.ae-row{ display:grid; grid-template-columns:44px 120px minmax(140px,1.4fr) 100px 70px 100px minmax(120px,1fr) 32px; align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }
+.ae-row:first-child{ border-top:0; }
+.ae-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }
+.ae-hd > span, .ae-ft > span{ padding:0 10px; } .ae-row .r{ text-align:right; }
+.ae-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }
+.ae-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }
+.ae-cell{ padding:0 4px; min-width:0; } .ae-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ae-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,"Noto Sans KR",sans-serif; color:#111; box-sizing:border-box; }
+.ae-in:focus{ outline:0; border-color:#111; background:#fff; } .ae-in.r{ text-align:right; }
+.ae-pickcell{ position:relative; }
+.ae-sug{ position:absolute; left:4px; top:calc(100% + 2px); z-index:40; width:360px; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }
+.ae-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; }
+.ae-sug button:hover{ background:#F3F3F3; } .ae-sug b{ font-weight:600; } .ae-sug span{ color:#6B6B6B; font-size:12.5px; }
+.ae-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .ae-x svg{ width:13px; height:13px; } .ae-x:hover{ color:#111; }
+
 .ck-chip .status-chip{ display: inline-grid; }
 
 .cbx{
