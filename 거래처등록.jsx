@@ -1279,11 +1279,24 @@ function App() {
 
             <div className="tb-meta">
               <span><b>{filtered.length}</b>곳 표시</span>
+              {checked.size > 0 ? (() => {
+                const sel = partners.filter(p => checked.has(p.id));
+                const act = sel.filter(p => !p.stopped).length, stp = sel.length - act;
+                return (
+                  <>
+                    <span className="tb-sel">{checked.size}곳 선택</span>
+                    {act ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(true)}>사용 중지{stp ? ` (${act})` : ""}</button> : null}
+                    {stp ? <button type="button" className="btn-ghost btn-sm" onClick={() => setStopped(false)}>다시 사용{act ? ` (${stp})` : ""}</button> : null}
+                    <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{I.trash} 선택 삭제</button>
+                  </>
+                );
+              })() : (
               <div className="use-seg" role="group" aria-label="사용 여부">
                 {[["사용", partners.length - stopCnt], ["중지", stopCnt], ["전체", partners.length]].map(([k, n]) => (
                   <button key={k} type="button" className={useView === k ? "is-on" : ""} aria-pressed={useView === k} onClick={() => { setUseView(k); setChecked(new Set()); }}>{k} <span className="num">{n}</span></button>
                 ))}
               </div>
+              )}
             </div>
           </div>
 
@@ -1377,20 +1390,6 @@ function App() {
             })}
             </div>
           </div>
-          {checked.size > 0 && !cc.cfg ? (() => {
-            const sel = partners.filter(p => checked.has(p.id));
-            const act = sel.filter(p => !p.stopped).length, stp = sel.length - act;
-            return (
-              <div className="sel-dock" role="toolbar" aria-label="선택한 거래처">
-                <span className="sd-cnt"><b>{checked.size}</b>곳 선택</span>
-                {act ? <button type="button" className="sd-btn" onClick={() => setStopped(true)}>사용 중지{stp ? ` (${act})` : ""}</button> : null}
-                {stp ? <button type="button" className="sd-btn" onClick={() => setStopped(false)}>다시 사용{act ? ` (${stp})` : ""}</button> : null}
-                <button type="button" className="sd-btn is-danger" onClick={handleBulkDelete}>{I.trash} 삭제</button>
-                <button type="button" className="sd-x" aria-label="선택 해제" onClick={() => setChecked(new Set())}>✕</button>
-              </div>
-            );
-          })() : null}
-
           {pageCount > 1 ? (
             <div className="pager">
               <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>이전</button>
@@ -1596,13 +1595,6 @@ const css = `
 .use-seg .num{ margin-left:3px; color:#9A9A9A; font-variant-numeric:tabular-nums; }
 .t-row.is-stopped:not(.t-head) .tc-val, .t-row.is-stopped:not(.t-head) .ln-text{ color:#9A9A9A; }
 .stop-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; background:#EDEDED; color:#6B6B6B; font-size:11px; font-weight:500; vertical-align:1px; }
-.sel-dock{ position:fixed; left:50%; bottom:92px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:6px; padding:8px 8px 8px 16px; border-radius:12px; background:#111; color:#fff; box-shadow:0 12px 32px rgba(0,0,0,.22); font:500 13px Inter,"Noto Sans KR",sans-serif; }
-.sel-dock .sd-cnt{ margin-right:6px; color:#fff; } .sel-dock .sd-cnt b{ font-weight:700; }
-.sel-dock .sd-btn{ appearance:none; border:0; height:32px; padding:0 12px; border-radius:8px; background:rgba(255,255,255,.12); color:#fff; font:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
-.sel-dock .sd-btn:hover{ background:rgba(255,255,255,.2); } .sel-dock .sd-btn.is-danger{ color:#FFB4A3; }
-.sel-dock .sd-btn svg{ width:14px; height:14px; } .sel-dock .sd-x{ appearance:none; border:0; background:transparent; color:#BDBDBD; width:28px; height:28px; cursor:pointer; font-size:13px; }
-@media (max-width:760px){ .sel-dock{ bottom:84px; left:12px; right:12px; transform:none; justify-content:flex-end; } .sel-dock .sd-cnt{ margin-right:auto; } }
-
 /* ── Buttons ── */
 .btn-primary, .btn-ghost{ white-space:nowrap; flex:none; }
 .btn-primary{
