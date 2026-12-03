@@ -1632,6 +1632,27 @@ const NM_LIST_KEY = { 매입: "nonamed.list.purchase.v1", 매출: "nonamed.list.
 /* 거래처·품목 테이블(거래처등록·품목리스트 화면이 저장)에서 검색용 목록을 읽는 공통 함수 — 전 화면 거래처/품목 검색은 이것을 쓴다 */
 function readPartnerList() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.거래처)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function readItemList() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+/* ★ 목록 검색(전 메뉴 공통): 화면 [조회]에 보이는 칸의 값으로 찾는다.
+   띄어쓰기로 여러 단어 → 모두 들어 있는 줄. 숫자는 쉼표 있는/없는 모양 둘 다 찾음 */
+const NM_SEARCH_SKIP = ["print", "check", "no", "_chk", "go"];
+function nmSearchText(row, cols, valOf) {
+  return (cols || []).filter(c => c && !NM_SEARCH_SKIP.includes(c.key)).map(c => {
+    let v; try { v = valOf ? valOf(row, c) : row[c.key]; } catch (e) { v = ""; }
+    if (v == null || typeof v === "object") return "";
+    if (typeof v === "number") return v + " " + v.toLocaleString("ko-KR");
+    return String(v);
+  }).join(" ").toLowerCase();
+}
+function nmSearchRow(row, cols, q, valOf) {
+  const t = String(q || "").trim().toLowerCase(); if (!t) return true;
+  const txt = nmSearchText(row, cols, valOf);
+  return t.split(/\s+/).every(w => txt.includes(w));
+}
+function nmSearchHint(cols) {
+  const ls = (cols || []).filter(c => c && !NM_SEARCH_SKIP.includes(c.key) && c.label).map(c => c.label);
+  return ls.length ? ls.slice(0, 4).join(", ") + (ls.length > 4 ? " 등" : "") + " 검색" : "검색";
+}
+
 /* ★ 코드 기준 연결 — 모든 코드형(거래처·품목·계정과목·계좌) 공통 규칙
    - 전표·입출금·세금·활동 등 모든 기록은 코드로 거래처·품목을 기억한다 (partnerCode, line.code).
    - 기록에 적힌 이름은 그 기록에 보이는 글자일 뿐, 집계·원장·잔액·재고는 전부 코드로 묶는다.

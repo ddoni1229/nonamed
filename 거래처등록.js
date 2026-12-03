@@ -2279,13 +2279,7 @@ function PartnerModal(_ref1) {
       },
       placeholder: "\uC6B0\uD3B8\uBC88\uD638",
       inputMode: "numeric"
-    }), React.createElement("button", {
-      type: "button",
-      className: "btn-ghost btn-find",
-      onClick: function onClick() {
-        return setZipOpen(true);
-      }
-    }, I.search, " \uC6B0\uD3B8\uBC88\uD638 \uCC3E\uAE30")), React.createElement("input", {
+    })), React.createElement("input", {
       type: "text",
       className: "fld-input",
       value: form.addr,
@@ -2692,16 +2686,7 @@ function PartnerModal(_ref1) {
     onClose: function onClose() {
       return setResetAsk(false);
     }
-  }), zipOpen ? React.createElement(ZipFindModal, {
-    onPick: function onPick(z, a) {
-      set("zip")(z);
-      set("addr")(a);
-      setZipOpen(false);
-    },
-    onClose: function onClose() {
-      return setZipOpen(false);
-    }
-  }) : null, fldCfgFor ? React.createElement(AddColModal, {
+  }), fldCfgFor ? React.createElement(AddColModal, {
     onManageList: function onManageList(cat) {
       return setLookupFor({
         key: null,
@@ -3251,12 +3236,12 @@ function App() {
         _iterator.f();
       }
       if (!query.trim()) return true;
-      var q = query.trim().toLowerCase();
-      return [p.code || p.id, p.name, p.ceo, p.phone, p.mobile, p.biz, p.addr].some(function (s) {
-        return (s || "").toLowerCase().includes(q);
+      return nmSearchRow(p, cc.visibleCols, query, function (r, c) {
+        var _r$c$key;
+        return c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (_r$c$key = r[c.key]) !== null && _r$c$key !== void 0 ? _r$c$key : c.key === "code" ? r.id : "";
       });
     });
-  }, [partners, query, cond, searchFields]);
+  }, [partners, query, cond, searchFields, cc.visibleCols]);
   var toggle = function toggle(id) {
     setChecked(function (prev) {
       var next = new Set(prev);
@@ -3731,7 +3716,7 @@ function App() {
     onChange: function onChange(e) {
       return setQuery(e.target.value);
     },
-    placeholder: "\uAC70\uB798\uCC98\uCF54\uB4DC, \uAC70\uB798\uCC98\uBA85, \uB300\uD45C, \uC804\uD654, \uD734\uB300\uC804\uD654, \uC0AC\uC5C5\uC790, \uC8FC\uC18C \uAC80\uC0C9"
+    placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
   }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uACF3 \uD45C\uC2DC"), checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {

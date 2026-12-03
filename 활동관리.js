@@ -844,12 +844,11 @@ function App() {
         if (cond[f.key] && !has(cond[f.key], a[f.key])) return false;
       }
       if (!query.trim()) return true;
-      var q = query.trim().toLowerCase();
-      return [a.id, a.partner, a.contact, a.title, a.next, a.memo, a.mgr].some(function (s) {
-        return (s || "").toLowerCase().includes(q);
+      return nmSearchRow(a, cc.visibleCols, query, function (r, c) {
+        return c.isCustom ? calcFlatCol(c.def, r, ACT_COLUMNS) : r[c.key];
       });
     });
-  }, [acts, query, cond, range]);
+  }, [acts, query, cond, range, cc.visibleCols]);
   var dueSoon = useMemo(function () {
     return acts.filter(function (a) {
       return a.nextDate && a.result !== "완료" && a.nextDate >= ACT_TODAY;
@@ -1280,7 +1279,7 @@ function App() {
     onChange: function onChange(e) {
       return setQuery(e.target.value);
     },
-    placeholder: "\uAC70\uB798\uCC98, \uB2F4\uB2F9\uC790, \uC81C\uBAA9, \uB2E4\uC74C \uC561\uC158, \uBA54\uBAA8 \uAC80\uC0C9"
+    placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
   }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {

@@ -2838,12 +2838,12 @@ function App() {
         _iterator.f();
       }
       if (!query.trim()) return true;
-      var q = query.trim().toLowerCase();
-      return [p.code, p.name, p.spec, p.unit, p.tax].some(function (s) {
-        return (s || "").toLowerCase().includes(q);
+      return nmSearchRow(p, cc.visibleCols, query, function (r, c) {
+        var _r$c$key;
+        return c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (_r$c$key = r[c.key]) !== null && _r$c$key !== void 0 ? _r$c$key : c.key === "code" ? r.id : "";
       });
     });
-  }, [items, query, cond, searchFields]);
+  }, [items, query, cond, searchFields, cc.visibleCols]);
   var toggle = function toggle(id) {
     setChecked(function (prev) {
       var next = new Set(prev);
@@ -3398,7 +3398,7 @@ function App() {
     onChange: function onChange(e) {
       return setQuery(e.target.value);
     },
-    placeholder: "\uD488\uBAA9\uCF54\uB4DC, \uD488\uBAA9\uBA85, \uADDC\uACA9, \uB2E8\uC704 \uAC80\uC0C9"
+    placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"
   }, React.createElement("span", null, React.createElement("b", null, filtered.length), "\uAC1C \uD45C\uC2DC"), checked.size > 0 ? React.createElement(React.Fragment, null, React.createElement("span", {

@@ -989,10 +989,9 @@ function App() {
         if (!has(v, pv)) return false;
       }
       if (!query.trim()) return true;
-      const q = query.trim().toLowerCase();
-      return [p.code, p.name, p.spec, p.unit, p.tax].some(s => (s || "").toLowerCase().includes(q));
+      return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
-  }, [items, query, cond, searchFields]);
+  }, [items, query, cond, searchFields, cc.visibleCols]);
 
   const toggle = (id) => {
     setChecked(prev => {
@@ -1191,7 +1190,7 @@ function App() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="품목코드, 품목명, 규격, 단위 검색"
+                placeholder={nmSearchHint(cc.visibleCols)}
               />
             </div>
 

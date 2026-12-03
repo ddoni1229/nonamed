@@ -793,7 +793,6 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
                     <span className="fld-label">{labelOf("addr", "주소")}<CfgBtn k="addr" label={labelOf("addr", "주소")} /><SpanBtn k={k} /></span>
                     <div className="addr-row">
                       <input type="text" className="fld-input is-mono zip" value={form.zip} onChange={(e) => set("zip")(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="우편번호" inputMode="numeric" />
-                      <button type="button" className="btn-ghost btn-find" onClick={() => setZipOpen(true)}>{I.search} 우편번호 찾기</button>
                     </div>
                     <input type="text" className="fld-input" value={form.addr} onChange={(e) => set("addr")(e.target.value)} placeholder="기본 주소" />
                     <input type="text" className="fld-input" value={form.addrDetail} onChange={(e) => set("addrDetail")(e.target.value)} placeholder="상세 주소" />
@@ -948,7 +947,6 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
         );
       })() : null}
       <ConfirmModal open={resetAsk} title="양식 초기화" message="현재 입력 양식을 기본 상태로 되돌릴까요? 추가한 항목·순서·너비 설정은 사라지고, 거래처코드는 00001 자동부여로 재설정됩니다." confirmLabel="초기화" danger onConfirm={doResetForm} onClose={() => setResetAsk(false)} />
-      {zipOpen ? <ZipFindModal onPick={(z, a) => { set("zip")(z); set("addr")(a); setZipOpen(false); }} onClose={() => setZipOpen(false)} /> : null}
       {fldCfgFor ? <AddColModal onManageList={(cat) => setLookupFor({ key: null, label: cat, cat, q: "" })} onPickValue={(cat, cb) => setLookupFor({ key: null, label: cat, cat, q: "", onPick: cb })} initial={{ ...fldCfgFor, required: !!(fldMeta[fldCfgFor.key] || {}).required }} types={["dflt"]} noFmt={fldCfgFor.key !== "code"} onAdd={(c) => { setFldMeta(p => ({ ...p, [fldCfgFor.key]: { ...(p[fldCfgFor.key] || {}), label: c.label, dflt: c.dflt || "", srcCat: c.srcCat, source: c.source, fmt: c.fmt, maxLen: c.maxLen, autoPat: c.autoPat, required: c.required } })); setFldCfgFor(null); }} onClose={() => setFldCfgFor(null)} /> : null}
       <ColPickModal open={addSlotOpen} scope="거래처"
         baseKeys={BASE_FIELDS.map(d => d.label)}
@@ -1099,10 +1097,9 @@ function App() {
         if (!has(v, pv)) return false;
       }
       if (!query.trim()) return true;
-      const q = query.trim().toLowerCase();
-      return [p.code || p.id, p.name, p.ceo, p.phone, p.mobile, p.biz, p.addr].some(s => (s || "").toLowerCase().includes(q));
+      return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
-  }, [partners, query, cond, searchFields]);
+  }, [partners, query, cond, searchFields, cc.visibleCols]);
 
   const toggle = (id) => {
     setChecked(prev => {
@@ -1264,7 +1261,7 @@ function App() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="거래처코드, 거래처명, 대표, 전화, 휴대전화, 사업자, 주소 검색"
+                placeholder={nmSearchHint(cc.visibleCols)}
               />
             </div>
 

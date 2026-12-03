@@ -211,10 +211,9 @@ function App({ embedded = false, onView } = {}) {
       if (range.to && a.date > range.to) return false;
       for (const f of searchFields) { if (cond[f.key] && !has(cond[f.key], a[f.key])) return false; }
       if (!query.trim()) return true;
-      const q = query.trim().toLowerCase();
-      return [a.id, a.partner, a.contact, a.title, a.next, a.memo, a.mgr].some(s => (s || "").toLowerCase().includes(q));
+      return nmSearchRow(a, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, ACT_COLUMNS) : r[c.key]);
     });
-  }, [acts, query, cond, range]);
+  }, [acts, query, cond, range, cc.visibleCols]);
   const dueSoon = useMemo(() => acts.filter(a => a.nextDate && a.result !== "완료" && a.nextDate >= ACT_TODAY).sort((a, b) => a.nextDate.localeCompare(b.nextDate)).slice(0, 5), [acts]);
 
   const toggle = (id) => setChecked(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -314,7 +313,7 @@ function App({ embedded = false, onView } = {}) {
           </div>
 
           <div className="toolbar">
-            <div className="list-search"><span className="ls-icon">{AI.search}</span><input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="거래처, 담당자, 제목, 다음 액션, 메모 검색" /></div>
+            <div className="list-search"><span className="ls-icon">{AI.search}</span><input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={nmSearchHint(cc.visibleCols)} /></div>
             <div className="tb-meta">
               <span><b>{filtered.length}</b>개 표시</span>
               {checked.size > 0 ? <><span className="tb-sel">{checked.size}개 선택됨</span><button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{AI.trash} 선택 삭제</button></> : null}

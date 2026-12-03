@@ -4878,6 +4878,38 @@ function readItemList() {
     return [];
   }
 }
+var NM_SEARCH_SKIP = ["print", "check", "no", "_chk", "go"];
+function nmSearchText(row, cols, valOf) {
+  return (cols || []).filter(function (c) {
+    return c && !NM_SEARCH_SKIP.includes(c.key);
+  }).map(function (c) {
+    var v;
+    try {
+      v = valOf ? valOf(row, c) : row[c.key];
+    } catch (e) {
+      v = "";
+    }
+    if (v == null || _typeof(v) === "object") return "";
+    if (typeof v === "number") return v + " " + v.toLocaleString("ko-KR");
+    return String(v);
+  }).join(" ").toLowerCase();
+}
+function nmSearchRow(row, cols, q, valOf) {
+  var t = String(q || "").trim().toLowerCase();
+  if (!t) return true;
+  var txt = nmSearchText(row, cols, valOf);
+  return t.split(/\s+/).every(function (w) {
+    return txt.includes(w);
+  });
+}
+function nmSearchHint(cols) {
+  var ls = (cols || []).filter(function (c) {
+    return c && !NM_SEARCH_SKIP.includes(c.key) && c.label;
+  }).map(function (c) {
+    return c.label;
+  });
+  return ls.length ? ls.slice(0, 4).join(", ") + (ls.length > 4 ? " 등" : "") + " 검색" : "검색";
+}
 var __nmIdx = {
   p: {},
   i: {}
