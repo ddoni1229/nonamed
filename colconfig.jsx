@@ -3158,3 +3158,94 @@ function NmTime(props) {
   return <input className={className} style={style} disabled={disabled} value={t} inputMode="numeric" maxLength={5} onChange={onCh} onBlur={fix} onKeyDown={(e) => { if (e.key === "Enter") fix(); }} />;
 }
 window.NmTime = NmTime;
+
+/* ★ 줄 입력 표 (공통) — 재고 조정·단위 연결 등 팝업 안의 품목 줄
+   <div className="nm-lt" style={{"--lt-cols": "44px 120px 1fr 32px"}}>
+     <div className="nm-lt-row nm-lt-hd">…</div>
+     <div className="nm-lt-row"><span className="nm-lt-no">1</span><span className="nm-lt-c is-w" data-l="품목코드"><NmItemCell …/></span> … <button className="nm-lt-x"/></div>
+   PC = 표, 휴대폰(760px 이하) = 줄마다 카드 (칸 이름은 data-l, is-w = 한 줄 전체, is-t = 굵게) */
+function nmItemFind(items, q) {
+  const t = String(q || "").trim().toLowerCase();
+  if (!t) return items;
+  const cd = (x) => String(x.code || x.id || "").toLowerCase();
+  const ex = items.filter(x => cd(x) === t), st = items.filter(x => cd(x) !== t && cd(x).startsWith(t));
+  const rest = items.filter(x => !ex.includes(x) && !st.includes(x) && [x.code, x.name, x.spec, x.unit, x.barcode].join(" ").toLowerCase().includes(t));
+  return [...ex, ...st, ...rest];
+}
+function NmItemCell(props) {
+  const items = props.items || [], ex = (props.exclude || []).map(String);
+  const [q, setQ] = React.useState(null);
+  const [hi, setHi] = React.useState(0);
+  const cur = items.find(x => String(x.code || x.id) === String(props.value || ""));
+  const pool = items.filter(x => !(typeof nmItemStopped === "function" && nmItemStopped(x)) && !ex.includes(String(x.code || x.id)));
+  const list = q == null ? [] : nmItemFind(pool, q).slice(0, 30);
+  const pick = (x) => { props.onChange(String(x.code || x.id)); setQ(null); };
+  return (
+    <span className="nm-lt-pick">
+      <input className="nm-lt-in is-mono" autoFocus={props.autoFocus} value={q != null ? q : (cur ? String(cur.code || cur.id) : "")}
+        onFocus={() => { setQ(""); setHi(0); }}
+        onBlur={() => { const t = (q || "").trim().toLowerCase(); const hit = t && pool.find(x => String(x.code || x.id).toLowerCase() === t); setTimeout(() => { if (hit) props.onChange(String(hit.code || hit.id)); setQ(null); }, 150); }}
+        onChange={(e) => { setQ(e.target.value); setHi(0); }}
+        onKeyDown={(e) => {
+          if (q == null) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, list.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
+          else if (e.key === "Enter") { e.preventDefault(); if (list[hi]) pick(list[hi]); }
+        }} />
+      {q != null ? (
+        <div className="nm-lt-sug">
+          {list.length ? list.map((x, i) => (
+            <button key={x.id || x.code} type="button" className={i === hi ? "is-hi" : ""} onMouseDown={(e) => { e.preventDefault(); pick(x); }}>
+              <span className="is-mono">{x.code}</span><b>{x.name}</b><span>{x.spec || ""}</span><span>{x.unit || ""}</span>
+            </button>
+          )) : <div className="nm-lt-empty">없음</div>}
+        </div>
+      ) : null}
+    </span>
+  );
+}
+window.NmItemCell = NmItemCell; window.nmItemFind = nmItemFind;
+(function injectNmLtCss(){
+  if (document.getElementById("nm-lt-css")) return;
+  const s = document.createElement("style"); s.id = "nm-lt-css";
+  s.textContent = `
+.nm-lt{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; background:#fff; }
+.nm-lt-row{ display:grid; grid-template-columns:var(--lt-cols); align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }
+.nm-lt-row:first-child{ border-top:0; }
+.nm-lt-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }
+.nm-lt-hd > span, .nm-lt-ft > span{ padding:0 10px; } .nm-lt-row .r{ text-align:right; }
+.nm-lt-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }
+.nm-lt-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }
+.nm-lt-c{ padding:0 4px; min-width:0; }
+.nm-lt-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nm-lt-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,"Noto Sans KR",sans-serif; color:#111; box-sizing:border-box; box-shadow:none; }
+.nm-lt-in:hover{ border-color:#E6E6E6; }
+.nm-lt-in:focus{ outline:0 !important; border-color:#111 !important; background:#fff; box-shadow:none !important; } .nm-lt-in.r{ text-align:right; }
+.nm-lt-pick{ position:relative; display:block; }
+.nm-lt-sug{ position:absolute; left:0; top:calc(100% + 2px); z-index:40; width:380px; max-width:80vw; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }
+.nm-lt-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; }
+.nm-lt-sug button:hover, .nm-lt-sug button.is-hi{ background:#F3F3F3; } .nm-lt-sug b{ font-weight:600; } .nm-lt-sug span{ color:#6B6B6B; font-size:12.5px; }
+.nm-lt-empty{ padding:10px; color:#8A8A8A; font-size:13px; }
+.nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }
+.nm-lt-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }
+@media (max-width:760px){
+  .nm-lt{ border:0; background:transparent; display:flex; flex-direction:column; gap:10px; }
+  .nm-lt-hd{ display:none !important; }
+  .nm-lt-row{ position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px 34px 10px 10px; border:1px solid #EAEAEA !important; border-radius:10px; background:#fff; min-height:0; align-items:end; }
+  .nm-lt-row > .nm-lt-no{ display:none; }
+  .nm-lt-row > .nm-lt-x{ position:absolute; right:3px; top:4px; }
+  .nm-lt-c{ padding:0; min-width:0; }
+  .nm-lt-c.is-w{ grid-column:span 2; } .nm-lt-c.is-f{ grid-column:1/-1; }
+  .nm-lt-c[data-l]::before{ content:attr(data-l); display:block; font-size:11px; font-weight:400; color:#8A8A8A; margin:0 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nm-lt-ro{ display:block; padding:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:38px; }
+  .nm-lt-ro[data-l]::before{ line-height:1.3; }
+  .nm-lt-ro::after{ content:"\\200b"; }
+  .nm-lt-c.is-t{ font-weight:600; }
+  .nm-lt-in{ height:38px; background:#F3F3F3; font-size:16px; padding:0 8px; border-radius:8px; }
+  .nm-lt-sug{ width:min(360px, calc(100vw - 56px)); max-width:none; }
+  .nm-lt-sug button{ grid-template-columns:64px 1fr 56px 36px; }
+  .nm-lt-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; background:transparent; }
+  .nm-lt-ft > span:not(.nm-lt-sum){ display:none; }
+}`;
+  document.head.appendChild(s);
+})();

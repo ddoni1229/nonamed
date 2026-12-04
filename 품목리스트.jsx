@@ -407,32 +407,13 @@ function SelectField({ label, value, onChange, options, placeholder }) {
    ───────────────────────────────────────────── */
 /* ★ 단위 연결 — 품목 화면 [단위 연결] 버튼 → 팝업(표) → + 신규 / 줄 클릭 → 입력 팝업 */
 function ulItem(items, code) { return (items || []).find(x => String(x.code || x.id) === String(code)) || null; }
-function UnitItemPick({ items, value, onChange, exclude }) {
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
-  const it = ulItem(items, value);
-  const list = (items || []).filter(x => !nmItemStopped(x) && !(exclude || []).includes(String(x.code || x.id)) && (!q.trim() || ((x.code || "") + " " + x.name + " " + (x.unit || "")).toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 30);
-  return (
-    <div className="ul-pick">
-      <input className="fld-input" value={open ? q : (it ? it.name : "")} onFocus={() => { setQ(""); setOpen(true); }} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => setQ(e.target.value)} />
-      {open ? (
-        <div className="ul-sug">
-          {list.length ? list.map(x => (
-            <button key={x.id} type="button" className="ul-sug-item" onMouseDown={(e) => { e.preventDefault(); onChange(String(x.code || x.id)); setOpen(false); }}>
-              <span className="num">{x.code}</span><b>{x.name}</b><span>{x.unit || ""}</span>
-            </button>
-          )) : <div className="ul-sug-empty">없음</div>}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 function UnitLinkForm({ open, initial, items, links, onSave, onDelete, onClose }) {
   const wf = useWinFrame("nonamed.item.linkform", 680, open);
-  const blank = { id: "", baseCode: "", kids: [{ code: "", kq: "1", bq: "" }], mode: "환산" };
+  const blankKid = () => ({ code: "", kq: "1", bq: "" });
+  const blank = { id: "", baseCode: "", kids: [blankKid(), blankKid(), blankKid()], mode: "환산" };
   const [f, setF] = useState(blank);
   const [err, setErr] = useState("");
-  useEffect(() => { if (open) { setF(initial ? { ...initial, kids: (initial.kids || []).map(k => ({ ...k, kq: String(k.kq ?? 1), bq: String(k.bq ?? "") })) } : blank); setErr(""); } }, [open]);
+  useEffect(() => { if (open) { setF(initial ? { ...initial, kids: [...(initial.kids || []).map(k => ({ ...k, kq: String(k.kq ?? 1), bq: String(k.bq ?? "") })), blankKid()] } : blank); setErr(""); } }, [open]);
   useEffect(() => {
     if (!open) return;
     const h = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } else if (e.key === "F8") { e.preventDefault(); e.stopImmediatePropagation(); save(); } };
@@ -440,7 +421,7 @@ function UnitLinkForm({ open, initial, items, links, onSave, onDelete, onClose }
   });
   if (!open) return null;
   const base = ulItem(items, f.baseCode);
-  const setKid = (i, patch) => setF(p => ({ ...p, kids: p.kids.map((k, j) => j === i ? { ...k, ...patch } : k) }));
+  const setKid = (i, patch) => setF(p => { const kids = p.kids.map((k, j) => j === i ? { ...k, ...patch } : k); if (i === kids.length - 1 && kids[i].code) kids.push(blankKid()); return { ...p, kids }; });
   const usedElsewhere = new Set();
   (links || []).forEach(L => { if (L.id === f.id) return; usedElsewhere.add(String(L.baseCode)); (L.kids || []).forEach(k => usedElsewhere.add(String(k.code))); });
   const save = () => {
@@ -470,25 +451,30 @@ function UnitLinkForm({ open, initial, items, links, onSave, onDelete, onClose }
         </header>
         <div className="ul-form">
           <div className="ul-sec">기준품목</div>
-          <div className="ul-grid ul-g-base ul-hd"><span>품목코드</span><span>품목명</span><span>단위</span></div>
-          <div className="ul-grid ul-g-base">
-            <span className="ul-ro num">{base ? base.code : ""}</span>
-            <UnitItemPick items={items} value={f.baseCode} exclude={exclude.filter(c => c !== f.baseCode)} onChange={(c) => setF(p => ({ ...p, baseCode: c }))} />
-            <span className="ul-ro">{base ? base.unit || "" : ""}</span>
+          <div className="nm-lt" style={{ "--lt-cols": "140px minmax(160px,1fr) 90px" }}>
+            <div className="nm-lt-row nm-lt-hd"><span>품목코드</span><span>품목명</span><span>단위</span></div>
+            <div className="nm-lt-row">
+              <span className="nm-lt-c" data-l="품목코드"><NmItemCell items={items} value={f.baseCode} exclude={exclude.filter(c => c !== f.baseCode)} onChange={(c) => setF(p => ({ ...p, baseCode: c }))} /></span>
+              <span className="nm-lt-c nm-lt-ro is-t" data-l="품목명">{base ? base.name : ""}</span>
+              <span className="nm-lt-c nm-lt-ro" data-l="단위">{base ? base.unit || "" : ""}</span>
+            </div>
           </div>
           <div className="ul-sec">연결 품목</div>
-          <div className="ul-grid ul-g-kid ul-hd"><span>품목코드</span><span>품목명</span><span>단위</span><span className="r">연결수량</span><span className="r">기준수량</span><span /></div>
-          {f.kids.map((k, i) => { const it = ulItem(items, k.code); return (
-            <div className="ul-grid ul-g-kid" key={i}>
-              <span className="ul-ro num">{it ? it.code : ""}</span>
-              <UnitItemPick items={items} value={k.code} exclude={exclude.filter(c => c !== k.code)} onChange={(c) => setKid(i, { code: c })} />
-              <span className="ul-ro">{it ? it.unit || "" : ""}</span>
-              <input className="fld-input num r" inputMode="decimal" value={k.kq} onChange={(e) => setKid(i, { kq: e.target.value.replace(/[^\d.]/g, "") })} />
-              <input className="fld-input num r" inputMode="decimal" value={k.bq} onChange={(e) => setKid(i, { bq: e.target.value.replace(/[^\d.]/g, "") })} />
-              <button type="button" className="ul-x" aria-label="삭제" onClick={() => setF(p => ({ ...p, kids: p.kids.length > 1 ? p.kids.filter((_, j) => j !== i) : [{ code: "", kq: "1", bq: "" }] }))}>{I.close}</button>
-            </div>
-          ); })}
-          <button type="button" className="ul-add" onClick={() => setF(p => ({ ...p, kids: [...p.kids, { code: "", kq: "1", bq: "" }] }))}>+ 추가</button>
+          <div className="nm-lt" style={{ "--lt-cols": "44px 130px minmax(140px,1fr) 70px 90px 90px 32px" }}>
+            <div className="nm-lt-row nm-lt-hd"><span>No</span><span>품목코드</span><span>품목명</span><span>단위</span><span className="r">연결수량</span><span className="r">기준수량</span><span /></div>
+            {f.kids.map((k, i) => { const it = ulItem(items, k.code); return (
+              <div className="nm-lt-row" key={i}>
+                <span className="nm-lt-no">{i + 1}</span>
+                <span className="nm-lt-c" data-l="품목코드"><NmItemCell items={items} value={k.code} exclude={exclude.filter(c => c !== k.code)} onChange={(c) => setKid(i, { code: c })} /></span>
+                <span className="nm-lt-c nm-lt-ro is-w is-t" data-l="품목명">{it ? it.name : ""}</span>
+                <span className="nm-lt-c nm-lt-ro" data-l="단위">{it ? it.unit || "" : ""}</span>
+                <span className="nm-lt-c" data-l={"연결수량" + (it && it.unit ? " (" + it.unit + ")" : "")}><input className="nm-lt-in is-mono r" inputMode="decimal" value={k.kq} onChange={(e) => setKid(i, { kq: e.target.value.replace(/[^\d.]/g, "") })} /></span>
+                <span className="nm-lt-c" data-l={"기준수량" + (base && base.unit ? " (" + base.unit + ")" : "")}><input className="nm-lt-in is-mono r" inputMode="decimal" value={k.bq} onChange={(e) => setKid(i, { bq: e.target.value.replace(/[^\d.]/g, "") })} /></span>
+                <button type="button" className="nm-lt-x" aria-label="줄 삭제" onClick={() => setF(p => ({ ...p, kids: p.kids.length > 1 ? p.kids.filter((_, j) => j !== i) : [blankKid()] }))}>{I.close}</button>
+              </div>
+            ); })}
+          </div>
+          <button type="button" className="nm-lt-add" onClick={() => setF(p => ({ ...p, kids: [...p.kids, blankKid()] }))}>+ 줄 추가</button>
           <div className="ul-sec">재고 수량</div>
           <div className="use-seg ul-mode" role="group">
             {["환산", "개별"].map(m => <button key={m} type="button" className={f.mode === m ? "is-on" : ""} aria-pressed={f.mode === m} onClick={() => setF(p => ({ ...p, mode: m }))}>{m}</button>)}
@@ -1674,24 +1660,11 @@ const css = `
 .ul-title{ display:flex; align-items:center; gap:10px; }
 .ul-body{ flex:1; min-height:0; overflow:auto; padding:16px 20px; background:var(--bg, #F8F8F8); }
 .ul-body .table-card{ margin:0; }
-.ul-form{ padding:18px 24px; display:flex; flex-direction:column; gap:6px; }
+.ul-form{ padding:18px 24px; display:flex; flex-direction:column; gap:6px; overflow-y:auto; flex:1; min-height:0; }
+.ul-form-root .modal{ display:flex; flex-direction:column; }
+@media (max-width:760px){ .ul-form{ padding:14px 16px; } }
 .ul-sec{ font-size:12.5px; color:#6B6B6B; margin-top:10px; }
-.ul-grid{ display:grid; gap:8px; align-items:center; }
-.ul-g-base{ grid-template-columns:110px 1fr 80px; }
-.ul-g-kid{ grid-template-columns:100px 1fr 64px 80px 80px 28px; }
-.ul-hd{ font-size:12px; color:#8A8A8A; }
-.ul-hd .r, .ul-grid .r{ text-align:right; }
-.ul-ro{ height:40px; border-radius:9px; background:#F6F6F6; display:flex; align-items:center; padding:0 10px; font-size:13.5px; color:#444; overflow:hidden; white-space:nowrap; }
-.ul-x{ appearance:none; border:0; background:none; color:#BDBDBD; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; }
-.ul-x svg{ width:14px; height:14px; } .ul-x:hover{ color:#111; }
-.ul-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }
 .ul-mode{ margin-left:0; align-self:flex-start; }
-.ul-pick{ position:relative; min-width:0; }
-.ul-pick .fld-input{ width:100%; }
-.ul-sug{ position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }
-.ul-sug-item{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr auto; gap:8px; align-items:center; padding:8px 10px; border-radius:7px; text-align:left; font:13px Inter,"Noto Sans KR",sans-serif; cursor:pointer; color:#111; }
-.ul-sug-item:hover{ background:#F3F3F3; } .ul-sug-item .num{ color:#8A8A8A; font-size:12px; } .ul-sug-item b{ font-weight:600; } .ul-sug-item span:last-child{ color:#6B6B6B; }
-.ul-sug-empty{ padding:10px; color:#8A8A8A; font-size:13px; }
 .content{ overflow: visible; }
 
 /* Buttons */

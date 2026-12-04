@@ -7540,3 +7540,110 @@ function NmTime(props) {
   });
 }
 window.NmTime = NmTime;
+function nmItemFind(items, q) {
+  var t = String(q || "").trim().toLowerCase();
+  if (!t) return items;
+  var cd = function cd(x) {
+    return String(x.code || x.id || "").toLowerCase();
+  };
+  var ex = items.filter(function (x) {
+      return cd(x) === t;
+    }),
+    st = items.filter(function (x) {
+      return cd(x) !== t && cd(x).startsWith(t);
+    });
+  var rest = items.filter(function (x) {
+    return !ex.includes(x) && !st.includes(x) && [x.code, x.name, x.spec, x.unit, x.barcode].join(" ").toLowerCase().includes(t);
+  });
+  return [].concat(_toConsumableArray(ex), _toConsumableArray(st), _toConsumableArray(rest));
+}
+function NmItemCell(props) {
+  var items = props.items || [],
+    ex = (props.exclude || []).map(String);
+  var _React$useState17 = React.useState(null),
+    _React$useState18 = _slicedToArray(_React$useState17, 2),
+    q = _React$useState18[0],
+    setQ = _React$useState18[1];
+  var _React$useState19 = React.useState(0),
+    _React$useState20 = _slicedToArray(_React$useState19, 2),
+    hi = _React$useState20[0],
+    setHi = _React$useState20[1];
+  var cur = items.find(function (x) {
+    return String(x.code || x.id) === String(props.value || "");
+  });
+  var pool = items.filter(function (x) {
+    return !(typeof nmItemStopped === "function" && nmItemStopped(x)) && !ex.includes(String(x.code || x.id));
+  });
+  var list = q == null ? [] : nmItemFind(pool, q).slice(0, 30);
+  var pick = function pick(x) {
+    props.onChange(String(x.code || x.id));
+    setQ(null);
+  };
+  return React.createElement("span", {
+    className: "nm-lt-pick"
+  }, React.createElement("input", {
+    className: "nm-lt-in is-mono",
+    autoFocus: props.autoFocus,
+    value: q != null ? q : cur ? String(cur.code || cur.id) : "",
+    onFocus: function onFocus() {
+      setQ("");
+      setHi(0);
+    },
+    onBlur: function onBlur() {
+      var t = (q || "").trim().toLowerCase();
+      var hit = t && pool.find(function (x) {
+        return String(x.code || x.id).toLowerCase() === t;
+      });
+      setTimeout(function () {
+        if (hit) props.onChange(String(hit.code || hit.id));
+        setQ(null);
+      }, 150);
+    },
+    onChange: function onChange(e) {
+      setQ(e.target.value);
+      setHi(0);
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (q == null) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setHi(function (h) {
+          return Math.min(h + 1, list.length - 1);
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setHi(function (h) {
+          return Math.max(h - 1, 0);
+        });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (list[hi]) pick(list[hi]);
+      }
+    }
+  }), q != null ? React.createElement("div", {
+    className: "nm-lt-sug"
+  }, list.length ? list.map(function (x, i) {
+    return React.createElement("button", {
+      key: x.id || x.code,
+      type: "button",
+      className: i === hi ? "is-hi" : "",
+      onMouseDown: function onMouseDown(e) {
+        e.preventDefault();
+        pick(x);
+      }
+    }, React.createElement("span", {
+      className: "is-mono"
+    }, x.code), React.createElement("b", null, x.name), React.createElement("span", null, x.spec || ""), React.createElement("span", null, x.unit || ""));
+  }) : React.createElement("div", {
+    className: "nm-lt-empty"
+  }, "\uC5C6\uC74C")) : null);
+}
+window.NmItemCell = NmItemCell;
+window.nmItemFind = nmItemFind;
+(function injectNmLtCss() {
+  if (document.getElementById("nm-lt-css")) return;
+  var s = document.createElement("style");
+  s.id = "nm-lt-css";
+  s.textContent = "\n.nm-lt{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; background:#fff; }\n.nm-lt-row{ display:grid; grid-template-columns:var(--lt-cols); align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }\n.nm-lt-row:first-child{ border-top:0; }\n.nm-lt-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }\n.nm-lt-hd > span, .nm-lt-ft > span{ padding:0 10px; } .nm-lt-row .r{ text-align:right; }\n.nm-lt-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }\n.nm-lt-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }\n.nm-lt-c{ padding:0 4px; min-width:0; }\n.nm-lt-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.nm-lt-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,\"Noto Sans KR\",sans-serif; color:#111; box-sizing:border-box; box-shadow:none; }\n.nm-lt-in:hover{ border-color:#E6E6E6; }\n.nm-lt-in:focus{ outline:0 !important; border-color:#111 !important; background:#fff; box-shadow:none !important; } .nm-lt-in.r{ text-align:right; }\n.nm-lt-pick{ position:relative; display:block; }\n.nm-lt-sug{ position:absolute; left:0; top:calc(100% + 2px); z-index:40; width:380px; max-width:80vw; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }\n.nm-lt-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; }\n.nm-lt-sug button:hover, .nm-lt-sug button.is-hi{ background:#F3F3F3; } .nm-lt-sug b{ font-weight:600; } .nm-lt-sug span{ color:#6B6B6B; font-size:12.5px; }\n.nm-lt-empty{ padding:10px; color:#8A8A8A; font-size:13px; }\n.nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }\n.nm-lt-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }\n@media (max-width:760px){\n  .nm-lt{ border:0; background:transparent; display:flex; flex-direction:column; gap:10px; }\n  .nm-lt-hd{ display:none !important; }\n  .nm-lt-row{ position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px 34px 10px 10px; border:1px solid #EAEAEA !important; border-radius:10px; background:#fff; min-height:0; align-items:end; }\n  .nm-lt-row > .nm-lt-no{ display:none; }\n  .nm-lt-row > .nm-lt-x{ position:absolute; right:3px; top:4px; }\n  .nm-lt-c{ padding:0; min-width:0; }\n  .nm-lt-c.is-w{ grid-column:span 2; } .nm-lt-c.is-f{ grid-column:1/-1; }\n  .nm-lt-c[data-l]::before{ content:attr(data-l); display:block; font-size:11px; font-weight:400; color:#8A8A8A; margin:0 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n  .nm-lt-ro{ display:block; padding:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:38px; }\n  .nm-lt-ro[data-l]::before{ line-height:1.3; }\n  .nm-lt-ro::after{ content:\"\\200b\"; }\n  .nm-lt-c.is-t{ font-weight:600; }\n  .nm-lt-in{ height:38px; background:#F3F3F3; font-size:16px; padding:0 8px; border-radius:8px; }\n  .nm-lt-sug{ width:min(360px, calc(100vw - 56px)); max-width:none; }\n  .nm-lt-sug button{ grid-template-columns:64px 1fr 56px 36px; }\n  .nm-lt-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; background:transparent; }\n  .nm-lt-ft > span:not(.nm-lt-sum){ display:none; }\n}";
+  document.head.appendChild(s);
+})();
