@@ -413,7 +413,11 @@ function useWinFrame(baseKey) {
       window.removeEventListener("mouseup", up);
     };
   }, [winLocked, width, winPos]);
-  var winStyle = {
+  var isPhone = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+  var winStyle = isPhone ? {
+    width: "100%",
+    maxWidth: "100%"
+  } : {
     width: "min(".concat(width, "px, 100%)"),
     maxWidth: "100%",
     transform: winPos.x || winPos.y ? "translate(".concat(winPos.x, "px, ").concat(winPos.y, "px)") : undefined
@@ -7564,21 +7568,23 @@ function NmItemCell(props) {
     _React$useState18 = _slicedToArray(_React$useState17, 2),
     q = _React$useState18[0],
     setQ = _React$useState18[1];
-  var _React$useState19 = React.useState(0),
+  var _React$useState19 = React.useState(null),
     _React$useState20 = _slicedToArray(_React$useState19, 2),
-    hi = _React$useState20[0],
-    setHi = _React$useState20[1];
+    pop = _React$useState20[0],
+    setPop = _React$useState20[1];
   var cur = items.find(function (x) {
     return String(x.code || x.id) === String(props.value || "");
   });
+  var shown = cur ? String(cur.code || cur.id) : String(props.value || "");
   var pool = items.filter(function (x) {
     return !(typeof nmItemStopped === "function" && nmItemStopped(x)) && !ex.includes(String(x.code || x.id));
   });
-  var list = q == null ? [] : nmItemFind(pool, q).slice(0, 30);
-  var _React$useState21 = React.useState(false),
-    _React$useState22 = _slicedToArray(_React$useState21, 2),
-    pop = _React$useState22[0],
-    setPop = _React$useState22[1];
+  var exact = function exact(t) {
+    var k = String(t || "").trim().toLowerCase();
+    return k ? pool.find(function (x) {
+      return String(x.code || x.id).toLowerCase() === k;
+    }) : null;
+  };
   var pick = function pick(x) {
     props.onChange(String(x.code || x.id));
     setQ(null);
@@ -7588,72 +7594,50 @@ function NmItemCell(props) {
   }, React.createElement("input", {
     className: "nm-lt-in is-mono",
     autoFocus: props.autoFocus,
-    value: q != null ? q : cur ? String(cur.code || cur.id) : String(props.value || ""),
+    value: q != null ? q : shown,
+    autoComplete: "off",
+    enterKeyHint: "next",
     onDoubleClick: function onDoubleClick() {
-      if (!String(q || "").trim()) {
-        setQ(null);
-        setPop(true);
-      }
+      if (!String(q != null ? q : shown).trim()) setPop({
+        q: ""
+      });
     },
     onFocus: function onFocus() {
-      setQ("");
-      setHi(0);
-    },
-    onBlur: function onBlur() {
-      var t = (q || "").trim().toLowerCase();
-      var hit = t && pool.find(function (x) {
-        return String(x.code || x.id).toLowerCase() === t;
-      });
-      setTimeout(function () {
-        if (hit) props.onChange(String(hit.code || hit.id));
-        setQ(null);
-      }, 150);
+      return setQ(shown);
     },
     onChange: function onChange(e) {
-      setQ(e.target.value);
-      setHi(0);
+      return setQ(e.target.value);
+    },
+    onBlur: function onBlur() {
+      if (q == null) return;
+      var t = q.trim();
+      var hit = exact(t);
+      if (hit) pick(hit);else {
+        if (!t && props.value) props.onChange("");
+        setQ(null);
+      }
     },
     onKeyDown: function onKeyDown(e) {
-      if (q == null) return;
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setHi(function (h) {
-          return Math.min(h + 1, list.length - 1);
-        });
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setHi(function (h) {
-          return Math.max(h - 1, 0);
-        });
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (list[hi]) pick(list[hi]);
-      }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      var t = String(q != null ? q : shown).trim();
+      var hit = exact(t);
+      if (hit) {
+        pick(hit);
+        setQ(String(hit.code || hit.id));
+      } else setPop({
+        q: t
+      });
     }
-  }), q != null ? React.createElement("div", {
-    className: "nm-lt-sug"
-  }, list.length ? list.map(function (x, i) {
-    return React.createElement("button", {
-      key: x.id || x.code,
-      type: "button",
-      className: i === hi ? "is-hi" : "",
-      onMouseDown: function onMouseDown(e) {
-        e.preventDefault();
-        pick(x);
-      }
-    }, React.createElement("span", {
-      className: "is-mono"
-    }, x.code), React.createElement("b", null, x.name), React.createElement("span", null, x.spec || ""), React.createElement("span", null, x.unit || ""));
-  }) : React.createElement("div", {
-    className: "nm-lt-empty"
-  }, "\uC5C6\uC74C")) : null, pop ? React.createElement(NmItemSearchPop, {
+  }), pop ? React.createElement(NmItemSearchPop, {
     items: pool,
+    q0: pop.q,
     onPick: function onPick(x) {
-      setPop(false);
+      setPop(null);
       pick(x);
     },
     onClose: function onClose() {
-      return setPop(false);
+      return setPop(null);
     }
   }) : null);
 }
@@ -7666,18 +7650,18 @@ function nmReadItemsForPick() {
   }
 }
 function NmItemSearchPop(props) {
-  var _React$useState23 = React.useState(props.q0 || ""),
+  var _React$useState21 = React.useState(props.q0 || ""),
+    _React$useState22 = _slicedToArray(_React$useState21, 2),
+    q = _React$useState22[0],
+    setQ = _React$useState22[1];
+  var _React$useState23 = React.useState(0),
     _React$useState24 = _slicedToArray(_React$useState23, 2),
-    q = _React$useState24[0],
-    setQ = _React$useState24[1];
-  var _React$useState25 = React.useState(0),
+    act = _React$useState24[0],
+    setAct = _React$useState24[1];
+  var _React$useState25 = React.useState(false),
     _React$useState26 = _slicedToArray(_React$useState25, 2),
-    act = _React$useState26[0],
-    setAct = _React$useState26[1];
-  var _React$useState27 = React.useState(false),
-    _React$useState28 = _slicedToArray(_React$useState27, 2),
-    newOpen = _React$useState28[0],
-    setNewOpen = _React$useState28[1];
+    newOpen = _React$useState26[0],
+    setNewOpen = _React$useState26[1];
   var src = (props.items || nmReadItemsForPick()).filter(function (x) {
     return !nmItemStopped(x);
   });
@@ -7820,6 +7804,6 @@ window.nmItemFind = nmItemFind;
   if (document.getElementById("nm-lt-css")) return;
   var s = document.createElement("style");
   s.id = "nm-lt-css";
-  s.textContent = "\n.nm-lt{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; background:#fff; }\n.nm-lt-row{ display:grid; grid-template-columns:var(--lt-cols); align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }\n.nm-lt-row:first-child{ border-top:0; }\n.nm-lt-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }\n.nm-lt-hd > span, .nm-lt-ft > span{ padding:0 10px; } .nm-lt-row .r{ text-align:right; }\n.nm-lt-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }\n.nm-lt-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }\n.nm-lt-c{ padding:0 4px; min-width:0; }\n.nm-lt-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.nm-lt-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,\"Noto Sans KR\",sans-serif; color:#111; box-sizing:border-box; box-shadow:none; }\n.nm-lt-in:hover{ border-color:#E6E6E6; }\n.nm-lt-in:focus{ outline:0 !important; border-color:#111 !important; background:#fff; box-shadow:none !important; } .nm-lt-in.r{ text-align:right; }\n.nm-lt-pick{ position:relative; display:block; }\n.nm-lt-sug{ position:absolute; left:0; top:calc(100% + 2px); z-index:40; width:380px; max-width:80vw; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }\n.nm-lt-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; }\n.nm-lt-sug button:hover, .nm-lt-sug button.is-hi{ background:#F3F3F3; } .nm-lt-sug b{ font-weight:600; } .nm-lt-sug span{ color:#6B6B6B; font-size:12.5px; }\n.nm-lt-empty{ padding:10px; color:#8A8A8A; font-size:13px; }\n.nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }\n.nmsp-root{ position:fixed; inset:0; z-index:300; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:10vh 16px 16px; }\n.nmsp{ width:720px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }\n.nmsp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 24px; border-bottom:1px solid #EEE; }\n.nmsp-head h3{ margin:0; font:700 19px \"Noto Sans KR\",Inter,sans-serif; color:#111; display:flex; align-items:center; gap:8px; }\n.nmsp-head em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }\n.nmsp-x{ appearance:none; border:0; background:none; width:34px; height:34px; border-radius:8px; cursor:pointer; color:#333; font-size:16px; } .nmsp-x:hover{ background:#F3F3F3; }\n.nmsp-q{ display:flex; align-items:center; padding:12px 24px; border-bottom:1px solid #EEE; }\n.nmsp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px \"Noto Sans KR\",Inter,sans-serif; color:#111; background:none; min-width:0; }\n.nmsp-row{ display:grid; grid-template-columns:100px minmax(120px,1.4fr) 110px 70px; gap:12px; align-items:center; padding:0 24px; min-height:42px; font:13.5px \"Noto Sans KR\",Inter,sans-serif; color:#333; text-align:left; }\n.nmsp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:38px; border-bottom:1px solid #EEE; }\n.nmsp-list{ overflow-y:auto; min-height:90px; flex:1; }\n.nmsp-list .nmsp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }\n.nmsp-list .nmsp-row.is-act{ background:#F3F3F3; }\n.nmsp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.nmsp-row .is-name{ font-weight:600; color:#111; } .nmsp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }\n.nmsp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }\n.nmsp-foot{ display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }\n.nmsp-new{ appearance:none; border:0; background:#111; color:#fff; height:40px; padding:0 16px; border-radius:10px; font:700 14px \"Noto Sans KR\",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }\n.nmsp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }\n@media (max-width:760px){\n  .nmsp-root{ padding:0; place-items:end stretch; }\n  .nmsp{ width:100%; max-height:88vh; border-radius:16px 16px 0 0; }\n  .nmsp-row{ grid-template-columns:76px minmax(0,1fr) 56px; gap:10px; padding:0 16px; min-height:48px; }\n  .nmsp-spec{ display:none; }\n  .nmsp-q{ padding:12px 16px; } .nmsp-q input{ font-size:16px; }\n  .nmsp-foot > span{ display:none; } .nmsp-foot{ justify-content:flex-end; }\n}\n.nm-lt-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }\n@media (max-width:760px){\n  .nm-lt{ border:0; background:transparent; display:flex; flex-direction:column; gap:10px; }\n  .nm-lt-hd{ display:none !important; }\n  .nm-lt-row{ position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px 34px 10px 10px; border:1px solid #EAEAEA !important; border-radius:10px; background:#fff; min-height:0; align-items:end; }\n  .nm-lt-row > .nm-lt-no{ display:none; }\n  .nm-lt-row > .nm-lt-x{ position:absolute; right:3px; top:4px; }\n  .nm-lt-c{ padding:0; min-width:0; }\n  .nm-lt-c.is-w{ grid-column:span 2; } .nm-lt-c.is-f{ grid-column:1/-1; }\n  .nm-lt-c[data-l]::before{ content:attr(data-l); display:block; font-size:11px; font-weight:400; color:#8A8A8A; margin:0 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n  .nm-lt-ro{ display:block; padding:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:38px; }\n  .nm-lt-ro[data-l]::before{ line-height:1.3; }\n  .nm-lt-ro::after{ content:\"\\200b\"; }\n  .nm-lt-c.is-t{ font-weight:600; }\n  .nm-lt-in{ height:38px; background:#F3F3F3; font-size:16px; padding:0 8px; border-radius:8px; }\n  .nm-lt-sug{ width:min(360px, calc(100vw - 56px)); max-width:none; }\n  .nm-lt-sug button{ grid-template-columns:64px 1fr 56px 36px; }\n  .nm-lt-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; background:transparent; }\n  .nm-lt-ft > span:not(.nm-lt-sum){ display:none; }\n}";
+  s.textContent = "\n.nm-lt{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; background:#fff; }\n.nm-lt-row{ display:grid; grid-template-columns:var(--lt-cols); align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }\n.nm-lt-row:first-child{ border-top:0; }\n.nm-lt-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }\n.nm-lt-hd > span, .nm-lt-ft > span{ padding:0 10px; } .nm-lt-row .r{ text-align:right; }\n.nm-lt-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }\n.nm-lt-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }\n.nm-lt-c{ padding:0 4px; min-width:0; }\n.nm-lt-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.nm-lt-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,\"Noto Sans KR\",sans-serif; color:#111; box-sizing:border-box; box-shadow:none; }\n.nm-lt-in:hover{ border-color:#E6E6E6; }\n.nm-lt-in:focus{ outline:0 !important; border-color:#111 !important; background:#fff; box-shadow:none !important; } .nm-lt-in.r{ text-align:right; }\n.nm-lt-pick{ position:relative; display:block; }\n.nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }\n.nmsp-root{ position:fixed; inset:0; z-index:300; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:10vh 16px 16px; }\n.nmsp{ width:720px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }\n.nmsp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 24px; border-bottom:1px solid #EEE; }\n.nmsp-head h3{ margin:0; font:700 19px \"Noto Sans KR\",Inter,sans-serif; color:#111; display:flex; align-items:center; gap:8px; }\n.nmsp-head em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }\n.nmsp-x{ appearance:none; border:0; background:none; width:34px; height:34px; border-radius:8px; cursor:pointer; color:#333; font-size:16px; } .nmsp-x:hover{ background:#F3F3F3; }\n.nmsp-q{ display:flex; align-items:center; padding:12px 24px; border-bottom:1px solid #EEE; }\n.nmsp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px \"Noto Sans KR\",Inter,sans-serif; color:#111; background:none; min-width:0; }\n.nmsp-row{ display:grid; grid-template-columns:100px minmax(120px,1.4fr) 110px 70px; gap:12px; align-items:center; padding:0 24px; min-height:42px; font:13.5px \"Noto Sans KR\",Inter,sans-serif; color:#333; text-align:left; }\n.nmsp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:38px; border-bottom:1px solid #EEE; }\n.nmsp-list{ overflow-y:auto; min-height:90px; flex:1; }\n.nmsp-list .nmsp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }\n.nmsp-list .nmsp-row.is-act{ background:#F3F3F3; }\n.nmsp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.nmsp-row .is-name{ font-weight:600; color:#111; } .nmsp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }\n.nmsp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }\n.nmsp-foot{ display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }\n.nmsp-new{ appearance:none; border:0; background:#111; color:#fff; height:40px; padding:0 16px; border-radius:10px; font:700 14px \"Noto Sans KR\",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }\n.nmsp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }\n@media (max-width:760px){\n  .nmsp-root{ padding:0; place-items:end stretch; }\n  .nmsp{ width:100%; max-height:88vh; border-radius:16px 16px 0 0; }\n  .nmsp-row{ grid-template-columns:76px minmax(0,1fr) 56px; gap:10px; padding:0 16px; min-height:48px; }\n  .nmsp-spec{ display:none; }\n  .nmsp-q{ padding:12px 16px; } .nmsp-q input{ font-size:16px; }\n  .nmsp-foot > span{ display:none; } .nmsp-foot{ justify-content:flex-end; }\n}\n.nm-lt-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }\n@media (max-width:760px){\n  .nm-lt{ border:0; background:transparent; display:flex; flex-direction:column; gap:10px; }\n  .nm-lt-hd{ display:none !important; }\n  .nm-lt-row{ position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px 34px 10px 10px; border:1px solid #EAEAEA !important; border-radius:10px; background:#fff; min-height:0; align-items:end; }\n  .nm-lt-row > .nm-lt-no{ display:none; }\n  .nm-lt-row > .nm-lt-x{ position:absolute; right:3px; top:4px; }\n  .nm-lt-c{ padding:0; min-width:0; }\n  .nm-lt-c.is-w{ grid-column:span 2; } .nm-lt-c.is-f{ grid-column:1/-1; }\n  .nm-lt-c[data-l]::before{ content:attr(data-l); display:block; font-size:11px; font-weight:400; color:#8A8A8A; margin:0 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n  .nm-lt-ro{ display:block; padding:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:38px; }\n  .nm-lt-ro[data-l]::before{ line-height:1.3; }\n  .nm-lt-ro::after{ content:\"\\200b\"; }\n  .nm-lt-c.is-t{ font-weight:600; }\n  .nm-lt-in{ height:38px; background:#F3F3F3; font-size:16px; padding:0 8px; border-radius:8px; }\n  .nm-lt-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; background:transparent; }\n  .nm-lt-ft > span:not(.nm-lt-sum){ display:none; }\n}";
   document.head.appendChild(s);
 })();

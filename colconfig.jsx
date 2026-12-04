@@ -141,7 +141,9 @@ function useWinFrame(baseKey, defaultWidth = 860, open = true) {
     window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
     return () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
   }, [winLocked, width, winPos]);
-  const winStyle = { width: `min(${width}px, 100%)`, maxWidth: "100%", transform: (winPos.x || winPos.y) ? `translate(${winPos.x}px, ${winPos.y}px)` : undefined };
+  const isPhone = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+  /* 휴대폰: 저장된 창 위치·너비 무시 (화면 밖으로 밀려 잘리지 않게) */
+  const winStyle = isPhone ? { width: "100%", maxWidth: "100%" } : { width: `min(${width}px, 100%)`, maxWidth: "100%", transform: (winPos.x || winPos.y) ? `translate(${winPos.x}px, ${winPos.y}px)` : undefined };
   const resetWin = () => { try { localStorage.removeItem(WK); localStorage.removeItem(PK); localStorage.removeItem(LK); } catch (e) {} setWidth(defaultWidth); setWinPos({ x: 0, y: 0 }); setWinLocked(false); };
   const WinResize = () => <span className="entry-resize" onMouseDown={onResizeDown} title="너비 조절" />;
   const WinTools = () => (
@@ -3173,37 +3175,30 @@ function nmItemFind(items, q) {
   return [...ex, ...st, ...rest];
 }
 function NmItemCell(props) {
+  /* 품목코드 직접 입력: Enter·칸 이동 시 코드가 맞으면 연결 · 없으면 Enter 로 검색 팝업 · 빈칸 더블클릭 = 검색 팝업 */
   const items = props.items || [], ex = (props.exclude || []).map(String);
   const [q, setQ] = React.useState(null);
-  const [hi, setHi] = React.useState(0);
+  const [pop, setPop] = React.useState(null);
   const cur = items.find(x => String(x.code || x.id) === String(props.value || ""));
+  const shown = cur ? String(cur.code || cur.id) : String(props.value || "");
   const pool = items.filter(x => !(typeof nmItemStopped === "function" && nmItemStopped(x)) && !ex.includes(String(x.code || x.id)));
-  const list = q == null ? [] : nmItemFind(pool, q).slice(0, 30);
-  const [pop, setPop] = React.useState(false);
+  const exact = (t) => { const k = String(t || "").trim().toLowerCase(); return k ? pool.find(x => String(x.code || x.id).toLowerCase() === k) : null; };
   const pick = (x) => { props.onChange(String(x.code || x.id)); setQ(null); };
   return (
     <span className="nm-lt-pick">
-      <input className="nm-lt-in is-mono" autoFocus={props.autoFocus} value={q != null ? q : (cur ? String(cur.code || cur.id) : String(props.value || ""))}
-        onDoubleClick={() => { if (!String(q || "").trim()) { setQ(null); setPop(true); } }}
-        onFocus={() => { setQ(""); setHi(0); }}
-        onBlur={() => { const t = (q || "").trim().toLowerCase(); const hit = t && pool.find(x => String(x.code || x.id).toLowerCase() === t); setTimeout(() => { if (hit) props.onChange(String(hit.code || hit.id)); setQ(null); }, 150); }}
-        onChange={(e) => { setQ(e.target.value); setHi(0); }}
+      <input className="nm-lt-in is-mono" autoFocus={props.autoFocus} value={q != null ? q : shown} autoComplete="off" enterKeyHint="next"
+        onDoubleClick={() => { if (!String(q != null ? q : shown).trim()) setPop({ q: "" }); }}
+        onFocus={() => setQ(shown)}
+        onChange={(e) => setQ(e.target.value)}
+        onBlur={() => { if (q == null) return; const t = q.trim(); const hit = exact(t); if (hit) pick(hit); else { if (!t && props.value) props.onChange(""); setQ(null); } }}
         onKeyDown={(e) => {
-          if (q == null) return;
-          if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, list.length - 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
-          else if (e.key === "Enter") { e.preventDefault(); if (list[hi]) pick(list[hi]); }
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          const t = String(q != null ? q : shown).trim(); const hit = exact(t);
+          if (hit) { pick(hit); setQ(String(hit.code || hit.id)); }
+          else setPop({ q: t });
         }} />
-      {q != null ? (
-        <div className="nm-lt-sug">
-          {list.length ? list.map((x, i) => (
-            <button key={x.id || x.code} type="button" className={i === hi ? "is-hi" : ""} onMouseDown={(e) => { e.preventDefault(); pick(x); }}>
-              <span className="is-mono">{x.code}</span><b>{x.name}</b><span>{x.spec || ""}</span><span>{x.unit || ""}</span>
-            </button>
-          )) : <div className="nm-lt-empty">없음</div>}
-        </div>
-      ) : null}
-      {pop ? <NmItemSearchPop items={pool} onPick={(x) => { setPop(false); pick(x); }} onClose={() => setPop(false)} /> : null}
+      {pop ? <NmItemSearchPop items={pool} q0={pop.q} onPick={(x) => { setPop(null); pick(x); }} onClose={() => setPop(null)} /> : null}
     </span>
   );
 }
@@ -3274,10 +3269,6 @@ window.NmItemCell = NmItemCell; window.nmItemFind = nmItemFind;
 .nm-lt-in:hover{ border-color:#E6E6E6; }
 .nm-lt-in:focus{ outline:0 !important; border-color:#111 !important; background:#fff; box-shadow:none !important; } .nm-lt-in.r{ text-align:right; }
 .nm-lt-pick{ position:relative; display:block; }
-.nm-lt-sug{ position:absolute; left:0; top:calc(100% + 2px); z-index:40; width:380px; max-width:80vw; max-height:260px; overflow:auto; background:#fff; border:1px solid #E2E2E2; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:4px; }
-.nm-lt-sug button{ appearance:none; width:100%; border:0; background:none; display:grid; grid-template-columns:70px 1fr 70px 40px; gap:8px; align-items:center; padding:7px 8px; border-radius:7px; text-align:left; font:13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; }
-.nm-lt-sug button:hover, .nm-lt-sug button.is-hi{ background:#F3F3F3; } .nm-lt-sug b{ font-weight:600; } .nm-lt-sug span{ color:#6B6B6B; font-size:12.5px; }
-.nm-lt-empty{ padding:10px; color:#8A8A8A; font-size:13px; }
 .nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }
 .nmsp-root{ position:fixed; inset:0; z-index:300; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:10vh 16px 16px; }
 .nmsp{ width:720px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }
@@ -3321,8 +3312,6 @@ window.NmItemCell = NmItemCell; window.nmItemFind = nmItemFind;
   .nm-lt-ro::after{ content:"\\200b"; }
   .nm-lt-c.is-t{ font-weight:600; }
   .nm-lt-in{ height:38px; background:#F3F3F3; font-size:16px; padding:0 8px; border-radius:8px; }
-  .nm-lt-sug{ width:min(360px, calc(100vw - 56px)); max-width:none; }
-  .nm-lt-sug button{ grid-template-columns:64px 1fr 56px 36px; }
   .nm-lt-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; background:transparent; }
   .nm-lt-ft > span:not(.nm-lt-sum){ display:none; }
 }`;
