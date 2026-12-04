@@ -747,6 +747,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     useEffect(function () {
       if (!open) return;
       var fn = function fn(e) {
+        if (document.querySelector(".nmsp-root")) return;
         if (e.key === "Escape") {
           e.stopImmediatePropagation();
           if (pick) setPick(null);else onClose();

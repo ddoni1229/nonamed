@@ -3179,10 +3179,12 @@ function NmItemCell(props) {
   const cur = items.find(x => String(x.code || x.id) === String(props.value || ""));
   const pool = items.filter(x => !(typeof nmItemStopped === "function" && nmItemStopped(x)) && !ex.includes(String(x.code || x.id)));
   const list = q == null ? [] : nmItemFind(pool, q).slice(0, 30);
+  const [pop, setPop] = React.useState(false);
   const pick = (x) => { props.onChange(String(x.code || x.id)); setQ(null); };
   return (
     <span className="nm-lt-pick">
-      <input className="nm-lt-in is-mono" autoFocus={props.autoFocus} value={q != null ? q : (cur ? String(cur.code || cur.id) : "")}
+      <input className="nm-lt-in is-mono" autoFocus={props.autoFocus} value={q != null ? q : (cur ? String(cur.code || cur.id) : String(props.value || ""))}
+        onDoubleClick={() => { if (!String(q || "").trim()) { setQ(null); setPop(true); } }}
         onFocus={() => { setQ(""); setHi(0); }}
         onBlur={() => { const t = (q || "").trim().toLowerCase(); const hit = t && pool.find(x => String(x.code || x.id).toLowerCase() === t); setTimeout(() => { if (hit) props.onChange(String(hit.code || hit.id)); setQ(null); }, 150); }}
         onChange={(e) => { setQ(e.target.value); setHi(0); }}
@@ -3201,9 +3203,59 @@ function NmItemCell(props) {
           )) : <div className="nm-lt-empty">없음</div>}
         </div>
       ) : null}
+      {pop ? <NmItemSearchPop items={pool} onPick={(x) => { setPop(false); pick(x); }} onClose={() => setPop(false)} /> : null}
     </span>
   );
 }
+/* ★ 품목 검색 팝업 (공통) — 품목코드 빈칸 더블클릭. ↑↓ 이동 · Enter 선택 · F2 신규 · Esc 닫기 */
+function nmReadItemsForPick() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function NmItemSearchPop(props) {
+  const [q, setQ] = React.useState(props.q0 || "");
+  const [act, setAct] = React.useState(0);
+  const [newOpen, setNewOpen] = React.useState(false);
+  const src = (props.items || nmReadItemsForPick()).filter(x => !nmItemStopped(x));
+  const rows = nmItemFind(src, q).slice(0, 300);
+  React.useEffect(() => { setAct(0); }, [q]);
+  const inRef = React.useRef(null), listRef = React.useRef(null);
+  React.useEffect(() => { const t = setTimeout(() => inRef.current && inRef.current.focus(), 30); return () => clearTimeout(t); }, []);
+  React.useEffect(() => { const el = listRef.current && listRef.current.children[act]; el && el.scrollIntoView && el.scrollIntoView({ block: "nearest" }); }, [act]);
+  const canNew = !!window.ItemEntryModal;
+  React.useEffect(() => {
+    const fn = (e) => {
+      if (newOpen) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); props.onClose(); }
+      else if (e.key === "F2") { e.preventDefault(); e.stopImmediatePropagation(); if (canNew) setNewOpen(true); }
+      else if (e.key === "F8") { e.stopImmediatePropagation(); }
+    };
+    window.addEventListener("keydown", fn, true); return () => window.removeEventListener("keydown", fn, true);
+  });
+  const key = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setAct(a => Math.min(rows.length - 1, a + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) props.onPick(rows[act]); }
+  };
+  return ReactDOM.createPortal(
+    <div className="nmsp-root" onMouseDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
+      <div className="nmsp" role="dialog" aria-modal="true" aria-label="품목 검색">
+        <header className="nmsp-head"><h3>품목 검색<em>{rows.length}</em></h3><button type="button" className="nmsp-x" aria-label="닫기" onClick={props.onClose}>✕</button></header>
+        <label className="nmsp-q"><input ref={inRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} enterKeyHint="search" autoComplete="off" spellCheck={false} /></label>
+        <div className="nmsp-row nmsp-hd"><span>품목코드</span><span>품목명</span><span className="nmsp-spec">규격</span><span>단위</span></div>
+        <div className="nmsp-list" ref={listRef}>
+          {rows.length ? rows.map((x, i) => (
+            <button key={(x.id || x.code) + "-" + i} type="button" className={"nmsp-row" + (i === act ? " is-act" : "")} onMouseEnter={() => setAct(i)} onClick={() => props.onPick(x)}>
+              <span className="is-mono">{x.code || x.id}</span><span className="is-name">{x.name}</span><span className="nmsp-spec">{x.spec || ""}</span><span>{x.unit || ""}</span>
+            </button>
+          )) : <div className="nmsp-empty">검색 결과가 없습니다.</div>}
+        </div>
+        <footer className="nmsp-foot">
+          <span>{rows.length}건 · ↑↓ 이동 · Enter 선택{canNew ? " · F2 신규" : ""}</span>
+          {canNew ? <button type="button" className="nmsp-new" onClick={() => setNewOpen(true)}>+ 신규 <kbd>F2</kbd></button> : null}
+        </footer>
+      </div>
+      {newOpen && canNew ? <window.ItemEntryModal initialName={q.trim()} onSaved={(it) => { setNewOpen(false); props.onPick(it); }} onClose={() => setNewOpen(false)} /> : null}
+    </div>, document.body);
+}
+window.NmItemSearchPop = NmItemSearchPop;
 window.NmItemCell = NmItemCell; window.nmItemFind = nmItemFind;
 (function injectNmLtCss(){
   if (document.getElementById("nm-lt-css")) return;
@@ -3227,6 +3279,33 @@ window.NmItemCell = NmItemCell; window.nmItemFind = nmItemFind;
 .nm-lt-sug button:hover, .nm-lt-sug button.is-hi{ background:#F3F3F3; } .nm-lt-sug b{ font-weight:600; } .nm-lt-sug span{ color:#6B6B6B; font-size:12.5px; }
 .nm-lt-empty{ padding:10px; color:#8A8A8A; font-size:13px; }
 .nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }
+.nmsp-root{ position:fixed; inset:0; z-index:300; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:10vh 16px 16px; }
+.nmsp{ width:720px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }
+.nmsp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 24px; border-bottom:1px solid #EEE; }
+.nmsp-head h3{ margin:0; font:700 19px "Noto Sans KR",Inter,sans-serif; color:#111; display:flex; align-items:center; gap:8px; }
+.nmsp-head em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }
+.nmsp-x{ appearance:none; border:0; background:none; width:34px; height:34px; border-radius:8px; cursor:pointer; color:#333; font-size:16px; } .nmsp-x:hover{ background:#F3F3F3; }
+.nmsp-q{ display:flex; align-items:center; padding:12px 24px; border-bottom:1px solid #EEE; }
+.nmsp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px "Noto Sans KR",Inter,sans-serif; color:#111; background:none; min-width:0; }
+.nmsp-row{ display:grid; grid-template-columns:100px minmax(120px,1.4fr) 110px 70px; gap:12px; align-items:center; padding:0 24px; min-height:42px; font:13.5px "Noto Sans KR",Inter,sans-serif; color:#333; text-align:left; }
+.nmsp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:38px; border-bottom:1px solid #EEE; }
+.nmsp-list{ overflow-y:auto; min-height:90px; flex:1; }
+.nmsp-list .nmsp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }
+.nmsp-list .nmsp-row.is-act{ background:#F3F3F3; }
+.nmsp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nmsp-row .is-name{ font-weight:600; color:#111; } .nmsp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }
+.nmsp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }
+.nmsp-foot{ display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }
+.nmsp-new{ appearance:none; border:0; background:#111; color:#fff; height:40px; padding:0 16px; border-radius:10px; font:700 14px "Noto Sans KR",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
+.nmsp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }
+@media (max-width:760px){
+  .nmsp-root{ padding:0; place-items:end stretch; }
+  .nmsp{ width:100%; max-height:88vh; border-radius:16px 16px 0 0; }
+  .nmsp-row{ grid-template-columns:76px minmax(0,1fr) 56px; gap:10px; padding:0 16px; min-height:48px; }
+  .nmsp-spec{ display:none; }
+  .nmsp-q{ padding:12px 16px; } .nmsp-q input{ font-size:16px; }
+  .nmsp-foot > span{ display:none; } .nmsp-foot{ justify-content:flex-end; }
+}
 .nm-lt-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,"Noto Sans KR",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }
 @media (max-width:760px){
   .nm-lt{ border:0; background:transparent; display:flex; flex-direction:column; gap:10px; }

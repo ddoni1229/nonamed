@@ -153,7 +153,7 @@ function AdjEntryModal({ open, initial, items, onSave, onDelete, onClose }) {
   };
   useEffect(() => {
     if (!open) return;
-    const fn = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); if (pick) setPick(null); else onClose(); } else if (e.key === "F8") { e.stopImmediatePropagation(); e.preventDefault(); save(); } };
+    const fn = (e) => { if (document.querySelector(".nmsp-root")) return; if (e.key === "Escape") { e.stopImmediatePropagation(); if (pick) setPick(null); else onClose(); } else if (e.key === "F8") { e.stopImmediatePropagation(); e.preventDefault(); save(); } };
     window.addEventListener("keydown", fn, true);
     return () => window.removeEventListener("keydown", fn, true);
   });

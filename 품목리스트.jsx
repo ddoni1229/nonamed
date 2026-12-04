@@ -416,7 +416,7 @@ function UnitLinkForm({ open, initial, items, links, onSave, onDelete, onClose }
   useEffect(() => { if (open) { setF(initial ? { ...initial, kids: [...(initial.kids || []).map(k => ({ ...k, kq: String(k.kq ?? 1), bq: String(k.bq ?? "") })), blankKid()] } : blank); setErr(""); } }, [open]);
   useEffect(() => {
     if (!open) return;
-    const h = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } else if (e.key === "F8") { e.preventDefault(); e.stopImmediatePropagation(); save(); } };
+    const h = (e) => { if (document.querySelector(".nmsp-root")) return; if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } else if (e.key === "F8") { e.preventDefault(); e.stopImmediatePropagation(); save(); } };
     window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true);
   });
   if (!open) return null;

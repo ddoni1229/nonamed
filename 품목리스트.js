@@ -1408,6 +1408,7 @@ function UnitLinkForm(_ref9) {
   useEffect(function () {
     if (!open) return;
     var h = function h(e) {
+      if (document.querySelector(".nmsp-root")) return;
       if (e.key === "Escape") {
         e.stopImmediatePropagation();
         onClose();
