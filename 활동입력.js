@@ -82,6 +82,10 @@ var AE_I = {
   }))
 };
 var ACT_FIELD_DEFS = [{
+  key: "code",
+  label: "활동번호",
+  locked: true
+}, {
   key: "date",
   label: "일자",
   locked: true
@@ -110,7 +114,8 @@ var ACT_FIELD_DEFS = [{
   wide: true
 }, {
   key: "result",
-  label: "결과"
+  label: "결과",
+  locked: true
 }, {
   key: "nextDate",
   label: "다음 일자"
@@ -153,17 +158,35 @@ var ACT_EXTRA_SLOTS = [].concat(_toConsumableArray(Array.from({
     label: "문자형" + n,
     type: "text"
   };
-})), _toConsumableArray([1, 2, 3, 4, 5].map(function (n) {
+})), _toConsumableArray(Array.from({
+  length: 10
+}, function (_, i) {
+  return i + 1;
+}).map(function (n) {
   return {
     key: "xn" + n,
     label: "숫자형" + n,
     type: "num"
   };
-})), _toConsumableArray([1, 2, 3, 4, 5].map(function (n) {
+})), _toConsumableArray(Array.from({
+  length: 10
+}, function (_, i) {
+  return i + 1;
+}).map(function (n) {
   return {
     key: "xs" + n,
-    label: "검색형" + n,
+    label: "그룹형" + n,
     type: "lookup"
+  };
+})), _toConsumableArray(Array.from({
+  length: 10
+}, function (_, i) {
+  return i + 1;
+}).map(function (n) {
+  return {
+    key: "xd" + n,
+    label: "일자형" + n,
+    type: "date"
   };
 })));
 function useActEntryCfg() {
@@ -239,12 +262,13 @@ function useActEntryCfg() {
     });
   });
   var allDefs = [].concat(ACT_FIELD_DEFS, _toConsumableArray(slotDefs));
-  var fields = order.map(function (k) {
+  var ord = order.includes("code") ? order : ["code"].concat(_toConsumableArray(order));
+  var fields = ord.map(function (k) {
     return allDefs.find(function (f) {
       return f.key === k;
     });
   }).filter(Boolean).concat(allDefs.filter(function (f) {
-    return !order.includes(f.key);
+    return !ord.includes(f.key);
   })).map(function (f) {
     return _objectSpread(_objectSpread({}, f), {}, {
       label: labels[f.key] || f.label,
@@ -426,6 +450,14 @@ function ActEntryScreen(_ref) {
   var isEdit = !!(initial && initial.id);
   var wf = useWinFrame("nonamed.activity.entry", 1100, true);
   var ec = useActEntryCfg();
+  var me = function () {
+    try {
+      var ss = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {};
+      return ss.ceo || ss.name || "";
+    } catch (e) {
+      return "";
+    }
+  }();
   var blank = {
     date: AE_TODAY,
     time: "10:00",
@@ -436,9 +468,13 @@ function ActEntryScreen(_ref) {
     result: "진행중",
     next: "",
     nextDate: "",
-    mgr: AE_MGRS[0],
+    mgr: me,
     memo: ""
   };
+  var actNo = isEdit ? initial.id : "AC-" + String((activities || []).reduce(function (m, a) {
+    var k = parseInt(String(a.id).replace(/\D/g, ""), 10);
+    return isNaN(k) ? m : Math.max(m, k);
+  }, 0) + 1).padStart(3, "0");
   var _React$useState15 = React.useState(function () {
       var d = {};
       Object.keys(ec.meta || {}).forEach(function (k) {
@@ -695,7 +731,7 @@ function ActEntryScreen(_ref) {
       key: fd.key,
       label: fd.label,
       dflt: m.dflt || "",
-      type: sl ? sl.type === "num" ? "money" : sl.type === "lookup" ? "lookup" : "text" : "dflt",
+      type: sl ? sl.type === "num" ? "money" : sl.type === "lookup" ? "lookup" : sl.type === "date" ? "date" : "text" : "dflt",
       slot: sl ? sl.label : null,
       srcCat: m.srcCat,
       source: m.source,
@@ -714,8 +750,10 @@ function ActEntryScreen(_ref) {
     }, "\u28FF"), React.createElement("input", {
       className: "aef-rename",
       value: fd.label,
+      readOnly: !!fd.locked,
+      title: fd.locked ? "시스템 항목은 이름을 바꿀 수 없어요" : undefined,
       onChange: function onChange(e) {
-        return ec.rename(fd.key, e.target.value);
+        if (!fd.locked) ec.rename(fd.key, e.target.value);
       },
       onMouseDown: function onMouseDown(e) {
         return e.stopPropagation();
@@ -777,7 +815,7 @@ function ActEntryScreen(_ref) {
       }
     }, "\uC0AD\uC81C") : null) : null), fd.locked ? React.createElement("span", {
       className: "aef-lock"
-    }, "\uD544\uC218") : React.createElement("button", {
+    }, "\uC2DC\uC2A4\uD15C") : React.createElement("button", {
       type: "button",
       className: "aef-eye ".concat(fd.hidden ? "" : "is-on"),
       onMouseDown: function onMouseDown(e) {
@@ -788,7 +826,7 @@ function ActEntryScreen(_ref) {
       }
     }, fd.hidden ? "숨김" : "표시")) : React.createElement("span", {
       className: "fld-label"
-    }, fd.label, fd.locked || fd.meta.required ? React.createElement("span", {
+    }, fd.label, fd.locked && fd.key !== "code" || fd.meta.required ? React.createElement("span", {
       className: "req"
     }, " *") : null);
   };
@@ -806,6 +844,14 @@ function ActEntryScreen(_ref) {
           return mark(k, v);
         }
       });
+      if (sl.type === "date") return React.createElement(NmDate, {
+        className: "fld-input is-mono",
+        value: f[k] || "",
+        max: "9999-12-31",
+        onChange: function onChange(e) {
+          return mark(k, e.target.value);
+        }
+      });
       return React.createElement("input", {
         className: "fld-input ".concat(sl.type === "num" || fd.meta.fmt === "num" ? "is-mono" : ""),
         inputMode: sl.type === "num" ? "numeric" : undefined,
@@ -817,6 +863,13 @@ function ActEntryScreen(_ref) {
       });
     }
     switch (fd.key) {
+      case "code":
+        return React.createElement("input", {
+          className: "fld-input is-mono aef-ro",
+          value: actNo,
+          readOnly: true,
+          tabIndex: -1
+        });
       case "date":
         return React.createElement(NmDate, {
           ref: firstRef,
@@ -828,8 +881,7 @@ function ActEntryScreen(_ref) {
           }
         });
       case "time":
-        return React.createElement("input", {
-          type: "time",
+        return React.createElement(NmTime, {
           className: "fld-input is-mono",
           value: f.time,
           onChange: function onChange(e) {
@@ -856,7 +908,6 @@ function ActEntryScreen(_ref) {
           type: "text",
           className: "fld-input",
           value: f.partner,
-          placeholder: "\uAC70\uB798\uCC98\uBA85",
           onChange: function onChange(e) {
             return mark("partner", e.target.value);
           },
@@ -887,17 +938,13 @@ function ActEntryScreen(_ref) {
           }
         });
       case "mgr":
-        return React.createElement("select", {
+        return React.createElement("input", {
           className: "fld-input",
           value: f.mgr,
           onChange: function onChange(e) {
             return mark("mgr", e.target.value);
           }
-        }, AE_MGRS.map(function (m) {
-          return React.createElement("option", {
-            key: m
-          }, m);
-        }));
+        });
       case "title":
         return React.createElement("input", {
           className: "fld-input",
@@ -1143,7 +1190,7 @@ function ActEntryScreen(_ref) {
       return {
         key: s.label,
         label: s.label,
-        type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : "text"
+        type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text"
       };
     }),
     existing: ec.fields.filter(function (fd) {
@@ -1423,7 +1470,7 @@ function ActPartnerLookup(_ref4) {
     className: "btn-kbd"
   }, "F2")) : null)));
 }
-var AE_CSS = "\n.aef-root{ z-index:60; }\n.modal-root .modal.aef-modal{ width:min(960px,100%); max-height:calc(100vh - 48px); overflow-x:hidden; overflow-y:auto; padding:0; display:flex; flex-direction:column; gap:0; position:relative; }\n.aef-modal .aef-grid{ padding:18px 26px 22px; }\n.aef-modal .modal-head-actions{ display:flex; align-items:center; gap:8px; flex:none; }\n.aef-modal .modal-foot{ margin-top:auto; }\n.aef-modal .entry-resize{ right:0; }\n.aef-modal .modal-head-drag{ cursor:move; }\n.aef-modal .page-head{ align-items:center; }\n.aef-modal .page-sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:520px; }\n.aef .page-head-l{ align-items:center; }\n.aef .page-head-l .iconbtn{ width:38px; height:38px; }\n.aef-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }\n.aef-main{ display:flex; flex-direction:column; gap:14px; min-width:0; }\n.aef-card{ padding:0; overflow:visible; }\n.aef-fields{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 18px; padding:18px; }\n.aef-wide{ grid-column:1 / -1; }\n.aef-fields .fld{ position:relative; min-width:0; }\n.aef-fields.is-cfg .fld{ cursor:grab; border:1px dashed color-mix(in oklab, var(--accent) 35%, var(--line)); border-radius:10px; padding:8px 10px; }\n.aef-fields.is-cfg .fld.is-off{ opacity:.45; }\n.aef-fields.is-cfg .fld:active{ cursor:grabbing; }\n.aef-seg{ display:flex; }\n.aef-seg .seg-item{ flex:1; padding:6px 6px; white-space:nowrap; }\n.aef-memo{ resize:vertical; min-height:110px; font-family:inherit; line-height:1.5; }\n.aef-srch{ display:flex; align-items:center; gap:6px; }\n.aef-srch .fld-input{ flex:1; }\n.aef-srch .srch-btn{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:none; }\n.aef-srch .srch-btn svg{ width:16px; height:16px; }\n.aef-srch .srch-btn:hover{ background:var(--card-2); color:var(--ink); }\n.aef-head{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }\n.aef-grip{ color:var(--ink-3); font-size:13px; }\n.aef-rename{ flex:1; min-width:0; appearance:none; border:1px solid var(--line); background:#fff; border-radius:7px; padding:3px 8px; font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.aef-rename:focus{ outline:none; border-color:var(--accent); }\n.aef-lock{ font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 7px; }\n.aef-eye{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-3); font:600 11px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:2px 8px; }\n.aef-eye.is-on{ background:var(--ink); color:var(--card); border-color:transparent; }\n.aef-side{ width:auto; position:sticky; top:0; }\n.aef-side .rs-col-body{ display:flex; flex-direction:column; padding:6px 0 10px; }\n.aef-side .rs-info-row{ display:flex; justify-content:space-between; gap:10px; padding:8px 16px; border-bottom:1px solid var(--line-soft); font-size:13px; }\n.aef-side .rs-info-k{ color:var(--ink-3); flex:none; }\n.aef-side .rs-info-v{ color:var(--ink); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; }\n.aef-open .rs-info-v{ text-align:left; flex:1; }\n.aef-side .rs-sec-h{ font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); padding:12px 16px 4px; }\n.aef-pcfg{ display:flex; flex-direction:column; gap:6px; padding:12px 14px; }\n.aef-pchk{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--card); border-radius:9px; padding:8px 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); text-align:left; }\n.aef-pchk .sc-chk{ width:18px; height:18px; border:1.5px solid var(--line); border-radius:5px; display:grid; place-items:center; font-size:11px; color:#fff; flex:none; }\n.aef-pchk.is-on{ color:var(--ink); border-color:color-mix(in oklab, var(--accent) 40%, var(--line)); }\n.aef-pchk.is-on .sc-chk{ background:var(--accent); border-color:var(--accent); }\n.aef-card-h{ display:flex; justify-content:space-between; align-items:baseline; padding:14px 18px 8px; font-size:14px; }\n.aef-card-h span{ font-size:12px; color:var(--ink-3); }\n.aef-hist-row{ display:grid; grid-template-columns:150px auto minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 18px; border-top:1px solid var(--line-soft); font-size:13px; }\n.aef-hist-row .is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size:12px; color:var(--ink-3); }\n.aef-hist-t{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n@media (max-width: 1000px){ .aef-grid{ grid-template-columns:minmax(0,1fr); } .aef-side{ position:static; } .aef-fields{ grid-template-columns:repeat(2, minmax(0,1fr)); } }\n";
+var AE_CSS = "\n.aef-root{ z-index:60; }\n.modal-root .modal.aef-modal{ width:min(960px,100%); max-height:calc(100vh - 48px); overflow-x:hidden; overflow-y:auto; padding:0; display:flex; flex-direction:column; gap:0; position:relative; }\n.aef-modal .aef-grid{ padding:18px 26px 22px; }\n.aef-modal .modal-head-actions{ display:flex; align-items:center; gap:8px; flex:none; }\n.aef-modal .modal-foot{ margin-top:auto; }\n.aef-modal .entry-resize{ right:0; }\n.aef-modal .modal-head-drag{ cursor:move; }\n.aef-modal .page-head{ align-items:center; }\n.aef-modal .page-sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:520px; }\n.aef .page-head-l{ align-items:center; }\n.aef .page-head-l .iconbtn{ width:38px; height:38px; }\n.aef-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }\n.aef-main{ display:flex; flex-direction:column; gap:14px; min-width:0; }\n.aef-card{ padding:0; overflow:visible; }\n.aef-fields{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 18px; padding:18px; }\n.aef-wide{ grid-column:1 / -1; }\n.aef-fields .fld{ position:relative; min-width:0; }\n.aef-fields.is-cfg .fld{ cursor:grab; border:1px dashed color-mix(in oklab, var(--accent) 35%, var(--line)); border-radius:10px; padding:8px 10px; }\n.aef-fields.is-cfg .fld.is-off{ opacity:.45; }\n.aef-fields.is-cfg .fld:active{ cursor:grabbing; }\n.aef-seg{ display:flex; }\n.aef-seg .seg-item{ flex:1; padding:6px 6px; white-space:nowrap; }\n.aef-memo{ resize:vertical; min-height:110px; font-family:inherit; line-height:1.5; }\n.aef-srch{ display:flex; align-items:center; gap:6px; }\n.aef-srch .fld-input{ flex:1; }\n.aef-srch .srch-btn{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:none; }\n.aef-srch .srch-btn svg{ width:16px; height:16px; }\n.aef-srch .srch-btn:hover{ background:var(--card-2); color:var(--ink); }\n.aef-head{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }\n.aef-grip{ color:var(--ink-3); font-size:13px; }\n.aef-rename{ flex:1; min-width:0; appearance:none; border:1px solid var(--line); background:#fff; border-radius:7px; padding:3px 8px; font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.aef-rename:focus{ outline:none; border-color:var(--accent); }\n.aef-ro{ color:#6B6B6B; cursor:default; }\n.aef-lock{ font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 7px; }\n.aef-eye{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-3); font:600 11px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:2px 8px; }\n.aef-eye.is-on{ background:var(--ink); color:var(--card); border-color:transparent; }\n.aef-side{ width:auto; position:sticky; top:0; }\n.aef-side .rs-col-body{ display:flex; flex-direction:column; padding:6px 0 10px; }\n.aef-side .rs-info-row{ display:flex; justify-content:space-between; gap:10px; padding:8px 16px; border-bottom:1px solid var(--line-soft); font-size:13px; }\n.aef-side .rs-info-k{ color:var(--ink-3); flex:none; }\n.aef-side .rs-info-v{ color:var(--ink); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; }\n.aef-open .rs-info-v{ text-align:left; flex:1; }\n.aef-side .rs-sec-h{ font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); padding:12px 16px 4px; }\n.aef-pcfg{ display:flex; flex-direction:column; gap:6px; padding:12px 14px; }\n.aef-pchk{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--card); border-radius:9px; padding:8px 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); text-align:left; }\n.aef-pchk .sc-chk{ width:18px; height:18px; border:1.5px solid var(--line); border-radius:5px; display:grid; place-items:center; font-size:11px; color:#fff; flex:none; }\n.aef-pchk.is-on{ color:var(--ink); border-color:color-mix(in oklab, var(--accent) 40%, var(--line)); }\n.aef-pchk.is-on .sc-chk{ background:var(--accent); border-color:var(--accent); }\n.aef-card-h{ display:flex; justify-content:space-between; align-items:baseline; padding:14px 18px 8px; font-size:14px; }\n.aef-card-h span{ font-size:12px; color:var(--ink-3); }\n.aef-hist-row{ display:grid; grid-template-columns:150px auto minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 18px; border-top:1px solid var(--line-soft); font-size:13px; }\n.aef-hist-row .is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size:12px; color:var(--ink-3); }\n.aef-hist-t{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n@media (max-width: 1000px){ .aef-grid{ grid-template-columns:minmax(0,1fr); } .aef-side{ position:static; } .aef-fields{ grid-template-columns:repeat(2, minmax(0,1fr)); } }\n";
 (function () {
   var st = document.createElement("style");
   st.id = "act-entry-css";

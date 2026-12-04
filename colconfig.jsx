@@ -347,8 +347,9 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
   const BASE_KEYS = baseKeys || [];
   const SLOT_ROWS = [
     ...Array.from({ length: 10 }, (_, i) => ({ key: "문자형" + (i + 1), type: "text" })),
-    ...Array.from({ length: 5 }, (_, i) => ({ key: "숫자형" + (i + 1), type: "money" })),
-    ...Array.from({ length: 5 }, (_, i) => ({ key: "검색형" + (i + 1), type: "lookup" })),
+    ...Array.from({ length: 10 }, (_, i) => ({ key: "숫자형" + (i + 1), type: "money" })),
+    ...Array.from({ length: 10 }, (_, i) => ({ key: "그룹형" + (i + 1), type: "lookup" })),
+    ...Array.from({ length: 10 }, (_, i) => ({ key: "일자형" + (i + 1), type: "date" })),
   ];
   const applied = new Set((existing || []).map(x => x && x.label).filter(Boolean));
   const groups = [
@@ -382,7 +383,7 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
                 <input type="checkbox" tabIndex={-1} readOnly checked={on} style={{ width: 15, height: 15, pointerEvents: "none" }} />
                 {it.label2 && it.label2 !== it.key ? it.label2 + " · " + it.key : it.key}
               </span>
-              {it.plain || it.asSource ? null : <span className="ae-type">{it.type === "text" ? "문자" : it.type === "money" ? "숫자" : "검색"}</span>}
+              {it.plain || it.asSource ? null : <span className="ae-type">{it.type === "text" ? "문자" : it.type === "money" ? "숫자" : it.type === "date" ? "일자" : "그룹"}</span>}
             </button>
           );
         })}
@@ -958,7 +959,7 @@ function ccExpandLookup(items) {
   const out = [];
   (items || []).forEach(it => {
     out.push(it);
-    const isLk = it.type === "lookup" || /^(그룹\d+|검색형\d+)$/.test(String(it.key || ""));
+    const isLk = it.type === "lookup" || /^(그룹\d+|검색형\d+|그룹형\d+)$/.test(String(it.key || ""));
     if (!isLk) return;
     ["코드", "값"].forEach(p => out.push({ ...it, key: it.key + "(" + p + ")", label2: it.label2 ? it.label2 + "(" + p + ")" : undefined, asSource: true }));
   });
@@ -3144,3 +3145,16 @@ window.NmDate = NmDate;
 `;
   document.head.appendChild(s);
 })();
+
+/* ── 공통 시간 입력: HH:MM (24시간, 브라우저 언어와 무관) ── value "HH:MM", onChange(e) → e.target.value */
+function NmTime(props) {
+  const { value, onChange, className, style, disabled } = props;
+  const [t, setT] = useState(value || "");
+  useEffect(() => { setT(value || ""); }, [value]);
+  const emit = (v) => onChange && onChange({ target: { value: v }, currentTarget: { value: v } });
+  const norm = (raw) => { const d = String(raw || "").replace(/\D/g, "").slice(0, 4); if (!d) return ""; const h = Math.min(23, +(d.length <= 2 ? d : d.slice(0, d.length - 2))), m = d.length <= 2 ? 0 : Math.min(59, +d.slice(-2)); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
+  const onCh = (e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); const v = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d; setT(v); if (d.length === 4) emit(norm(d)); else if (!d) emit(""); };
+  const fix = () => { const v = norm(t); setT(v); if (v !== (value || "")) emit(v); };
+  return <input className={className} style={style} disabled={disabled} value={t} inputMode="numeric" maxLength={5} onChange={onCh} onBlur={fix} onKeyDown={(e) => { if (e.key === "Enter") fix(); }} />;
+}
+window.NmTime = NmTime;

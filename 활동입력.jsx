@@ -11,7 +11,9 @@ const AE_I = {
   cog: <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.6"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>,
   trash: <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6 7l1 12a1 1 0 001 1h8a1 1 0 001-1l1-12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
 };
+/* 항목 기준표(활동 입력): 시스템 항목 = locked (이름·형식 변경·숨김 불가) / 나머지 = 추가항목 */
 const ACT_FIELD_DEFS = [
+  { key: "code",    label: "활동번호",     locked: true },
   { key: "date",    label: "일자",         locked: true },
   { key: "time",    label: "시간" },
   { key: "type",    label: "유형",         locked: true },
@@ -19,7 +21,7 @@ const ACT_FIELD_DEFS = [
   { key: "contact", label: "담당자(상대)" },
   { key: "mgr",     label: "담당" },
   { key: "title",   label: "제목",         locked: true, wide: true },
-  { key: "result",  label: "결과" },
+  { key: "result",  label: "결과",         locked: true },
   { key: "nextDate",label: "다음 일자" },
   { key: "next",    label: "다음 액션",    wide: true },
   { key: "memo",    label: "메모",         wide: true },
@@ -36,8 +38,9 @@ const ACT_PANEL_DEFAULT = ["p_contact", "p_mgr", "p_last", "p_count", "p_open"];
 /* 입력 추가키 — 매입/거래처 입력화면과 동일 슬롯 */
 const ACT_EXTRA_SLOTS = [
   ...Array.from({ length: 10 }, (_, i) => i + 1).map(n => ({ key: "xt" + n, label: "문자형" + n, type: "text" })),
-  ...[1, 2, 3, 4, 5].map(n => ({ key: "xn" + n, label: "숫자형" + n, type: "num" })),
-  ...[1, 2, 3, 4, 5].map(n => ({ key: "xs" + n, label: "검색형" + n, type: "lookup" })),
+  ...Array.from({ length: 10 }, (_, i) => i + 1).map(n => ({ key: "xn" + n, label: "숫자형" + n, type: "num" })),
+  ...Array.from({ length: 10 }, (_, i) => i + 1).map(n => ({ key: "xs" + n, label: "그룹형" + n, type: "lookup" })),
+  ...Array.from({ length: 10 }, (_, i) => i + 1).map(n => ({ key: "xd" + n, label: "일자형" + n, type: "date" })),
 ];
 
 function useActEntryCfg() {
@@ -54,7 +57,8 @@ function useActEntryCfg() {
   React.useEffect(() => { try { ["order", "hidden", "labels", "meta", "panel", "views", "activeView"].forEach((k, i) => localStorage.setItem(K + k, JSON.stringify([order, hidden, labels, meta, panelKeys, views, activeView][i]))); } catch (e) {} }, [order, hidden, labels, meta, panelKeys, views, activeView]);
   const slotDefs = ACT_EXTRA_SLOTS.filter(s => meta[s.key] && meta[s.key].on).map(s => ({ ...s, wide: false }));
   const allDefs = [...ACT_FIELD_DEFS, ...slotDefs];
-  const fields = order.map(k => allDefs.find(f => f.key === k)).filter(Boolean).concat(allDefs.filter(f => !order.includes(f.key))).map(f => ({ ...f, label: labels[f.key] || f.label, hidden: hidden.includes(f.key), meta: meta[f.key] || {} }));
+  const ord = order.includes("code") ? order : ["code", ...order];
+  const fields = ord.map(k => allDefs.find(f => f.key === k)).filter(Boolean).concat(allDefs.filter(f => !ord.includes(f.key))).map(f => ({ ...f, label: labels[f.key] || f.label, hidden: hidden.includes(f.key), meta: meta[f.key] || {} }));
   const toggle = (k) => { const f = ACT_FIELD_DEFS.find(x => x.key === k); if (f && f.locked) return; setHidden(h => h.includes(k) ? h.filter(x => x !== k) : [...h, k]); };
   const move = (from, to) => { if (!from || !to || from === to) return; setOrder(o => { const a = fields.map(f => f.key); const i = a.indexOf(from), j = a.indexOf(to); a.splice(i, 1); a.splice(j, 0, from); return a; }); };
   const rename = (k, v) => setLabels(l => ({ ...l, [k]: v }));
@@ -76,7 +80,9 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
   const isEdit = !!(initial && initial.id);
   const wf = useWinFrame("nonamed.activity.entry", 1100, true);
   const ec = useActEntryCfg();
-  const blank = { date: AE_TODAY, time: "10:00", type: "통화", partner: "", contact: "", title: "", result: "진행중", next: "", nextDate: "", mgr: AE_MGRS[0], memo: "" };
+  const me = (() => { try { const ss = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {}; return ss.ceo || ss.name || ""; } catch (e) { return ""; } })();
+  const blank = { date: AE_TODAY, time: "10:00", type: "통화", partner: "", contact: "", title: "", result: "진행중", next: "", nextDate: "", mgr: me, memo: "" };
+  const actNo = isEdit ? initial.id : "AC-" + String((activities || []).reduce((m, a) => { const k = parseInt(String(a.id).replace(/\D/g, ""), 10); return isNaN(k) ? m : Math.max(m, k); }, 0) + 1).padStart(3, "0");
   const [f, setF] = React.useState(() => { const d = {}; Object.keys(ec.meta || {}).forEach(k => { if (ec.meta[k].dflt) d[k] = ec.meta[k].dflt; }); return { ...blank, ...(initial ? {} : d), ...(initial || {}) }; });
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
   const [fldCfgFor, setFldCfgFor] = React.useState(null);
@@ -142,11 +148,11 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
   });
 
   const visible = ec.fields.filter(x => ec.cfg || !x.hidden);
-  const openFldCfg = (fd) => { const sl = ACT_EXTRA_SLOTS.find(s => s.key === fd.key); const m = fd.meta; setFldCfgFor({ key: fd.key, label: fd.label, dflt: m.dflt || "", type: sl ? (sl.type === "num" ? "money" : sl.type === "lookup" ? "lookup" : "text") : "dflt", slot: sl ? sl.label : null, srcCat: m.srcCat, source: m.source, fmt: m.fmt, maxLen: m.maxLen, autoPat: m.autoPat, required: !!m.required || !!fd.locked }); };
+  const openFldCfg = (fd) => { const sl = ACT_EXTRA_SLOTS.find(s => s.key === fd.key); const m = fd.meta; setFldCfgFor({ key: fd.key, label: fd.label, dflt: m.dflt || "", type: sl ? (sl.type === "num" ? "money" : sl.type === "lookup" ? "lookup" : sl.type === "date" ? "date" : "text") : "dflt", slot: sl ? sl.label : null, srcCat: m.srcCat, source: m.source, fmt: m.fmt, maxLen: m.maxLen, autoPat: m.autoPat, required: !!m.required || !!fd.locked }); };
   const fieldHead = (fd) => ec.cfg ? (
     <div className={`aef-head ${fd.hidden ? "is-off" : ""}`}>
       <span className="aef-grip" title="드래그하여 순서 변경">⣿</span>
-      <input className="aef-rename" value={fd.label} onChange={(e) => ec.rename(fd.key, e.target.value)} onMouseDown={(e) => e.stopPropagation()} />
+      <input className="aef-rename" value={fd.label} readOnly={!!fd.locked} title={fd.locked ? "시스템 항목은 이름을 바꿀 수 없어요" : undefined} onChange={(e) => { if (!fd.locked) ec.rename(fd.key, e.target.value); }} onMouseDown={(e) => e.stopPropagation()} />
       <span className="fld-menu-wrap" onMouseDown={(e) => e.stopPropagation()}>
         <button type="button" className="aef-eye" title="항목 설정" aria-label="항목 설정" onClick={() => setFldMenu(m => m && m.key === fd.key ? null : { key: fd.key })}>{window.NmDots ? <window.NmDots size={14} /> : "⋯"}</button>
         {fldMenu && fldMenu.key === fd.key ? (
@@ -159,29 +165,31 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
           </div>
         ) : null}
       </span>
-      {fd.locked ? <span className="aef-lock">필수</span> : <button type="button" className={`aef-eye ${fd.hidden ? "" : "is-on"}`} onMouseDown={(e) => e.stopPropagation()} onClick={() => ec.toggle(fd.key)}>{fd.hidden ? "숨김" : "표시"}</button>}
+      {fd.locked ? <span className="aef-lock">시스템</span> : <button type="button" className={`aef-eye ${fd.hidden ? "" : "is-on"}`} onMouseDown={(e) => e.stopPropagation()} onClick={() => ec.toggle(fd.key)}>{fd.hidden ? "숨김" : "표시"}</button>}
     </div>
-  ) : <span className="fld-label">{fd.label}{fd.locked || fd.meta.required ? <span className="req"> *</span> : null}</span>;
+  ) : <span className="fld-label">{fd.label}{(fd.locked && fd.key !== "code") || fd.meta.required ? <span className="req"> *</span> : null}</span>;
 
   const control = (fd) => {
     const sl = ACT_EXTRA_SLOTS.find(s => s.key === fd.key);
     if (sl) {
       const k = fd.key;
       if (sl.type === "lookup") return <lk.LookupField k={k} label={fd.label} value={f[k] || ""} onChange={(v) => mark(k, v)} />;
+      if (sl.type === "date") return <NmDate className="fld-input is-mono" value={f[k] || ""} max="9999-12-31" onChange={(e) => mark(k, e.target.value)} />;
       return <input className={`fld-input ${sl.type === "num" || fd.meta.fmt === "num" ? "is-mono" : ""}`} inputMode={sl.type === "num" ? "numeric" : undefined} maxLength={fd.meta.maxLen || undefined} value={f[k] || ""} onChange={(e) => mark(k, applyRule(k, sl.type, e.target.value))} />;
     }
     switch (fd.key) {
+      case "code": return <input className="fld-input is-mono aef-ro" value={actNo} readOnly tabIndex={-1} />;
       case "date": return <NmDate ref={firstRef} className="fld-input is-mono" value={f.date} max="9999-12-31" onChange={(e) => mark("date", e.target.value)} />;
-      case "time": return <input type="time" className="fld-input is-mono" value={f.time} onChange={(e) => mark("time", e.target.value)} />;
+      case "time": return <NmTime className="fld-input is-mono" value={f.time} onChange={(e) => mark("time", e.target.value)} />;
       case "type": return <div className="seg aef-seg">{AE_TYPES.map(t => <button key={t} type="button" className={`seg-item ${f.type === t ? "is-on" : ""}`} onClick={() => mark("type", t)}>{t}</button>)}</div>;
       case "partner": return (
         <div className="srch-input aef-srch">
-          <input type="text" className="fld-input" value={f.partner} placeholder="거래처명" onChange={(e) => mark("partner", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!partners.includes(f.partner.trim())) setLookupOpen(true); } }} onDoubleClick={() => setLookupOpen(true)} />
+          <input type="text" className="fld-input" value={f.partner} onChange={(e) => mark("partner", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!partners.includes(f.partner.trim())) setLookupOpen(true); } }} onDoubleClick={() => setLookupOpen(true)} />
           <button type="button" className="srch-btn" tabIndex={-1} title="거래처 검색 (F4)" onClick={() => setLookupOpen(true)}>{AE_I.search}</button>
         </div>
       );
       case "contact": return <input className="fld-input" value={f.contact} onChange={(e) => mark("contact", e.target.value)} />;
-      case "mgr": return <select className="fld-input" value={f.mgr} onChange={(e) => mark("mgr", e.target.value)}>{AE_MGRS.map(m => <option key={m}>{m}</option>)}</select>;
+      case "mgr": return <input className="fld-input" value={f.mgr} onChange={(e) => mark("mgr", e.target.value)} />;
       case "title": return <input className="fld-input" value={f.title} onChange={(e) => mark("title", e.target.value)} />;
       case "result": return <div className="seg aef-seg">{AE_RESULTS.map(t => <button key={t} type="button" className={`seg-item ${f.result === t ? "is-on" : ""}`} onClick={() => mark("result", t)}>{t}</button>)}</div>;
       case "nextDate": return <NmDate className="fld-input is-mono" value={f.nextDate} max="9999-12-31" onChange={(e) => mark("nextDate", e.target.value)} />;
@@ -249,7 +257,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       <lk.UI />
       {fldCfgFor ? <AddColModal onManageList={(cat) => lk.setLookupFor({ key: null, label: cat, cat, q: "" })} onPickValue={(cat, cb) => lk.setLookupFor({ key: null, label: cat, cat, q: "", onPick: cb })} initial={fldCfgFor} types={["dflt"]} noFmt={false} onAdd={(c) => { ec.setFieldMeta(fldCfgFor.key, { dflt: c.dflt || "", srcCat: c.srcCat, source: c.source, fmt: c.fmt, maxLen: c.maxLen, autoPat: c.autoPat, required: c.required }); if (c.label) ec.rename(fldCfgFor.key, c.label); setFldCfgFor(null); }} onClose={() => setFldCfgFor(null)} /> : null}
       <ColPickModal open={addSlotOpen} scope="활동" baseKeys={ACT_FIELD_DEFS.map(d => d.label)}
-        activeSlots={ACT_EXTRA_SLOTS.map(s => ({ key: s.label, label: s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : "text" }))}
+        activeSlots={ACT_EXTRA_SLOTS.map(s => ({ key: s.label, label: s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text" }))}
         existing={ec.fields.filter(fd => !fd.hidden).map(fd => ({ label: (ACT_FIELD_DEFS.concat(ACT_EXTRA_SLOTS).find(d => d.key === fd.key) || fd).label }))}
         onApply={(cols) => { const lbs = cols.map(c => c.label); ec.addSlots(lbs); lbs.forEach(lb => { const b = ACT_FIELD_DEFS.find(d => d.label === lb); if (b && ec.fields.find(x => x.key === b.key && x.hidden)) ec.toggle(b.key); }); }} onClose={() => setAddSlotOpen(false)} />
       {lookupOpen ? <ActPartnerLookup partners={partners} contacts={contacts} q={f.partner} onPick={(p) => { mark("partner", p); if (!f.contact && contacts && contacts[p]) set("contact", contacts[p]); setLookupOpen(false); }} onNew={window.PartnerEntryModal ? (q) => { setLookupOpen(false); setNewPartner({ name: q || "" }); } : null} onClose={() => setLookupOpen(false)} /> : null}
@@ -331,6 +339,7 @@ const AE_CSS = `
 .aef-grip{ color:var(--ink-3); font-size:13px; }
 .aef-rename{ flex:1; min-width:0; appearance:none; border:1px solid var(--line); background:#fff; border-radius:7px; padding:3px 8px; font:600 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
 .aef-rename:focus{ outline:none; border-color:var(--accent); }
+.aef-ro{ color:#6B6B6B; cursor:default; }
 .aef-lock{ font:600 10.5px Inter,"Noto Sans KR",sans-serif; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 7px; }
 .aef-eye{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-3); font:600 11px Inter,"Noto Sans KR",sans-serif; border-radius:999px; padding:2px 8px; }
 .aef-eye.is-on{ background:var(--ink); color:var(--card); border-color:transparent; }

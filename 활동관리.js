@@ -380,8 +380,7 @@ function ActivityModal(_ref) {
     className: "fld"
   }, React.createElement("span", {
     className: "fld-label"
-  }, "\uC2DC\uAC04"), React.createElement("input", {
-    type: "time",
+  }, "\uC2DC\uAC04"), React.createElement(NmTime, {
     className: "fld-input is-mono",
     value: f.time,
     onChange: set("time")

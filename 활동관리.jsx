@@ -98,7 +98,7 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
         <div className="modal-body act-body">
           <div className="act-grid">
             <label className="fld"><span className="fld-label">일자 <span className="req">*</span></span><NmDate ref={firstRef} className="fld-input is-mono" value={f.date} onChange={set("date")} /></label>
-            <label className="fld"><span className="fld-label">시간</span><input type="time" className="fld-input is-mono" value={f.time} onChange={set("time")} /></label>
+            <label className="fld"><span className="fld-label">시간</span><NmTime className="fld-input is-mono" value={f.time} onChange={set("time")} /></label>
             <div className="fld"><span className="fld-label">유형</span>
               <div className="seg act-seg">{ACT_TYPES.map(t => <button key={t} type="button" className={`seg-item ${f.type === t ? "is-on" : ""}`} onClick={() => setF(p => ({ ...p, type: t }))}>{t}</button>)}</div>
             </div>

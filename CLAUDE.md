@@ -31,7 +31,7 @@
 
 - 사업자번호는 중복 허용(같은 업체의 다른 출고지·지점). 중복 경고·중복 매칭 금지 — 엑셀 일괄 등록은 **코드로만** 기존 거래처·품목을 찾는다(이름·사업자번호·바코드로 찾지 않음, 코드 없으면 새로 등록).
 
-- 날짜 칸은 `<NmDate value onChange />`(colconfig.jsx, 연/월/일 + 달력). `<input type="date">` 직접 쓰지 않음(브라우저 언어에 따라 순서가 바뀜). 공통 파일에서 `...rest` 구조분해 금지(빌드 시 전역 `_excluded` 충돌).
+- 날짜 칸은 `<NmDate value onChange />`(colconfig.jsx, 연/월/일 + 달력), 시간 칸은 `<NmTime>`(HH:MM 24시간). `<input type="date|time">` 직접 쓰지 않음(브라우저 언어에 따라 순서가 바뀜). 공통 파일에서 `...rest` 구조분해 금지(빌드 시 전역 `_excluded` 충돌).
 
 - 목록 검색창은 `nmSearchRow(row, cc.visibleCols, query, valOf)` — 화면 [조회]에 보이는 칸 값으로 찾는다. 안내 글자는 `nmSearchHint(cc.visibleCols)`.
 

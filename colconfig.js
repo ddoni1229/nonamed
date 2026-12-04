@@ -1006,18 +1006,25 @@ function ColPickModal(_ref9) {
       type: "text"
     };
   })), _toConsumableArray(Array.from({
-    length: 5
+    length: 10
   }, function (_, i) {
     return {
       key: "숫자형" + (i + 1),
       type: "money"
     };
   })), _toConsumableArray(Array.from({
-    length: 5
+    length: 10
   }, function (_, i) {
     return {
-      key: "검색형" + (i + 1),
+      key: "그룹형" + (i + 1),
       type: "lookup"
+    };
+  })), _toConsumableArray(Array.from({
+    length: 10
+  }, function (_, i) {
+    return {
+      key: "일자형" + (i + 1),
+      type: "date"
     };
   })));
   var applied = new Set((existing || []).map(function (x) {
@@ -1160,7 +1167,7 @@ function ColPickModal(_ref9) {
         }
       }), it.label2 && it.label2 !== it.key ? it.label2 + " · " + it.key : it.key), it.plain || it.asSource ? null : React.createElement("span", {
         className: "ae-type"
-      }, it.type === "text" ? "문자" : it.type === "money" ? "숫자" : "검색"));
+      }, it.type === "text" ? "문자" : it.type === "money" ? "숫자" : it.type === "date" ? "일자" : "그룹"));
     }));
   });
   return React.createElement("div", {
@@ -2817,7 +2824,7 @@ function ccExpandLookup(items) {
   var out = [];
   (items || []).forEach(function (it) {
     out.push(it);
-    var isLk = it.type === "lookup" || /^(그룹\d+|검색형\d+)$/.test(String(it.key || ""));
+    var isLk = it.type === "lookup" || /^(그룹\d+|검색형\d+|그룹형\d+)$/.test(String(it.key || ""));
     if (!isLk) return;
     ["코드", "값"].forEach(function (p) {
       return out.push(_objectSpread(_objectSpread({}, it), {}, {
@@ -7477,3 +7484,59 @@ window.NmDate = NmDate;
   s.textContent = "\n.nmd{ display:inline-flex !important; align-items:center; gap:1px; position:relative; box-sizing:border-box; white-space:nowrap; cursor:text; }\n.nmd > input:not(.nmd-native){ appearance:none; border:0 !important; outline:0; background:transparent !important; box-shadow:none !important; padding:0 !important; margin:0; height:auto !important; min-width:0;\n  font:inherit; font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric:tabular-nums; color:inherit; text-align:center; }\n.nmd > input.nmd-y{ flex:none !important; width:4.4ch !important; } .nmd > input.nmd-m, .nmd > input.nmd-d{ flex:none !important; width:2.4ch !important; }\n.nmd > i{ font-style:normal; color:var(--ink-3, #999); padding:0 1px; }\n.nmd-cal{ appearance:none; border:0; background:transparent; padding:0 0 0 6px; margin-left:auto; color:var(--ink-3, #888); cursor:pointer; display:inline-grid; place-items:center; flex:none; }\n.nmd-cal:hover{ color:var(--ink, #111); }\n.nmd-cal svg{ width:16px; height:16px; }\n.nmd-native{ position:absolute; left:0; bottom:0; width:100%; height:0; padding:0; border:0; opacity:0; pointer-events:none; }\n.nmd:focus-within{ border-color: var(--ink, #111); }\n.nmd[data-disabled]{ opacity:.6; }\n";
   document.head.appendChild(s);
 })();
+function NmTime(props) {
+  var value = props.value,
+    onChange = props.onChange,
+    className = props.className,
+    style = props.style,
+    disabled = props.disabled;
+  var _useState161 = useState(value || ""),
+    _useState162 = _slicedToArray(_useState161, 2),
+    t = _useState162[0],
+    setT = _useState162[1];
+  useEffect(function () {
+    setT(value || "");
+  }, [value]);
+  var emit = function emit(v) {
+    return onChange && onChange({
+      target: {
+        value: v
+      },
+      currentTarget: {
+        value: v
+      }
+    });
+  };
+  var norm = function norm(raw) {
+    var d = String(raw || "").replace(/\D/g, "").slice(0, 4);
+    if (!d) return "";
+    var h = Math.min(23, +(d.length <= 2 ? d : d.slice(0, d.length - 2))),
+      m = d.length <= 2 ? 0 : Math.min(59, +d.slice(-2));
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  };
+  var onCh = function onCh(e) {
+    var d = e.target.value.replace(/\D/g, "").slice(0, 4);
+    var v = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d;
+    setT(v);
+    if (d.length === 4) emit(norm(d));else if (!d) emit("");
+  };
+  var fix = function fix() {
+    var v = norm(t);
+    setT(v);
+    if (v !== (value || "")) emit(v);
+  };
+  return React.createElement("input", {
+    className: className,
+    style: style,
+    disabled: disabled,
+    value: t,
+    inputMode: "numeric",
+    maxLength: 5,
+    onChange: onCh,
+    onBlur: fix,
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "Enter") fix();
+    }
+  });
+}
+window.NmTime = NmTime;
