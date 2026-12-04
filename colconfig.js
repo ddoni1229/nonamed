@@ -5733,92 +5733,106 @@ function nmNextCode(metaKey, used) {
   m = _objectSpread(_objectSpread({}, CODE_FLD_DEFAULT.code), m);
   return nextAutoCode(m.fmt === "auto" ? m.autoPat : "", (used || []).map(String), m.maxLen || 5);
 }
+function nmMatchOpt(opts, t) {
+  var n = String(t || "").trim().toLowerCase();
+  if (!n) return null;
+  return (opts || []).find(function (o) {
+    var s = String(o);
+    var i = s.indexOf(" · ");
+    return s.toLowerCase() === n || i > 0 && (s.slice(0, i).toLowerCase() === n || s.slice(i + 3).toLowerCase() === n);
+  }) || null;
+}
+function NmCodeInput(props) {
+  var _React$useState = React.useState(null),
+    _React$useState2 = _slicedToArray(_React$useState, 2),
+    q = _React$useState2[0],
+    setQ = _React$useState2[1];
+  var value = String(props.value || "");
+  var m = value.match(/^(\S+)\s*·\s*(.+)$/);
+  var shown = m ? m[2] : value;
+  var opts = props.options || [];
+  var commit = function commit(t) {
+    var hit = nmMatchOpt(opts, t);
+    if (hit) {
+      if (hit !== value) props.onChange(hit);
+      return true;
+    }
+    if (!String(t).trim()) {
+      if (value) props.onChange("");
+      return true;
+    }
+    if (!opts.length) {
+      props.onChange(String(t).trim());
+      return true;
+    }
+    return false;
+  };
+  return React.createElement(React.Fragment, null, React.createElement("input", {
+    className: props.className,
+    value: q != null ? q : shown,
+    autoComplete: "off",
+    enterKeyHint: "next",
+    onDoubleClick: function onDoubleClick() {
+      return props.onLookup && props.onLookup(String(q != null ? q : "").trim());
+    },
+    onFocus: function onFocus() {
+      return setQ(shown);
+    },
+    onChange: function onChange(e) {
+      return setQ(e.target.value);
+    },
+    onBlur: function onBlur() {
+      if (q == null) return;
+      commit(q);
+      setQ(null);
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (e.key !== "Enter" || q == null) return;
+      var t = q.trim();
+      if (commit(t)) {
+        var hit = nmMatchOpt(opts, t);
+        if (t) e.preventDefault();
+        setQ(hit ? hit.indexOf(" · ") > 0 ? hit.slice(hit.indexOf(" · ") + 3) : hit : q);
+        return;
+      }
+      e.preventDefault();
+      setQ(null);
+      props.onLookup && props.onLookup(t);
+    }
+  }), m ? React.createElement("span", {
+    className: "cc-codechip"
+  }, m[1]) : null);
+}
+window.NmCodeInput = NmCodeInput;
+window.nmMatchOpt = nmMatchOpt;
 function CcLookupFieldBase(_ref25) {
   var k = _ref25.k,
     label = _ref25.label,
     value = _ref25.value,
-    _onChange = _ref25.onChange,
+    onChange = _ref25.onChange,
     invalid = _ref25.invalid,
     ctx = _ref25.ctx;
   var _ctx$current = ctx.current,
     catOf = _ctx$current.catOf,
-    optionsFor = _ctx$current.optionsFor,
     lkAll = _ctx$current.lkAll,
-    sugPos = _ctx$current.sugPos,
-    lkSug = _ctx$current.lkSug,
-    setLkSug = _ctx$current.setLkSug,
     setLookupFor = _ctx$current.setLookupFor;
-  var m = String(value || "").match(/^(\S+)\s*·\s*(.+)$/);
   var cat = catOf(k, label);
-  var opts = optionsFor(k, value, label);
   return React.createElement("div", {
     className: "cc-lookup"
-  }, React.createElement("input", {
+  }, React.createElement(NmCodeInput, {
     className: "fld-input ".concat(invalid ? "is-invalid" : ""),
-    value: m ? m[2] : value || "",
-    autoComplete: "off",
-    onDoubleClick: function onDoubleClick() {
+    value: value,
+    options: lkAll(k, label),
+    onChange: onChange,
+    onLookup: function onLookup(q) {
       return setLookupFor({
         key: k,
         label: label,
         cat: cat,
-        q: String(value || "").trim()
+        q: q
       });
-    },
-    onChange: function onChange(e) {
-      _onChange(e.target.value);
-      setLkSug({
-        key: k,
-        q: e.target.value,
-        rect: e.target.getBoundingClientRect()
-      });
-    },
-    onBlur: function onBlur(e) {
-      var v = e.target.value.trim();
-      setTimeout(function () {
-        setLkSug(function (s) {
-          return s && s.key === k ? null : s;
-        });
-        if (v && !lkAll(k, label).some(function (o) {
-          return o.toLowerCase() === v.toLowerCase();
-        })) setLookupFor(function (f) {
-          return f || {
-            key: k,
-            label: label,
-            cat: cat,
-            q: v
-          };
-        });
-      }, 140);
-    },
-    onKeyDown: function onKeyDown(e) {
-      if (e.key === "Enter") {
-        var first = opts[0];
-        if (first) {
-          e.preventDefault();
-          _onChange(first);
-          setLkSug(null);
-        } else {
-          var v = String(value || "").trim();
-          if (v && !lkAll(k, label).some(function (o) {
-            return o.toLowerCase() === v.toLowerCase();
-          })) {
-            e.preventDefault();
-            setLkSug(null);
-            setLookupFor({
-              key: k,
-              label: label,
-              cat: cat,
-              q: v
-            });
-          }
-        }
-      }
-      if (e.key === "Escape") setLkSug(null);
     }
-  }), m ? React.createElement("span", {
-    className: "cc-codechip"
-  }, m[1]) : null, React.createElement("button", {
+  }), React.createElement("button", {
     type: "button",
     className: "cc-lookup-btn",
     title: "\uCF54\uB4DC\uB3C4\uC6C0",
@@ -5829,21 +5843,7 @@ function CcLookupFieldBase(_ref25) {
         cat: cat
       });
     }
-  }, CC_I.search), lkSug && lkSug.key === k && String(value || "").trim() && opts.length ? React.createElement("div", {
-    className: "cc-sug",
-    style: sugPos(lkSug.rect, Math.min(opts.length, 8))
-  }, opts.slice(0, 8).map(function (o, i) {
-    return React.createElement("button", {
-      key: o + i,
-      type: "button",
-      className: "cc-sug-item",
-      onMouseDown: function onMouseDown(e) {
-        e.preventDefault();
-        _onChange(o);
-        setLkSug(null);
-      }
-    }, o);
-  })) : null);
+  }, CC_I.search));
 }
 function useCcLookup(_ref26) {
   var fldMeta = _ref26.fldMeta,
@@ -6377,12 +6377,12 @@ if (!window.__f8ModalSubmit) {
 function useNarrowScreen() {
   var px = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 760;
   var q = "(max-width:" + px + "px)";
-  var _React$useState = React.useState(function () {
+  var _React$useState3 = React.useState(function () {
       return !!(window.matchMedia && window.matchMedia(q).matches);
     }),
-    _React$useState2 = _slicedToArray(_React$useState, 2),
-    narrow = _React$useState2[0],
-    setNarrow = _React$useState2[1];
+    _React$useState4 = _slicedToArray(_React$useState3, 2),
+    narrow = _React$useState4[0],
+    setNarrow = _React$useState4[1];
   React.useEffect(function () {
     if (!window.matchMedia) return;
     var m = window.matchMedia(q),
@@ -6541,15 +6541,15 @@ function MobileEntry(_ref27) {
     return meConfig(ns, customCols);
   }, [ns, customCols]);
   var editing = !!(initial && initial.editId);
-  var _React$useState3 = React.useState(editing ? 3 : 1),
-    _React$useState4 = _slicedToArray(_React$useState3, 2),
-    step = _React$useState4[0],
-    setStep = _React$useState4[1];
-  var _React$useState5 = React.useState(initial && initial.partner || ""),
+  var _React$useState5 = React.useState(editing ? 3 : 1),
     _React$useState6 = _slicedToArray(_React$useState5, 2),
-    partner = _React$useState6[0],
-    setPartner = _React$useState6[1];
-  var _React$useState7 = React.useState(function () {
+    step = _React$useState6[0],
+    setStep = _React$useState6[1];
+  var _React$useState7 = React.useState(initial && initial.partner || ""),
+    _React$useState8 = _slicedToArray(_React$useState7, 2),
+    partner = _React$useState8[0],
+    setPartner = _React$useState8[1];
+  var _React$useState9 = React.useState(function () {
       return (initial && initial.lines || []).filter(function (l) {
         return l && String(l.name || "").trim();
       }).map(function (l) {
@@ -6568,10 +6568,10 @@ function MobileEntry(_ref27) {
         };
       });
     }),
-    _React$useState8 = _slicedToArray(_React$useState7, 2),
-    lines = _React$useState8[0],
-    setLines = _React$useState8[1];
-  var _React$useState9 = React.useState(function () {
+    _React$useState0 = _slicedToArray(_React$useState9, 2),
+    lines = _React$useState0[0],
+    setLines = _React$useState0[1];
+  var _React$useState1 = React.useState(function () {
       return {
         date: initial && initial.date || meToday(),
         mgr: initial && initial.mgr && initial.mgr !== "—" ? initial.mgr : "",
@@ -6579,25 +6579,25 @@ function MobileEntry(_ref27) {
         hdr: _objectSpread({}, initial && initial.hdr || {})
       };
     }),
-    _React$useState0 = _slicedToArray(_React$useState9, 2),
-    head = _React$useState0[0],
-    setHead = _React$useState0[1];
-  var _React$useState1 = React.useState(""),
     _React$useState10 = _slicedToArray(_React$useState1, 2),
-    q = _React$useState10[0],
-    setQ = _React$useState10[1];
-  var _React$useState11 = React.useState("freq"),
+    head = _React$useState10[0],
+    setHead = _React$useState10[1];
+  var _React$useState11 = React.useState(""),
     _React$useState12 = _slicedToArray(_React$useState11, 2),
-    tab = _React$useState12[0],
-    setTab = _React$useState12[1];
-  var _React$useState13 = React.useState(null),
+    q = _React$useState12[0],
+    setQ = _React$useState12[1];
+  var _React$useState13 = React.useState("freq"),
     _React$useState14 = _slicedToArray(_React$useState13, 2),
-    sheet = _React$useState14[0],
-    setSheet = _React$useState14[1];
-  var _React$useState15 = React.useState(""),
+    tab = _React$useState14[0],
+    setTab = _React$useState14[1];
+  var _React$useState15 = React.useState(null),
     _React$useState16 = _slicedToArray(_React$useState15, 2),
-    err = _React$useState16[0],
-    setErr = _React$useState16[1];
+    sheet = _React$useState16[0],
+    setSheet = _React$useState16[1];
+  var _React$useState17 = React.useState(""),
+    _React$useState18 = _slicedToArray(_React$useState17, 2),
+    err = _React$useState18[0],
+    setErr = _React$useState18[1];
   React.useEffect(function () {
     var o = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -7564,14 +7564,14 @@ function nmItemFind(items, q) {
 function NmItemCell(props) {
   var items = props.items || [],
     ex = (props.exclude || []).map(String);
-  var _React$useState17 = React.useState(null),
-    _React$useState18 = _slicedToArray(_React$useState17, 2),
-    q = _React$useState18[0],
-    setQ = _React$useState18[1];
   var _React$useState19 = React.useState(null),
     _React$useState20 = _slicedToArray(_React$useState19, 2),
-    pop = _React$useState20[0],
-    setPop = _React$useState20[1];
+    q = _React$useState20[0],
+    setQ = _React$useState20[1];
+  var _React$useState21 = React.useState(null),
+    _React$useState22 = _slicedToArray(_React$useState21, 2),
+    pop = _React$useState22[0],
+    setPop = _React$useState22[1];
   var cur = items.find(function (x) {
     return String(x.code || x.id) === String(props.value || "");
   });
@@ -7650,18 +7650,18 @@ function nmReadItemsForPick() {
   }
 }
 function NmItemSearchPop(props) {
-  var _React$useState21 = React.useState(props.q0 || ""),
-    _React$useState22 = _slicedToArray(_React$useState21, 2),
-    q = _React$useState22[0],
-    setQ = _React$useState22[1];
-  var _React$useState23 = React.useState(0),
+  var _React$useState23 = React.useState(props.q0 || ""),
     _React$useState24 = _slicedToArray(_React$useState23, 2),
-    act = _React$useState24[0],
-    setAct = _React$useState24[1];
-  var _React$useState25 = React.useState(false),
+    q = _React$useState24[0],
+    setQ = _React$useState24[1];
+  var _React$useState25 = React.useState(0),
     _React$useState26 = _slicedToArray(_React$useState25, 2),
-    newOpen = _React$useState26[0],
-    setNewOpen = _React$useState26[1];
+    act = _React$useState26[0],
+    setAct = _React$useState26[1];
+  var _React$useState27 = React.useState(false),
+    _React$useState28 = _slicedToArray(_React$useState27, 2),
+    newOpen = _React$useState28[0],
+    setNewOpen = _React$useState28[1];
   var src = (props.items || nmReadItemsForPick()).filter(function (x) {
     return !nmItemStopped(x);
   });

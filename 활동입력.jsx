@@ -184,7 +184,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       case "type": return <div className="seg aef-seg">{AE_TYPES.map(t => <button key={t} type="button" className={`seg-item ${f.type === t ? "is-on" : ""}`} onClick={() => mark("type", t)}>{t}</button>)}</div>;
       case "partner": return (
         <div className="srch-input aef-srch">
-          <input type="text" className="fld-input" value={f.partner} onChange={(e) => mark("partner", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!partners.includes(f.partner.trim())) setLookupOpen(true); } }} onDoubleClick={() => setLookupOpen(true)} />
+          <input type="text" className="fld-input" value={f.partner} onChange={(e) => mark("partner", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const t = f.partner.trim(); if (partners.includes(t)) return; const bc = t && typeof nmPName === "function" ? nmPName(t, "") : ""; if (bc && partners.includes(bc)) { mark("partner", bc); if (!f.contact && contacts && contacts[bc]) set("contact", contacts[bc]); return; } setLookupOpen(true); } }} onDoubleClick={() => setLookupOpen(true)} />
           <button type="button" className="srch-btn" tabIndex={-1} title="거래처 검색 (F4)" onClick={() => setLookupOpen(true)}>{AE_I.search}</button>
         </div>
       );

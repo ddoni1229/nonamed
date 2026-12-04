@@ -3054,6 +3054,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                     e.preventDefault();
                     const name = form.partner.trim();
                     if (!name) { focusField("partner"); return; }
+                    { const pc = PARTNER_MASTER.find(p => p.name !== name && String(p.code || "") === name); if (pc) { setForm(p => ({ ...p, partner: pc.name, partnerCode: String(pc.code || "") })); if (resolvePartnerItems) setForm(p => ({ ...p, lines: resolvePartnerItems(pc.name, p.lines) })); focusField("partner"); return; } }
                     if (PARTNER_MASTER.some(p => p.name === name)) {
                       { const pm = PARTNER_MASTER.find(p => p.name === name); setForm(p => ({ ...p, partnerCode: String(pm.code || "") })); }
                       if (resolvePartnerItems) setForm(p => ({ ...p, lines: resolvePartnerItems(name, p.lines) }));
@@ -3217,7 +3218,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           const nm = (l.name || "").trim();
-                          const exact = nm ? ITEM_MASTER.find(x => x.name === nm) : null;
+                          const exact = nm ? (ITEM_MASTER.find(x => String(x.code || "") === nm) || ITEM_MASTER.find(x => x.name === nm)) : null;
                           if (exact) { e.preventDefault(); applyItem(i, exact); setTimeout(() => focusCell(i, nextCol(0) != null ? nextCol(0) : 2), 0); return; }
                           if (nm && !l.code) { e.preventDefault(); setPicker({ kind: "item", row: i, q: nm, mapName: nm }); return; }
                         }

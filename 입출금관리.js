@@ -1982,6 +1982,17 @@ function CashModal(_ref3) {
             var exact = PARTNER_MASTER.find(function (p) {
               return p.name === t;
             });
+            {
+              var pc = !exact && t ? PARTNER_MASTER.find(function (p) {
+                return String(p.code || "") === t;
+              }) : null;
+              if (pc) {
+                upd(i, "partner", pc.name);
+                upd(i, "partnerCode", String(pc.code || ""));
+                onCellKey(e, i, "partner");
+                return;
+              }
+            }
             if (!exact && t && !l.partnerCode) {
               e.preventDefault();
               setPicker({

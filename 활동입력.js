@@ -914,7 +914,15 @@ function ActEntryScreen(_ref) {
           onKeyDown: function onKeyDown(e) {
             if (e.key === "Enter") {
               e.preventDefault();
-              if (!partners.includes(f.partner.trim())) setLookupOpen(true);
+              var t = f.partner.trim();
+              if (partners.includes(t)) return;
+              var bc = t && typeof nmPName === "function" ? nmPName(t, "") : "";
+              if (bc && partners.includes(bc)) {
+                mark("partner", bc);
+                if (!f.contact && contacts && contacts[bc]) set("contact", contacts[bc]);
+                return;
+              }
+              setLookupOpen(true);
             }
           },
           onDoubleClick: function onDoubleClick() {

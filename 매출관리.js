@@ -6919,6 +6919,26 @@ function SalesEntryModal(_ref19) {
         focusField("partner");
         return;
       }
+      {
+        var pc = PARTNER_MASTER.find(function (p) {
+          return p.name !== name && String(p.code || "") === name;
+        });
+        if (pc) {
+          setForm(function (p) {
+            return _objectSpread(_objectSpread({}, p), {}, {
+              partner: pc.name,
+              partnerCode: String(pc.code || "")
+            });
+          });
+          if (resolvePartnerItems) setForm(function (p) {
+            return _objectSpread(_objectSpread({}, p), {}, {
+              lines: resolvePartnerItems(pc.name, p.lines)
+            });
+          });
+          focusField("partner");
+          return;
+        }
+      }
       if (PARTNER_MASTER.some(function (p) {
         return p.name === name;
       })) {
@@ -7400,6 +7420,8 @@ function SalesEntryModal(_ref19) {
         if (e.key === "Enter") {
           var nm = (l.name || "").trim();
           var exact = nm ? ITEM_MASTER.find(function (x) {
+            return String(x.code || "") === nm;
+          }) || ITEM_MASTER.find(function (x) {
             return x.name === nm;
           }) : null;
           if (exact) {

@@ -484,8 +484,9 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     "재고": ["창고A", "창고B", "냉장1", "냉동1"],
   };
   const lkAll = (k) => {
-    const cat = (fldMeta[k] || {}).srcCat || "";
+    const cat = (fldMeta[k] || {}).srcCat || labelOf(k, (EXTRA_SLOTS.find(x => x.key === k) || {}).label || (k === "grp1" ? "그룹1" : k === "grp2" ? "그룹2" : ""));
     let lists = {}; try { lists = JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}"); } catch (e) {}
+    try { const pl = partnerLookupOptions(), il = itemLookupOptions(); if (pl.length) lists["거래처"] = pl; if (il.length) { lists["품목"] = il; lists["재고"] = il; } } catch (e) {}
     return lists[cat] || LK_BUILTIN[cat] || [];
   };
   const sugPos = (r, n) => {
@@ -762,22 +763,9 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
                     </span>
                     {x.type === "lookup" ? (
                       <div className="cc-lookup">
-                        {(() => { const m = String(form[k] || "").match(/^(\S+)\s*·\s*(.+)$/); return (<React.Fragment>
-                          <input className={`fld-input ${errors[k] ? "is-invalid" : ""}`} value={m ? m[2] : (form[k] || "")} autoComplete="off"
-                          onDoubleClick={() => setLookupFor({ key: k, label: labelOf(k, x.label), cat: (fldMeta[k] || {}).srcCat || labelOf(k, x.label), q: (form[k] || "").trim() })}
-                          onChange={(e) => { set(k)(e.target.value); setLkSug({ key: k, q: e.target.value, rect: e.target.getBoundingClientRect() }); }}
-                          onBlur={(e) => { const v = e.target.value.trim(); const rect = e.target.getBoundingClientRect(); setTimeout(() => { setLkSug(s => (s && s.key === k ? null : s)); if (v && !lkAll(k).some(o => o.toLowerCase() === v.toLowerCase())) setLookupFor(f => f || { key: k, label: labelOf(k, x.label), cat: (fldMeta[k] || {}).srcCat || "", q: v }); }, 140); }}
-                          onKeyDown={(e) => { if (e.key === "Enter") { const mm = lkOptions(k)[0]; if (mm) { e.preventDefault(); set(k)(mm); setLkSug(null); } else { const v = (form[k] || "").trim(); if (v && !lkAll(k).some(o => o.toLowerCase() === v.toLowerCase())) { e.preventDefault(); setLkSug(null); setLookupFor({ key: k, label: labelOf(k, x.label), cat: (fldMeta[k] || {}).srcCat || "", q: v }); } } } if (e.key === "Escape") setLkSug(null); }} />
-                          {m ? <span className="cc-codechip">{m[1]}</span> : null}
-                        </React.Fragment>); })()}
+                        <NmCodeInput className={`fld-input ${errors[k] ? "is-invalid" : ""}`} value={form[k] || ""} options={lkAll(k)} onChange={(v) => set(k)(v)}
+                          onLookup={(q) => setLookupFor({ key: k, label: labelOf(k, x.label), cat: (fldMeta[k] || {}).srcCat || labelOf(k, x.label), q })} />
                         <button type="button" className="cc-lookup-btn" title="코드도움" onClick={() => setLookupFor({ key: k, label: labelOf(k, x.label), cat: (fldMeta[k] || {}).srcCat || labelOf(k, x.label) })}>{I.search}</button>
-                        {lkSug && lkSug.key === k && (form[k] || "").trim() && lkOptions(k).length ? (
-                          <div className="cc-sug" style={sugPos(lkSug.rect, Math.min(lkOptions(k).length, 8))}>
-                            {lkOptions(k).slice(0, 8).map((o, i) => (
-                              <button key={o + i} type="button" className="cc-sug-item" onMouseDown={(e) => { e.preventDefault(); set(k)(o); setLkSug(null); }}>{o}</button>
-                            ))}
-                          </div>
-                        ) : null}
                       </div>
                     ) : x.type === "date" ? (
                       <NmDate max="9999-12-31" className={`fld-input is-mono ${errors[k] ? "is-invalid" : ""}`} value={form[k] || ""} onChange={(e) => set(k)(e.target.value)} />

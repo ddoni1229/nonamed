@@ -1469,10 +1469,21 @@ function PartnerModal(_ref1) {
     "재고": ["창고A", "창고B", "냉장1", "냉동1"]
   };
   var lkAll = function lkAll(k) {
-    var cat = (fldMeta[k] || {}).srcCat || "";
+    var cat = (fldMeta[k] || {}).srcCat || labelOf(k, (EXTRA_SLOTS.find(function (x) {
+      return x.key === k;
+    }) || {}).label || (k === "grp1" ? "그룹1" : k === "grp2" ? "그룹2" : ""));
     var lists = {};
     try {
       lists = JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}");
+    } catch (e) {}
+    try {
+      var pl = partnerLookupOptions(),
+        il = itemLookupOptions();
+      if (pl.length) lists["거래처"] = pl;
+      if (il.length) {
+        lists["품목"] = il;
+        lists["재고"] = il;
+      }
     } catch (e) {}
     return lists[cat] || LK_BUILTIN[cat] || [];
   };
@@ -2148,76 +2159,22 @@ function PartnerModal(_ref1) {
       k: k
     })), x.type === "lookup" ? React.createElement("div", {
       className: "cc-lookup"
-    }, function () {
-      var m = String(form[k] || "").match(/^(\S+)\s*·\s*(.+)$/);
-      return React.createElement(React.Fragment, null, React.createElement("input", {
-        className: "fld-input ".concat(errors[k] ? "is-invalid" : ""),
-        value: m ? m[2] : form[k] || "",
-        autoComplete: "off",
-        onDoubleClick: function onDoubleClick() {
-          return setLookupFor({
-            key: k,
-            label: labelOf(k, x.label),
-            cat: (fldMeta[k] || {}).srcCat || labelOf(k, x.label),
-            q: (form[k] || "").trim()
-          });
-        },
-        onChange: function onChange(e) {
-          set(k)(e.target.value);
-          setLkSug({
-            key: k,
-            q: e.target.value,
-            rect: e.target.getBoundingClientRect()
-          });
-        },
-        onBlur: function onBlur(e) {
-          var v = e.target.value.trim();
-          var rect = e.target.getBoundingClientRect();
-          setTimeout(function () {
-            setLkSug(function (s) {
-              return s && s.key === k ? null : s;
-            });
-            if (v && !lkAll(k).some(function (o) {
-              return o.toLowerCase() === v.toLowerCase();
-            })) setLookupFor(function (f) {
-              return f || {
-                key: k,
-                label: labelOf(k, x.label),
-                cat: (fldMeta[k] || {}).srcCat || "",
-                q: v
-              };
-            });
-          }, 140);
-        },
-        onKeyDown: function onKeyDown(e) {
-          if (e.key === "Enter") {
-            var mm = lkOptions(k)[0];
-            if (mm) {
-              e.preventDefault();
-              set(k)(mm);
-              setLkSug(null);
-            } else {
-              var v = (form[k] || "").trim();
-              if (v && !lkAll(k).some(function (o) {
-                return o.toLowerCase() === v.toLowerCase();
-              })) {
-                e.preventDefault();
-                setLkSug(null);
-                setLookupFor({
-                  key: k,
-                  label: labelOf(k, x.label),
-                  cat: (fldMeta[k] || {}).srcCat || "",
-                  q: v
-                });
-              }
-            }
-          }
-          if (e.key === "Escape") setLkSug(null);
-        }
-      }), m ? React.createElement("span", {
-        className: "cc-codechip"
-      }, m[1]) : null);
-    }(), React.createElement("button", {
+    }, React.createElement(NmCodeInput, {
+      className: "fld-input ".concat(errors[k] ? "is-invalid" : ""),
+      value: form[k] || "",
+      options: lkAll(k),
+      onChange: function onChange(v) {
+        return set(k)(v);
+      },
+      onLookup: function onLookup(q) {
+        return setLookupFor({
+          key: k,
+          label: labelOf(k, x.label),
+          cat: (fldMeta[k] || {}).srcCat || labelOf(k, x.label),
+          q: q
+        });
+      }
+    }), React.createElement("button", {
       type: "button",
       className: "cc-lookup-btn",
       title: "\uCF54\uB4DC\uB3C4\uC6C0",
@@ -2228,21 +2185,7 @@ function PartnerModal(_ref1) {
           cat: (fldMeta[k] || {}).srcCat || labelOf(k, x.label)
         });
       }
-    }, I.search), lkSug && lkSug.key === k && (form[k] || "").trim() && lkOptions(k).length ? React.createElement("div", {
-      className: "cc-sug",
-      style: sugPos(lkSug.rect, Math.min(lkOptions(k).length, 8))
-    }, lkOptions(k).slice(0, 8).map(function (o, i) {
-      return React.createElement("button", {
-        key: o + i,
-        type: "button",
-        className: "cc-sug-item",
-        onMouseDown: function onMouseDown(e) {
-          e.preventDefault();
-          set(k)(o);
-          setLkSug(null);
-        }
-      }, o);
-    })) : null) : x.type === "date" ? React.createElement(NmDate, {
+    }, I.search)) : x.type === "date" ? React.createElement(NmDate, {
       max: "9999-12-31",
       className: "fld-input is-mono ".concat(errors[k] ? "is-invalid" : ""),
       value: form[k] || "",

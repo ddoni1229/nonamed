@@ -2471,39 +2471,52 @@ function nmNextCode(metaKey, used) {
   m = { ...CODE_FLD_DEFAULT.code, ...m };
   return nextAutoCode(m.fmt === "auto" ? m.autoPat : "", (used || []).map(String), m.maxLen || 5);
 }
-function CcLookupFieldBase({ k, label, value, onChange, invalid, ctx }) {  const { catOf, optionsFor, lkAll, sugPos, lkSug, setLkSug, setLookupFor } = ctx.current;
-  const m = String(value || "").match(/^(\S+)\s*·\s*(.+)$/);
-  const cat = catOf(k, label);
-  const opts = optionsFor(k, value, label);
+/* ★ 코드형 칸 공통 (그룹·거래처·품목 등 "코드 · 이름" 목록) — 아래 목록 없음.
+   코드나 이름을 그대로 치고 Enter·칸 이동 → 맞으면 연결, 안 맞으면 Enter 로 검색 팝업(onLookup), 칸 이동이면 원래 값으로.
+   더블클릭·돋보기 = 검색 팝업. 목록이 비어 있는 칸은 친 글자 그대로 둠 */
+function nmMatchOpt(opts, t) {
+  const n = String(t || "").trim().toLowerCase(); if (!n) return null;
+  return (opts || []).find(o => { const s = String(o); const i = s.indexOf(" · "); return s.toLowerCase() === n || (i > 0 && (s.slice(0, i).toLowerCase() === n || s.slice(i + 3).toLowerCase() === n)); }) || null;
+}
+function NmCodeInput(props) {
+  const [q, setQ] = React.useState(null);
+  const value = String(props.value || "");
+  const m = value.match(/^(\S+)\s*·\s*(.+)$/);
+  const shown = m ? m[2] : value;
+  const opts = props.options || [];
+  const commit = (t) => {
+    const hit = nmMatchOpt(opts, t);
+    if (hit) { if (hit !== value) props.onChange(hit); return true; }
+    if (!String(t).trim()) { if (value) props.onChange(""); return true; }
+    if (!opts.length) { props.onChange(String(t).trim()); return true; }
+    return false;
+  };
   return (
-    <div className="cc-lookup">
-      <input className={`fld-input ${invalid ? "is-invalid" : ""}`} value={m ? m[2] : (value || "")} autoComplete="off"
-        onDoubleClick={() => setLookupFor({ key: k, label, cat, q: String(value || "").trim() })}
-        onChange={(e) => { onChange(e.target.value); setLkSug({ key: k, q: e.target.value, rect: e.target.getBoundingClientRect() }); }}
-        onBlur={(e) => {
-          const v = e.target.value.trim();
-          setTimeout(() => {
-            setLkSug(s => (s && s.key === k ? null : s));
-            if (v && !lkAll(k, label).some(o => o.toLowerCase() === v.toLowerCase())) setLookupFor(f => f || { key: k, label, cat, q: v });
-          }, 140);
-        }}
+    <React.Fragment>
+      <input className={props.className} value={q != null ? q : shown} autoComplete="off" enterKeyHint="next"
+        onDoubleClick={() => props.onLookup && props.onLookup(String(q != null ? q : "").trim())}
+        onFocus={() => setQ(shown)}
+        onChange={(e) => setQ(e.target.value)}
+        onBlur={() => { if (q == null) return; commit(q); setQ(null); }}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            const first = opts[0];
-            if (first) { e.preventDefault(); onChange(first); setLkSug(null); }
-            else { const v = String(value || "").trim(); if (v && !lkAll(k, label).some(o => o.toLowerCase() === v.toLowerCase())) { e.preventDefault(); setLkSug(null); setLookupFor({ key: k, label, cat, q: v }); } }
-          }
-          if (e.key === "Escape") setLkSug(null);
+          if (e.key !== "Enter" || q == null) return;
+          const t = q.trim();
+          if (commit(t)) { const hit = nmMatchOpt(opts, t); if (t) e.preventDefault(); setQ(hit ? (hit.indexOf(" · ") > 0 ? hit.slice(hit.indexOf(" · ") + 3) : hit) : q); return; }
+          e.preventDefault(); setQ(null); props.onLookup && props.onLookup(t);
         }} />
       {m ? <span className="cc-codechip">{m[1]}</span> : null}
+    </React.Fragment>
+  );
+}
+window.NmCodeInput = NmCodeInput; window.nmMatchOpt = nmMatchOpt;
+function CcLookupFieldBase({ k, label, value, onChange, invalid, ctx }) {
+  const { catOf, lkAll, setLookupFor } = ctx.current;
+  const cat = catOf(k, label);
+  return (
+    <div className="cc-lookup">
+      <NmCodeInput className={`fld-input ${invalid ? "is-invalid" : ""}`} value={value} options={lkAll(k, label)} onChange={onChange}
+        onLookup={(q) => setLookupFor({ key: k, label, cat, q })} />
       <button type="button" className="cc-lookup-btn" title="코드도움" onClick={() => setLookupFor({ key: k, label, cat })}>{CC_I.search}</button>
-      {lkSug && lkSug.key === k && String(value || "").trim() && opts.length ? (
-        <div className="cc-sug" style={sugPos(lkSug.rect, Math.min(opts.length, 8))}>
-          {opts.slice(0, 8).map((o, i) => (
-            <button key={o + i} type="button" className="cc-sug-item" onMouseDown={(e) => { e.preventDefault(); onChange(o); setLkSug(null); }}>{o}</button>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }

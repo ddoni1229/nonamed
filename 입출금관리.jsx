@@ -536,6 +536,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                       if (e.key === "Enter") {
                         const t = l.partner.trim();
                         const exact = PARTNER_MASTER.find(p => p.name === t);
+                        { const pc = !exact && t ? PARTNER_MASTER.find(p => String(p.code || "") === t) : null; if (pc) { upd(i, "partner", pc.name); upd(i, "partnerCode", String(pc.code || "")); onCellKey(e, i, "partner"); return; } }
                         if (!exact && t && !l.partnerCode) { e.preventDefault(); setPicker({ row: i, q: t, kind: "partner" }); return; }
                         if (exact && !l.partnerCode) upd(i, "partnerCode", String(exact.code || ""));
                       }
