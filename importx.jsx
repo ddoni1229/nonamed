@@ -111,9 +111,10 @@ function imxClean(f, raw) {
       return o ? { v: o } : { v: s, err: (f.options || []).join("/") + " 중 하나" };
     }
     case "lookup": {
-      if (!f.list || !f.list.length) return { v: s };
-      const o = f.list.find(x => imxNorm(x) === imxNorm(s));
-      return o ? { v: o } : { v: s, warn: "'" + f.cat + "' 목록에 없는 값" };
+      /* 그룹(검색형) 칸: 그 목록에 등록된 코드 또는 이름과 같을 때만 가져옴 — 목록 값은 "코드 · 이름" */
+      const n = imxNorm(s);
+      const o = (f.list || []).find(x => { const t = String(x); const i = t.indexOf(" · "); return imxNorm(t) === n || (i > 0 && (imxNorm(t.slice(0, i)) === n || imxNorm(t.slice(i + 3)) === n)); });
+      return o ? { v: o } : { v: s, err: "'" + (f.cat || f.label) + "'에 등록되지 않은 값" };
     }
     default: return { v: s };
   }
@@ -296,7 +297,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const ofType = (t) => fields.filter(f => f.type === t).map(f => f.label);
   const reqs = fields.filter(f => f.required).map(f => f.label + (f.dflt ? " (기본값 있음)" : ""));
   const lim = fields.filter(f => f.maxLen || f.digits);
-  const lks = fields.filter(f => f.type === "lookup" && f.list && f.list.length);
+  const lks = fields.filter(f => f.type === "lookup");
   const dfs = fields.filter(f => f.dflt);
   const codeF = fields.find(f => f.key === "code");
   const RulesBox = () => (
@@ -309,6 +310,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {ofType("num").length ? <li><b>숫자가 아님</b> · {ofType("num").join(", ")}</li> : null}
           {ofType("date").length ? <li><b>날짜 형식이 아님</b> · {ofType("date").join(", ")}</li> : null}
           {fields.filter(f => f.type === "select").map(f => <li key={f.key}><b>정해진 값이 아님</b> · {f.label}: {(f.options || []).join(" / ")}</li>)}
+          {lks.map(f => <li key={"k" + f.key}><b>등록되지 않은 값</b> · {f.label}: '{f.cat}'에 등록된 코드 또는 이름만 가져옴{f.list.length ? " (" + f.list.slice(0, 4).join(", ") + (f.list.length > 4 ? "…" : "") + ")" : " — 등록된 값 없음"}</li>)}
           <li><b>파일 안에서 겹침</b> · 위쪽 줄과 {lbl("code")}가 같으면 뒤 줄을 오류로 둬요</li>
         </ul>
       </div>
@@ -318,7 +320,6 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
           {ofType("biz").length ? <li><b>사업자번호</b> · 10자리가 아니거나 국세청 검증번호 계산이 맞지 않음</li> : null}
           {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 숫자가 8~11자리가 아님</li> : null}
           {ofType("email").length ? <li><b>이메일</b> · ○○@○○.○○ 모양이 아님</li> : null}
-          {lks.map(f => <li key={"k" + f.key}><b>목록에 없는 값</b> · {f.label}: '{f.cat}' 목록({f.list.slice(0, 4).join(", ")}{f.list.length > 4 ? "…" : ""})에 없음</li>)}
         </ul>
       </div>
       {A.rules ? <div className="imx-rules-g">
@@ -493,7 +494,13 @@ function imxFieldsFrom(base, metaKey, slots) {
       if (x.maxLen) g.maxLen = Number(x.maxLen);
     }
     if (x.dflt && f.key !== "code") g.dflt = x.dflt;
-    if (g.type === "lookup" || /^grp\d+$/.test(f.key)) { g.type = "lookup"; g.cat = x.srcCat || ""; g.list = g.cat ? (lists[g.cat] || []) : []; }
+    if (g.type === "lookup" || /^grp\d+$/.test(f.key)) {
+      g.type = "lookup";
+      const cands = [x.srcCat, g.label, f.label].filter(Boolean);
+      const ext = (c) => c === "거래처" && window.partnerLookupOptions ? window.partnerLookupOptions() : (c === "품목" || c === "재고") && window.itemLookupOptions ? window.itemLookupOptions() : null;
+      g.cat = x.srcCat || cands.find(c => lists[c]) || g.label;
+      g.list = ext(g.cat) || lists[g.cat] || [];
+    }
     return g;
   };
   const out = base.filter(f => !(m[f.key] && m[f.key].hide)).map(f => deco(f, m[f.key]));

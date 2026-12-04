@@ -16,7 +16,7 @@ function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArra
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
 function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n2 = 0, F = function F() {}; return { s: F, n: function n() { return _n2 >= r.length ? { done: !0 } : { done: !1, value: r[_n2++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -324,17 +324,17 @@ function imxClean(f, raw) {
       }
     case "lookup":
       {
-        if (!f.list || !f.list.length) return {
-          v: s
-        };
-        var _o = f.list.find(function (x) {
-          return imxNorm(x) === imxNorm(s);
+        var _n = imxNorm(s);
+        var _o = (f.list || []).find(function (x) {
+          var t = String(x);
+          var i = t.indexOf(" · ");
+          return imxNorm(t) === _n || i > 0 && (imxNorm(t.slice(0, i)) === _n || imxNorm(t.slice(i + 3)) === _n);
         });
         return _o ? {
           v: _o
         } : {
           v: s,
-          warn: "'" + f.cat + "' 목록에 없는 값"
+          err: "'" + (f.cat || f.label) + "'에 등록되지 않은 값"
         };
       }
     default:
@@ -866,7 +866,7 @@ function ImportWizard(_ref) {
     return f.maxLen || f.digits;
   });
   var lks = fields.filter(function (f) {
-    return f.type === "lookup" && f.list && f.list.length;
+    return f.type === "lookup";
   });
   var dfs = fields.filter(function (f) {
     return f.dflt;
@@ -891,15 +891,15 @@ function ImportWizard(_ref) {
       return React.createElement("li", {
         key: f.key
       }, React.createElement("b", null, "\uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2D8"), " \xB7 ", f.label, ": ", (f.options || []).join(" / "));
+    }), lks.map(function (f) {
+      return React.createElement("li", {
+        key: "k" + f.key
+      }, React.createElement("b", null, "\uB4F1\uB85D\uB418\uC9C0 \uC54A\uC740 \uAC12"), " \xB7 ", f.label, ": '", f.cat, "'\uC5D0 \uB4F1\uB85D\uB41C \uCF54\uB4DC \uB610\uB294 \uC774\uB984\uB9CC \uAC00\uC838\uC634", f.list.length ? " (" + f.list.slice(0, 4).join(", ") + (f.list.length > 4 ? "…" : "") + ")" : " — 등록된 값 없음");
     }), React.createElement("li", null, React.createElement("b", null, "\uD30C\uC77C \uC548\uC5D0\uC11C \uACB9\uCE68"), " \xB7 \uC704\uCABD \uC904\uACFC ", lbl("code"), "\uAC00 \uAC19\uC73C\uBA74 \uB4A4 \uC904\uC744 \uC624\uB958\uB85C \uB46C\uC694"))), React.createElement("div", {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot is-warn"
-    }), "\uC8FC\uC758 \u2014 \uB4F1\uB85D\uC740 \uB418\uC9C0\uB9CC \uD55C \uBC88 \uBCF4\uC138\uC694"), React.createElement("ul", null, ofType("biz").length ? React.createElement("li", null, React.createElement("b", null, "\uC0AC\uC5C5\uC790\uBC88\uD638"), " \xB7 10\uC790\uB9AC\uAC00 \uC544\uB2C8\uAC70\uB098 \uAD6D\uC138\uCCAD \uAC80\uC99D\uBC88\uD638 \uACC4\uC0B0\uC774 \uB9DE\uC9C0 \uC54A\uC74C") : null, ofType("phone").length ? React.createElement("li", null, React.createElement("b", null, "\uC804\uD654\uBC88\uD638"), " \xB7 ", ofType("phone").join(", "), ": \uC22B\uC790\uAC00 8~11\uC790\uB9AC\uAC00 \uC544\uB2D8") : null, ofType("email").length ? React.createElement("li", null, React.createElement("b", null, "\uC774\uBA54\uC77C"), " \xB7 \u25CB\u25CB@\u25CB\u25CB.\u25CB\u25CB \uBAA8\uC591\uC774 \uC544\uB2D8") : null, lks.map(function (f) {
-      return React.createElement("li", {
-        key: "k" + f.key
-      }, React.createElement("b", null, "\uBAA9\uB85D\uC5D0 \uC5C6\uB294 \uAC12"), " \xB7 ", f.label, ": '", f.cat, "' \uBAA9\uB85D(", f.list.slice(0, 4).join(", "), f.list.length > 4 ? "…" : "", ")\uC5D0 \uC5C6\uC74C");
-    }))), A.rules ? React.createElement("div", {
+    }), "\uC8FC\uC758 \u2014 \uB4F1\uB85D\uC740 \uB418\uC9C0\uB9CC \uD55C \uBC88 \uBCF4\uC138\uC694"), React.createElement("ul", null, ofType("biz").length ? React.createElement("li", null, React.createElement("b", null, "\uC0AC\uC5C5\uC790\uBC88\uD638"), " \xB7 10\uC790\uB9AC\uAC00 \uC544\uB2C8\uAC70\uB098 \uAD6D\uC138\uCCAD \uAC80\uC99D\uBC88\uD638 \uACC4\uC0B0\uC774 \uB9DE\uC9C0 \uC54A\uC74C") : null, ofType("phone").length ? React.createElement("li", null, React.createElement("b", null, "\uC804\uD654\uBC88\uD638"), " \xB7 ", ofType("phone").join(", "), ": \uC22B\uC790\uAC00 8~11\uC790\uB9AC\uAC00 \uC544\uB2D8") : null, ofType("email").length ? React.createElement("li", null, React.createElement("b", null, "\uC774\uBA54\uC77C"), " \xB7 \u25CB\u25CB@\u25CB\u25CB.\u25CB\u25CB \uBAA8\uC591\uC774 \uC544\uB2D8") : null)), A.rules ? React.createElement("div", {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot"
@@ -1320,8 +1320,14 @@ function imxFieldsFrom(base, metaKey, slots) {
     if (x.dflt && f.key !== "code") g.dflt = x.dflt;
     if (g.type === "lookup" || /^grp\d+$/.test(f.key)) {
       g.type = "lookup";
-      g.cat = x.srcCat || "";
-      g.list = g.cat ? lists[g.cat] || [] : [];
+      var cands = [x.srcCat, g.label, f.label].filter(Boolean);
+      var ext = function ext(c) {
+        return c === "거래처" && window.partnerLookupOptions ? window.partnerLookupOptions() : (c === "품목" || c === "재고") && window.itemLookupOptions ? window.itemLookupOptions() : null;
+      };
+      g.cat = x.srcCat || cands.find(function (c) {
+        return lists[c];
+      }) || g.label;
+      g.list = ext(g.cat) || lists[g.cat] || [];
     }
     return g;
   };
