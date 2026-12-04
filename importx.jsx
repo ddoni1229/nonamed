@@ -74,10 +74,15 @@ function imxMatchField(header, fields) {
 
 /* 값 다듬기 + 검사: { v, err, warn } */
 const imxDigits = (s) => String(s || "").replace(/\D/g, "");
+/* 전화번호: 엑셀이 지운 맨 앞 0 되살림 → 올바른 번호면 하이픈, 아니면 null */
+const IMX_TEL_OK = [/^1[5-9]\d{6}$/, /^02\d{7,8}$/, /^0[3-6][1-5]\d{7,8}$/, /^01[016789]\d{7,8}$/, /^070\d{8}$/, /^050\d{8,9}$/, /^080\d{7,8}$/];
 function imxFmtPhone(s) {
-  const d = imxDigits(s); if (!d) return "";
-  if (d.startsWith("02")) return d.length <= 9 ? d.replace(/^(02)(\d{3})(\d{0,4})$/, "$1-$2-$3") : d.replace(/^(02)(\d{4})(\d{4})$/, "$1-$2-$3");
+  let d = imxDigits(s); if (!d) return "";
+  if (!IMX_TEL_OK.some(r => r.test(d)) && !d.startsWith("0") && IMX_TEL_OK.some(r => r.test("0" + d))) d = "0" + d;
+  if (!IMX_TEL_OK.some(r => r.test(d))) return null;
   if (d.length === 8) return d.replace(/^(\d{4})(\d{4})$/, "$1-$2");
+  if (d.startsWith("02")) return d.replace(/^(02)(\d{3,4})(\d{4})$/, "$1-$2-$3");
+  if (d.length === 12) return d.replace(/^(\d{4})(\d{4})(\d{4})$/, "$1-$2-$3");
   return d.length === 10 ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") : d.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1-$2-$3");
 }
 function imxBizOk(d) {
@@ -101,7 +106,7 @@ function imxClean(f, raw) {
   if (f.maxLen && s.length > f.maxLen) return { v: s, err: f.maxLen + "자 넘음 (" + s.length + "자)" };
   if (f.digits && !/^\d+$/.test(s)) return { v: s, err: "숫자만 입력" };
   switch (f.type) {
-    case "phone": { const d = imxDigits(s); return { v: imxFmtPhone(s), warn: d.length < 8 || d.length > 11 ? "자릿수가 맞지 않음" : "" }; }
+    case "phone": { const t = imxFmtPhone(s); return t ? { v: t } : { v: s, warn: "자릿수가 맞지 않음" }; }
     case "biz": { const d = imxDigits(s); if (d.length !== 10) return { v: s, warn: "10자리가 아님" }; return { v: d.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"), warn: imxBizOk(d) ? "" : "검증번호가 맞지 않음" }; }
     case "email": return { v: s, warn: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? "" : "이메일 모양이 아님" };
     case "num": { const n = Number(s.replace(/[,\s원₩]/g, "")); return isNaN(n) ? { v: s, err: "숫자가 아님" } : { v: n }; }
@@ -213,7 +218,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const changeHdr = (r) => { const sp = imxGuessSpan(sheet.rows, r); setHdrRow(r); setSpan(sp); setMap(autoMap(sheet.rows, r, sp)); setEdits({}); };
   const changeSpan = (sp) => { setSpan(sp); setMap(autoMap(sheet.rows, hdrRow, sp)); setEdits({}); };
   /* 값 맞추기: 전에 맞춘 값 중 아직 목록에 있는 것만 불러옴 */
-  const loadV = () => { const sv = imxReadV(A.id), out = {}; fields.forEach(f => { const m = sv[f.key]; if (!m) return; const ok = f.type === "select" ? (f.options || []) : (f.list || []); Object.keys(m).forEach(k => { if (m[k] === "" || ok.includes(m[k])) (out[f.key] = out[f.key] || {})[k] = { to: m[k] }; }); }); return out; };
+  const loadV = () => { const sv = imxReadV(A.id), out = {}; fields.forEach(f => { const m = sv[f.key]; if (!m || f.type === "phone") return; const ok = f.type === "select" ? (f.options || []) : (f.list || []); Object.keys(m).forEach(k => { if (m[k] === "" || ok.includes(m[k])) (out[f.key] = out[f.key] || {})[k] = { to: m[k] }; }); }); return out; };
   const setCol = (i, key) => setMap(m => { const n = { ...m }; Object.keys(n).forEach(c => { if (n[c] === key && key) delete n[c]; }); if (key) n[i] = key; else delete n[i]; return n; });
 
   /* 양식 받기 — 지금 화면의 칸(바꾼 이름·켠 추가항목 포함) */
@@ -256,6 +261,8 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         const ci = Object.keys(map).find(c => map[c] === f.key);
         const raw = (ri + ":" + f.key) in edits ? edits[ri + ":" + f.key] : ci != null ? r[ci] : "";
         if (ci == null && !((ri + ":" + f.key) in edits)) { if (f.dflt) dflts.push(f); else if (f.required) errs[f.key] = "필수"; return; }
+        const pm = f.type === "phone" && raw != null && String(raw).trim() ? (vmap[f.key] || {})[imxNorm(raw)] : null;
+        if (pm) { const c = imxClean(f, pm.to); if (c.v !== "") vals[f.key] = c.v; if (c.warn) warns[f.key] = c.warn; return; }
         const vm = (f.type === "lookup" || f.type === "select") && raw != null && String(raw).trim() ? (vmap[f.key] || {})[imxNorm(raw)] : null;
         if (vm) { if (vm.to) vals[f.key] = vm.to; else if (f.required) errs[f.key] = "필수"; return; }
         const c = imxClean(f, raw);
@@ -280,7 +287,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     });
   }, [sheet, hdrRow, span, map, edits, dup, list, vmap]);
   /* 등록되지 않은 값(그룹·선택 칸) — 값별 줄 수, 비슷한 후보 */
-  const vFields = fields.filter(f => (f.type === "lookup" || f.type === "select") && Object.values(map).includes(f.key));
+  const vFields = fields.filter(f => (f.type === "lookup" || f.type === "select" || f.type === "phone") && Object.values(map).includes(f.key));
   const unmatched = uM(() => {
     const out = {};
     vFields.forEach(f => {
@@ -289,10 +296,10 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         if ((ri + ":" + f.key) in edits) return;
         const raw = String(r[ci] == null ? "" : r[ci]).trim(); if (!raw) return;
         const n = imxNorm(raw); const c = imxClean(f, raw);
-        if (!c.err) return;
+        if (f.type === "phone" ? !c.warn : !c.err) return;
         (cnts[n] = cnts[n] || { raw, n, count: 0 }).count++;
       });
-      const opts = f.type === "select" ? (f.options || []) : (f.list || []);
+      const opts = f.type === "select" ? (f.options || []) : f.type === "phone" ? [] : (f.list || []);
       const items = Object.values(cnts).sort((a, b) => b.count - a.count).map(it => {
         const c = opts.filter(o => { const [, nm] = imxSplitLv(o); const on = imxNorm(nm); return on.length >= 1 && it.n.length >= 1 && (on.includes(it.n) || it.n.includes(on)); });
         return { ...it, sugg: c.length === 1 ? c[0] : null };
@@ -331,6 +338,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     const sv = imxReadV(A.id);
     Object.keys(vmap).forEach(fk => {
       const f = fields.find(x => x.key === fk); if (!f) return;
+      if (f.type === "phone") return;
       Object.keys(vmap[fk]).forEach(n => {
         const v = vmap[fk][n];
         if (v.add && f.cat && !["거래처", "품목", "재고"].includes(f.cat)) { const cur = lists[f.cat] || []; if (!cur.includes(v.to)) { lists[f.cat] = [...cur, v.to]; changed = true; } }
@@ -413,7 +421,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         <h4><span className="dot is-warn" />주의 — 등록은 되지만 한 번 보세요</h4>
         <ul>
           {ofType("biz").length ? <li><b>사업자번호</b> · 10자리가 아니거나 국세청 검증번호 계산이 맞지 않음</li> : null}
-          {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 숫자가 8~11자리가 아님</li> : null}
+          {ofType("phone").length ? <li><b>전화번호</b> · {ofType("phone").join(", ")}: 자릿수가 맞지 않음 (맨 앞 0이 빠진 번호는 자동으로 붙임)</li> : null}
           {ofType("email").length ? <li><b>이메일</b> · ○○@○○.○○ 모양이 아님</li> : null}
         </ul>
       </div>
@@ -526,8 +534,18 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
                 </div>
                 {vOpen ? Object.values(unmatched).map(g => (
                   <div key={g.f.key} className="imx-vm-g">
-                    <div className="imx-vm-r imx-vm-hd"><span>{g.f.label} · 파일의 값</span><span className="num">줄 수</span><span>{g.f.cat || g.f.label}</span></div>
-                    {g.items.slice(0, 200).map(it => { const v = (vmap[g.f.key] || {})[it.n]; const sel = !v ? "" : v.add ? "__add" : v.to === "" ? "__blank" : v.to; return (
+                    <div className="imx-vm-r imx-vm-hd"><span>{g.f.label} · 파일의 값</span><span className="num">줄 수</span><span>{g.f.type === "phone" ? "고친 번호" : g.f.cat || g.f.label}</span></div>
+                    {g.f.type === "phone" ? g.items.slice(0, 200).map(it => { const v = (vmap[g.f.key] || {})[it.n]; const bad = v && v.to !== "" && !imxFmtPhone(v.to); return (
+                      <div key={it.n} className={"imx-vm-r" + (v && !bad ? " is-done" : "")}>
+                        <b>{it.raw}</b><span className="num">{it.count.toLocaleString("ko-KR")}</span>
+                        <span className="imx-vm-tel">
+                          <input key={v ? v.to : ""} inputMode="tel" className={bad ? "is-bad" : ""} defaultValue={v ? (imxFmtPhone(v.to) || v.to) : it.raw}
+                            onBlur={(e) => { const x = e.target.value.trim(); if (x === it.raw.trim() && !v) return; setV(g.f.key, it.n, x === it.raw.trim() ? null : { to: x }); }}
+                            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                          <button type="button" className={"imx-btn is-sm" + (v && v.to === "" ? " is-on" : "")} onClick={() => setV(g.f.key, it.n, v && v.to === "" ? null : { to: "" })}>비우기</button>
+                        </span>
+                      </div>
+                    ); }) : g.items.slice(0, 200).map(it => { const v = (vmap[g.f.key] || {})[it.n]; const sel = !v ? "" : v.add ? "__add" : v.to === "" ? "__blank" : v.to; return (
                       <div key={it.n} className={"imx-vm-r" + (v ? " is-done" : "")}>
                         <b>{it.raw}</b><span className="num">{it.count.toLocaleString("ko-KR")}</span>
                         <select value={sel} onChange={(e) => { const x = e.target.value; setV(g.f.key, it.n, !x ? null : x === "__add" ? addTarget(g, it.raw, vmap[g.f.key]) : x === "__blank" ? { to: "" } : { to: x }); }}>
@@ -689,6 +707,11 @@ window.imxCodeGen = imxCodeGen;
 .imx-vm-hd{ font-size:12px; color:#6B6B6B; background:#FCFCFC; }
 .imx-vm-r select{ height:30px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; max-width:280px; }
 .imx-vm-r:not(.is-done) select{ border-color:#E8B79C; }
+.imx-vm-tel{ display:flex; gap:6px; align-items:center; }
+.imx-vm-tel input{ flex:1; min-width:0; height:30px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; }
+.imx-vm-r:not(.is-done) .imx-vm-tel input, .imx-vm-tel input.is-bad{ border-color:#E8B79C; }
+.imx-vm-tel .imx-btn.is-on{ background:#111; color:#fff; border-color:#111; }
+@media (max-width:760px){ .imx-vm-tel{ grid-column:1/-1; } .imx-vm-tel input{ height:40px; font-size:16px; } }
 @media (max-width:760px){ .imx-vm-r{ grid-template-columns:1fr 50px; } .imx-vm-r select{ grid-column:1/-1; max-width:none; } }
 .imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
