@@ -1138,7 +1138,7 @@ function StockMoveView({ items, moves, onOpen, cols, cfg, head, extra }) {
   const foot = (c) => ({ code: "합계", name: rows.length + "품목", open: formatMoney(tot.open), inQ: <span className="sv-in">{formatMoney(tot.inQ)}</span>, outQ: <span className="sv-out">{formatMoney(tot.outQ)}</span>, adj: sgn(tot.adj), end: formatMoney(tot.end) })[c.key] || "";
   const cls = (c) => `tc ck-${c.kind} ${cfg && c.hidden ? "is-colhidden" : ""}`;
   return (
-    <div className="table-card sv-card" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") }}>
+    <div className="table-card sv-card nm-tbl" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") }}>
       {extra}
       <div className="t-row t-head">{head}</div>
       {rows.length === 0 ? <div className="t-empty">조건에 맞는 품목이 없습니다.</div> : null}
@@ -1198,7 +1198,7 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
   const cls = (c) => `tc ck-${c.kind} ${cfg && c.hidden ? "is-colhidden" : ""}`;
   const cell = (c, m) => {
     switch (c.key) {
-      case "date": return <span className="tc-val">{m.date}</span>;
+      case "date": return <span className="tc-val">{/^\d{4}-/.test(m.date || "") ? <React.Fragment><span className="sv-yr">{m.date.slice(0, 5)}</span>{m.date.slice(5)}</React.Fragment> : m.date}</span>;
       case "type": return <span className={"sv-type is-" + m.type}>{m.type}</span>;
       case "ref": return <span className="tc-val">{m.ref}</span>;
       case "partner": return <span className="tc-val">{m.partner || "—"}</span>;
@@ -1247,11 +1247,11 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
                 <div className="sl-kpi"><span>기말</span><b>{formatMoney(s.end)}</b></div>
               </div>
             </header>
-            <div className="table-card sv-card" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") }}>
+            <div className="table-card sv-card nm-tbl" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") }}>
               {extra}
               <div className="t-row t-head">{head}</div>
               <div className="t-row sl-open">
-                {cols.map(c => <div key={c.key} className={cls(c)}>{c.key === "date" ? <span className="tc-val">{range.from || "—"}</span> : c.key === "type" ? <span className="sv-type is-open">기초</span> : c.key === "ref" ? <span className="tc-val">전기 이월 재고</span> : c.key === "bal" ? <span className="tc-val">{formatMoney(s.open)}</span> : null}</div>)}
+                {cols.map(c => <div key={c.key} className={cls(c)}>{c.key === "date" ? <span className="tc-val">{range.from ? <React.Fragment><span className="sv-yr">{range.from.slice(0, 5)}</span>{range.from.slice(5)}</React.Fragment> : "—"}</span> : c.key === "type" ? <span className="sv-type is-open">기초</span> : c.key === "ref" ? <span className="tc-val">전기 이월 재고</span> : c.key === "bal" ? <span className="tc-val">{formatMoney(s.open)}</span> : null}</div>)}
               </div>
               {rows.map(m => (
                 <div key={m.id} className="t-row">{cols.map(c => <div key={c.key} className={cls(c)}>{cell(c, m)}</div>)}</div>
@@ -2105,6 +2105,18 @@ const css = `
 .sl-bal i{ font-style:normal; font-size:10.5px; color:var(--ink-3); margin-left:3px; font-family:Inter,"Noto Sans KR",sans-serif; }
 .sl-main{ display:flex; flex-direction:column; gap:12px; min-width:0; }
 .sl-main .table-card{ width:100%; overflow-x:auto; }
+@media (max-width: 760px){
+  .table-card.nm-tbl{ width:100% !important; min-width:0 !important; max-width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; border:1px solid #EAEAEA; border-radius:10px; background:#fff; }
+  .table-card.nm-tbl .t-row{ min-width:max-content; min-height:40px !important; height:auto; }
+  .table-card.nm-tbl .t-row{ padding:0 !important; }
+  .table-card.nm-tbl .t-row > *{ padding:9px 10px !important; min-height:0 !important; white-space:nowrap; }
+  .table-card.nm-tbl .t-row > * .tc-val{ white-space:nowrap; }
+  .table-card.nm-tbl .sv-yr{ display:none; }
+  .table-card.nm-tbl .t-row > *{ font-size:12.5px; padding-left:8px; padding-right:8px; }
+  .table-card.nm-tbl .t-row > :first-child{ position:sticky; left:0; z-index:1; background:#fff; }
+  .table-card.nm-tbl .t-row.t-head > :first-child{ background:#FAFAFA; }
+  .table-card.nm-tbl .t-row.t-head{ padding-right:40px !important; }
+}
 .sl-main .table-card .t-row{ min-width:max-content; }
 .sv-foot .tc-val{ white-space:nowrap; }
 .sl-head{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; }
