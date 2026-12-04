@@ -246,7 +246,7 @@ function wDerived(data) {
   const TY = ["통화", "방문", "미팅", "메모", "이메일"], RS = ["진행중", "완료", "재연락", "보류"];
   const act = data.sales.map((d, i) => ({ 활동번호: "A-" + d.id.slice(2), 일자: d.date, 유형: TY[i % 5], 거래처: d.partner, 제목: (TY[i % 5]) + " · " + (d.lines[0] ? d.lines[0].name : ""), 결과: RS[i % 4], 담당: d.mgr || "-" }));
   const RE = ["실사 차이", "파손·폐기", "분실", "샘플 사용", "기타"];
-  const adj = data.items.slice(0, 8).map((it, i) => ({ 전표번호: "J-26-" + String(31 + i).padStart(4, "0"), 일자: data.sales[i % data.sales.length].date, 품목: it.name, 증감: i % 3 === 2 ? "+" : "-", 수량: 1 + (i * 3) % 7, 사유: RE[i % 5], 비고: "" }));
+  const adj = data.items.slice(0, 8).map((it, i) => ({ 전표번호: "J-26-" + String(31 + i).padStart(4, "0"), 일자: (data.sales[i % (data.sales.length || 1)] || { date: "" }).date, 품목: it.name, 증감: i % 3 === 2 ? "+" : "-", 수량: 1 + (i * 3) % 7, 사유: RE[i % 5], 비고: "" }));
   return { tax, act, adj };
 }
 function wBalance(docs, cash, kind) {
@@ -865,6 +865,13 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
   );
 }
 
+/* 위젯 하나에서 오류가 나도 대시보드 전체가 빈 화면이 되지 않게 */
+class WgSafe extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err) { try { console.error("[widget]", err); } catch (e) {} }
+  render() { return this.state.err ? <div className="wg-empty">표시할 수 없어요</div> : this.props.children; }
+}
 function App() {
   const [profileOpen, setProfileOpen] = useState(() => { try { const s = JSON.parse(localStorage.getItem("nonamed.session.v1")); return !!(s && s.needsProfile); } catch (e) { return false; } });
   const [q, setQ] = useState("");
@@ -990,7 +997,7 @@ function App() {
                       ) : null}
                     </div>
                   </WidgetHead>
-                  <div className="db-card wg-body"><WidgetView spec={w} data={w.link === false ? dataAll : data} anchor={anchor} /></div>
+                  <div className="db-card wg-body"><WgSafe key={data.q || ""}><WidgetView spec={w} data={w.link === false ? dataAll : data} anchor={anchor} /></WgSafe></div>
                   <span className="wg-rz" role="separator" aria-label={w.title + " 크기 조절 (끌기)"} title="끌어서 크기 조절" onPointerDown={(e) => { e.stopPropagation(); startResize(e, w); }} />
                   {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.size}칸</span> : null}
                 </section>
