@@ -851,6 +851,25 @@ function App() {
   }, []);
   const move = (id, d) => { const i = widgets.findIndex(w => w.id === id), j = i + d; if (j < 0 || j >= widgets.length) return; const a = widgets.slice(); [a[i], a[j]] = [a[j], a[i]]; save(a); };
   const resize = (id, size) => save(widgets.map(w => w.id === id ? { ...w, size } : w));
+  /* 위치 변경: ⋯ › 위치 변경 → 위젯을 끌어 순서 바꾸기 → 저장 */
+  const [arr, setArr] = useState(null);
+  const [movingId, setMovingId] = useState(null);
+  const list = arr || widgets;
+  const startArrange = () => { setMenuFor(null); setArr(widgets.slice()); };
+  const saveArrange = () => { if (arr) save(arr); setArr(null); };
+  const cancelArrange = () => setArr(null);
+  useEffect(() => { if (!arr) return; const f = (e) => { if (e.key === "Escape") { e.preventDefault(); setArr(null); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [!!arr]);
+  const startMove = (e, id) => {
+    if (!arr || e.button > 0) return;
+    e.preventDefault(); setMovingId(id);
+    const mv = (ev) => {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY); const t = el && el.closest(".wg[data-wid]");
+      if (!t || t.dataset.wid === id) return;
+      setArr(prev => { const it = prev.find(w => w.id === id), j = prev.findIndex(w => w.id === t.dataset.wid); if (!it || j < 0) return prev; const a = prev.filter(w => w.id !== id); a.splice(j, 0, it); return a; });
+    };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setMovingId(null); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  };
   const remove = (id) => { if (window.confirm("이 위젯을 지울까요?")) save(widgets.filter(w => w.id !== id)); };
 
   return (
@@ -861,7 +880,24 @@ function App() {
         <main className="db-content">
           <div className="db-head">
             <div className="db-title"><div className="db-when">{(() => { const n = new Date(); return (n.getMonth() + 1) + "월 " + n.getDate() + "일 " + "일월화수목금토"[n.getDay()] + "요일 · " + (n.getHours() < 12 ? "오전 " : "오후 ") + ((n.getHours() % 12) || 12) + ":" + String(n.getMinutes()).padStart(2, "0") + " 기준"; })()}</div><h1>대시보드</h1>{data.q ? <span>검색: {data.q} <button type="button" className="db-clear" onClick={() => setQ("")} aria-label="검색 해제">✕</button></span> : null}</div>
-            {widgets.length ? <button type="button" className="wg-add-btn" onClick={() => setMaker({})}>{ic("M8 3v10M3 8h10", 14, 1.8)} 위젯</button> : null}
+            {!widgets.length ? null : arr ? (
+              <div className="wg-head-acts">
+                <button type="button" className="wg-add-btn" onClick={cancelArrange}>취소</button>
+                <button type="button" className="wg-add-btn is-primary" onClick={saveArrange}>저장</button>
+              </div>
+            ) : (
+              <div className="wg-head-acts">
+                <button type="button" className="wg-add-btn" onClick={() => setMaker({})}>{ic("M8 3v10M3 8h10", 14, 1.8)} 위젯</button>
+                <div className="wg-menu-w">
+                  <button type="button" className="wg-add-btn wg-head-dots" aria-label="대시보드 메뉴" aria-expanded={menuFor === "__head"} onClick={() => setMenuFor(menuFor === "__head" ? null : "__head")}><NmDots size={16} /></button>
+                  {menuFor === "__head" ? (
+                    <div className="wg-menu" role="menu">
+                      <button type="button" role="menuitem" disabled={widgets.length < 2} onClick={startArrange}>위치 변경</button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            )}
           </div>
           {!widgets.length ? (
             <button type="button" className="wg-first" onClick={() => setMaker({})}>
@@ -869,9 +905,9 @@ function App() {
               <b>위젯</b>
             </button>
           ) : (
-            <div className="wg-scroll"><div className="wg-grid" ref={gridRef}>
-              {widgets.map((w, i) => (
-                <section key={w.id} className={"db-tray wg is-" + (drag && drag.id === w.id ? drag.size : (w.size || 2)) + (drag && drag.id === w.id ? " is-drag" : "")} aria-label={w.title}>
+            <div className={"wg-scroll" + (arr ? " wg-arr" : "")}><div className="wg-grid" ref={gridRef}>
+              {list.map((w, i) => (
+                <section key={w.id} data-wid={w.id} onPointerDown={arr ? (e) => startMove(e, w.id) : undefined} className={"db-tray wg is-" + (drag && drag.id === w.id ? drag.size : (w.size || 2)) + (drag && drag.id === w.id ? " is-drag" : "") + (movingId === w.id ? " is-moving" : "")} aria-label={w.title}>
                   <WidgetHead spec={w} q={w.link !== false ? data.q : ""}>
                     <div className="wg-menu-w">
                       <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}><NmDots size={16} /></button>
@@ -893,7 +929,7 @@ function App() {
                   {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.size}칸</span> : null}
                 </section>
               ))}
-              <button type="button" className="wg-plus" onClick={() => setMaker({})} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>
+              {arr ? null : <button type="button" className="wg-plus" onClick={() => setMaker({})} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>}
             </div></div>
           )}
         </main>
@@ -954,6 +990,16 @@ function App() {
 .db-count b{ background:#F4A27A; color:#111; font-size:12px; font-weight:600; border-radius:5px; padding:2px 7px; }
 
 .db-content{ padding:28px 24px 56px; display:flex; flex-direction:column; gap:16px; }
+.wg-head-acts{ display:flex; align-items:center; gap:8px; }
+.wg-head-acts .wg-menu-w{ position:relative; }
+.wg-head-acts .wg-menu{ right:0; left:auto; top:calc(100% + 6px); }
+.wg-add-btn.is-primary, .wg-add-btn.is-primary:hover{ background:#111 !important; color:#fff !important; border-color:#111 !important; }
+.wg-head-dots{ padding-left:10px !important; padding-right:10px !important; }
+.wg-arr .wg{ cursor:grab; touch-action:none; user-select:none; outline:2px dashed #CFCFCF; outline-offset:3px; border-radius:16px; }
+.wg-arr .wg > *{ pointer-events:none; }
+.wg-arr .wg-rz, .wg-arr .wg-dots{ display:none; }
+.wg-arr .wg.is-moving{ opacity:.45; cursor:grabbing; }
+body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .db-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:0 8px 4px; }
 .db-title{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
 .db-title h1{ margin:0; font-size:20px; font-weight:600; letter-spacing:-.02em; }
