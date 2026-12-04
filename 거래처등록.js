@@ -3305,6 +3305,17 @@ function App() {
     _useState96 = _slicedToArray(_useState95, 2),
     tab = _useState96[0],
     setTab = _useState96[1];
+  useEffect(function () {
+    var nw = new URLSearchParams(window.location.search);
+    if (nw.get("new") === "1") {
+      var nm = nw.get("name") || "";
+      setEditing(nm ? {
+        name: nm,
+        __prefill: true
+      } : null);
+      setModalOpen(true);
+    }
+  }, []);
   useNavTab("partners", tab, setTab);
   var cfgRef = useRef(false);
   var rowDrag = useRef(null);

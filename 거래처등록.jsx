@@ -1140,6 +1140,7 @@ function App() {
 
   const openNew = () => { if (cc.cfg) return; setEditing(null); setModalOpen(true); };
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get("tab") === "활동" ? "활동" : "거래처");
+  useEffect(() => { const nw = new URLSearchParams(window.location.search); if (nw.get("new") === "1") { const nm = nw.get("name") || ""; setEditing(nm ? { name: nm, __prefill: true } : null); setModalOpen(true); } }, []);
   useNavTab("partners", tab, setTab);
   const cfgRef = useRef(false);
   const rowDrag = useRef(null);

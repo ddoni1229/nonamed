@@ -79,7 +79,71 @@ function ProfileSetupModal({ onClose }) {
 }
 
 /* ── 상단: 검색 · 입력 버튼 · 계정 ───────────── */
+/* 상단 검색 → 거래처/품목 검색 팝업 (전표 입력의 거래처 검색 창과 같은 모양) */
+const dbReadList = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+function dbSearchSets(q) {
+  const H0 = window.HANA || {};
+  const ps = dbReadList("nonamed.list.partners.v1"), is = dbReadList("nonamed.list.items.v1");
+  const P = (ps && ps.length ? ps.filter(p => !p.stopped) : H0.PARTNERS || []).map(p => ({ code: String(p.code || p.id || ""), name: p.name || "", ceo: p.ceo || "", phone: p.phone || p.tel || p.mobile || "", region: p.region || ((String(p.addr || p.address || "").match(/\S+[구군시]/) || [""])[0]) }));
+  const I = (is && is.length ? is.filter(x => !x.stopped && !/단종|사용중지/.test(x.status || "")) : H0.ITEMS || []).map(x => ({ code: String(x.code || x.id || ""), name: x.name || "", spec: x.spec || "", unit: x.unit || "" }));
+  const t = String(q || "").trim().toLowerCase();
+  const hit = (o, ks) => !t || ks.some(k => String(o[k] || "").toLowerCase().includes(t));
+  return { 거래처: P.filter(p => hit(p, ["name", "code", "ceo", "phone", "region"])), 품목: I.filter(x => hit(x, ["name", "code", "spec"])) };
+}
+const DB_PICK_COLS = {
+  거래처: [["code", "코드", "90px", 1], ["name", "거래처명", "minmax(120px,1.4fr)"], ["ceo", "대표자", "90px"], ["phone", "전화번호", "130px", 1], ["region", "지역", "90px"]],
+  품목: [["code", "코드", "90px", 1], ["name", "품목명", "minmax(120px,1.4fr)"], ["spec", "규격", "100px"], ["unit", "단위", "70px"]],
+};
+const DB_NEW_HREF = { 거래처: "거래처등록.html?new=1", 품목: "품목리스트.html?new=1" };
+function DbSearchPop({ q0, onPick, onClose }) {
+  const [q, setQ] = useState(q0 || "");
+  const sets = useMemo(() => dbSearchSets(q), [q]);
+  const [kind, setKind] = useState(() => { const s0 = dbSearchSets(q0); return s0.거래처.length || !s0.품목.length ? "거래처" : "품목"; });
+  const [act, setAct] = useState(0);
+  const rows = sets[kind] || [];
+  useEffect(() => { setAct(0); }, [q, kind]);
+  const inRef = useRef(null); useEffect(() => { inRef.current && inRef.current.focus(); }, []);
+  const listRef = useRef(null);
+  useEffect(() => { const el = listRef.current && listRef.current.children[act]; el && el.scrollIntoView({ block: "nearest" }); }, [act]);
+  const addNew = () => { onClose(); window.dispatchEvent(new CustomEvent("nm:popup", { detail: { href: DB_NEW_HREF[kind] + (q.trim() ? "&name=" + encodeURIComponent(q.trim()) : ""), title: kind + " 신규" } })); };
+  const key = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setAct(a => Math.min(rows.length - 1, a + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) onPick(rows[act], kind); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
+    else if (e.key === "F2") { e.preventDefault(); addNew(); }
+    else if (e.key === "Tab") { e.preventDefault(); setKind(k => k === "거래처" ? "품목" : "거래처"); }
+  };
+  const cols = DB_PICK_COLS[kind], tpl = cols.map(c => c[2]).join(" ");
+  return (
+    <div className="dbp-root" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="dbp" role="dialog" aria-modal="true" aria-label={kind + " 검색"}>
+        <header className="dbp-head">
+          <div className="dbp-tabs" role="tablist">{["거래처", "품목"].map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? "is-on" : ""} onClick={() => { setKind(k); inRef.current && inRef.current.focus(); }}>{k} 검색<em>{sets[k].length}</em></button>)}</div>
+          <button type="button" className="dbp-x" aria-label="닫기" onClick={onClose}>{ic("M4 4l8 8M12 4l-8 8", 18, 1.6)}</button>
+        </header>
+        <label className="dbp-q">{ic(IC.search, 18)}<input ref={inRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} /></label>
+        <div className="dbp-tbl">
+          <div className="dbp-row dbp-hd" style={{ gridTemplateColumns: tpl }}>{cols.map(c => <span key={c[0]}>{c[1]}</span>)}</div>
+          <div className="dbp-list" ref={listRef}>
+            {rows.length ? rows.map((r, i) => (
+              <button key={r.code + i} type="button" className={"dbp-row" + (i === act ? " is-act" : "")} style={{ gridTemplateColumns: tpl }} onMouseEnter={() => setAct(i)} onClick={() => onPick(r, kind)}>
+                {cols.map(c => <span key={c[0]} className={(c[3] ? "is-mono " : "") + (c[0] === "name" ? "is-name" : "")}>{r[c[0]] || ""}</span>)}
+              </button>
+            )) : <div className="dbp-empty">검색 결과가 없습니다.</div>}
+          </div>
+        </div>
+        <footer className="dbp-foot">
+          <span>{rows.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
+          <button type="button" className="dbp-new" onClick={addNew}>+ 신규 <kbd>F2</kbd></button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
 function DbTop({ q, setQ }) {
+  const [pop, setPop] = useState(null);
   const ref = useRef(null);
   /* 입력 중에는 그대로, 엔터를 눌러야 위젯에 반영 */
   const [txt, setTxt] = useState(q);
@@ -100,9 +164,10 @@ function DbTop({ q, setQ }) {
       <label className="db-search">
         {ic(IC.search, 15)}
         <span className="db-sr">통합 검색</span>
-        <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setQ(String(e.target.value).trim()); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색" autoComplete="off" spellCheck={false} />
+        <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const v = String(e.target.value).trim(); if (v) setPop({ q: v }); else setQ(""); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색" autoComplete="off" spellCheck={false} />
         {q || txt ? <button type="button" className="db-clear" onClick={() => { setTxt(""); setQ(""); }} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
       </label>
+      {pop ? <DbSearchPop q0={pop.q} onClose={() => setPop(null)} onPick={(r) => { setPop(null); setTxt(r.name); setQ(r.name); }} /> : null}
     </header>
   );
 }
@@ -850,11 +915,12 @@ function App() {
     window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
   }, []);
   const move = (id, d) => { const i = widgets.findIndex(w => w.id === id), j = i + d; if (j < 0 || j >= widgets.length) return; const a = widgets.slice(); [a[i], a[j]] = [a[j], a[i]]; save(a); };
-  const resize = (id, size) => save(widgets.map(w => w.id === id ? { ...w, size } : w));
+  const resize = (id, size) => { if (arrRef.current) setArr(prev => prev.map(w => w.id === id ? { ...w, size } : w)); else save(widgets.map(w => w.id === id ? { ...w, size } : w)); };
   /* 위치 변경: ⋯ › 위치 변경 → 위젯을 끌어 순서 바꾸기 → 저장 */
   const [arr, setArr] = useState(null);
   const [movingId, setMovingId] = useState(null);
   const list = arr || widgets;
+  const arrRef = useRef(null); arrRef.current = arr;
   const startArrange = () => { setMenuFor(null); setArr(widgets.slice()); };
   const saveArrange = () => { if (arr) save(arr); setArr(null); };
   const cancelArrange = () => setArr(null);
@@ -925,7 +991,7 @@ function App() {
                     </div>
                   </WidgetHead>
                   <div className="db-card wg-body"><WidgetView spec={w} data={w.link === false ? dataAll : data} anchor={anchor} /></div>
-                  <span className="wg-rz" role="separator" aria-label={w.title + " 크기 조절 (끌기)"} title="끌어서 크기 조절" onPointerDown={(e) => startResize(e, w)} />
+                  <span className="wg-rz" role="separator" aria-label={w.title + " 크기 조절 (끌기)"} title="끌어서 크기 조절" onPointerDown={(e) => { e.stopPropagation(); startResize(e, w); }} />
                   {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.size}칸</span> : null}
                 </section>
               ))}
@@ -996,10 +1062,41 @@ function App() {
 .wg-add-btn.is-primary, .wg-add-btn.is-primary:hover{ background:#111 !important; color:#fff !important; border-color:#111 !important; }
 .wg-head-dots{ padding-left:10px !important; padding-right:10px !important; }
 .wg-arr .wg{ cursor:grab; touch-action:none; user-select:none; outline:2px dashed #CFCFCF; outline-offset:3px; border-radius:16px; }
-.wg-arr .wg > *{ pointer-events:none; }
-.wg-arr .wg-rz, .wg-arr .wg-dots{ display:none; }
+.wg-arr .wg > *:not(.wg-rz){ pointer-events:none; }
+.wg-arr .wg-dots{ display:none; }
+.wg-arr .wg-rz{ opacity:1 !important; cursor:ew-resize; }
 .wg-arr .wg.is-moving{ opacity:.45; cursor:grabbing; }
 body:has(.wg-arr .is-moving){ cursor:grabbing; }
+.dbp-root{ position:fixed; inset:0; z-index:250; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:12vh 16px 16px; }
+.dbp{ width:840px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }
+.dbp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 18px; border-bottom:1px solid #EEE; }
+.dbp-tabs{ display:flex; gap:4px; }
+.dbp-tabs button{ appearance:none; border:0; background:none; font:700 19px "Noto Sans KR",Inter,sans-serif; color:#B5B5B5; padding:4px 8px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.dbp-tabs button.is-on{ color:#111; }
+.dbp-tabs em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }
+.dbp-x{ appearance:none; border:0; background:none; width:34px; height:34px; display:grid; place-items:center; border-radius:8px; cursor:pointer; color:#333; } .dbp-x:hover{ background:#F3F3F3; }
+.dbp-q{ display:flex; align-items:center; gap:10px; padding:12px 24px; border-bottom:1px solid #EEE; color:#555; }
+.dbp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px "Noto Sans KR",Inter,sans-serif; color:#111; background:none; min-width:0; }
+.dbp-tbl{ display:flex; flex-direction:column; min-height:0; flex:1; }
+.dbp-row{ display:grid; gap:12px; align-items:center; padding:0 20px; min-height:42px; font:13.5px "Noto Sans KR",Inter,sans-serif; color:#333; text-align:left; }
+.dbp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:40px; border-bottom:1px solid #EEE; }
+.dbp-list{ overflow-y:auto; min-height:90px; }
+.dbp-list .dbp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }
+.dbp-list .dbp-row.is-act{ background:#F3F3F3; }
+.dbp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dbp-row .is-name{ font-weight:600; color:#111; } .dbp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }
+.dbp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }
+.dbp-foot{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }
+.dbp-new{ appearance:none; border:0; background:#111; color:#fff; height:44px; padding:0 18px; border-radius:10px; font:700 14px "Noto Sans KR",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
+.dbp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }
+@media (max-width:760px){
+  .dbp-root{ padding:0; place-items:end stretch; }
+  .dbp{ width:100%; max-height:88vh; border-radius:18px 18px 0 0; }
+  .dbp-row{ padding:0 14px; gap:8px; }
+  .dbp-row > span:nth-child(n+4){ display:none; }
+  .dbp-row{ grid-template-columns:80px 1fr 80px !important; }
+  .dbp-foot > span{ display:none; }
+}
 .db-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:0 8px 4px; }
 .db-title{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
 .db-title h1{ margin:0; font-size:20px; font-weight:600; letter-spacing:-.02em; }
