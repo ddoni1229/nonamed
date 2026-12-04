@@ -869,7 +869,7 @@ function App() {
               <b>위젯</b>
             </button>
           ) : (
-            <div className="wg-grid" ref={gridRef}>
+            <div className="wg-scroll"><div className="wg-grid" ref={gridRef}>
               {widgets.map((w, i) => (
                 <section key={w.id} className={"db-tray wg is-" + (drag && drag.id === w.id ? drag.size : (w.size || 2)) + (drag && drag.id === w.id ? " is-drag" : "")} aria-label={w.title}>
                   <WidgetHead spec={w} q={w.link !== false ? data.q : ""}>
@@ -894,7 +894,7 @@ function App() {
                 </section>
               ))}
               <button type="button" className="wg-plus" onClick={() => setMaker({})} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>
-            </div>
+            </div></div>
           )}
         </main>
       </div>
@@ -1075,10 +1075,11 @@ function App() {
 .wg-first b{ font-size:14px; font-weight:500; color:#444; letter-spacing:-.01em; }
 .wg-first-ic{ width:44px; height:44px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.18); transition:transform .15s; }
 .wg-first:hover .wg-first-ic{ transform:scale(1.06); }
-.wg-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; align-items:start; }
+/* PC: 위젯 칸 너비 고정 — 창 크기·확대/축소에 따라 늘어나거나 줄지 않음 (좁으면 가로 스크롤) */
+.wg-scroll{ overflow-x:auto; padding-bottom:4px; }
+.wg-grid{ display:grid; grid-template-columns:repeat(4,320px); width:max-content; gap:16px; align-items:start; }
 .wg.is-1{ grid-column:span 1; } .wg.is-2{ grid-column:span 2; } .wg.is-3{ grid-column:span 3; } .wg.is-4{ grid-column:span 4; }
-@media (max-width:1100px){ .wg-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .wg.is-4,.wg.is-3,.wg.is-2{ grid-column:span 2; } }
-@media (max-width:760px){ .wg-grid{ grid-template-columns:minmax(0,1fr); } .wg.is-1,.wg.is-2,.wg.is-3,.wg.is-4{ grid-column:span 1; } .wg-rz{ display:none; } }
+@media (max-width:760px){ .wg-scroll{ overflow:visible; } .wg-grid{ grid-template-columns:minmax(0,1fr); width:auto; } .wg.is-1,.wg.is-2,.wg.is-3,.wg.is-4{ grid-column:span 1; } .wg-rz{ display:none; } }
 .wg{ position:relative; }
 .wg.is-drag{ box-shadow:0 0 0 2px #111; }
 .wg-rz{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; cursor:ew-resize; touch-action:none; border-radius:4px; opacity:0; transition:opacity .15s;
