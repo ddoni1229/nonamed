@@ -343,6 +343,54 @@ function imxClean(f, raw) {
       };
   }
 }
+function imxGuessSpan(rows, hr) {
+  var h2 = rows[hr + 1] || [],
+    d = rows.slice(hr + 2, hr + 42);
+  if (!h2.length || d.length < 4) return 1;
+  var h2Text = h2.filter(function (v) {
+    return String(v).trim();
+  }).length >= 2 && h2.every(function (v) {
+    return !String(v).trim() || !/^[\d,.\-\s]+$/.test(String(v));
+  });
+  var firstEmpty = function firstEmpty(r) {
+    return !String((r || [])[0] || "").trim();
+  };
+  if (!h2Text || !firstEmpty(h2)) return 1;
+  var ok = 0,
+    n = 0;
+  for (var i = 0; i + 1 < d.length; i += 2) {
+    n++;
+    if (!firstEmpty(d[i]) && firstEmpty(d[i + 1])) ok++;
+  }
+  return n && ok / n >= 0.7 ? 2 : 1;
+}
+var imxSplitLv = function imxSplitLv(x) {
+  var t = String(x),
+    i = t.indexOf(" · ");
+  return i > 0 ? [t.slice(0, i), t.slice(i + 3)] : [t, t];
+};
+var imxNextCode = function imxNextCode(arr) {
+  var nums = arr.map(function (o) {
+    var m = String(o).match(/(\d{3,})/);
+    return m ? parseInt(m[1], 10) : 0;
+  });
+  return String((nums.length ? Math.max.apply(Math, _toConsumableArray(nums)) : 0) + 1).padStart(5, "0");
+};
+var imxVKey = function imxVKey(id) {
+  return "nonamed.import." + id + ".values.v1";
+};
+var imxReadV = function imxReadV(id) {
+  try {
+    return JSON.parse(localStorage.getItem(imxVKey(id))) || {};
+  } catch (e) {
+    return {};
+  }
+};
+var imxSaveV = function imxSaveV(id, m) {
+  try {
+    localStorage.setItem(imxVKey(id), JSON.stringify(m));
+  } catch (e) {}
+};
 var imxKey = function imxKey(id) {
   return "nonamed.import." + id + ".map.v1";
 };
@@ -386,50 +434,62 @@ function ImportWizard(_ref) {
     _uS8 = _slicedToArray(_uS7, 2),
     hdrRow = _uS8[0],
     setHdrRow = _uS8[1];
-  var _uS9 = uS({}),
+  var _uS9 = uS(1),
     _uS0 = _slicedToArray(_uS9, 2),
-    map = _uS0[0],
-    setMap = _uS0[1];
+    span = _uS0[0],
+    setSpan = _uS0[1];
   var _uS1 = uS({}),
     _uS10 = _slicedToArray(_uS1, 2),
-    edits = _uS10[0],
-    setEdits = _uS10[1];
-  var _uS11 = uS("update"),
+    vmap = _uS10[0],
+    setVmap = _uS10[1];
+  var _uS11 = uS(true),
     _uS12 = _slicedToArray(_uS11, 2),
-    dup = _uS12[0],
-    setDup = _uS12[1];
-  var _uS13 = uS("all"),
+    vOpen = _uS12[0],
+    setVOpen = _uS12[1];
+  var _uS13 = uS({}),
     _uS14 = _slicedToArray(_uS13, 2),
-    tab = _uS14[0],
-    setTab = _uS14[1];
-  var _uS15 = uS(""),
+    map = _uS14[0],
+    setMap = _uS14[1];
+  var _uS15 = uS({}),
     _uS16 = _slicedToArray(_uS15, 2),
-    busy = _uS16[0],
-    setBusy = _uS16[1];
-  var _uS17 = uS(""),
+    edits = _uS16[0],
+    setEdits = _uS16[1];
+  var _uS17 = uS("update"),
     _uS18 = _slicedToArray(_uS17, 2),
-    err = _uS18[0],
-    setErr = _uS18[1];
-  var _uS19 = uS(false),
+    dup = _uS18[0],
+    setDup = _uS18[1];
+  var _uS19 = uS("all"),
     _uS20 = _slicedToArray(_uS19, 2),
-    drag = _uS20[0],
-    setDrag = _uS20[1];
+    tab = _uS20[0],
+    setTab = _uS20[1];
   var _uS21 = uS(""),
     _uS22 = _slicedToArray(_uS21, 2),
-    paste = _uS22[0],
-    setPaste = _uS22[1];
-  var _uS23 = uS(null),
+    busy = _uS22[0],
+    setBusy = _uS22[1];
+  var _uS23 = uS(""),
     _uS24 = _slicedToArray(_uS23, 2),
-    done = _uS24[0],
-    setDone = _uS24[1];
-  var _uS25 = uS(null),
+    err = _uS24[0],
+    setErr = _uS24[1];
+  var _uS25 = uS(false),
     _uS26 = _slicedToArray(_uS25, 2),
-    editCell = _uS26[0],
-    setEditCell = _uS26[1];
-  var _uS27 = uS(false),
+    drag = _uS26[0],
+    setDrag = _uS26[1];
+  var _uS27 = uS(""),
     _uS28 = _slicedToArray(_uS27, 2),
-    rules = _uS28[0],
-    setRules = _uS28[1];
+    paste = _uS28[0],
+    setPaste = _uS28[1];
+  var _uS29 = uS(null),
+    _uS30 = _slicedToArray(_uS29, 2),
+    done = _uS30[0],
+    setDone = _uS30[1];
+  var _uS31 = uS(null),
+    _uS32 = _slicedToArray(_uS31, 2),
+    editCell = _uS32[0],
+    setEditCell = _uS32[1];
+  var _uS33 = uS(false),
+    _uS34 = _slicedToArray(_uS33, 2),
+    rules = _uS34[0],
+    setRules = _uS34[1];
   var fileRef = uR(null);
   uE(function () {
     if (open) {
@@ -454,13 +514,47 @@ function ImportWizard(_ref) {
   }, [open, editCell]);
   var fields = A.fields;
   var sheet = book && book.sheets[sheetIx];
-  var headers = sheet ? sheet.rows[hdrRow] || [] : [];
-  var body = sheet ? sheet.rows.slice(hdrRow + 1) : [];
-  var autoMap = function autoMap(rows, hr) {
+  var virt = function virt(rows, hr, sp) {
+    if (sp !== 2) return {
+      hd: rows[hr] || [],
+      bd: rows.slice(hr + 1)
+    };
+    var W = rows.reduce(function (m, r) {
+      return Math.max(m, r.length);
+    }, 0);
+    var pad = function pad(r) {
+      var a = (r || []).slice(0, W);
+      while (a.length < W) a.push("");
+      return a;
+    };
+    var bd = [];
+    for (var i = hr + 2; i < rows.length; i += 2) bd.push([].concat(_toConsumableArray(pad(rows[i])), _toConsumableArray(pad(rows[i + 1]))));
+    return {
+      hd: [].concat(_toConsumableArray(pad(rows[hr])), _toConsumableArray(pad(rows[hr + 1]))),
+      bd: bd
+    };
+  };
+  var V = uM(function () {
+    return sheet ? virt(sheet.rows, hdrRow, span) : {
+      hd: [],
+      bd: []
+    };
+  }, [sheet, hdrRow, span]);
+  var headers = V.hd;
+  var body = V.bd;
+  var rowNo = function rowNo(ri) {
+    return span === 2 ? hdrRow + 3 + ri * 2 : hdrRow + ri + 2;
+  };
+  var colShown = function colShown(i) {
+    return !!String(headers[i] || "").trim() || body.slice(0, 30).some(function (r) {
+      return String(r[i] || "").trim();
+    });
+  };
+  var autoMap = function autoMap(rows, hr, sp) {
     var saved = imxReadMap(A.id),
       m = {},
       used = new Set();
-    (rows[hr] || []).forEach(function (h, i) {
+    virt(rows, hr, sp || 1).hd.forEach(function (h, i) {
       var sk = saved[imxNorm(h)];
       var k = sk && fields.some(function (f) {
         return f.key === sk;
@@ -484,12 +578,15 @@ function ImportWizard(_ref) {
         });
       });
     }));
-    var hr = imxFindHeader(b.sheets[si].rows, fields);
+    var hr = imxFindHeader(b.sheets[si].rows, fields),
+      sp = imxGuessSpan(b.sheets[si].rows, hr);
     setBook(b);
     setSheetIx(si);
     setHdrRow(hr);
-    setMap(autoMap(b.sheets[si].rows, hr));
+    setSpan(sp);
+    setMap(autoMap(b.sheets[si].rows, hr, sp));
     setEdits({});
+    setVmap(loadV());
     setErr("");
     setStep(2);
   };
@@ -547,16 +644,40 @@ function ImportWizard(_ref) {
     });
   };
   var changeSheet = function changeSheet(i) {
-    var hr = imxFindHeader(book.sheets[i].rows, fields);
+    var hr = imxFindHeader(book.sheets[i].rows, fields),
+      sp = imxGuessSpan(book.sheets[i].rows, hr);
     setSheetIx(i);
     setHdrRow(hr);
-    setMap(autoMap(book.sheets[i].rows, hr));
+    setSpan(sp);
+    setMap(autoMap(book.sheets[i].rows, hr, sp));
     setEdits({});
   };
   var changeHdr = function changeHdr(r) {
+    var sp = imxGuessSpan(sheet.rows, r);
     setHdrRow(r);
-    setMap(autoMap(sheet.rows, r));
+    setSpan(sp);
+    setMap(autoMap(sheet.rows, r, sp));
     setEdits({});
+  };
+  var changeSpan = function changeSpan(sp) {
+    setSpan(sp);
+    setMap(autoMap(sheet.rows, hdrRow, sp));
+    setEdits({});
+  };
+  var loadV = function loadV() {
+    var sv = imxReadV(A.id),
+      out = {};
+    fields.forEach(function (f) {
+      var m = sv[f.key];
+      if (!m) return;
+      var ok = f.type === "select" ? f.options || [] : f.list || [];
+      Object.keys(m).forEach(function (k) {
+        if (m[k] === "" || ok.includes(m[k])) (out[f.key] = out[f.key] || {})[k] = {
+          to: m[k]
+        };
+      });
+    });
+    return out;
   };
   var setCol = function setCol(i, key) {
     return setMap(function (m) {
@@ -685,6 +806,11 @@ function ImportWizard(_ref) {
           if (f.dflt) dflts.push(f);else if (f.required) errs[f.key] = "필수";
           return;
         }
+        var vm = (f.type === "lookup" || f.type === "select") && raw != null && String(raw).trim() ? (vmap[f.key] || {})[imxNorm(raw)] : null;
+        if (vm) {
+          if (vm.to) vals[f.key] = vm.to;else if (f.required) errs[f.key] = "필수";
+          return;
+        }
         var c = imxClean(f, raw);
         if (c.v !== "") vals[f.key] = c.v;
         if (c.useDflt) dflts.push(f);
@@ -694,7 +820,7 @@ function ImportWizard(_ref) {
       if (A.validate && !Object.keys(errs).length) Object.assign(errs, A.validate(vals) || {});
       var idk = vals.code && !A.noCode ? "c:" + imxNorm(vals.code) : "";
       if (idk) {
-        if (seen[idk] != null) errs._dup = hdrRow + seen[idk] + 2 + "줄과 겹침";else seen[idk] = ri;
+        if (seen[idk] != null) errs._dup = rowNo(seen[idk]) + "줄과 겹침";else seen[idk] = ri;
       }
       var m = Object.keys(errs).length ? null : findPrev(vals);
       if (!m) dflts.forEach(function (f) {
@@ -726,7 +852,97 @@ function ImportWizard(_ref) {
         filled: filled
       };
     });
-  }, [sheet, hdrRow, map, edits, dup, list]);
+  }, [sheet, hdrRow, span, map, edits, dup, list, vmap]);
+  var vFields = fields.filter(function (f) {
+    return (f.type === "lookup" || f.type === "select") && Object.values(map).includes(f.key);
+  });
+  var unmatched = uM(function () {
+    var out = {};
+    vFields.forEach(function (f) {
+      var ci = Object.keys(map).find(function (c) {
+        return map[c] === f.key;
+      });
+      var cnts = {};
+      body.forEach(function (r, ri) {
+        if (ri + ":" + f.key in edits) return;
+        var raw = String(r[ci] == null ? "" : r[ci]).trim();
+        if (!raw) return;
+        var n = imxNorm(raw);
+        var c = imxClean(f, raw);
+        if (!c.err) return;
+        (cnts[n] = cnts[n] || {
+          raw: raw,
+          n: n,
+          count: 0
+        }).count++;
+      });
+      var opts = f.type === "select" ? f.options || [] : f.list || [];
+      var items = Object.values(cnts).sort(function (a, b) {
+        return b.count - a.count;
+      }).map(function (it) {
+        var c = opts.filter(function (o) {
+          var _imxSplitLv = imxSplitLv(o),
+            _imxSplitLv2 = _slicedToArray(_imxSplitLv, 2),
+            nm = _imxSplitLv2[1];
+          var on = imxNorm(nm);
+          return on.length >= 1 && it.n.length >= 1 && (on.includes(it.n) || it.n.includes(on));
+        });
+        return _objectSpread(_objectSpread({}, it), {}, {
+          sugg: c.length === 1 ? c[0] : null
+        });
+      });
+      if (items.length) out[f.key] = {
+        f: f,
+        opts: opts,
+        items: items
+      };
+    });
+    return out;
+  }, [sheet, hdrRow, span, map, edits, fields]);
+  var vLeft = Object.values(unmatched).reduce(function (a, g) {
+    return a + g.items.filter(function (it) {
+      return !(vmap[g.f.key] || {})[it.n];
+    }).length;
+  }, 0);
+  var vTotal = Object.values(unmatched).reduce(function (a, g) {
+    return a + g.items.length;
+  }, 0);
+  var setV = function setV(fk, n, v) {
+    return setVmap(function (m) {
+      var x = _objectSpread({}, m[fk] || {});
+      if (v == null) delete x[n];else x[n] = v;
+      return _objectSpread(_objectSpread({}, m), {}, _defineProperty({}, fk, x));
+    });
+  };
+  var addTarget = function addTarget(g, raw, cur) {
+    var taken = [].concat(_toConsumableArray(g.opts), _toConsumableArray(Object.values(cur || {}).filter(function (v) {
+      return v.add;
+    }).map(function (v) {
+      return v.to;
+    })));
+    return {
+      to: imxNextCode(taken) + " · " + raw,
+      add: true
+    };
+  };
+  var vBulk = function vBulk(kind) {
+    return setVmap(function (m) {
+      var next = _objectSpread({}, m);
+      Object.values(unmatched).forEach(function (g) {
+        var x = _objectSpread({}, next[g.f.key] || {});
+        g.items.forEach(function (it) {
+          if (x[it.n]) return;
+          if (kind === "sugg" && it.sugg) x[it.n] = {
+            to: it.sugg
+          };else if (kind === "add" && g.f.type === "lookup") x[it.n] = addTarget(g, it.raw, x);else if (kind === "blank") x[it.n] = {
+            to: ""
+          };
+        });
+        next[g.f.key] = x;
+      });
+      return next;
+    });
+  };
   var cnt = uM(function () {
     return rows.reduce(function (a, r) {
       a[r.status] = (a[r.status] || 0) + 1;
@@ -736,8 +952,40 @@ function ImportWizard(_ref) {
   var needMissing = fields.filter(function (f) {
     return f.required && !f.dflt && !Object.values(map).includes(f.key);
   });
+  var commitValues = function commitValues() {
+    var lists = {};
+    try {
+      lists = JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}");
+    } catch (e) {}
+    var beforeLists = JSON.stringify(lists);
+    var changed = false;
+    var sv = imxReadV(A.id);
+    Object.keys(vmap).forEach(function (fk) {
+      var f = fields.find(function (x) {
+        return x.key === fk;
+      });
+      if (!f) return;
+      Object.keys(vmap[fk]).forEach(function (n) {
+        var v = vmap[fk][n];
+        if (v.add && f.cat && !["거래처", "품목", "재고"].includes(f.cat)) {
+          var cur = lists[f.cat] || [];
+          if (!cur.includes(v.to)) {
+            lists[f.cat] = [].concat(_toConsumableArray(cur), [v.to]);
+            changed = true;
+          }
+        }
+        (sv[fk] = sv[fk] || {})[n] = v.to;
+      });
+    });
+    imxSaveV(A.id, sv);
+    if (changed) try {
+      localStorage.setItem("cc.customLists.v1", JSON.stringify(lists));
+    } catch (e) {}
+    return changed ? beforeLists : null;
+  };
   var apply = function apply() {
     var before = list;
+    var beforeLists = commitValues();
     var used = list.map(function (r) {
       return String(r.code || r.id);
     });
@@ -764,7 +1012,8 @@ function ImportWizard(_ref) {
         updated: 0,
         skipped: 0,
         errs: cnt.err || 0,
-        before: before
+        before: before,
+        beforeLists: beforeLists
       });
       setStep(4);
       return;
@@ -801,13 +1050,17 @@ function ImportWizard(_ref) {
       updated: Object.keys(upd).length,
       skipped: (cnt.skip || 0) + (cnt.same || 0),
       errs: cnt.err || 0,
-      before: before
+      before: before,
+      beforeLists: beforeLists
     });
     setStep(4);
   };
   var undo = function undo() {
     if (done) {
       setList(done.before);
+      if (done.beforeLists) try {
+        localStorage.setItem("cc.customLists.v1", done.beforeLists);
+      } catch (e) {}
       if (window.showToast) window.showToast("일괄 등록을 되돌렸어요");
       onClose();
     }
@@ -1047,6 +1300,17 @@ function ImportWizard(_ref) {
     }, s.name);
   }))) : null, React.createElement("label", {
     className: "imx-sel"
+  }, React.createElement("span", null, "\uD55C \uAC74"), React.createElement("select", {
+    value: span,
+    onChange: function onChange(e) {
+      return changeSpan(Number(e.target.value));
+    }
+  }, React.createElement("option", {
+    value: 1
+  }, "1\uC904"), React.createElement("option", {
+    value: 2
+  }, "2\uC904"))), React.createElement("label", {
+    className: "imx-sel"
   }, React.createElement("span", null, "\uBA38\uB9AC\uAE00 \uC904"), React.createElement("select", {
     value: hdrRow,
     onChange: function onChange(e) {
@@ -1061,7 +1325,7 @@ function ImportWizard(_ref) {
     className: "imx-grow"
   }), React.createElement("span", {
     className: "imx-hint num"
-  }, body.length, "\uC904")), needMissing.length ? React.createElement("p", {
+  }, body.length, "\uAC74")), needMissing.length ? React.createElement("p", {
     className: "imx-err"
   }, "\uAF2D \uD544\uC694\uD55C \uCE78\uC774 \uC544\uC9C1 \uC5C6\uC5B4\uC694: ", needMissing.map(function (f) {
     return f.label;
@@ -1070,7 +1334,7 @@ function ImportWizard(_ref) {
   }, React.createElement("div", {
     className: "imx-map-h"
   }, React.createElement("span", null, "\uD30C\uC77C\uC758 \uCE78"), React.createElement("span", null, "\uC608\uC2DC"), React.createElement("span", null, A.noun, " \uCE78")), headers.map(function (h, i) {
-    return React.createElement("div", {
+    return !colShown(i) ? null : React.createElement("div", {
       key: i,
       className: "imx-map-r" + (map[i] ? "" : " is-off")
     }, React.createElement("b", null, h || React.createElement("em", null, "(\uBE48 \uBA38\uB9AC\uAE00)")), React.createElement("span", {
@@ -1162,7 +1426,94 @@ function ImportWizard(_ref) {
     onClick: function onClick() {
       return setDup("skip");
     }
-  }, "\uAC74\uB108\uB6F0\uAE30"))), rules ? React.createElement(RulesBox, null) : null, React.createElement("div", {
+  }, "\uAC74\uB108\uB6F0\uAE30"))), rules ? React.createElement(RulesBox, null) : null, vTotal ? React.createElement("div", {
+    className: "imx-vm"
+  }, React.createElement("div", {
+    className: "imx-vm-h"
+  }, React.createElement("button", {
+    type: "button",
+    className: "imx-vm-t",
+    "aria-expanded": vOpen,
+    onClick: function onClick() {
+      return setVOpen(function (v) {
+        return !v;
+      });
+    }
+  }, "\uAC12 \uB9DE\uCD94\uAE30 ", React.createElement("span", {
+    className: "num"
+  }, vLeft ? vLeft + " / " + vTotal + "종 남음" : vTotal + "종 완료")), React.createElement("span", {
+    className: "imx-grow"
+  }), vOpen ? React.createElement(React.Fragment, null, React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-sm",
+    onClick: function onClick() {
+      return vBulk("sugg");
+    }
+  }, "\uBE44\uC2B7\uD55C \uAC12 \uC790\uB3D9 \uB9DE\uCDA4"), Object.values(unmatched).some(function (g) {
+    return g.f.type === "lookup";
+  }) ? React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-sm",
+    onClick: function onClick() {
+      return vBulk("add");
+    }
+  }, "\uB0A8\uC740 \uAC12 \uBAA8\uB450 \uC0C8\uB85C \uB4F1\uB85D") : null, React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-sm",
+    onClick: function onClick() {
+      return vBulk("blank");
+    }
+  }, "\uB0A8\uC740 \uAC12 \uBAA8\uB450 \uBE44\uC6B0\uAE30"), React.createElement("button", {
+    type: "button",
+    className: "imx-btn is-sm",
+    onClick: function onClick() {
+      return setVmap({});
+    }
+  }, "\uCC98\uC74C\uB300\uB85C")) : null), vOpen ? Object.values(unmatched).map(function (g) {
+    return React.createElement("div", {
+      key: g.f.key,
+      className: "imx-vm-g"
+    }, React.createElement("div", {
+      className: "imx-vm-r imx-vm-hd"
+    }, React.createElement("span", null, g.f.label, " \xB7 \uD30C\uC77C\uC758 \uAC12"), React.createElement("span", {
+      className: "num"
+    }, "\uC904 \uC218"), React.createElement("span", null, g.f.cat || g.f.label)), g.items.slice(0, 200).map(function (it) {
+      var v = (vmap[g.f.key] || {})[it.n];
+      var sel = !v ? "" : v.add ? "__add" : v.to === "" ? "__blank" : v.to;
+      return React.createElement("div", {
+        key: it.n,
+        className: "imx-vm-r" + (v ? " is-done" : "")
+      }, React.createElement("b", null, it.raw), React.createElement("span", {
+        className: "num"
+      }, it.count.toLocaleString("ko-KR")), React.createElement("select", {
+        value: sel,
+        onChange: function onChange(e) {
+          var x = e.target.value;
+          setV(g.f.key, it.n, !x ? null : x === "__add" ? addTarget(g, it.raw, vmap[g.f.key]) : x === "__blank" ? {
+            to: ""
+          } : {
+            to: x
+          });
+        }
+      }, React.createElement("option", {
+        value: ""
+      }, it.sugg ? "고르기 (비슷한 값: " + imxSplitLv(it.sugg)[1] + ")" : "고르기"), g.opts.map(function (o) {
+        return React.createElement("option", {
+          key: o,
+          value: o
+        }, o);
+      }), g.f.type === "lookup" ? React.createElement("option", {
+        value: "__add"
+      }, v && v.add ? "새로 등록 · " + v.to : "+ 새로 등록") : null, React.createElement("option", {
+        value: "__blank"
+      }, "\uBE44\uC6B0\uAE30")));
+    }), g.items.length > 200 ? React.createElement("p", {
+      className: "imx-hint",
+      style: {
+        padding: "6px 12px"
+      }
+    }, "200 / ", g.items.length, "\uC885 \u2014 \uB098\uBA38\uC9C0\uB294 \uC704 \uBC84\uD2BC\uC73C\uB85C \uD55C \uBC88\uC5D0") : null);
+  }) : null) : null, React.createElement("div", {
     className: "imx-grid-w"
   }, React.createElement("table", {
     className: "imx-grid"
@@ -1180,7 +1531,7 @@ function ImportWizard(_ref) {
       className: "is-" + r.status
     }, React.createElement("td", {
       className: "num imx-rn"
-    }, hdrRow + r.ri + 2), React.createElement("td", null, React.createElement("span", {
+    }, rowNo(r.ri)), React.createElement("td", null, React.createElement("span", {
       className: "imx-st " + ST[r.status][1]
     }, ST[r.status][0])), mappedFields.map(function (f) {
       var _r$prev$f$key, _r$vals$f$key;
@@ -1366,6 +1717,6 @@ window.imxCodeGen = imxCodeGen;
   if (document.getElementById("imx-style")) return;
   var st = document.createElement("style");
   st.id = "imx-style";
-  st.textContent = "\n.imx-root{ position:fixed; inset:0; z-index:400; display:grid; place-items:center; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; color:#111; }\n.imx-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }\n.imx-box{ position:relative; width:min(1080px,94vw); max-height:90vh; background:#fff; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; overflow:hidden; }\n.imx-head{ display:flex; align-items:center; gap:16px; padding:18px 22px 14px; border-bottom:1px solid #F0F0F0; }\n.imx-head h2{ margin:0; font-size:18px; font-weight:700; white-space:nowrap; }\n.imx-steps{ display:flex; gap:4px; list-style:none; margin:0 auto 0 8px; padding:0; }\n.imx-steps li{ display:flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; font-size:12px; color:#9A9A9A; }\n.imx-steps li .num{ width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#EEEEEE; font-size:11px; font-weight:600; color:#6B6B6B; }\n.imx-steps li.is-on{ color:#111; font-weight:600; background:#F3F3F3; } .imx-steps li.is-on .num{ background:#111; color:#fff; }\n.imx-steps li.is-done{ color:#444; } .imx-steps li.is-done .num{ background:#444; color:#fff; }\n.imx-x{ width:34px; height:34px; border:0; border-radius:9px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; } .imx-x:hover{ background:#F1F1F1; }\n.imx-body{ display:flex; flex-direction:column; gap:12px; padding:16px 22px 0; min-height:0; flex:1; overflow:hidden; }\n.imx-drop{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:200px; border:1.5px dashed #CFCFCF; border-radius:12px; background:#FAFAFA; color:#444; cursor:pointer; text-align:center; padding:20px; }\n.imx-drop:hover, .imx-drop.is-drag{ border-color:#111; background:#F3F3F3; }\n.imx-drop input{ position:absolute; inset:0; opacity:0; cursor:pointer; }\n.imx-drop b{ font-size:15px; font-weight:600; color:#111; } .imx-drop span{ font-size:12px; color:#6B6B6B; }\n.imx-or{ display:flex; align-items:center; gap:10px; font-size:12px; color:#6B6B6B; } .imx-or::before,.imx-or::after{ content:\"\"; flex:1; height:1px; background:#EEEEEE; }\n.imx-paste{ min-height:90px; resize:vertical; border:1px solid #E2E2E2; border-radius:10px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; outline:none; }\n.imx-paste:focus{ border-color:#111; }\n.imx-err{ margin:0; padding:9px 12px; border-radius:9px; background:#FBEDE4; color:#9A3F14; font-size:13px; }\n.imx-foot{ display:flex; align-items:center; gap:10px; padding:14px 0 18px; border-top:1px solid #F0F0F0; margin-top:auto; flex-wrap:wrap; }\n.imx-grow{ flex:1; }\n.imx-hint{ font-size:12px; color:#6B6B6B; }\n.imx-btn{ height:40px; padding:0 16px; border:1px solid #DADADA; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#111; }\n.imx-btn:hover{ background:#F6F6F6; } .imx-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; } .imx-btn.is-main:hover{ background:#2A2A2A; }\n.imx-btn:disabled{ opacity:.4; cursor:default; }\n.imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }\n.imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.imx-sel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }\n.imx-sel select, .imx-map-r select{ height:32px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; color:#111; max-width:260px; }\n.imx-map{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:0; }\n.imx-map-h, .imx-map-r{ display:grid; grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr) 220px; gap:12px; align-items:center; padding:8px 12px; }\n.imx-map-h{ position:sticky; top:0; background:#FAFAFA; font-size:12px; color:#6B6B6B; border-bottom:1px solid #EEEEEE; }\n.imx-map-r{ border-bottom:1px solid #F3F3F3; font-size:13px; } .imx-map-r b{ font-weight:600; } .imx-map-r b em{ color:#9A9A9A; font-weight:400; }\n.imx-map-r.is-off b{ color:#9A9A9A; } .imx-map-r.is-off select{ color:#9A9A9A; }\n.imx-ex{ color:#6B6B6B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }\n.imx-tabs{ display:flex; gap:3px; background:#EEEEEE; border-radius:10px; padding:3px; }\n.imx-tabs button{ height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-tabs button.is-on{ background:#fff; color:#111; font-weight:600; } .imx-tabs .num{ color:#9A9A9A; margin-left:2px; }\n.imx-dup{ display:flex; align-items:center; gap:4px; font-size:12px; color:#6B6B6B; }\n.imx-dup button{ height:30px; padding:0 10px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:12px; cursor:pointer; color:#444; }\n.imx-dup button.is-on{ border-color:#111; color:#111; font-weight:600; }\n.imx-grid-w{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:120px; flex:1; }\n.imx-grid{ border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }\n.imx-grid th{ position:sticky; top:0; z-index:1; background:#FAFAFA; text-align:left; font-weight:500; font-size:12px; color:#6B6B6B; padding:8px 10px; border-bottom:1px solid #EEEEEE; white-space:nowrap; }\n.imx-grid td{ padding:7px 10px; border-bottom:1px solid #F3F3F3; white-space:nowrap; max-width:240px; overflow:hidden; text-overflow:ellipsis; cursor:text; vertical-align:top; }\n.imx-grid td.is-n{ text-align:right; }\n.imx-grid td small{ display:block; font-size:11px; margin-top:2px; }\n.imx-grid td.has-err{ background:#FDF1EA; } .imx-grid td.has-err small{ color:#B4501F; font-weight:600; }\n.imx-grid td.has-warn small{ color:#8A6D1F; }\n.imx-grid td.is-chg{ background:#F3F7FF; }\n.imx-grid td input{ width:100%; min-width:100px; height:28px; border:1.5px solid #111; border-radius:6px; padding:0 6px; font:inherit; outline:none; }\n.imx-rn{ color:#9A9A9A; font-size:11px; cursor:default !important; }\n.imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:sticky; right:0; background:#fff; border-left:1px solid #EEEEEE; min-width:220px; max-width:300px; white-space:normal; }\n.imx-grid th.imx-note-h{ background:#FAFAFA; z-index:2; }\n.imx-grid td.imx-note span{ display:block; font-size:12px; line-height:1.5; color:#6B6B6B; }\n.imx-grid td.imx-note span.is-err{ color:#B4501F; font-weight:600; } .imx-grid td.imx-note span.is-warn{ color:#8A6D1F; }\n.imx-grid td.has-warn{ background:#FBF6E6; }\n.imx-rbtn{ height:32px; padding:0 12px; margin-left:8px; border:1px solid #E4E4E4; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-rbtn.is-on{ background:#111; border-color:#111; color:#fff; }\n.imx-rules{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 12px; padding:14px 16px; border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; font-size:12.5px; color:#444; }\n.imx-rules-top{ grid-column:1/-1; margin:0; font-size:12px; color:#6B6B6B; }\n.imx-rules h4{ margin:0 0 6px; font-size:13px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; }\n.imx-rules .dot{ width:8px; height:8px; border-radius:50%; background:#BDBDBD; } .imx-rules .dot.is-err{ background:#B4501F; } .imx-rules .dot.is-warn{ background:#C9A227; }\n.imx-rules ul{ margin:0; padding:0; list-style:none; } .imx-rules li{ margin:0 0 4px; line-height:1.5; } .imx-rules li b{ font-weight:600; color:#111; } .imx-rules em{ font-style:normal; color:#8A8A8A; }\n@media (max-width:760px){ .imx-rules{ grid-template-columns:1fr; } .imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:static; min-width:180px; } }\n.imx-why{ display:block; font-size:11px; color:#6B6B6B; margin-top:3px; } .imx-why.is-err{ color:#B4501F; font-weight:600; }\n.imx-auto{ font-style:normal; font-size:11px; color:#9A9A9A; }\n.imx-st{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; }\n.imx-st.is-new{ background:#E6F2EB; color:#1F7A4D; } .imx-st.is-upd{ background:#E8EEFB; color:#2C4A7C; }\n.imx-st.is-same{ background:#F1F1F1; color:#6B6B6B; } .imx-st.is-err{ background:#FBEDE4; color:#B4501F; }\n.imx-done{ align-items:center; text-align:center; padding-top:36px; }\n.imx-done h3{ margin:6px 0 0; font-size:18px; }\n.imx-done ul{ list-style:none; padding:0; margin:6px 0 20px; display:flex; gap:18px; font-size:13px; color:#444; flex-wrap:wrap; justify-content:center; }\n.imx-done li b{ margin-left:4px; color:#111; } .imx-done li.is-err b{ color:#B4501F; }\n.imx-done .imx-foot{ width:100%; }\n@media (max-width:760px){\n  .imx-root{ place-items:end stretch; }\n  .imx-box{ width:100vw; max-height:94vh; border-radius:18px 18px 0 0; }\n  .imx-head{ flex-wrap:wrap; gap:8px; padding:14px 16px 10px; } .imx-steps{ order:3; width:100%; margin:0; overflow-x:auto; }\n  .imx-body{ padding:12px 16px 0; }\n  .imx-map-h{ display:none; } .imx-map-r{ grid-template-columns:1fr; gap:4px; } .imx-map-r select{ max-width:none; width:100%; }\n  .imx-dup{ width:100%; }\n}";
+  st.textContent = "\n.imx-root{ position:fixed; inset:0; z-index:400; display:grid; place-items:center; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; color:#111; }\n.imx-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }\n.imx-box{ position:relative; width:min(1080px,94vw); max-height:90vh; background:#fff; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; overflow:hidden; }\n.imx-head{ display:flex; align-items:center; gap:16px; padding:18px 22px 14px; border-bottom:1px solid #F0F0F0; }\n.imx-head h2{ margin:0; font-size:18px; font-weight:700; white-space:nowrap; }\n.imx-steps{ display:flex; gap:4px; list-style:none; margin:0 auto 0 8px; padding:0; }\n.imx-steps li{ display:flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; font-size:12px; color:#9A9A9A; }\n.imx-steps li .num{ width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#EEEEEE; font-size:11px; font-weight:600; color:#6B6B6B; }\n.imx-steps li.is-on{ color:#111; font-weight:600; background:#F3F3F3; } .imx-steps li.is-on .num{ background:#111; color:#fff; }\n.imx-steps li.is-done{ color:#444; } .imx-steps li.is-done .num{ background:#444; color:#fff; }\n.imx-x{ width:34px; height:34px; border:0; border-radius:9px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; } .imx-x:hover{ background:#F1F1F1; }\n.imx-body{ display:flex; flex-direction:column; gap:12px; padding:16px 22px 0; min-height:0; flex:1; overflow:hidden; }\n.imx-drop{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:200px; border:1.5px dashed #CFCFCF; border-radius:12px; background:#FAFAFA; color:#444; cursor:pointer; text-align:center; padding:20px; }\n.imx-drop:hover, .imx-drop.is-drag{ border-color:#111; background:#F3F3F3; }\n.imx-drop input{ position:absolute; inset:0; opacity:0; cursor:pointer; }\n.imx-drop b{ font-size:15px; font-weight:600; color:#111; } .imx-drop span{ font-size:12px; color:#6B6B6B; }\n.imx-or{ display:flex; align-items:center; gap:10px; font-size:12px; color:#6B6B6B; } .imx-or::before,.imx-or::after{ content:\"\"; flex:1; height:1px; background:#EEEEEE; }\n.imx-paste{ min-height:90px; resize:vertical; border:1px solid #E2E2E2; border-radius:10px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; outline:none; }\n.imx-paste:focus{ border-color:#111; }\n.imx-err{ margin:0; padding:9px 12px; border-radius:9px; background:#FBEDE4; color:#9A3F14; font-size:13px; }\n.imx-foot{ display:flex; align-items:center; gap:10px; padding:14px 0 18px; border-top:1px solid #F0F0F0; margin-top:auto; flex-wrap:wrap; }\n.imx-grow{ flex:1; }\n.imx-hint{ font-size:12px; color:#6B6B6B; }\n.imx-btn{ height:40px; padding:0 16px; border:1px solid #DADADA; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#111; }\n.imx-btn:hover{ background:#F6F6F6; } .imx-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; } .imx-btn.is-main:hover{ background:#2A2A2A; }\n.imx-btn:disabled{ opacity:.4; cursor:default; }\n.imx-vm{ border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; margin:0 0 12px; max-height:46vh; overflow:auto; }\n.imx-vm-h{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px 12px; position:sticky; top:0; background:#FAFAFA; z-index:1; }\n.imx-vm-t{ appearance:none; border:0; background:none; font:600 13px \"Noto Sans KR\",Inter,sans-serif; color:#111; cursor:pointer; display:inline-flex; gap:8px; align-items:center; padding:4px 0; }\n.imx-vm-t .num{ font-weight:500; color:#B4501F; font-size:12px; }\n.imx-btn.is-sm{ height:30px; padding:0 10px; font-size:12.5px; }\n.imx-vm-g{ background:#fff; border-top:1px solid #EEEEEE; }\n.imx-vm-r{ display:grid; grid-template-columns:minmax(120px,1fr) 70px 280px; gap:12px; align-items:center; padding:6px 12px; border-bottom:1px solid #F3F3F3; font-size:13px; }\n.imx-vm-r.is-done b{ color:#6B6B6B; font-weight:500; }\n.imx-vm-r .num{ text-align:right; color:#6B6B6B; }\n.imx-vm-hd{ font-size:12px; color:#6B6B6B; background:#FCFCFC; }\n.imx-vm-r select{ height:30px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; max-width:280px; }\n.imx-vm-r:not(.is-done) select{ border-color:#E8B79C; }\n@media (max-width:760px){ .imx-vm-r{ grid-template-columns:1fr 50px; } .imx-vm-r select{ grid-column:1/-1; max-width:none; } }\n.imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }\n.imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.imx-sel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }\n.imx-sel select, .imx-map-r select{ height:32px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; color:#111; max-width:260px; }\n.imx-map{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:0; }\n.imx-map-h, .imx-map-r{ display:grid; grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr) 220px; gap:12px; align-items:center; padding:8px 12px; }\n.imx-map-h{ position:sticky; top:0; background:#FAFAFA; font-size:12px; color:#6B6B6B; border-bottom:1px solid #EEEEEE; }\n.imx-map-r{ border-bottom:1px solid #F3F3F3; font-size:13px; } .imx-map-r b{ font-weight:600; } .imx-map-r b em{ color:#9A9A9A; font-weight:400; }\n.imx-map-r.is-off b{ color:#9A9A9A; } .imx-map-r.is-off select{ color:#9A9A9A; }\n.imx-ex{ color:#6B6B6B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }\n.imx-tabs{ display:flex; gap:3px; background:#EEEEEE; border-radius:10px; padding:3px; }\n.imx-tabs button{ height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-tabs button.is-on{ background:#fff; color:#111; font-weight:600; } .imx-tabs .num{ color:#9A9A9A; margin-left:2px; }\n.imx-dup{ display:flex; align-items:center; gap:4px; font-size:12px; color:#6B6B6B; }\n.imx-dup button{ height:30px; padding:0 10px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:12px; cursor:pointer; color:#444; }\n.imx-dup button.is-on{ border-color:#111; color:#111; font-weight:600; }\n.imx-grid-w{ overflow:auto; border:1px solid #EEEEEE; border-radius:10px; min-height:120px; flex:1; }\n.imx-grid{ border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }\n.imx-grid th{ position:sticky; top:0; z-index:1; background:#FAFAFA; text-align:left; font-weight:500; font-size:12px; color:#6B6B6B; padding:8px 10px; border-bottom:1px solid #EEEEEE; white-space:nowrap; }\n.imx-grid td{ padding:7px 10px; border-bottom:1px solid #F3F3F3; white-space:nowrap; max-width:240px; overflow:hidden; text-overflow:ellipsis; cursor:text; vertical-align:top; }\n.imx-grid td.is-n{ text-align:right; }\n.imx-grid td small{ display:block; font-size:11px; margin-top:2px; }\n.imx-grid td.has-err{ background:#FDF1EA; } .imx-grid td.has-err small{ color:#B4501F; font-weight:600; }\n.imx-grid td.has-warn small{ color:#8A6D1F; }\n.imx-grid td.is-chg{ background:#F3F7FF; }\n.imx-grid td input{ width:100%; min-width:100px; height:28px; border:1.5px solid #111; border-radius:6px; padding:0 6px; font:inherit; outline:none; }\n.imx-rn{ color:#9A9A9A; font-size:11px; cursor:default !important; }\n.imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:sticky; right:0; background:#fff; border-left:1px solid #EEEEEE; min-width:220px; max-width:300px; white-space:normal; }\n.imx-grid th.imx-note-h{ background:#FAFAFA; z-index:2; }\n.imx-grid td.imx-note span{ display:block; font-size:12px; line-height:1.5; color:#6B6B6B; }\n.imx-grid td.imx-note span.is-err{ color:#B4501F; font-weight:600; } .imx-grid td.imx-note span.is-warn{ color:#8A6D1F; }\n.imx-grid td.has-warn{ background:#FBF6E6; }\n.imx-rbtn{ height:32px; padding:0 12px; margin-left:8px; border:1px solid #E4E4E4; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#444; cursor:pointer; }\n.imx-rbtn.is-on{ background:#111; border-color:#111; color:#fff; }\n.imx-rules{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 12px; padding:14px 16px; border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; font-size:12.5px; color:#444; }\n.imx-rules-top{ grid-column:1/-1; margin:0; font-size:12px; color:#6B6B6B; }\n.imx-rules h4{ margin:0 0 6px; font-size:13px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; }\n.imx-rules .dot{ width:8px; height:8px; border-radius:50%; background:#BDBDBD; } .imx-rules .dot.is-err{ background:#B4501F; } .imx-rules .dot.is-warn{ background:#C9A227; }\n.imx-rules ul{ margin:0; padding:0; list-style:none; } .imx-rules li{ margin:0 0 4px; line-height:1.5; } .imx-rules li b{ font-weight:600; color:#111; } .imx-rules em{ font-style:normal; color:#8A8A8A; }\n@media (max-width:760px){ .imx-rules{ grid-template-columns:1fr; } .imx-grid th.imx-note-h, .imx-grid td.imx-note{ position:static; min-width:180px; } }\n.imx-why{ display:block; font-size:11px; color:#6B6B6B; margin-top:3px; } .imx-why.is-err{ color:#B4501F; font-weight:600; }\n.imx-auto{ font-style:normal; font-size:11px; color:#9A9A9A; }\n.imx-st{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; }\n.imx-st.is-new{ background:#E6F2EB; color:#1F7A4D; } .imx-st.is-upd{ background:#E8EEFB; color:#2C4A7C; }\n.imx-st.is-same{ background:#F1F1F1; color:#6B6B6B; } .imx-st.is-err{ background:#FBEDE4; color:#B4501F; }\n.imx-done{ align-items:center; text-align:center; padding-top:36px; }\n.imx-done h3{ margin:6px 0 0; font-size:18px; }\n.imx-done ul{ list-style:none; padding:0; margin:6px 0 20px; display:flex; gap:18px; font-size:13px; color:#444; flex-wrap:wrap; justify-content:center; }\n.imx-done li b{ margin-left:4px; color:#111; } .imx-done li.is-err b{ color:#B4501F; }\n.imx-done .imx-foot{ width:100%; }\n@media (max-width:760px){\n  .imx-root{ place-items:end stretch; }\n  .imx-box{ width:100vw; max-height:94vh; border-radius:18px 18px 0 0; }\n  .imx-head{ flex-wrap:wrap; gap:8px; padding:14px 16px 10px; } .imx-steps{ order:3; width:100%; margin:0; overflow-x:auto; }\n  .imx-body{ padding:12px 16px 0; }\n  .imx-map-h{ display:none; } .imx-map-r{ grid-template-columns:1fr; gap:4px; } .imx-map-r select{ max-width:none; width:100%; }\n  .imx-dup{ width:100%; }\n}";
   document.head.appendChild(st);
 })();

@@ -120,6 +120,23 @@ function imxClean(f, raw) {
   }
 }
 
+/* 한 건이 2줄인 양식(예: 이카운트 내려받기) — 머리글 다음 줄도 머리글이고, 자료는 2줄씩 한 건 */
+function imxGuessSpan(rows, hr) {
+  const h2 = rows[hr + 1] || [], d = rows.slice(hr + 2, hr + 42);
+  if (!h2.length || d.length < 4) return 1;
+  const h2Text = h2.filter(v => String(v).trim()).length >= 2 && h2.every(v => !String(v).trim() || !/^[\d,.\-\s]+$/.test(String(v)));
+  const firstEmpty = (r) => !String((r || [])[0] || "").trim();
+  if (!h2Text || !firstEmpty(h2)) return 1;
+  let ok = 0, n = 0; for (let i = 0; i + 1 < d.length; i += 2) { n++; if (!firstEmpty(d[i]) && firstEmpty(d[i + 1])) ok++; }
+  return n && ok / n >= 0.7 ? 2 : 1;
+}
+/* 등록된 목록 값("코드 · 이름") 나누기 */
+const imxSplitLv = (x) => { const t = String(x), i = t.indexOf(" · "); return i > 0 ? [t.slice(0, i), t.slice(i + 3)] : [t, t]; };
+const imxNextCode = (arr) => { const nums = arr.map(o => { const m = String(o).match(/(\d{3,})/); return m ? parseInt(m[1], 10) : 0; }); return String((nums.length ? Math.max(...nums) : 0) + 1).padStart(5, "0"); };
+const imxVKey = (id) => "nonamed.import." + id + ".values.v1";
+const imxReadV = (id) => { try { return JSON.parse(localStorage.getItem(imxVKey(id))) || {}; } catch (e) { return {}; } };
+const imxSaveV = (id, m) => { try { localStorage.setItem(imxVKey(id), JSON.stringify(m)); } catch (e) {} };
+
 const imxKey = (id) => "nonamed.import." + id + ".map.v1";
 const imxReadMap = (id) => { try { return JSON.parse(localStorage.getItem(imxKey(id))) || {}; } catch (e) { return {}; } };
 const imxSaveMap = (id, m) => { try { localStorage.setItem(imxKey(id), JSON.stringify(m)); } catch (e) {} };
@@ -131,6 +148,9 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const [book, setBook] = uS(null);      /* { name, sheets } */
   const [sheetIx, setSheetIx] = uS(0);
   const [hdrRow, setHdrRow] = uS(0);
+  const [span, setSpan] = uS(1);          /* 한 건 = 1줄 | 2줄 */
+  const [vmap, setVmap] = uS({});        /* 필드 키 → { 파일 값(정규화) → { to, add } } */
+  const [vOpen, setVOpen] = uS(true);
   const [map, setMap] = uS({});          /* 열 번호 → 필드 키 */
   const [edits, setEdits] = uS({});      /* "줄:키" → 고친 값 */
   const [dup, setDup] = uS("update");    /* update | skip */
@@ -153,12 +173,22 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
 
   const fields = A.fields;
   const sheet = book && book.sheets[sheetIx];
-  const headers = sheet ? (sheet.rows[hdrRow] || []) : [];
-  const body = sheet ? sheet.rows.slice(hdrRow + 1) : [];
+  const virt = (rows, hr, sp) => {
+    if (sp !== 2) return { hd: rows[hr] || [], bd: rows.slice(hr + 1) };
+    const W = rows.reduce((m, r) => Math.max(m, r.length), 0);
+    const pad = (r) => { const a = (r || []).slice(0, W); while (a.length < W) a.push(""); return a; };
+    const bd = []; for (let i = hr + 2; i < rows.length; i += 2) bd.push([...pad(rows[i]), ...pad(rows[i + 1])]);
+    return { hd: [...pad(rows[hr]), ...pad(rows[hr + 1])], bd };
+  };
+  const V = uM(() => sheet ? virt(sheet.rows, hdrRow, span) : { hd: [], bd: [] }, [sheet, hdrRow, span]);
+  const headers = V.hd;
+  const body = V.bd;
+  const rowNo = (ri) => span === 2 ? hdrRow + 3 + ri * 2 : hdrRow + ri + 2;
+  const colShown = (i) => !!String(headers[i] || "").trim() || body.slice(0, 30).some(r => String(r[i] || "").trim());
 
-  const autoMap = (rows, hr) => {
+  const autoMap = (rows, hr, sp) => {
     const saved = imxReadMap(A.id), m = {}, used = new Set();
-    (rows[hr] || []).forEach((h, i) => {
+    virt(rows, hr, sp || 1).hd.forEach((h, i) => {
       const sk = saved[imxNorm(h)];
       const k = sk && fields.some(f => f.key === sk) ? sk : imxMatchField(h, fields);
       if (k && !used.has(k)) { m[i] = k; used.add(k); }
@@ -168,8 +198,8 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const openBook = (b) => {
     if (!b.sheets.length) { setErr("내용이 있는 시트가 없어요"); return; }
     const si = Math.max(0, b.sheets.findIndex(s => imxFindHeader(s.rows, fields) >= 0 && s.rows.slice(0, 10).some(r => r.some(h => imxMatchField(h, fields)))));
-    const hr = imxFindHeader(b.sheets[si].rows, fields);
-    setBook(b); setSheetIx(si); setHdrRow(hr); setMap(autoMap(b.sheets[si].rows, hr)); setEdits({}); setErr(""); setStep(2);
+    const hr = imxFindHeader(b.sheets[si].rows, fields), sp = imxGuessSpan(b.sheets[si].rows, hr);
+    setBook(b); setSheetIx(si); setHdrRow(hr); setSpan(sp); setMap(autoMap(b.sheets[si].rows, hr, sp)); setEdits({}); setVmap(loadV()); setErr(""); setStep(2);
   };
   const onFile = async (file) => {
     if (!file) return;
@@ -179,8 +209,11 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     setBusy("");
   };
   const onPasteText = (text) => { const rows = imxParseDelimited(text); if (rows.length < 2) { setErr("머리글 줄과 내용 줄을 함께 복사해 주세요"); return; } openBook({ name: "붙여넣기", sheets: [{ name: "붙여넣기", rows }] }); };
-  const changeSheet = (i) => { const hr = imxFindHeader(book.sheets[i].rows, fields); setSheetIx(i); setHdrRow(hr); setMap(autoMap(book.sheets[i].rows, hr)); setEdits({}); };
-  const changeHdr = (r) => { setHdrRow(r); setMap(autoMap(sheet.rows, r)); setEdits({}); };
+  const changeSheet = (i) => { const hr = imxFindHeader(book.sheets[i].rows, fields), sp = imxGuessSpan(book.sheets[i].rows, hr); setSheetIx(i); setHdrRow(hr); setSpan(sp); setMap(autoMap(book.sheets[i].rows, hr, sp)); setEdits({}); };
+  const changeHdr = (r) => { const sp = imxGuessSpan(sheet.rows, r); setHdrRow(r); setSpan(sp); setMap(autoMap(sheet.rows, r, sp)); setEdits({}); };
+  const changeSpan = (sp) => { setSpan(sp); setMap(autoMap(sheet.rows, hdrRow, sp)); setEdits({}); };
+  /* 값 맞추기: 전에 맞춘 값 중 아직 목록에 있는 것만 불러옴 */
+  const loadV = () => { const sv = imxReadV(A.id), out = {}; fields.forEach(f => { const m = sv[f.key]; if (!m) return; const ok = f.type === "select" ? (f.options || []) : (f.list || []); Object.keys(m).forEach(k => { if (m[k] === "" || ok.includes(m[k])) (out[f.key] = out[f.key] || {})[k] = { to: m[k] }; }); }); return out; };
   const setCol = (i, key) => setMap(m => { const n = { ...m }; Object.keys(n).forEach(c => { if (n[c] === key && key) delete n[c]; }); if (key) n[i] = key; else delete n[i]; return n; });
 
   /* 양식 받기 — 지금 화면의 칸(바꾼 이름·켠 추가항목 포함) */
@@ -223,6 +256,8 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         const ci = Object.keys(map).find(c => map[c] === f.key);
         const raw = (ri + ":" + f.key) in edits ? edits[ri + ":" + f.key] : ci != null ? r[ci] : "";
         if (ci == null && !((ri + ":" + f.key) in edits)) { if (f.dflt) dflts.push(f); else if (f.required) errs[f.key] = "필수"; return; }
+        const vm = (f.type === "lookup" || f.type === "select") && raw != null && String(raw).trim() ? (vmap[f.key] || {})[imxNorm(raw)] : null;
+        if (vm) { if (vm.to) vals[f.key] = vm.to; else if (f.required) errs[f.key] = "필수"; return; }
         const c = imxClean(f, raw);
         if (c.v !== "") vals[f.key] = c.v;
         if (c.useDflt) dflts.push(f);
@@ -231,7 +266,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
       });
       if (A.validate && !Object.keys(errs).length) Object.assign(errs, A.validate(vals) || {});
       const idk = vals.code && !A.noCode ? "c:" + imxNorm(vals.code) : "";
-      if (idk) { if (seen[idk] != null) errs._dup = (hdrRow + seen[idk] + 2) + "줄과 겹침"; else seen[idk] = ri; }
+      if (idk) { if (seen[idk] != null) errs._dup = rowNo(seen[idk]) + "줄과 겹침"; else seen[idk] = ri; }
       const m = Object.keys(errs).length ? null : findPrev(vals);
       if (!m) dflts.forEach(f => { vals[f.key] = f.type === "num" ? Number(String(f.dflt).replace(/[^\d.-]/g, "")) || 0 : f.dflt; });
       const filled = m ? [] : dflts.map(f => f.key);
@@ -243,12 +278,72 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
       }
       return { ri, vals, errs, warns, status, prev: m && m.prev, by: m && m.by, diff, filled };
     });
-  }, [sheet, hdrRow, map, edits, dup, list]);
+  }, [sheet, hdrRow, span, map, edits, dup, list, vmap]);
+  /* 등록되지 않은 값(그룹·선택 칸) — 값별 줄 수, 비슷한 후보 */
+  const vFields = fields.filter(f => (f.type === "lookup" || f.type === "select") && Object.values(map).includes(f.key));
+  const unmatched = uM(() => {
+    const out = {};
+    vFields.forEach(f => {
+      const ci = Object.keys(map).find(c => map[c] === f.key); const cnts = {};
+      body.forEach((r, ri) => {
+        if ((ri + ":" + f.key) in edits) return;
+        const raw = String(r[ci] == null ? "" : r[ci]).trim(); if (!raw) return;
+        const n = imxNorm(raw); const c = imxClean(f, raw);
+        if (!c.err) return;
+        (cnts[n] = cnts[n] || { raw, n, count: 0 }).count++;
+      });
+      const opts = f.type === "select" ? (f.options || []) : (f.list || []);
+      const items = Object.values(cnts).sort((a, b) => b.count - a.count).map(it => {
+        const c = opts.filter(o => { const [, nm] = imxSplitLv(o); const on = imxNorm(nm); return on.length >= 1 && it.n.length >= 1 && (on.includes(it.n) || it.n.includes(on)); });
+        return { ...it, sugg: c.length === 1 ? c[0] : null };
+      });
+      if (items.length) out[f.key] = { f, opts, items };
+    });
+    return out;
+  }, [sheet, hdrRow, span, map, edits, fields]);
+  const vLeft = Object.values(unmatched).reduce((a, g) => a + g.items.filter(it => !(vmap[g.f.key] || {})[it.n]).length, 0);
+  const vTotal = Object.values(unmatched).reduce((a, g) => a + g.items.length, 0);
+  const setV = (fk, n, v) => setVmap(m => { const x = { ...(m[fk] || {}) }; if (v == null) delete x[n]; else x[n] = v; return { ...m, [fk]: x }; });
+  const addTarget = (g, raw, cur) => { /* 새로 등록할 값 → 다음 코드 */
+    const taken = [...g.opts, ...Object.values(cur || {}).filter(v => v.add).map(v => v.to)];
+    return { to: imxNextCode(taken) + " · " + raw, add: true };
+  };
+  const vBulk = (kind) => setVmap(m => {
+    const next = { ...m };
+    Object.values(unmatched).forEach(g => {
+      const x = { ...(next[g.f.key] || {}) };
+      g.items.forEach(it => {
+        if (x[it.n]) return;
+        if (kind === "sugg" && it.sugg) x[it.n] = { to: it.sugg };
+        else if (kind === "add" && g.f.type === "lookup") x[it.n] = addTarget(g, it.raw, x);
+        else if (kind === "blank") x[it.n] = { to: "" };
+      });
+      next[g.f.key] = x;
+    });
+    return next;
+  });
   const cnt = uM(() => rows.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {}), [rows]);
   const needMissing = fields.filter(f => f.required && !f.dflt && !Object.values(map).includes(f.key));
 
+  const commitValues = () => {
+    let lists = {}; try { lists = JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}"); } catch (e) {}
+    const beforeLists = JSON.stringify(lists); let changed = false;
+    const sv = imxReadV(A.id);
+    Object.keys(vmap).forEach(fk => {
+      const f = fields.find(x => x.key === fk); if (!f) return;
+      Object.keys(vmap[fk]).forEach(n => {
+        const v = vmap[fk][n];
+        if (v.add && f.cat && !["거래처", "품목", "재고"].includes(f.cat)) { const cur = lists[f.cat] || []; if (!cur.includes(v.to)) { lists[f.cat] = [...cur, v.to]; changed = true; } }
+        (sv[fk] = sv[fk] || {})[n] = v.to;
+      });
+    });
+    imxSaveV(A.id, sv);
+    if (changed) try { localStorage.setItem("cc.customLists.v1", JSON.stringify(lists)); } catch (e) {}
+    return changed ? beforeLists : null;
+  };
   const apply = () => {
     const before = list;
+    const beforeLists = commitValues();
     const used = list.map(r => String(r.code || r.id));
     const adds = [], upd = {};
     if (A.toRecords) { /* 여러 줄을 묶어 기록 만들기 (예: 재고 조정 = 일자별 전표) */
@@ -256,7 +351,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
       const recs = A.toRecords(news, list) || [];
       setList(prev => [...prev, ...recs]);
       const m = imxReadMap(A.id); Object.keys(map).forEach(c => { const h = imxNorm(headers[c]); if (h) m[h] = map[c]; }); imxSaveMap(A.id, m);
-      setDone({ added: news.length, updated: 0, skipped: 0, errs: cnt.err || 0, before });
+      setDone({ added: news.length, updated: 0, skipped: 0, errs: cnt.err || 0, before, beforeLists });
       setStep(4); return;
     }
     rows.forEach(r => {
@@ -273,10 +368,10 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     setList(prev => [...adds.reverse(), ...prev.map(p => upd[p.id] || p)]);
     /* 맞춘 머리글 기억 */
     const m = imxReadMap(A.id); Object.keys(map).forEach(c => { const h = imxNorm(headers[c]); if (h) m[h] = map[c]; }); imxSaveMap(A.id, m);
-    setDone({ added: adds.length, updated: Object.keys(upd).length, skipped: (cnt.skip || 0) + (cnt.same || 0), errs: cnt.err || 0, before });
+    setDone({ added: adds.length, updated: Object.keys(upd).length, skipped: (cnt.skip || 0) + (cnt.same || 0), errs: cnt.err || 0, before, beforeLists });
     setStep(4);
   };
-  const undo = () => { if (done) { setList(done.before); if (window.showToast) window.showToast("일괄 등록을 되돌렸어요"); onClose(); } };
+  const undo = () => { if (done) { setList(done.before); if (done.beforeLists) try { localStorage.setItem("cc.customLists.v1", done.beforeLists); } catch (e) {} if (window.showToast) window.showToast("일괄 등록을 되돌렸어요"); onClose(); } };
 
   if (!open) return null;
   const ST = { new: ["새로", "is-new"], upd: ["바뀜", "is-upd"], same: ["같음", "is-same"], skip: ["건너뜀", "is-same"], err: ["오류", "is-err"] };
@@ -373,14 +468,15 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
             <div className="imx-bar">
               <span className="imx-file">{book.name}</span>
               {book.sheets.length > 1 ? <label className="imx-sel"><span>시트</span><select value={sheetIx} onChange={(e) => changeSheet(Number(e.target.value))}>{book.sheets.map((s, i) => <option key={i} value={i}>{s.name}</option>)}</select></label> : null}
+              <label className="imx-sel"><span>한 건</span><select value={span} onChange={(e) => changeSpan(Number(e.target.value))}><option value={1}>1줄</option><option value={2}>2줄</option></select></label>
               <label className="imx-sel"><span>머리글 줄</span><select value={hdrRow} onChange={(e) => changeHdr(Number(e.target.value))}>{sheet.rows.slice(0, 10).map((r, i) => <option key={i} value={i}>{i + 1}줄 · {r.filter(Boolean).slice(0, 3).join(", ")}</option>)}</select></label>
               <span className="imx-grow" />
-              <span className="imx-hint num">{body.length}줄</span>
+              <span className="imx-hint num">{body.length}건</span>
             </div>
             {needMissing.length ? <p className="imx-err">꼭 필요한 칸이 아직 없어요: {needMissing.map(f => f.label).join(", ")}</p> : null}
             <div className="imx-map">
               <div className="imx-map-h"><span>파일의 칸</span><span>예시</span><span>{A.noun} 칸</span></div>
-              {headers.map((h, i) => (
+              {headers.map((h, i) => !colShown(i) ? null : (
                 <div key={i} className={"imx-map-r" + (map[i] ? "" : " is-off")}>
                   <b>{h || <em>(빈 머리글)</em>}</b>
                   <span className="imx-ex">{body.slice(0, 3).map(r => r[i]).filter(Boolean).join(" · ") || "—"}</span>
@@ -416,13 +512,44 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
               </div>}
             </div>
             {rules ? <RulesBox /> : null}
+            {vTotal ? (
+              <div className="imx-vm">
+                <div className="imx-vm-h">
+                  <button type="button" className="imx-vm-t" aria-expanded={vOpen} onClick={() => setVOpen(v => !v)}>값 맞추기 <span className="num">{vLeft ? vLeft + " / " + vTotal + "종 남음" : vTotal + "종 완료"}</span></button>
+                  <span className="imx-grow" />
+                  {vOpen ? <>
+                    <button type="button" className="imx-btn is-sm" onClick={() => vBulk("sugg")}>비슷한 값 자동 맞춤</button>
+                    {Object.values(unmatched).some(g => g.f.type === "lookup") ? <button type="button" className="imx-btn is-sm" onClick={() => vBulk("add")}>남은 값 모두 새로 등록</button> : null}
+                    <button type="button" className="imx-btn is-sm" onClick={() => vBulk("blank")}>남은 값 모두 비우기</button>
+                    <button type="button" className="imx-btn is-sm" onClick={() => setVmap({})}>처음대로</button>
+                  </> : null}
+                </div>
+                {vOpen ? Object.values(unmatched).map(g => (
+                  <div key={g.f.key} className="imx-vm-g">
+                    <div className="imx-vm-r imx-vm-hd"><span>{g.f.label} · 파일의 값</span><span className="num">줄 수</span><span>{g.f.cat || g.f.label}</span></div>
+                    {g.items.slice(0, 200).map(it => { const v = (vmap[g.f.key] || {})[it.n]; const sel = !v ? "" : v.add ? "__add" : v.to === "" ? "__blank" : v.to; return (
+                      <div key={it.n} className={"imx-vm-r" + (v ? " is-done" : "")}>
+                        <b>{it.raw}</b><span className="num">{it.count.toLocaleString("ko-KR")}</span>
+                        <select value={sel} onChange={(e) => { const x = e.target.value; setV(g.f.key, it.n, !x ? null : x === "__add" ? addTarget(g, it.raw, vmap[g.f.key]) : x === "__blank" ? { to: "" } : { to: x }); }}>
+                          <option value="">{it.sugg ? "고르기 (비슷한 값: " + imxSplitLv(it.sugg)[1] + ")" : "고르기"}</option>
+                          {g.opts.map(o => <option key={o} value={o}>{o}</option>)}
+                          {g.f.type === "lookup" ? <option value="__add">{v && v.add ? "새로 등록 · " + v.to : "+ 새로 등록"}</option> : null}
+                          <option value="__blank">비우기</option>
+                        </select>
+                      </div>
+                    ); })}
+                    {g.items.length > 200 ? <p className="imx-hint" style={{ padding: "6px 12px" }}>200 / {g.items.length}종 — 나머지는 위 버튼으로 한 번에</p> : null}
+                  </div>
+                )) : null}
+              </div>
+            ) : null}
             <div className="imx-grid-w">
               <table className="imx-grid">
                 <thead><tr><th className="num">줄</th><th>상태</th>{mappedFields.map(f => <th key={f.key}>{f.label}</th>)}<th className="imx-note-h">확인할 점</th></tr></thead>
                 <tbody>
                   {shown.slice(0, LIMIT).map(r => (
                     <tr key={r.ri} className={"is-" + r.status}>
-                      <td className="num imx-rn">{hdrRow + r.ri + 2}</td>
+                      <td className="num imx-rn">{rowNo(r.ri)}</td>
                       <td><span className={"imx-st " + ST[r.status][1]}>{ST[r.status][0]}</span></td>
                       {mappedFields.map(f => {
                         const k = r.ri + ":" + f.key, e = r.errs[f.key], w = r.warns[f.key], ch = r.status === "upd" && r.diff.includes(f.key);
@@ -550,6 +677,19 @@ window.imxCodeGen = imxCodeGen;
 .imx-btn{ height:40px; padding:0 16px; border:1px solid #DADADA; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#111; }
 .imx-btn:hover{ background:#F6F6F6; } .imx-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; } .imx-btn.is-main:hover{ background:#2A2A2A; }
 .imx-btn:disabled{ opacity:.4; cursor:default; }
+.imx-vm{ border:1px solid #EEEEEE; border-radius:10px; background:#FAFAFA; margin:0 0 12px; max-height:46vh; overflow:auto; }
+.imx-vm-h{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px 12px; position:sticky; top:0; background:#FAFAFA; z-index:1; }
+.imx-vm-t{ appearance:none; border:0; background:none; font:600 13px "Noto Sans KR",Inter,sans-serif; color:#111; cursor:pointer; display:inline-flex; gap:8px; align-items:center; padding:4px 0; }
+.imx-vm-t .num{ font-weight:500; color:#B4501F; font-size:12px; }
+.imx-btn.is-sm{ height:30px; padding:0 10px; font-size:12.5px; }
+.imx-vm-g{ background:#fff; border-top:1px solid #EEEEEE; }
+.imx-vm-r{ display:grid; grid-template-columns:minmax(120px,1fr) 70px 280px; gap:12px; align-items:center; padding:6px 12px; border-bottom:1px solid #F3F3F3; font-size:13px; }
+.imx-vm-r.is-done b{ color:#6B6B6B; font-weight:500; }
+.imx-vm-r .num{ text-align:right; color:#6B6B6B; }
+.imx-vm-hd{ font-size:12px; color:#6B6B6B; background:#FCFCFC; }
+.imx-vm-r select{ height:30px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font:inherit; font-size:13px; padding:0 8px; max-width:280px; }
+.imx-vm-r:not(.is-done) select{ border-color:#E8B79C; }
+@media (max-width:760px){ .imx-vm-r{ grid-template-columns:1fr 50px; } .imx-vm-r select{ grid-column:1/-1; max-width:none; } }
 .imx-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .imx-file{ font-size:13px; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .imx-sel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }
