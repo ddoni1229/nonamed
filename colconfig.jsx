@@ -3370,11 +3370,6 @@ function nmSharedCodes() {
 }
 window.nmSharedCodes = nmSharedCodes;
 function nmMasterNextCode(list) { const n = list.reduce((m, x) => { const v = parseInt(String(x.code || "").replace(/\D/g, ""), 10); return isNaN(v) ? m : Math.max(m, v); }, 0) + 1; return String(n).padStart(5, "0"); }
-/* 부가세(라인) 기본값 = 공급가액 × 부가세율 (면세여부: 과세 10%, 면세 0%). 입력칸에 직접 적은 값이 있으면 그 값 */
-const NM_VAT_RATE = 0.1;
-function nmVatRate(tax) { return String(tax || "과세") === "과세" ? NM_VAT_RATE : 0; }
-function nmLineVat(l) { if (!l) return 0; if (l.vat != null && l.vat !== "") return Number(l.vat) || 0; return Math.round((Number(l.qty) || 0) * (Number(l.price) || 0) * nmVatRate(l.tax)); }
-window.nmVatRate = nmVatRate; window.nmLineVat = nmLineVat;
 function nmBankAccounts() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.계좌)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
 function nmEmployees() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.사원)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
 window.nmBankAccounts = nmBankAccounts; window.nmEmployees = nmEmployees;

@@ -750,7 +750,7 @@ function wDocRows(docs, ns) {
   docs.forEach(function (d) {
     return (d.lines.length ? d.lines : [{}]).forEach(function (l) {
       var sup = (l.qty || 0) * (l.price || 0),
-        vat = l.tax === "과세" ? Math.round(sup * 0.1) : 0;
+        vat = window.nmLineVat ? window.nmLineVat(l) : l.tax === "과세" ? Math.floor(sup * 0.1) : 0;
       var r = {
         _doc: d.id,
         _pk: wPK(d),

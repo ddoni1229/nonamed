@@ -12,6 +12,13 @@ const acDigits = (v) => String(v || "").replace(/\D/g, "");
 /* 회사 코드: 6자리 숫자 (다른 회사와 겹치지 않게) */
 function acCode() { const used = new Set(acCompanies().map(c => String(c.invite || ""))); let s; do { s = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while (used.has(s)); return s; }
 function acSetSession(patch) { const s = { ...(acSession() || {}), ...patch }; acWrite(AC_SESSION, s); window.dispatchEvent(new CustomEvent("nonamed:account")); return s; }
+/* 부가세(라인) = 공급가액 × 부가세율(면세여부: 과세 10%, 면세 0) → 원 미만은 회사 설정(절사 기본·반올림·올림). 부가세 칸에 직접 적은 값이 있으면 그 값 */
+const AC_VAT_ROUNDS = ["절사", "반올림", "올림"];
+const NM_VAT_RATE = 0.1;
+function nmVatRate(tax) { return String(tax || "과세") === "과세" ? NM_VAT_RATE : 0; }
+function nmVatRound(v) { const c = acMyCompany(), m = (c && c.vatRound) || "절사"; const x = Math.round(v * 1000) / 1000; return m === "반올림" ? Math.round(x) : m === "올림" ? Math.ceil(x) : Math.floor(x); }
+function nmLineVat(l) { if (!l) return 0; if (l.vat != null && l.vat !== "") return Number(l.vat) || 0; return nmVatRound((Number(l.qty) || 0) * (Number(l.price) || 0) * nmVatRate(l.tax)); }
+window.nmVatRate = nmVatRate; window.nmLineVat = nmLineVat; window.nmVatRound = nmVatRound;
 function acMyCompany() { const s = acSession(); return s && s.companyId ? acCompanies().find(c => c.id === s.companyId) || null : null; }
 /* 요금·트라이얼 — 회사 생성 시 7일 무료, 만료 후 결제수단 등록 전까지 전체 잠금. 회사당 월 정액(구성원 무제한).
    실제 결제(PG 빌링키·정기결제)는 배포 단계에서 서버가 처리. 테스트: URL 에 ?expire=1 */
@@ -162,7 +169,7 @@ function CompanyModal({ initialTab = "members", onClose }) {
   const s = acSession() || {};
   const [c, setC] = React.useState(() => acMyCompany());
   const [tab, setTab] = React.useState(initialTab);
-  const [f, setF] = React.useState(() => ({ name: c ? c.name : "", ceo: c ? c.ceo : "", biz: c ? c.biz : "", phone: c ? c.phone : "" }));
+  const [f, setF] = React.useState(() => ({ name: c ? c.name : "", ceo: c ? c.ceo : "", biz: c ? c.biz : "", phone: c ? c.phone : "", vatRound: (c && c.vatRound) || "절사" }));
   const [msg, setMsg] = React.useState("");
   const isAdmin = s.role === "관리자";
   if (!c) return null;
@@ -229,6 +236,7 @@ function CompanyModal({ initialTab = "members", onClose }) {
           <AcFld label="대표자"><input className="ac-inp" disabled={!isAdmin} value={f.ceo} onChange={(e) => setF(p => ({ ...p, ceo: e.target.value }))} /></AcFld>
           <AcFld label="사업자등록번호"><input className="ac-inp is-mono" disabled={!isAdmin} value={f.biz} onChange={(e) => setF(p => ({ ...p, biz: acFmtBiz(e.target.value) }))} /></AcFld>
           <AcFld label="대표 전화" full><input className="ac-inp is-mono" disabled={!isAdmin} value={f.phone} onChange={(e) => setF(p => ({ ...p, phone: acFmtPh(e.target.value) }))} /></AcFld>
+          <AcFld label="부가세 끝전 처리 (원 미만)" full><div className="ac-seg">{AC_VAT_ROUNDS.map(k => <button key={k} type="button" disabled={!isAdmin} className={"ac-seg-b" + (f.vatRound === k ? " is-on" : "")} onClick={() => setF(p => ({ ...p, vatRound: k }))}>{k}</button>)}</div></AcFld>
 
           <button type="submit" hidden />
         </form>
@@ -449,6 +457,7 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-seg{ display:inline-flex; background:var(--card-2,#F3F3F3); border-radius:9px; padding:3px; gap:2px; }
 .ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3,#6B6B6B); cursor:pointer; }
 .ac-seg-b:disabled{ cursor:default; }
+.ac-seg-b.is-on:not([class*="lv-"]){ background:var(--ink,#111111); color:var(--card,#FFFFFF); } .ac-seg > .ac-seg-b:not([class*="lv-"]){ min-width:72px; padding:6px 12px; }
 .ac-seg-b.is-on.lv-입력{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }
 .ac-seg-b.is-on.lv-조회{ background:#fff; color:var(--ink,#111111); box-shadow:0 1px 3px rgba(17,17,17,.15); }
 .ac-seg-b.is-on.lv-숨김{ background:#F4DDD5; color:#9A3B26; }
@@ -600,7 +609,7 @@ window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
 .dbp-new{ appearance:none; border:0; background:#111; color:#fff; height:44px; padding:0 18px; border-radius:10px; font:700 14px "Noto Sans KR",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
 .dbp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }
 .db-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.topbar.nm-top{ padding:16px 24px; border-bottom:0; gap:12px; flex-wrap:nowrap; }
+.topbar.nm-top{ padding:16px 24px; border-bottom:0; gap:12px; flex-wrap:nowrap; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 .nm-top .db-search{ margin-left:auto; }
 @media (max-width:760px){
   .dbp-root{ padding:0; place-items:end stretch; }

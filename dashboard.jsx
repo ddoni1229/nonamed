@@ -259,7 +259,7 @@ function wBalance(docs, cash, kind) {
 function wDocRows(docs, ns) {
   const ex = wDocExtras(ns), out = [];
   docs.forEach(d => (d.lines.length ? d.lines : [{}]).forEach(l => {
-    const sup = (l.qty || 0) * (l.price || 0), vat = l.tax === "과세" ? Math.round(sup * 0.1) : 0;
+    const sup = (l.qty || 0) * (l.price || 0), vat = window.nmLineVat ? window.nmLineVat(l) : (l.tax === "과세" ? Math.floor(sup * 0.1) : 0);
     const r = { _doc: d.id, _pk: wPK(d), _ik: wIK(l), 전표번호: d.id, 일자: d.date, 거래처: d.partner, 상태: d.status, 담당자: d.mgr || "",
       품목: l.name || "", 규격: l.spec || "", 단위: l.unit || "", 과세구분: l.tax || "", 수량: l.qty || 0, 단가: l.price || 0, 공급가액: sup, 부가세: vat, 합계금액: sup + vat, 적요: l.memo || "" };
     ex.forEach(f => { const v = f.src === "hdr" ? (d.hdr || {})[f.key] : l[f.key]; r[f.k] = f.t === "숫자" ? Number(String(v || "").replace(/[^0-9.-]/g, "")) || 0 : (v || ""); });
