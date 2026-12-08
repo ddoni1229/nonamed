@@ -960,7 +960,7 @@ function App() {
               </div>
             ) : (
               <div className="wg-head-acts">
-                <button type="button" className="wg-add-btn" onClick={() => setMaker({})}>{ic("M8 3v10M3 8h10", 14, 1.8)} 위젯</button>
+                {menuFor === "__head" ? <button type="button" className="wg-add-btn" onMouseDown={(e) => e.stopPropagation()} onClick={() => { setMenuFor(null); setMaker({}); }}>{ic("M8 3v10M3 8h10", 14, 1.8)} 위젯</button> : null}
                 <div className="wg-menu-w">
                   <button type="button" className="wg-add-btn wg-head-dots" aria-label="대시보드 메뉴" aria-expanded={menuFor === "__head"} onClick={() => setMenuFor(menuFor === "__head" ? null : "__head")}><NmDots size={16} /></button>
                   {menuFor === "__head" ? (
@@ -1002,7 +1002,7 @@ function App() {
                   {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.w} × {drag.h}</span> : null}
                 </section>
               ))}
-              {arr ? null : <button type="button" className="wg-plus" onClick={() => setMaker({})} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>}
+              {arr || menuFor !== "__head" ? null : <button type="button" className="wg-plus" onMouseDown={(e) => e.stopPropagation()} onClick={() => { setMenuFor(null); setMaker({}); }} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>}
             </div></div>
           )}
         </main>

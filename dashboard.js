@@ -2990,13 +2990,17 @@ function App() {
     onClick: saveArrange
   }, "\uC800\uC7A5")) : React.createElement("div", {
     className: "wg-head-acts"
-  }, React.createElement("button", {
+  }, menuFor === "__head" ? React.createElement("button", {
     type: "button",
     className: "wg-add-btn",
+    onMouseDown: function onMouseDown(e) {
+      return e.stopPropagation();
+    },
     onClick: function onClick() {
-      return setMaker({});
+      setMenuFor(null);
+      setMaker({});
     }
-  }, ic("M8 3v10M3 8h10", 14, 1.8), " \uC704\uC82F"), React.createElement("div", {
+  }, ic("M8 3v10M3 8h10", 14, 1.8), " \uC704\uC82F") : null, React.createElement("div", {
     className: "wg-menu-w"
   }, React.createElement("button", {
     type: "button",
@@ -3139,11 +3143,15 @@ function App() {
     }), drag && drag.id === w.id ? React.createElement("span", {
       className: "wg-rz-tip"
     }, drag.w, " \xD7 ", drag.h) : null);
-  }), arr ? null : React.createElement("button", {
+  }), arr || menuFor !== "__head" ? null : React.createElement("button", {
     type: "button",
     className: "wg-plus",
+    onMouseDown: function onMouseDown(e) {
+      return e.stopPropagation();
+    },
     onClick: function onClick() {
-      return setMaker({});
+      setMenuFor(null);
+      setMaker({});
     },
     "aria-label": "\uC704\uC82F \uCD94\uAC00"
   }, ic("M8 3v10M3 8h10", 20, 1.6)))))), maker ? React.createElement(WidgetMaker, {
