@@ -2851,7 +2851,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
     return all.slice(0, 60);
   }, [q, tab, items, hist]);
   const qtyIn = (it) => lines.filter(l => (l.code && l.code === it.code) || (!l.code && l.name === it.name)).reduce((a, l) => a + l.qty, 0);
-  const lineSupply = (l) => l.qty * l.price, lineVat = (l) => l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0;
+  const lineSupply = (l) => l.qty * l.price, lineVat = (l) => nmLineVat(l);
   const supply = lines.reduce((a, l) => a + lineSupply(l), 0), vat = lines.reduce((a, l) => a + lineVat(l), 0);
 
   const openItem = (it) => {
@@ -3370,6 +3370,11 @@ function nmSharedCodes() {
 }
 window.nmSharedCodes = nmSharedCodes;
 function nmMasterNextCode(list) { const n = list.reduce((m, x) => { const v = parseInt(String(x.code || "").replace(/\D/g, ""), 10); return isNaN(v) ? m : Math.max(m, v); }, 0) + 1; return String(n).padStart(5, "0"); }
+/* 부가세(라인) 기본값 = 공급가액 × 부가세율 (면세여부: 과세 10%, 면세 0%). 입력칸에 직접 적은 값이 있으면 그 값 */
+const NM_VAT_RATE = 0.1;
+function nmVatRate(tax) { return String(tax || "과세") === "과세" ? NM_VAT_RATE : 0; }
+function nmLineVat(l) { if (!l) return 0; if (l.vat != null && l.vat !== "") return Number(l.vat) || 0; return Math.round((Number(l.qty) || 0) * (Number(l.price) || 0) * nmVatRate(l.tax)); }
+window.nmVatRate = nmVatRate; window.nmLineVat = nmLineVat;
 function nmBankAccounts() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.계좌)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
 function nmEmployees() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.사원)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
 window.nmBankAccounts = nmBankAccounts; window.nmEmployees = nmEmployees;

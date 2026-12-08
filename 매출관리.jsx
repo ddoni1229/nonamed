@@ -52,7 +52,7 @@ const I = {
 // 매출 전표. supply = 공급가액, items = 라인아이템
 function mk(id, date, partner, mgr, status, lines, pcode) {
   const supply = lines.reduce((s, l) => s + l.qty * l.price, 0);
-  const vat = lines.reduce((s, l) => s + (l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0), 0);
+  const vat = lines.reduce((s, l) => s + nmLineVat(l), 0);
   return { id, date, partner, partnerCode: pcode || nmPartnerCode(partner) || "", mgr, status, lines: lines.map(nmWithICode), supply, vat, total: supply + vat };
 }
 
@@ -285,7 +285,7 @@ function statementBody(sale, copyLabel) {
       <td class="r">${fmt(l.qty)}</td>
       <td class="r">${fmt(l.price)}</td>
       <td class="r strong">${fmt(l.qty * l.price)}</td>
-      <td class="r">${fmt(l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0)}</td>
+      <td class="r">${fmt(nmLineVat(l))}</td>
     </tr>`).join("");
   const minRows = 8;
   const blanks = Array.from({ length: Math.max(0, minRows - sale.lines.length) }, () =>
@@ -1146,7 +1146,7 @@ function SaleDetailModal({ open, sale, onClose, onChangeStatus, onPrint }) {
                 <div className="dl-spec">{l.spec}</div>
                 <div className="dl-qty">{fmt(l.qty)}</div>
                 <div className="dl-price">{fmt(l.price)}</div>
-                <div className="dl-tax">{fmt(l.tax === "과세" ? Math.round((l.qty || 0) * (l.price || 0) * 0.1) : 0)}</div>
+                <div className="dl-tax">{fmt(nmLineVat(l))}</div>
                 <div className="dl-amt">{fmt(l.qty * l.price)}</div>
               </div>
             ))}
@@ -1982,7 +1982,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
       out.push({
         key: s.id + "-" + i, sale: s, li: i,
         date: s.date, id: s.id, partner: s.partner,
-        name: l.name, spec: l.spec, qty: l.qty, price: l.price, tax: l.tax, amount: l.qty * l.price,
+        name: l.name, spec: l.spec, qty: l.qty, price: l.price, tax: l.tax, vat: l.vat, amount: l.qty * l.price,
       });
     }));
     return out;
@@ -2040,7 +2040,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
   const enrichRow = (r) => {
     const it = ITEM_MASTER.find(x => (r.sale.lines[r.li] && r.sale.lines[r.li].code && x.code === r.sale.lines[r.li].code) || x.name === r.name) || {};
     const supply = (r.qty || 0) * (r.price || 0);
-    const vat = r.tax === "과세" ? Math.round(supply * 0.1) : 0;
+    const vat = nmLineVat(r);
     return { ...r, supply, vat, buyPrice: it.price || 0, sellPrice: it.sell != null ? it.sell : (it.price || 0), stock: it.stock || 0 };
   };
   const addCustom = (col) => setCustomCols(prev => [...prev, { ...col, code: "열추가 " + String.fromCharCode(65 + prev.length), key: "dx" + Date.now().toString(36) }]);
@@ -2077,14 +2077,14 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
           onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") e.currentTarget.blur(); }}
           onBlur={(e) => { const v = parseInt(String(e.target.value).replace(/[^\d]/g, ""), 10); if (onEditPrice && isFinite(v)) onEditPrice(r.sale.id, r.li, v); }} />
       ) : <span className="tc-val">{fmt(r.price)}</span>;
-      case "tax": return <span className="tc-val">{fmt(r.tax === "과세" ? Math.round((r.qty || 0) * (r.price || 0) * 0.1) : 0)}</span>;
+      case "tax": return <span className="tc-val">{fmt(nmLineVat(r))}</span>;
       case "amount": return <span className="tc-val total-val">{fmt(r.amount)}</span>;
       default: return "";
     }
   };
   const footFor = (c) => {
     if (c.key === "qty") return <span className="tc-val">{fmt(lineRows.reduce((a, r) => a + (Number(r.qty) || 0), 0))}</span>;
-    if (c.key === "vat") return <span className="tc-val">{fmt(lineRows.reduce((a, r) => a + (r.tax === "과세" ? Math.round((r.qty || 0) * (r.price || 0) * 0.1) : 0), 0))}</span>;
+    if (c.key === "vat") return <span className="tc-val">{fmt(lineRows.reduce((a, r) => a + nmLineVat(r), 0))}</span>;
     if (c.key === "supply") return <span className="tc-val">{fmt(lineRows.reduce((a, r) => a + (r.qty || 0) * (r.price || 0), 0))}</span>;
     if (c.key === "amount") return <span className="tc-val total-val">{fmt(totalAmt)}</span>;
     return null;
@@ -2571,6 +2571,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   };
   const [form, setForm] = useState({ date: TODAY, partner: "", mgr: "", status: "완료", lines: makeRows(ENTRY_ROWS) });
   const [err, setErr] = useState("");
+  const [errKey, setErrKey] = useState(""); // 알림이 가리키는 칸: partner | code | lines → 붉은 테두리
   const [savePrompt, setSavePrompt] = useState(false);
   const [picker, setPicker] = useState(null); // { kind:'partner'|'mgr'|'item', row? }
   const [activeRow, setActiveRow] = useState(null);
@@ -2912,7 +2913,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const valid = form.lines.filter(l => l.code.trim() && l.name.trim() && l.qty);
   const hasUnmapped = form.lines.some(l => (l.name || "").trim() && l.qty && !(l.code || "").trim());
   const effStatus = hasUnmapped ? "주문" : form.status;
-  const effVat = (l) => { const sup = Number(l.qty) * Number(l.price) || 0; return (l.vat != null && l.vat !== "") ? (Number(l.vat) || 0) : Math.round(sup * 0.1); };
+  const effVat = (l) => nmLineVat(l);
   const supply = valid.reduce((s, l) => s + Number(l.qty) * Number(l.price), 0);
   const vat = valid.reduce((s, l) => s + effVat(l), 0);
 
@@ -2963,11 +2964,12 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
 
   const submit = (e) => {
     e.preventDefault();
-    if (!form.partner.trim()) { setErr("거래처를 입력해 주세요."); return; }
+    if (!form.partner.trim()) { setErr("거래처를 입력해 주세요."); setErrKey("partner"); const el = partnerRef.current && partnerRef.current.querySelector("input"); el && el.focus(); return; }
     // 품목명은 있으나 코드가 없는 줄 → 코드 필수
     const missingCode = form.lines.some(l => l.name.trim() && (!l.code || !l.code.trim()));
-    if (missingCode) { setErr("품목코드는 필수입니다. 추천 또는 직접매핑으로 품목을 연결해 주세요."); return; }
-    if (valid.length === 0) { setErr("품목을 1개 이상 입력해 주세요."); return; }
+    if (missingCode) { setErr("품목코드는 필수입니다. 추천 또는 직접매핑으로 품목을 연결해 주세요."); setErrKey("code"); return; }
+    if (valid.length === 0) { setErr("품목을 1개 이상 입력해 주세요."); setErrKey("lines"); const el = document.querySelector('.el-inp[data-r="0"][data-c="0"]'); el && el.focus(); return; }
+    setErrKey("");
     if (form.editId) { setSavePrompt(true); return; }
     doSave();
   };
@@ -2988,7 +2990,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       editId: form.editId,
       date: form.date, partner: form.partner.trim(), partnerCode: form.partnerCode || nmPartnerCode(form.partner.trim()) || "", mgr: form.mgr.trim() || "—",
       status: hasUnmapped ? "주문" : form.status,
-      lines: valid.map(l => ({ code: l.code, name: l.name.trim(), spec: l.spec.trim(), qty: Number(l.qty), price: Number(l.price), tax: l.tax, memo: (l.memo || "").trim() })),
+      lines: valid.map(l => ({ code: l.code, name: l.name.trim(), spec: l.spec.trim(), qty: Number(l.qty), price: Number(l.price), tax: l.tax || "과세", ...(l.vat != null && l.vat !== "" ? { vat: Number(l.vat) || 0 } : {}), memo: (l.memo || "").trim() })),
       hdr: form.hdr || {},
     });
   };
@@ -3051,7 +3053,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                 );
               })()}
             </div>
-            <div className="fld" ref={partnerRef} style={{ order: orderOf("partner"), display: gHid("partner") ? "none" : undefined }} {...fldDrag("partner")} {...gridCell("partner", gLabel("partner", "거래처"))}><span className="fld-label">{gLabel("partner", "거래처")} <span className="req">*</span></span><GridMenu k="partner" label="거래처" />
+            <div className={"fld" + (errKey === "partner" && !form.partner.trim() ? " is-bad" : "")} ref={partnerRef} style={{ order: orderOf("partner"), display: gHid("partner") ? "none" : undefined }} {...fldDrag("partner")} {...gridCell("partner", gLabel("partner", "거래처"))}><span className="fld-label">{gLabel("partner", "거래처")} <span className="req">*</span></span><GridMenu k="partner" label="거래처" />
               <div className="srch-input">
                 {(() => { const code = form.partnerCode || (PARTNER_MASTER.find(p => p.name === form.partner.trim()) || {}).code; return code ? <span className="srch-code" title="거래처 코드">{code}</span> : null; })()}
                 <input type="text" value={form.partner}
@@ -3205,7 +3207,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
 
             {form.lines.map((l, i) => {
               const sup = (Number(l.qty) || 0) * (Number(l.price) || 0);
-              const v = (l.vat != null && l.vat !== "") ? (Number(l.vat) || 0) : Math.round(sup * 0.1);
+              const v = nmLineVat(l);
               const filled = l.code || l.name || l.qty || l.price;
               return (
                 <div key={i} className={`eltab-row ${rowSel.has(i) ? "row-sel" : ""} ${(!l.code && l.name && nameFocusRow !== i) ? "row-reco" : ""}`} onFocusCapture={() => setActiveRow(i)} style={{ gridTemplateColumns: gridTmpl }}
@@ -3217,7 +3219,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                     title="드래그하여 행 이동 · 번호를 훑으면 여러 행 선택">
                     <span className="el-numbox">{i + 1}</span>
                   </div>
-                  <div className={`el-name el-namewrap ${l.name && l.name.trim() && !l.code ? "is-nocode" : ""}`} style={cs("name")}>
+                  <div className={`el-name el-namewrap ${l.name && l.name.trim() && !l.code ? "is-nocode" : ""} ${(errKey === "code" && l.name && l.name.trim() && !l.code) || (errKey === "lines" && i === 0 && !valid.length) ? "is-bad" : ""}`} style={cs("name")}>
                     {l.code ? <span className="el-codechip" title="품목코드">{l.code}</span> : (l.name && l.name.trim() ? <span className="el-codechip el-codechip-miss" title="품목코드 필요">코드없음</span> : null)}
                     <input className="el-inp" data-r={i} data-c={0} value={l.name}
                       onDoubleClick={() => setPicker({ kind: "item", row: i, q: l.name || l.code, mapName: l.name || l.code })}
@@ -4950,7 +4952,7 @@ function App() {
               }}
               checked={checked} toggle={toggle} toggleAll={toggleAll} allChecked={allChecked} />
           ) : view === "상세" ? (
-            <DetailView rows={filtered} onOpen={openSaleEdit} cfg={listCfg} kw={cond.item || query} onSelCount={setDetailSel} onEditPrice={(sid, li, price) => setSalesList(prev => prev.map(s => { if (s.id !== sid) return s; const lines = s.lines.map((l, i) => i === li ? { ...l, price } : l); const supply = lines.reduce((a, l) => a + (l.qty || 0) * (l.price || 0), 0); const vat = lines.reduce((a, l) => a + (l.tax === "과세" ? Math.round((l.qty || 0) * (l.price || 0) * 0.1) : 0), 0); return { ...s, lines, supply, vat, total: supply + vat }; }))} />
+            <DetailView rows={filtered} onOpen={openSaleEdit} cfg={listCfg} kw={cond.item || query} onSelCount={setDetailSel} onEditPrice={(sid, li, price) => setSalesList(prev => prev.map(s => { if (s.id !== sid) return s; const lines = s.lines.map((l, i) => i === li ? { ...l, price, vat: undefined } : l); const supply = lines.reduce((a, l) => a + (l.qty || 0) * (l.price || 0), 0); const vat = lines.reduce((a, l) => a + nmLineVat(l), 0); return { ...s, lines, supply, vat, total: supply + vat }; }))} />
           ) : view === "기간요약" ? (
             <SummaryView rows={filtered} period={period} range={range} cfg={listCfg} />
           ) : view === "미수금" ? (
@@ -5991,6 +5993,8 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .el-memo-wrap .el-memo{ border-right: 0; }
 .el-memo-wrap .el-recos{ left: auto; right: 4px; }
 .el-codewrap{ position: relative; }
+.fld.is-bad .srch-input{ box-shadow: 0 0 0 1.5px #D9363E !important; border-radius: 8px; }
+.el-namewrap.is-bad{ box-shadow: inset 0 0 0 1.5px #D9363E; border-radius: 4px; }
 .el-codewrap .el-inp{ width: 100%; padding-right: 30px; }
 .el-codewrap .el-recos{ left: 4px; right: auto; top: auto; bottom: -2px; transform: translateY(100%); }
 .el-qty-wrap{ position: relative; display:flex; align-items:center; border-right: 1px solid var(--line-soft); }

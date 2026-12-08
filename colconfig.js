@@ -6718,7 +6718,7 @@ function MobileEntry(_ref27) {
       return l.qty * l.price;
     },
     lineVat = function lineVat(l) {
-      return l.tax === "과세" ? Math.round(l.qty * l.price * 0.1) : 0;
+      return nmLineVat(l);
     };
   var supply = lines.reduce(function (a, l) {
       return a + lineSupply(l);
@@ -7848,6 +7848,17 @@ function nmMasterNextCode(list) {
   }, 0) + 1;
   return String(n).padStart(5, "0");
 }
+var NM_VAT_RATE = 0.1;
+function nmVatRate(tax) {
+  return String(tax || "과세") === "과세" ? NM_VAT_RATE : 0;
+}
+function nmLineVat(l) {
+  if (!l) return 0;
+  if (l.vat != null && l.vat !== "") return Number(l.vat) || 0;
+  return Math.round((Number(l.qty) || 0) * (Number(l.price) || 0) * nmVatRate(l.tax));
+}
+window.nmVatRate = nmVatRate;
+window.nmLineVat = nmLineVat;
 function nmBankAccounts() {
   try {
     var v = JSON.parse(localStorage.getItem(NM_LIST_KEY.계좌));
