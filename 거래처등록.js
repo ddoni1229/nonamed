@@ -5,20 +5,20 @@ function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
@@ -794,7 +794,7 @@ var BASE_FIELDS = [{
 function activeEntrySlots() {
   var m = {};
   try {
-    m = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {};
+    m = JSON.parse(localStorage.getItem(PM.ns + ".fldMeta.v1")) || {};
   } catch (e) {}
   return EXTRA_SLOTS.map(function (s) {
     return {
@@ -804,7 +804,7 @@ function activeEntrySlots() {
     };
   });
 }
-var SRC_COLUMNS = [].concat(ALL_COLUMNS, [{
+var SRC_COLUMNS = [].concat(_toConsumableArray(ALL_COLUMNS), [{
   key: "zip",
   label: "우편번호"
 }, {
@@ -861,12 +861,158 @@ var EXTRA_SLOTS = [].concat(_toConsumableArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].m
     type: "date"
   };
 })));
+var PM_ORIG = {
+  ALL_COLUMNS: ALL_COLUMNS,
+  DEFAULT_VISIBLE_COLS: DEFAULT_VISIBLE_COLS,
+  INITIAL_PARTNERS: INITIAL_PARTNERS,
+  PARTNER_IMPORT_BASE: PARTNER_IMPORT_BASE,
+  BASE_FIELDS: BASE_FIELDS,
+  SRC_COLUMNS: SRC_COLUMNS,
+  LIST_SRC_GROUPS: LIST_SRC_GROUPS
+};
+var PM_DROP = ["ceo", "biz", "industry", "category"];
+var PMODES = {
+  거래처: {
+    mode: "거래처",
+    ns: "nonamed.partner",
+    lns: "nonamed.partners",
+    noun: "거래처",
+    obj: "거래처를",
+    sbj: "거래처가",
+    codeLabel: "거래처코드",
+    nameLabel: "거래처명",
+    add: []
+  },
+  계좌: {
+    mode: "계좌",
+    ns: "nonamed.account",
+    lns: "nonamed.accounts",
+    noun: "계좌",
+    obj: "계좌를",
+    sbj: "계좌가",
+    codeLabel: "코드",
+    nameLabel: "계좌명",
+    add: [{
+      key: "bank",
+      label: "은행",
+      width: "110px",
+      kind: "text"
+    }, {
+      key: "acctNo",
+      label: "계좌번호",
+      width: "160px",
+      kind: "mono",
+      mono: true
+    }, {
+      key: "holder",
+      label: "예금주",
+      width: "110px",
+      kind: "text"
+    }]
+  },
+  사원: {
+    mode: "사원",
+    ns: "nonamed.employee",
+    lns: "nonamed.employees",
+    noun: "사원",
+    obj: "사원을",
+    sbj: "사원이",
+    codeLabel: "사번",
+    nameLabel: "이름",
+    add: [{
+      key: "dept",
+      label: "부서",
+      width: "110px",
+      kind: "text"
+    }]
+  }
+};
+var PM = PMODES.거래처;
+function applyPMode(mode) {
+  var m = PMODES[mode] || PMODES.거래처;
+  if (PM === m && m.mode !== "거래처") return;
+  PM = m;
+  var O = PM_ORIG;
+  if (m.mode === "거래처") {
+    ALL_COLUMNS = O.ALL_COLUMNS;
+    DEFAULT_VISIBLE_COLS = O.DEFAULT_VISIBLE_COLS;
+    INITIAL_PARTNERS = O.INITIAL_PARTNERS;
+    PARTNER_IMPORT_BASE = O.PARTNER_IMPORT_BASE;
+    BASE_FIELDS = O.BASE_FIELDS;
+    SRC_COLUMNS = O.SRC_COLUMNS;
+    LIST_SRC_GROUPS = O.LIST_SRC_GROUPS;
+    return;
+  }
+  var relabel = function relabel(x) {
+    return x.key === "code" ? _objectSpread(_objectSpread({}, x), {}, {
+      label: m.codeLabel
+    }) : x.key === "name" ? _objectSpread(_objectSpread({}, x), {}, {
+      label: m.nameLabel
+    }) : x;
+  };
+  var ins = function ins(arr, extra) {
+    var out = [];
+    arr.forEach(function (x) {
+      out.push(x);
+      if (x.key === "name") extra.forEach(function (e) {
+        return out.push(e);
+      });
+    });
+    return out;
+  };
+  ALL_COLUMNS = ins(O.ALL_COLUMNS.filter(function (x) {
+    return !PM_DROP.includes(x.key);
+  }).map(relabel), m.add);
+  DEFAULT_VISIBLE_COLS = ["code", "name"].concat(_toConsumableArray(m.add.map(function (x) {
+    return x.key;
+  })), ["mobile", "phone", "note"]);
+  INITIAL_PARTNERS = [];
+  PARTNER_IMPORT_BASE = ins(O.PARTNER_IMPORT_BASE.filter(function (x) {
+    return !PM_DROP.includes(x.key) && x.key !== "kind" && x.key !== "payment";
+  }).map(function (x) {
+    return x.key === "code" ? _objectSpread(_objectSpread({}, x), {}, {
+      label: m.codeLabel,
+      aliases: ["코드", m.codeLabel]
+    }) : x.key === "name" ? _objectSpread(_objectSpread({}, x), {}, {
+      label: m.nameLabel,
+      aliases: [m.nameLabel, "이름", "명칭"],
+      example: ""
+    }) : x;
+  }), m.add.map(function (e) {
+    return {
+      key: e.key,
+      label: e.label,
+      aliases: []
+    };
+  }));
+  BASE_FIELDS = ins(O.BASE_FIELDS.filter(function (x) {
+    return !PM_DROP.includes(x.key);
+  }).map(relabel), m.add.map(function (e) {
+    return {
+      key: e.key,
+      label: e.label,
+      mono: !!e.mono
+    };
+  }));
+  SRC_COLUMNS = [].concat(_toConsumableArray(ALL_COLUMNS), [{
+    key: "zip",
+    label: "우편번호"
+  }, {
+    key: "addrDetail",
+    label: "상세주소"
+  }]);
+  LIST_SRC_GROUPS = _objectSpread(_objectSpread({}, O.LIST_SRC_GROUPS), {}, {
+    "입력 기술키": BASE_FIELDS.map(function (x) {
+      return x.label;
+    })
+  });
+}
 var PAYMENT_OPTIONS = ["현금", "외상", "월말정산", "선결제"];
 var AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
 function useColumnSettings() {
   var initial = useMemo(function () {
     try {
-      var raw = localStorage.getItem(COL_STORAGE_KEY);
+      var raw = localStorage.getItem(PM.lns + ".columns.v1");
       if (raw) {
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
@@ -879,12 +1025,20 @@ function useColumnSettings() {
             seen.add(s.key);
             return true;
           });
-          for (var _i = 0, _ALL_COLUMNS = ALL_COLUMNS; _i < _ALL_COLUMNS.length; _i++) {
-            var c = _ALL_COLUMNS[_i];
-            if (!seen.has(c.key)) cleaned.push({
-              key: c.key,
-              visible: false
-            });
+          var _iterator = _createForOfIteratorHelper(ALL_COLUMNS),
+            _step;
+          try {
+            for (_iterator.s(); !(_step = _iterator.n()).done;) {
+              var c = _step.value;
+              if (!seen.has(c.key)) cleaned.push({
+                key: c.key,
+                visible: false
+              });
+            }
+          } catch (err) {
+            _iterator.e(err);
+          } finally {
+            _iterator.f();
           }
           return cleaned;
         }
@@ -903,7 +1057,7 @@ function useColumnSettings() {
     setSettings = _useState2[1];
   useEffect(function () {
     try {
-      localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(settings));
+      localStorage.setItem(PM.lns + ".columns.v1", JSON.stringify(settings));
     } catch (err) {}
   }, [settings]);
   var reset = function reset() {
@@ -1296,8 +1450,8 @@ function PartnerModal(_ref1) {
     zip: "",
     addr: "",
     addrDetail: "",
-    kind: "납품처",
-    payment: "외상",
+    kind: PM.mode === "거래처" ? "납품처" : "",
+    payment: PM.mode === "거래처" ? "외상" : "",
     mgrName: "",
     mgrRole: "",
     note: "",
@@ -1314,7 +1468,7 @@ function PartnerModal(_ref1) {
     setPcfg = _useState8[1];
   var _useState9 = useState(function () {
       try {
-        var v = JSON.parse(localStorage.getItem("nonamed.partner.entryViews.v1"));
+        var v = JSON.parse(localStorage.getItem(PM.ns + ".entryViews.v1"));
         return Array.isArray(v) ? v : [];
       } catch (e) {
         return [];
@@ -1325,7 +1479,7 @@ function PartnerModal(_ref1) {
     setPViews = _useState0[1];
   var _useState1 = useState(function () {
       try {
-        return localStorage.getItem("nonamed.partner.entryView") || null;
+        return localStorage.getItem(PM.ns + ".entryView") || null;
       } catch (e) {
         return null;
       }
@@ -1335,8 +1489,8 @@ function PartnerModal(_ref1) {
     setPActive = _useState10[1];
   useEffect(function () {
     try {
-      localStorage.setItem("nonamed.partner.entryViews.v1", JSON.stringify(pViews));
-      if (pActive) localStorage.setItem("nonamed.partner.entryView", pActive);
+      localStorage.setItem(PM.ns + ".entryViews.v1", JSON.stringify(pViews));
+      if (pActive) localStorage.setItem(PM.ns + ".entryView", pActive);
     } catch (e) {}
   }, [pViews, pActive]);
   var _useState11 = useState(false),
@@ -1363,7 +1517,7 @@ function PartnerModal(_ref1) {
     _useState22 = _slicedToArray(_useState21, 2),
     pDonePrompt = _useState22[0],
     setPDonePrompt = _useState22[1];
-  var wf = useWinFrame("nonamed.partner.entry", 860, open);
+  var wf = useWinFrame(PM.ns + ".entry", 860, open);
   var psnap = useRef(null);
   var appliedOnce = useRef(false);
   var applyPView = function applyPView(code) {
@@ -1390,7 +1544,7 @@ function PartnerModal(_ref1) {
   }, [open, pActive, pViews]);
   var _useState23 = useState(function () {
       try {
-        var v = JSON.parse(localStorage.getItem("nonamed.partner.fldOrder.v1"));
+        var v = JSON.parse(localStorage.getItem(PM.ns + ".fldOrder.v1"));
         return Array.isArray(v) ? v : null;
       } catch (e) {
         return null;
@@ -1401,12 +1555,12 @@ function PartnerModal(_ref1) {
     setFldOrder = _useState24[1];
   useEffect(function () {
     try {
-      localStorage.setItem("nonamed.partner.fldOrder.v1", JSON.stringify(fldOrder));
+      localStorage.setItem(PM.ns + ".fldOrder.v1", JSON.stringify(fldOrder));
     } catch (e) {}
   }, [fldOrder]);
   var _useState25 = useState(function () {
       try {
-        var v = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1"));
+        var v = JSON.parse(localStorage.getItem(PM.ns + ".fldMeta.v1"));
         return v && _typeof(v) === "object" ? _objectSpread(_objectSpread(_objectSpread({}, CODE_FLD_DEFAULT), v), {}, {
           code: _objectSpread(_objectSpread({}, CODE_FLD_DEFAULT.code), v.code || {})
         }) : _objectSpread({}, CODE_FLD_DEFAULT);
@@ -1419,7 +1573,7 @@ function PartnerModal(_ref1) {
     setFldMeta = _useState26[1];
   useEffect(function () {
     try {
-      localStorage.setItem("nonamed.partner.fldMeta.v1", JSON.stringify(fldMeta));
+      localStorage.setItem(PM.ns + ".fldMeta.v1", JSON.stringify(fldMeta));
     } catch (e) {}
   }, [fldMeta]);
   var _useState27 = useState(null),
@@ -1604,7 +1758,7 @@ function PartnerModal(_ref1) {
   };
   var _useState41 = useState(function () {
       try {
-        var v = JSON.parse(localStorage.getItem("nonamed.partner.fldSpan.v1"));
+        var v = JSON.parse(localStorage.getItem(PM.ns + ".fldSpan.v1"));
         return v && _typeof(v) === "object" ? v : {};
       } catch (e) {
         return {};
@@ -1615,7 +1769,7 @@ function PartnerModal(_ref1) {
     setFldSpan = _useState42[1];
   useEffect(function () {
     try {
-      localStorage.setItem("nonamed.partner.fldSpan.v1", JSON.stringify(fldSpan));
+      localStorage.setItem(PM.ns + ".fldSpan.v1", JSON.stringify(fldSpan));
     } catch (e) {}
   }, [fldSpan]);
   var spanOf = function spanOf(k) {
@@ -1671,9 +1825,9 @@ function PartnerModal(_ref1) {
     setFldSpan({});
     setFldMenu(null);
     try {
-      localStorage.setItem("nonamed.partner.fldMeta.v1", JSON.stringify(base));
-      localStorage.removeItem("nonamed.partner.fldOrder.v1");
-      localStorage.removeItem("nonamed.partner.fldSpan.v1");
+      localStorage.setItem(PM.ns + ".fldMeta.v1", JSON.stringify(base));
+      localStorage.removeItem(PM.ns + ".fldOrder.v1");
+      localStorage.removeItem(PM.ns + ".fldSpan.v1");
     } catch (e) {}
     wf.resetWin();
     setForm(function (p) {
@@ -1744,7 +1898,7 @@ function PartnerModal(_ref1) {
     });
     return s ? s.label : k;
   };
-  var hiddenKeys = [].concat(BASE_FIELDS, _toConsumableArray(EXTRA_SLOTS)).map(function (f) {
+  var hiddenKeys = [].concat(_toConsumableArray(BASE_FIELDS), _toConsumableArray(EXTRA_SLOTS)).map(function (f) {
     return f.key;
   }).filter(function (k) {
     return fldMeta[k] && fldMeta[k].hide;
@@ -1931,17 +2085,17 @@ function PartnerModal(_ref1) {
   var submit = function submit(e) {
     e.preventDefault();
     var next = {};
-    if (!form.code.trim()) next.code = "거래처코드를 입력해 주세요.";else if ((existingCodes || []).some(function (c) {
+    if (!form.code.trim()) next.code = PM.codeLabel + "를 입력해 주세요";else if ((existingCodes || []).some(function (c) {
       return c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id);
     })) next.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
-    if (!form.name.trim()) next.name = "거래처명을 입력해 주세요.";
+    if (!form.name.trim()) next.name = PM.nameLabel + " 칸을 입력해 주세요";
     xf.forEach(function (f) {
       if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다.";
     });
     setErrors(next);
     if (Object.keys(next).length) return;
     onSave === null || onSave === void 0 || onSave(form, isEdit);
-    setToast === null || setToast === void 0 || setToast("\u300C".concat(form.name, "\u300D \uAC70\uB798\uCC98\uAC00 ").concat(isEdit ? "수정" : "등록", "\uB418\uC5C8\uC2B5\uB2C8\uB2E4."));
+    setToast === null || setToast === void 0 || setToast("\u300C".concat(form.name, "\u300D ").concat(PM.obj, " ").concat(isEdit ? "수정" : "등록", "\uD588\uC2B5\uB2C8\uB2E4"));
     if (afterSave === "목록으로" || isEdit) {
       onClose();
     } else {
@@ -1973,7 +2127,7 @@ function PartnerModal(_ref1) {
   }, React.createElement("div", null, React.createElement("h2", {
     id: "modal-title",
     className: "modal-title"
-  }, isEdit ? "거래처 정보 수정" : "새 거래처 등록"), pViews.length > 0 ? function () {
+  }, isEdit ? PM.noun + " 정보 수정" : "새 " + PM.noun + " 등록"), pViews.length > 0 ? function () {
     var av = pViews.find(function (v) {
       return v.code === pActive;
     });
@@ -2902,7 +3056,7 @@ function PartnerModal(_ref1) {
     }, "\uC2E0\uADDC \uC800\uC7A5")))));
   }() : null);
 }
-function App() {
+function App(props) {
   var _useTweaks = useTweaks(TWEAK_DEFAULTS),
     _useTweaks2 = _slicedToArray(_useTweaks, 2),
     t = _useTweaks2[0],
@@ -2910,7 +3064,7 @@ function App() {
   var cc = useColConfig({
     allColumns: ALL_COLUMNS,
     defaultVisible: DEFAULT_VISIBLE_COLS,
-    prefix: "nonamed.partners"
+    prefix: PM.lns
   });
   var visibleColumns = cc.visibleCols;
   var displayCols = cc.visibleCols;
@@ -2926,7 +3080,7 @@ function App() {
   var srcGroups = React.useMemo(function () {
     var fm = {};
     try {
-      fm = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {};
+      fm = JSON.parse(localStorage.getItem(PM.ns + ".fldMeta.v1")) || {};
     } catch (e) {}
     var mk = function mk(arr) {
       return arr.map(function (f) {
@@ -3030,7 +3184,7 @@ function App() {
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", _up2);
   };
-  var _usePersistedList = usePersistedList(NM_LIST_KEY.거래처, INITIAL_PARTNERS),
+  var _usePersistedList = usePersistedList(PM.mode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[PM.mode], INITIAL_PARTNERS),
     _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
     partners = _usePersistedList2[0],
     setPartners = _usePersistedList2[1];
@@ -3040,12 +3194,12 @@ function App() {
     setImportOpen = _useState72[1];
   var importAdapter = useMemo(function () {
     return !importOpen ? null : {
-      id: "partner",
-      title: "거래처 엑셀 일괄 등록",
-      noun: "거래처",
-      fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, "nonamed.partner.fldMeta.v1", EXTRA_SLOTS),
+      id: PM.mode === "거래처" ? "partner" : PM.ns.replace("nonamed.", ""),
+      title: PM.noun + " 엑셀 일괄 등록",
+      noun: PM.noun,
+      fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, PM.ns + ".fldMeta.v1", EXTRA_SLOTS),
       match: ["code"],
-      makeCode: window.imxCodeGen("nonamed.partner.fldMeta.v1", "", 5),
+      makeCode: window.imxCodeGen(PM.ns + ".fldMeta.v1", "", 5),
       toRecord: function toRecord(v, prev) {
         return prev ? stampSaved(_objectSpread(_objectSpread(_objectSpread({}, prev), v), {}, {
           id: prev.id,
@@ -3129,13 +3283,13 @@ function App() {
         return v == null ? "" : String(v);
       });
     });
-    nmExcel("\uAC70\uB798\uCC98\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
-    showToast("\uAC70\uB798\uCC98 ".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
+    nmExcel("".concat(PM.noun, "\uBAA9\uB85D_").concat(new Date().toISOString().slice(0, 10)), headers, matrix);
+    showToast("".concat(PM.noun, " ").concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
   };
   var searchFields = useMemo(function () {
     var meta = {};
     try {
-      meta = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {};
+      meta = JSON.parse(localStorage.getItem(PM.ns + ".fldMeta.v1")) || {};
     } catch (e) {}
     var base = BASE_FIELDS.filter(function (f) {
       return !(meta[f.key] && meta[f.key].hide);
@@ -3162,20 +3316,20 @@ function App() {
     return partners.filter(function (p) {
       if (useView === "사용중" && p.stopped) return false;
       if (useView === "사용중지" && !p.stopped) return false;
-      var _iterator = _createForOfIteratorHelper(searchFields),
-        _step;
+      var _iterator2 = _createForOfIteratorHelper(searchFields),
+        _step2;
       try {
-        for (_iterator.s(); !(_step = _iterator.n()).done;) {
-          var f = _step.value;
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var f = _step2.value;
           var v = cond[f.key];
           if (!v) continue;
           var pv = f.key === "code" ? p.code || p.id : p[f.key];
           if (!has(v, pv)) return false;
         }
       } catch (err) {
-        _iterator.e(err);
+        _iterator2.e(err);
       } finally {
-        _iterator.f();
+        _iterator2.f();
       }
       if (!query.trim()) return true;
       return nmSearchRow(p, cc.visibleCols, query, function (r, c) {
@@ -3243,13 +3397,8 @@ function App() {
     setEditing(null);
     setModalOpen(true);
   };
-  var _useState95 = useState(function () {
-      var t = new URLSearchParams(window.location.search).get("tab");
-      return ["활동", "계좌", "사원"].includes(t) ? t : "거래처";
-    }),
-    _useState96 = _slicedToArray(_useState95, 2),
-    tab = _useState96[0],
-    setTab = _useState96[1];
+  var tab = props.tab,
+    setTab = props.setTab;
   useEffect(function () {
     var nw = new URLSearchParams(window.location.search);
     if (nw.get("new") === "1") {
@@ -3261,7 +3410,6 @@ function App() {
       setModalOpen(true);
     }
   }, []);
-  useNavTab("partners", tab, setTab);
   var cfgRef = useRef(false);
   var rowDrag = useRef(null);
   useEffect(function () {
@@ -3337,7 +3485,7 @@ function App() {
         });
       });
     } else {
-      var nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(function (x) {
+      var nextId = form.code || nmNextCode(PM.ns + ".fldMeta.v1", partners.map(function (x) {
         return x.code || x.id;
       }));
       setPartners(function (prev) {
@@ -3372,7 +3520,7 @@ function App() {
             _context.n = 1;
             return nmConfirm({
               title: "삭제할 수 없음",
-              message: "\u300C".concat(p.name, "\u300D \uAC70\uB798\uCC98\uB294 \uB9E4\uC785\xB7\uB9E4\uCD9C \uC804\uD45C ").concat(used, "\uAC74\uC5D0 \uC0AC\uC6A9 \uC911\uC774\uB77C \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC804\uD45C\uB97C \uBA3C\uC800 \uBC14\uAFD4 \uC8FC\uC138\uC694"),
+              message: "\u300C".concat(p.name, "\u300D ").concat(PM.noun, "\uB294 \uB9E4\uC785\xB7\uB9E4\uCD9C \uC804\uD45C ").concat(used, "\uAC74\uC5D0 \uC0AC\uC6A9 \uC911\uC774\uB77C \uC0AD\uC81C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC804\uD45C\uB97C \uBA3C\uC800 \uBC14\uAFD4 \uC8FC\uC138\uC694"),
               confirmLabel: "확인",
               extraLabel: "내역 보기"
             });
@@ -3394,8 +3542,8 @@ function App() {
           case 3:
             _context.n = 4;
             return nmConfirm({
-              title: "거래처 삭제",
-              message: "\u300C".concat(p.name, "\u300D \uAC70\uB798\uCC98\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
+              title: PM.noun + " 삭제",
+              message: "\u300C".concat(p.name, "\u300D ").concat(PM.obj, " \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
               confirmLabel: "삭제",
               danger: true
             });
@@ -3412,7 +3560,7 @@ function App() {
               });
             });
             setModalOpen(false);
-            showToast("\u300C".concat(p.name, "\u300D \uAC70\uB798\uCC98\uB97C \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
+            showToast("\u300C".concat(p.name, "\u300D ").concat(PM.obj, " \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
           case 6:
             return _context.a(2);
         }
@@ -3471,7 +3619,7 @@ function App() {
             _context2.n = 5;
             return nmConfirm({
               title: "선택 삭제",
-              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC1C \uAC70\uB798\uCC98\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"),
+              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC1C ").concat(PM.noun, " \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"),
               confirmLabel: "삭제",
               danger: true
             });
@@ -3487,7 +3635,7 @@ function App() {
                 return !checked.has(p.id);
               });
             });
-            showToast("".concat(checked.size, "\uAC1C \uAC70\uB798\uCC98\uB97C \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
+            showToast("".concat(checked.size, "\uAC1C ").concat(PM.noun, " \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
             setChecked(new Set());
           case 7:
             return _context2.a(2);
@@ -3506,12 +3654,6 @@ function App() {
     className: "main"
   }, React.createElement(TopBar, null), tab === "활동" && window.ActivityApp ? React.createElement(window.ActivityApp, {
     embedded: true,
-    onView: setTab
-  }) : (tab === "계좌" || tab === "사원") && window.NmMasterApp ? React.createElement(window.NmMasterApp, {
-    key: tab,
-    kind: tab,
-    title: "\uAC70\uB798\uCC98",
-    tabs: PARTNER_TABS,
     onView: setTab
   }) : React.createElement("div", {
     className: "content ".concat(cc.cfg ? "is-cfg-mode" : "")
@@ -3825,7 +3967,7 @@ function App() {
     className: "tc tc-act"
   })), filtered.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uAC70\uB798\uCC98\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("button", {
+  }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 ", PM.noun, PM.sbj.slice(PM.noun.length), " \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("button", {
     type: "button",
     className: "btn-link",
     onClick: function onClick() {
@@ -4195,7 +4337,7 @@ function PartnerEntryModal(_ref16) {
   var initialName = _ref16.initialName,
     onSaved = _ref16.onSaved,
     onClose = _ref16.onClose;
-  var _usePersistedList3 = usePersistedList(NM_LIST_KEY.거래처, INITIAL_PARTNERS),
+  var _usePersistedList3 = usePersistedList(PM.mode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[PM.mode], INITIAL_PARTNERS),
     _usePersistedList4 = _slicedToArray(_usePersistedList3, 2),
     partners = _usePersistedList4[0],
     setPartners = _usePersistedList4[1];
@@ -4206,7 +4348,7 @@ function PartnerEntryModal(_ref16) {
     } : null;
   }, [initialName]);
   var handleSave = function handleSave(form) {
-    var nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(function (x) {
+    var nextId = form.code || nmNextCode(PM.ns + ".fldMeta.v1", partners.map(function (x) {
       return x.code || x.id;
     }));
     var rec = stampSaved(_objectSpread(_objectSpread({}, form), {}, {
@@ -4269,4 +4411,21 @@ function PartnerEntryModal(_ref16) {
   });
 }
 window.PartnerEntryModal = PartnerEntryModal;
-if (!window.__PARTNERS_NO_MOUNT) ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(App, null));
+function PartnerRoot() {
+  var _useState95 = useState(function () {
+      var t = new URLSearchParams(window.location.search).get("tab");
+      return ["활동", "계좌", "사원"].includes(t) ? t : "거래처";
+    }),
+    _useState96 = _slicedToArray(_useState95, 2),
+    tab = _useState96[0],
+    setTab = _useState96[1];
+  useNavTab("partners", tab, setTab);
+  var mode = tab === "계좌" || tab === "사원" ? tab : "거래처";
+  applyPMode(mode);
+  return React.createElement(App, {
+    key: mode,
+    tab: tab,
+    setTab: setTab
+  });
+}
+if (!window.__PARTNERS_NO_MOUNT) ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(PartnerRoot, null));

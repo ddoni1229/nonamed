@@ -1761,7 +1761,7 @@ function imxCodeGen(metaKey, fallbackPat, fallbackLen) {
       m = (JSON.parse(localStorage.getItem(metaKey)) || {}).code || {};
     } catch (e) {}
     var pat = m.fmt === "auto" && m.autoPat ? m.autoPat : fallbackPat;
-    var all = /partner/.test(metaKey) && window.nmSharedCodes ? [].concat(_toConsumableArray(used || []), _toConsumableArray(window.nmSharedCodes())) : used;
+    var all = /partner|account|employee/.test(metaKey) && window.nmSharedCodes ? [].concat(_toConsumableArray(used || []), _toConsumableArray(window.nmSharedCodes())) : used;
     return (window.nextAutoCode || function (p) {
       return p;
     })(pat, all, m.maxLen || fallbackLen);

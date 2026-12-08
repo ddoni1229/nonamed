@@ -660,7 +660,7 @@ function imxCodeGen(metaKey, fallbackPat, fallbackLen) {
   return (used) => {
     let m = {}; try { m = (JSON.parse(localStorage.getItem(metaKey)) || {}).code || {}; } catch (e) {}
     const pat = m.fmt === "auto" && m.autoPat ? m.autoPat : fallbackPat;
-    const all = /partner/.test(metaKey) && window.nmSharedCodes ? [...(used || []), ...window.nmSharedCodes()] : used; // 거래처·계좌·사원 코드 공통
+    const all = /partner|account|employee/.test(metaKey) && window.nmSharedCodes ? [...(used || []), ...window.nmSharedCodes()] : used; // 거래처·계좌·사원 코드 공통
     return (window.nextAutoCode || ((p) => p))(pat, all, m.maxLen || fallbackLen);
   };
 }

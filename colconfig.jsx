@@ -2091,6 +2091,7 @@ function CommonTopBar({ crumb }) {
 .vpm-new:hover{ background:var(--accent-soft); }
 
 .toast-host{ position:fixed; left:50%; bottom:100px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+@media (max-width:760px){ .toast-host{ bottom:calc(110px + env(safe-area-inset-bottom, 0px)) !important; } .toast{ white-space:nowrap; max-width:calc(100vw - 32px); } }
 
 .toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px Inter,"Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 
@@ -3376,26 +3377,6 @@ window.NmItemCell = NmItemCell; window.nmItemFind = nmItemFind;
 })();
 
 
-/* ★ 간단 기초 목록 화면 (공통) — 거래처 메뉴의 계좌·사원 탭
-   목록(검색·표) + 신규/수정 창(F2 신규 · F8 저장 · 삭제). 저장소 = NM_LIST_KEY[kind] */
-const NM_MASTER_DEF = {
-  계좌: { title: "계좌", noun: "계좌", obj: "계좌를", sbj: "계좌가", fields: [
-    { key: "code", label: "코드", required: true, mono: true, w: "100px" },
-    { key: "name", label: "계좌명", required: true, w: "minmax(140px,1.2fr)" },
-    { key: "bank", label: "은행", w: "minmax(110px,0.8fr)" },
-    { key: "acctNo", label: "계좌번호", mono: true, w: "minmax(160px,1fr)", clean: (v) => v.replace(/[^0-9-]/g, "") },
-    { key: "holder", label: "예금주", w: "minmax(100px,0.7fr)" },
-    { key: "memo", label: "메모", w: "minmax(140px,1fr)" },
-  ] },
-  사원: { title: "사원", noun: "사원", obj: "사원을", sbj: "사원이", fields: [
-    { key: "code", label: "사번", required: true, mono: true, w: "100px" },
-    { key: "name", label: "이름", required: true, w: "minmax(120px,1fr)" },
-    { key: "dept", label: "부서", w: "minmax(110px,0.8fr)" },
-    { key: "phone", label: "연락처", mono: true, w: "minmax(130px,0.9fr)", clean: (v) => { const d = v.replace(/\D/g, "").slice(0, 11); return d.length < 4 ? d : d.length < 8 ? d.replace(/^(\d{3})(\d+)/, "$1-$2") : d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3"); } },
-    { key: "email", label: "이메일", w: "minmax(160px,1fr)" },
-    { key: "memo", label: "메모", w: "minmax(140px,1fr)" },
-  ] },
-};
 /* 거래처·계좌·사원은 코드를 함께 쓴다 (한 코드 = 하나만) */
 function nmSharedCodes() {
   const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -3407,122 +3388,4 @@ function nmBankAccounts() { try { const v = JSON.parse(localStorage.getItem(NM_L
 function nmEmployees() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.사원)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
 window.nmBankAccounts = nmBankAccounts; window.nmEmployees = nmEmployees;
 
-function NmMasterEntry(props) {
-  const def = NM_MASTER_DEF[props.kind];
-  const init = props.initial;
-  const [f, setF] = React.useState(() => init ? { ...init } : Object.fromEntries(def.fields.map(x => [x.key, x.key === "code" ? nmMasterNextCode(nmSharedCodes().map(c => ({ code: c }))) : ""])));
-  const [err, setErr] = React.useState({});
-  const firstRef = React.useRef(null);
-  React.useEffect(() => { const t = setTimeout(() => firstRef.current && firstRef.current.focus(), 40); return () => clearTimeout(t); }, []);
-  const save = () => {
-    const e = {};
-    def.fields.forEach(x => { if (x.required && !String(f[x.key] || "").trim()) e[x.key] = x.label + " 칸을 입력해 주세요"; });
-    const code = String(f.code || "").trim();
-    if (code && code !== String((init && init.code) || "") && nmSharedCodes().some(c => c.toLowerCase() === code.toLowerCase())) e.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";
-    setErr(e); if (Object.keys(e).length) return;
-    const rec = { ...f, code, name: String(f.name || "").trim() };
-    props.onSave(rec, init);
-  };
-  React.useEffect(() => {
-    const h = (e) => { if (e.key === "F8") { e.preventDefault(); e.stopImmediatePropagation(); save(); } else if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); props.onClose(); } };
-    window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
-  });
-  return (
-    <div className="modal-root" role="dialog" aria-modal="true">
-      <div className="modal-scrim" onClick={props.onClose} />
-      <div className="modal nmm-modal">
-        <header className="modal-head"><h2 className="modal-title">{def.noun} {init ? "수정" : "신규"}</h2><button type="button" className="modal-close" aria-label="닫기" onClick={props.onClose}>{CC_I.close}</button></header>
-        <div className="nmm-body" onKeyDown={(e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); const ins = Array.from(e.currentTarget.querySelectorAll("input")); const i = ins.indexOf(e.target); if (ins[i + 1]) ins[i + 1].focus(); else save(); } }}>
-          {def.fields.map((x, i) => (
-            <label key={x.key} className={"fld" + (x.key === "memo" ? " nmm-wide" : "")}>
-              <span className="fld-label">{x.label}{x.required ? <span className="req">*</span> : null}</span>
-              <input ref={i === 1 ? firstRef : null} className={"fld-input" + (x.mono ? " is-mono" : "") + (err[x.key] ? " is-invalid" : "")} value={f[x.key] || ""}
-                readOnly={x.key === "code" && init && props.usedCode && props.usedCode(init.code)}
-                onChange={(e) => { const v = x.clean ? x.clean(e.target.value) : e.target.value; setF(p => ({ ...p, [x.key]: v })); if (err[x.key]) setErr(p => { const n = { ...p }; delete n[x.key]; return n; }); }} />
-              {err[x.key] ? <span className="fset-err">{err[x.key]}</span> : null}
-            </label>
-          ))}
-        </div>
-        <footer className="modal-foot">
-          {init ? <button type="button" className="btn-ghost btn-danger" onClick={() => props.onDelete(init)}>삭제</button> : <span />}
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" className="btn-ghost" onClick={props.onClose}>취소</button>
-            <button type="button" className="btn-primary" onClick={save}>저장 <kbd className="btn-kbd">F8</kbd></button>
-          </div>
-        </footer>
-      </div>
-    </div>
-  );
-}
 
-function NmMasterApp(props) {
-  const def = NM_MASTER_DEF[props.kind];
-  const [list, setList] = usePersistedList(NM_LIST_KEY[props.kind], []);
-  const [q, setQ] = React.useState("");
-  const [edit, setEdit] = React.useState(null);
-  React.useEffect(() => {
-    const h = (e) => { if (e.key === "F2" && !document.querySelector(".modal-root")) { e.preventDefault(); e.stopImmediatePropagation(); setEdit({}); } };
-    window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true);
-  }, []);
-  const t = q.trim().toLowerCase();
-  const rows = list.filter(x => !t || def.fields.some(fd => String(x[fd.key] || "").toLowerCase().includes(t)));
-  const tmpl = def.fields.map(x => x.w).join(" ");
-  const onSave = (rec, init) => {
-    setList(prev => init ? prev.map(x => x === init ? rec : x) : [...prev, rec]);
-    showToast(`「${rec.name}」 ${def.obj} ${init ? "수정" : "등록"}했습니다`);
-    setEdit(null);
-  };
-  const onDelete = async (rec) => {
-    const ok = await nmConfirm({ title: def.noun + " 삭제", message: `「${rec.name}」 ${def.obj} 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true });
-    if (ok !== true) return;
-    setList(prev => prev.filter(x => x !== rec)); setEdit(null); showToast(`「${rec.name}」 ${def.obj} 삭제했습니다`);
-  };
-  return (
-    <div className="content">
-      <header className="page-head">
-        <div className="page-head-l">
-          <h1 className="page-title">{props.title || "거래처"}</h1>
-          <button type="button" className="btn-primary title-add" onClick={() => setEdit({})}>＋ 신규 <kbd className="btn-kbd">F2</kbd></button>
-        </div>
-      </header>
-      <div className="view-row"><div className="view-tabs">
-        {props.tabs.map(v => <button key={v} type="button" className={`view-tab ${v === props.kind ? "is-on" : ""}`} onClick={() => props.onView && props.onView(v)}>{v}</button>)}
-      </div></div>
-      <div className="toolbar">
-        <div className="list-search">
-          <span className="ls-icon">{CC_I.search}</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={def.fields.slice(0, 3).map(x => x.label).join(", ") + " 검색"} />
-        </div>
-      </div>
-      <div className="table-card nm-nochk" style={{ "--cols-template": "40px " + tmpl }}>
-        <div className="t-scroll">
-          <div className="t-row t-head" style={{ gridTemplateColumns: "40px " + tmpl }}>
-            <div className="tc-check" />
-            {def.fields.map(x => <div key={x.key} className="tc">{x.label}</div>)}
-          </div>
-          {rows.length ? rows.map((r, i) => (
-            <div key={(r.code || "") + "-" + i} className="t-row" style={{ gridTemplateColumns: "40px " + tmpl, cursor: "pointer" }} onClick={() => setEdit({ rec: r })}>
-              <div className="tc-check" />
-              {def.fields.map(x => <div key={x.key} className="tc"><span className={"tc-val" + (x.mono ? " is-mono" : "") + (x.key === "name" ? " nmm-name" : "")}>{r[x.key] || "—"}</span></div>)}
-            </div>
-          )) : <div className="t-empty">{list.length ? "검색 결과가 없습니다" : `등록된 ${def.noun}${def.sbj.slice(def.noun.length)} 없습니다`}</div>}
-        </div>
-      </div>
-      {edit ? <NmMasterEntry kind={props.kind} list={list} initial={edit.rec || null} onSave={onSave} onDelete={onDelete} onClose={() => setEdit(null)} usedCode={props.usedCode} /> : null}
-    </div>
-  );
-}
-window.NmMasterApp = NmMasterApp;
-(function injectNmmCss(){
-  if (document.getElementById("nmm-css")) return;
-  const st = document.createElement("style"); st.id = "nmm-css";
-  st.textContent = `
-.modal.nmm-modal{ width:560px !important; max-width:calc(100vw - 32px) !important; }
-.nmm-body{ padding:18px 24px; display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
-.nmm-body .fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }
-.nmm-body .nmm-wide{ grid-column:1/-1; }
-.nmm-modal .modal-foot{ display:flex; justify-content:space-between; align-items:center; }
-.nmm-name{ font-weight:600; color:#111; }
-@media (max-width:760px){ .nmm-body{ grid-template-columns:1fr; padding:14px 16px; } .nmm-body .fld-input{ font-size:16px; } }`;
-  document.head.appendChild(st);
-})();

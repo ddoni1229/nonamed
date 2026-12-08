@@ -11,7 +11,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 /* ─────────────────────────────────────────────
    Column definitions — customizable
    ───────────────────────────────────────────── */
-const ALL_COLUMNS = [
+let ALL_COLUMNS = [
   { key: "code",     label: "거래처코드",   width: "110px",                kind: "mono" },
   { key: "name",     label: "거래처명",     width: "minmax(160px, 1.6fr)", kind: "name", locked: true },
   { key: "mobile",   label: "휴대전화",     width: "130px",                kind: "mono" },
@@ -28,7 +28,7 @@ const ALL_COLUMNS = [
   { key: "grp2",     label: "그룹2",        width: "90px",                 kind: "text" },
 ];
 
-const DEFAULT_VISIBLE_COLS = ["code", "name", "mobile", "phone", "ceo", "biz", "addr"];
+let DEFAULT_VISIBLE_COLS = ["code", "name", "mobile", "phone", "ceo", "biz", "addr"];
 const COL_STORAGE_KEY = "nonamed.partners.columns.v1";
 
 
@@ -71,7 +71,7 @@ const I = {
    Data
    ───────────────────────────────────────────── */
 
-const INITIAL_PARTNERS = [
+let INITIAL_PARTNERS = [
   { id:"P-001", name:"한양식자재",     ceo:"이한양", phone:"02-555-1241", addr:"서울 강남구 역삼동 123",     mgr:"박지영", kind:"납품처", payment:"외상",     biz:"123-45-67890", mobile:"010-2211-5510", fax:"02-555-1249", email:"hanyang@ex.kr", industry:"도소매", category:"식자재", note:"정기 납품", grp1:"A그룹", grp2:"수도권" },
   { id:"P-002", name:"송파유통",       ceo:"김송파", phone:"02-411-3320", addr:"서울 송파구 잠실동 88-2",    mgr:"최영민", kind:"납품처", payment:"월말정산", biz:"214-81-12345", mobile:"010-3388-4120", fax:"02-411-3329", email:"songpa@ex.kr", industry:"도소매", category:"청과", note:"월말 마감", grp1:"A그룹", grp2:"수도권" },
   { id:"P-003", name:"동대문푸드",     ceo:"정대문", phone:"02-967-2002", addr:"서울 동대문구 답십리동 412", mgr:"이수진", kind:"납품처", payment:"외상",     biz:"305-22-54321", mobile:"010-5512-7788", fax:"02-967-2009", email:"ddmfood@ex.kr", industry:"유통", category:"수산·냉동", note:"", grp1:"B그룹", grp2:"수도권" },
@@ -93,7 +93,7 @@ INITIAL_PARTNERS.length = 0; // 샘플 데이터 제거(배포용)
 const KIND_OPTIONS = ["납품처", "매입처", "둘다"];
 const PARTNER_TABS = ["거래처", "계좌", "사원", "활동"];
 /* 엑셀 일괄 등록: 칸 정의 (다른 프로그램 머리글도 알아듣게) */
-const PARTNER_IMPORT_BASE = [
+let PARTNER_IMPORT_BASE = [
   { key: "code", label: "거래처코드", required: true, aliases: ["코드", "거래처 코드", "업체코드", "고객코드", "거래처번호"], example: "" },
   { key: "name", label: "거래처명", required: true, aliases: ["상호", "상호명", "업체명", "거래처", "회사명", "고객명", "거래처(상호)"], example: "한양식자재" },
   { key: "mobile", label: "휴대전화", type: "phone", aliases: ["휴대폰", "핸드폰", "모바일", "HP", "휴대폰번호", "핸드폰번호"], example: "01012345678" },
@@ -112,7 +112,7 @@ const PARTNER_IMPORT_BASE = [
   { key: "payment", label: "결제조건", type: "select", options: ["현금", "외상", "월말정산", "선결제"], aliases: ["결제", "결제방법", "결제방식"] },
 ];
 
-const BASE_FIELDS = [
+let BASE_FIELDS = [
   { key: "code",     label: "거래처코드",   required: true, mono: true, },
   { key: "name",     label: "거래처명",     required: true, },
   { key: "mobile",   label: "휴대전화",     mono: true, inputMode: "tel", format: formatPhone },
@@ -130,11 +130,11 @@ const BASE_FIELDS = [
 ];
 function activeEntrySlots() {
   let m = {};
-  try { m = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {}; } catch (e) {}
+  try { m = JSON.parse(localStorage.getItem((PM.ns + ".fldMeta.v1"))) || {}; } catch (e) {}
   return EXTRA_SLOTS.map(s => ({ key: s.label, label: (m[s.key] || {}).label || s.label, type: s.type === "num" ? "money" : s.type === "lookup" ? "lookup" : s.type === "date" ? "date" : "text" }));
 }
-const SRC_COLUMNS = [...ALL_COLUMNS, { key: "zip", label: "우편번호" }, { key: "addrDetail", label: "상세주소" }];
-const LIST_SRC_GROUPS = (() => {
+let SRC_COLUMNS = [...ALL_COLUMNS, { key: "zip", label: "우편번호" }, { key: "addrDetail", label: "상세주소" }];
+let LIST_SRC_GROUPS = (() => {
   const slots = [
     ...Array.from({ length: 10 }, (_, i) => "문자형" + (i + 1)),
     ...Array.from({ length: 10 }, (_, i) => "숫자형" + (i + 1)),
@@ -154,6 +154,34 @@ const EXTRA_SLOTS = [
   ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xs" + n, label: "그룹형" + n, type: "lookup" })),
   ...[1,2,3,4,5,6,7,8,9,10].map(n => ({ key: "xd" + n, label: "일자형" + n, type: "date" })),
 ];
+
+/* ★ 거래처 메뉴 모드 — 거래처 / 계좌 / 사원 은 같은 화면(옵션·항목)을 쓰고 저장소·설정만 따로.
+   계좌·사원은 회사정보 항목(대표·사업자·업태·종목) 빼고, 고유 항목만 더함. 코드는 셋이 함께 씀(nmSharedCodes) */
+const PM_ORIG = { ALL_COLUMNS, DEFAULT_VISIBLE_COLS, INITIAL_PARTNERS, PARTNER_IMPORT_BASE, BASE_FIELDS, SRC_COLUMNS, LIST_SRC_GROUPS };
+const PM_DROP = ["ceo", "biz", "industry", "category"];
+const PMODES = {
+  거래처: { mode: "거래처", ns: "nonamed.partner", lns: "nonamed.partners", noun: "거래처", obj: "거래처를", sbj: "거래처가", codeLabel: "거래처코드", nameLabel: "거래처명", add: [] },
+  계좌: { mode: "계좌", ns: "nonamed.account", lns: "nonamed.accounts", noun: "계좌", obj: "계좌를", sbj: "계좌가", codeLabel: "코드", nameLabel: "계좌명",
+    add: [{ key: "bank", label: "은행", width: "110px", kind: "text" }, { key: "acctNo", label: "계좌번호", width: "160px", kind: "mono", mono: true }, { key: "holder", label: "예금주", width: "110px", kind: "text" }] },
+  사원: { mode: "사원", ns: "nonamed.employee", lns: "nonamed.employees", noun: "사원", obj: "사원을", sbj: "사원이", codeLabel: "사번", nameLabel: "이름",
+    add: [{ key: "dept", label: "부서", width: "110px", kind: "text" }] },
+};
+let PM = PMODES.거래처;
+function applyPMode(mode) {
+  const m = PMODES[mode] || PMODES.거래처; if (PM === m && m.mode !== "거래처") return; PM = m;
+  const O = PM_ORIG;
+  if (m.mode === "거래처") { ALL_COLUMNS = O.ALL_COLUMNS; DEFAULT_VISIBLE_COLS = O.DEFAULT_VISIBLE_COLS; INITIAL_PARTNERS = O.INITIAL_PARTNERS; PARTNER_IMPORT_BASE = O.PARTNER_IMPORT_BASE; BASE_FIELDS = O.BASE_FIELDS; SRC_COLUMNS = O.SRC_COLUMNS; LIST_SRC_GROUPS = O.LIST_SRC_GROUPS; return; }
+  const relabel = (x) => x.key === "code" ? { ...x, label: m.codeLabel } : x.key === "name" ? { ...x, label: m.nameLabel } : x;
+  const ins = (arr, extra) => { const out = []; arr.forEach(x => { out.push(x); if (x.key === "name") extra.forEach(e => out.push(e)); }); return out; };
+  ALL_COLUMNS = ins(O.ALL_COLUMNS.filter(x => !PM_DROP.includes(x.key)).map(relabel), m.add);
+  DEFAULT_VISIBLE_COLS = ["code", "name", ...m.add.map(x => x.key), "mobile", "phone", "note"];
+  INITIAL_PARTNERS = [];
+  PARTNER_IMPORT_BASE = ins(O.PARTNER_IMPORT_BASE.filter(x => !PM_DROP.includes(x.key) && x.key !== "kind" && x.key !== "payment").map(x => x.key === "code" ? { ...x, label: m.codeLabel, aliases: ["코드", m.codeLabel] } : x.key === "name" ? { ...x, label: m.nameLabel, aliases: [m.nameLabel, "이름", "명칭"], example: "" } : x), m.add.map(e => ({ key: e.key, label: e.label, aliases: [] })));
+  BASE_FIELDS = ins(O.BASE_FIELDS.filter(x => !PM_DROP.includes(x.key)).map(relabel), m.add.map(e => ({ key: e.key, label: e.label, mono: !!e.mono })));
+  SRC_COLUMNS = [...ALL_COLUMNS, { key: "zip", label: "우편번호" }, { key: "addrDetail", label: "상세주소" }];
+  LIST_SRC_GROUPS = { ...O.LIST_SRC_GROUPS, "입력 기술키": BASE_FIELDS.map(x => x.label) };
+}
+
 const PAYMENT_OPTIONS = ["현금", "외상", "월말정산", "선결제"];
 const AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
 
@@ -163,7 +191,7 @@ const AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
 function useColumnSettings() {
   const initial = useMemo(() => {
     try {
-      const raw = localStorage.getItem(COL_STORAGE_KEY);
+      const raw = localStorage.getItem(PM.lns + ".columns.v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
@@ -185,7 +213,7 @@ function useColumnSettings() {
   const [settings, setSettings] = useState(initial);
 
   useEffect(() => {
-    try { localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(settings)); } catch (err) {}
+    try { localStorage.setItem(PM.lns + ".columns.v1", JSON.stringify(settings)); } catch (err) {}
   }, [settings]);
 
   const reset = () => {
@@ -437,23 +465,23 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     industry: "", category: "",
     phone: "", mobile: "", fax: "", email: "",
     zip: "", addr: "", addrDetail: "",
-    kind: "납품처", payment: "외상",
+    kind: PM.mode === "거래처" ? "납품처" : "", payment: PM.mode === "거래처" ? "외상" : "",
     mgrName: "", mgrRole: "",
     note: "", grp1: "", grp2: "",
   };
 
   const [form, setForm] = useState(blank);
   const [pcfg, setPcfg] = useState(false);
-  const [pViews, setPViews] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.partner.entryViews.v1")); return Array.isArray(v) ? v : []; } catch (e) { return []; } });
-  const [pActive, setPActive] = useState(() => { try { return localStorage.getItem("nonamed.partner.entryView") || null; } catch (e) { return null; } });
-  useEffect(() => { try { localStorage.setItem("nonamed.partner.entryViews.v1", JSON.stringify(pViews)); if (pActive) localStorage.setItem("nonamed.partner.entryView", pActive); } catch (e) {} }, [pViews, pActive]);
+  const [pViews, setPViews] = useState(() => { try { const v = JSON.parse(localStorage.getItem((PM.ns + ".entryViews.v1"))); return Array.isArray(v) ? v : []; } catch (e) { return []; } });
+  const [pActive, setPActive] = useState(() => { try { return localStorage.getItem((PM.ns + ".entryView")) || null; } catch (e) { return null; } });
+  useEffect(() => { try { localStorage.setItem((PM.ns + ".entryViews.v1"), JSON.stringify(pViews)); if (pActive) localStorage.setItem((PM.ns + ".entryView"), pActive); } catch (e) {} }, [pViews, pActive]);
   const [pViewPick, setPViewPick] = useState(false);
   const [pSaveOpen, setPSaveOpen] = useState(false);
   const [pOwCode, setPOwCode] = useState(null);
   const [pRenameCode, setPRenameCode] = useState(null);
   const [pDelCode, setPDelCode] = useState(null);
   const [pDonePrompt, setPDonePrompt] = useState(false);
-  const wf = useWinFrame("nonamed.partner.entry", 860, open);
+  const wf = useWinFrame((PM.ns + ".entry"), 860, open);
   const psnap = useRef(null);
   const appliedOnce = useRef(false);
   const applyPView = (code) => { const v = pViews.find(x => x.code === code); if (!v) return; const c = v.config || {}; setFldOrder(c.fldOrder || null); setFldSpan(c.fldSpan || {}); setFldMeta(c.fldMeta || {}); setPActive(code); };
@@ -463,10 +491,10 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     appliedOnce.current = true;
     if (pActive && pViews.some(v => v.code === pActive)) applyPView(pActive);
   }, [open, pActive, pViews]);
-  const [fldOrder, setFldOrder] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.partner.fldOrder.v1")); return Array.isArray(v) ? v : null; } catch (e) { return null; } });
-  useEffect(() => { try { localStorage.setItem("nonamed.partner.fldOrder.v1", JSON.stringify(fldOrder)); } catch (e) {} }, [fldOrder]);
-  const [fldMeta, setFldMeta] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")); return v && typeof v === "object" ? { ...CODE_FLD_DEFAULT, ...v, code: { ...CODE_FLD_DEFAULT.code, ...(v.code || {}) } } : { ...CODE_FLD_DEFAULT }; } catch (e) { return { ...CODE_FLD_DEFAULT }; } });
-  useEffect(() => { try { localStorage.setItem("nonamed.partner.fldMeta.v1", JSON.stringify(fldMeta)); } catch (e) {} }, [fldMeta]);
+  const [fldOrder, setFldOrder] = useState(() => { try { const v = JSON.parse(localStorage.getItem((PM.ns + ".fldOrder.v1"))); return Array.isArray(v) ? v : null; } catch (e) { return null; } });
+  useEffect(() => { try { localStorage.setItem((PM.ns + ".fldOrder.v1"), JSON.stringify(fldOrder)); } catch (e) {} }, [fldOrder]);
+  const [fldMeta, setFldMeta] = useState(() => { try { const v = JSON.parse(localStorage.getItem((PM.ns + ".fldMeta.v1"))); return v && typeof v === "object" ? { ...CODE_FLD_DEFAULT, ...v, code: { ...CODE_FLD_DEFAULT.code, ...(v.code || {}) } } : { ...CODE_FLD_DEFAULT }; } catch (e) { return { ...CODE_FLD_DEFAULT }; } });
+  useEffect(() => { try { localStorage.setItem((PM.ns + ".fldMeta.v1"), JSON.stringify(fldMeta)); } catch (e) {} }, [fldMeta]);
   const [fldCfgFor, setFldCfgFor] = useState(null);
   const [lookupFor, setLookupFor] = useState(null);
   const [lkSug, setLkSug] = useState(null);
@@ -520,8 +548,8 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
       ) : null}
     </span>
   ) : null;
-  const [fldSpan, setFldSpan] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.partner.fldSpan.v1")); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } });
-  useEffect(() => { try { localStorage.setItem("nonamed.partner.fldSpan.v1", JSON.stringify(fldSpan)); } catch (e) {} }, [fldSpan]);
+  const [fldSpan, setFldSpan] = useState(() => { try { const v = JSON.parse(localStorage.getItem((PM.ns + ".fldSpan.v1"))); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } });
+  useEffect(() => { try { localStorage.setItem((PM.ns + ".fldSpan.v1"), JSON.stringify(fldSpan)); } catch (e) {} }, [fldSpan]);
   const spanOf = (k) => { const v = fldSpan[k]; if (v === 1) return 6; if (v === 2) return 12; return v || (k === "addr" ? 12 : 6); };
   const cycleSpan = (k) => setFldSpan(p => ({ ...p, [k]: spanOf(k) >= 12 ? 6 : 12 }));
   const spanStyle = (k) => ({ gridColumn: `span ${spanOf(k)}` });
@@ -541,9 +569,9 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     const base = { code: { fmt: "auto", autoPat: "00001", maxLen: 5 } };
     setFldMeta(base); setFldOrder(null); setFldSpan({}); setFldMenu(null);
     try {
-      localStorage.setItem("nonamed.partner.fldMeta.v1", JSON.stringify(base));
-      localStorage.removeItem("nonamed.partner.fldOrder.v1");
-      localStorage.removeItem("nonamed.partner.fldSpan.v1");
+      localStorage.setItem((PM.ns + ".fldMeta.v1"), JSON.stringify(base));
+      localStorage.removeItem((PM.ns + ".fldOrder.v1"));
+      localStorage.removeItem((PM.ns + ".fldSpan.v1"));
     } catch (e) {}
     wf.resetWin();
     setForm(p => ({ ...p, code: nextAutoCode("00001", (existingCodes || []).map(c => String(c)), 5) }));
@@ -652,17 +680,17 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
   const submit = (e) => {
     e.preventDefault();
     const next = {};
-    if (!form.code.trim())  next.code  = "거래처코드를 입력해 주세요.";
+    if (!form.code.trim())  next.code  = PM.codeLabel + "를 입력해 주세요";
     else if ((existingCodes || []).some(c => c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id))) next.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";
     else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
-    if (!form.name.trim())  next.name  = "거래처명을 입력해 주세요.";
+    if (!form.name.trim())  next.name  = PM.nameLabel + " 칸을 입력해 주세요";
     xf.forEach(f => { if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다."; });
     setErrors(next);
     if (Object.keys(next).length) return;
 
     onSave?.(form, isEdit);
 
-    setToast?.(`「${form.name}」 거래처가 ${isEdit ? "수정" : "등록"}되었습니다.`);
+    setToast?.(`「${form.name}」 ${PM.obj} ${isEdit ? "수정" : "등록"}했습니다`);
 
     if (afterSave === "목록으로" || isEdit) {
       onClose();
@@ -683,7 +711,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
         <header className="modal-head modal-head-drag" onMouseDown={wf.onWinDragDown}>
           <div>
             <h2 id="modal-title" className="modal-title">
-              {isEdit ? "거래처 정보 수정" : "새 거래처 등록"}
+              {isEdit ? PM.noun + " 정보 수정" : "새 " + PM.noun + " 등록"}
             </h2>
             {pViews.length > 0 ? (() => { const av = pViews.find(v => v.code === pActive); return (
               <div className="active-view-wrap" style={{ marginTop: 6 }} onMouseDown={(e) => e.stopPropagation()}>
@@ -994,17 +1022,17 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
 /* ─────────────────────────────────────────────
    App
    ───────────────────────────────────────────── */
-function App() {
+function App(props) {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
 
-  const cc = useColConfig({ allColumns: ALL_COLUMNS, defaultVisible: DEFAULT_VISIBLE_COLS, prefix: "nonamed.partners" });
+  const cc = useColConfig({ allColumns: ALL_COLUMNS, defaultVisible: DEFAULT_VISIBLE_COLS, prefix: PM.lns });
   const visibleColumns = cc.visibleCols;
   const displayCols = cc.visibleCols;
   const dragKey = useRef(null);
   const [colPop, setColPop] = useState(null);
   const [addColOpen, setAddColOpen] = useState(false);
   const srcGroups = React.useMemo(() => {
-    let fm = {}; try { fm = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {}; } catch (e) {}
+    let fm = {}; try { fm = JSON.parse(localStorage.getItem((PM.ns + ".fldMeta.v1"))) || {}; } catch (e) {}
     const mk = (arr) => arr.map(f => ({ value: f.label, alias: (fm[f.key] || {}).label || "" }));
     return [{ title: "기준키", items: mk(BASE_FIELDS) }, { title: "추가항목키", items: mk(EXTRA_SLOTS).filter((_, i) => (fm[EXTRA_SLOTS[i].key] || {}).on) }];
   }, [addColOpen, editCol]);
@@ -1027,13 +1055,13 @@ function App() {
   const cancelListCfg = () => { setListDonePrompt(false); if (listCfgSnap.current) cc.restore(listCfgSnap.current); cc.setCfg(false); };
   const startResize = (e, col) => { e.preventDefault(); e.stopPropagation(); const sx = e.clientX; const sw = parseInt(tmpW[col.key] || col.width) || 120; const move = (ev) => { const w = Math.max(60, sw + ev.clientX - sx); if (cc.cfg) cc.setWidth(col.key, w); else setTmpW(p => ({ ...p, [col.key]: w })); }; const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); }; window.addEventListener("mousemove", move); window.addEventListener("mouseup", up); };
 
-  const [partners, setPartners] = usePersistedList(NM_LIST_KEY.거래처, INITIAL_PARTNERS);
+  const [partners, setPartners] = usePersistedList(PM.mode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[PM.mode], INITIAL_PARTNERS);
   const [importOpen, setImportOpen] = useState(false);
   const importAdapter = useMemo(() => !importOpen ? null : ({
-    id: "partner", title: "거래처 엑셀 일괄 등록", noun: "거래처",
-    fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, "nonamed.partner.fldMeta.v1", EXTRA_SLOTS),
+    id: PM.mode === "거래처" ? "partner" : PM.ns.replace("nonamed.", ""), title: PM.noun + " 엑셀 일괄 등록", noun: PM.noun,
+    fields: window.imxFieldsFrom(PARTNER_IMPORT_BASE, (PM.ns + ".fldMeta.v1"), EXTRA_SLOTS),
     match: ["code"],
-    makeCode: window.imxCodeGen("nonamed.partner.fldMeta.v1", "", 5),
+    makeCode: window.imxCodeGen((PM.ns + ".fldMeta.v1"), "", 5),
     toRecord: (v, prev) => prev ? stampSaved({ ...prev, ...v, id: prev.id, code: prev.code || prev.id })
       : stampSaved({ kind: "납품처", payment: "외상", mgr: "—", ...v, id: v.code, code: v.code }),
   }), [importOpen]);
@@ -1065,12 +1093,12 @@ function App() {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    nmExcel(`거래처목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
-    showToast(`거래처 ${filtered.length}건을 내려받았습니다`);
+    nmExcel(`${PM.noun}목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
+    showToast(`${PM.noun} ${filtered.length}건을 내려받았습니다`);
   };
 
   const searchFields = useMemo(() => {
-    let meta = {}; try { meta = JSON.parse(localStorage.getItem("nonamed.partner.fldMeta.v1")) || {}; } catch (e) {}
+    let meta = {}; try { meta = JSON.parse(localStorage.getItem((PM.ns + ".fldMeta.v1"))) || {}; } catch (e) {}
     const base = BASE_FIELDS.filter(f => !(meta[f.key] && meta[f.key].hide)).map(f => ({ key: f.key, label: (meta[f.key] && meta[f.key].label) || f.label }));
     const slots = EXTRA_SLOTS.filter(s => meta[s.key] && meta[s.key].on && !meta[s.key].hide).map(s => ({ key: s.key, label: (meta[s.key] || {}).label || s.label }));
     return [...base, ...slots];
@@ -1128,9 +1156,8 @@ function App() {
   const allChecked = filtered.length > 0 && checked.size === filtered.length;
 
   const openNew = () => { if (cc.cfg) return; setEditing(null); setModalOpen(true); };
-  const [tab, setTab] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return ["활동", "계좌", "사원"].includes(t) ? t : "거래처"; });
+  const tab = props.tab, setTab = props.setTab;
   useEffect(() => { const nw = new URLSearchParams(window.location.search); if (nw.get("new") === "1") { const nm = nw.get("name") || ""; setEditing(nm ? { name: nm, __prefill: true } : null); setModalOpen(true); } }, []);
-  useNavTab("partners", tab, setTab);
   const cfgRef = useRef(false);
   const rowDrag = useRef(null);
   useEffect(() => { const up = () => { rowDrag.current = null; }; window.addEventListener("mouseup", up); return () => window.removeEventListener("mouseup", up); }, []);
@@ -1160,7 +1187,7 @@ function App() {
         kind: form.kind, payment: form.payment, biz: form.biz,
       }) : p));
     } else {
-      const nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(x => x.code || x.id));
+      const nextId = form.code || nmNextCode((PM.ns + ".fldMeta.v1"), partners.map(x => x.code || x.id));
       setPartners(prev => [stampSaved({
         ...form,
         id: nextId,
@@ -1176,20 +1203,20 @@ function App() {
   const partnerDocCount = (p) => nmCodeUsed("partner", String(p.code || p.id));
   const handleDelete = async (p) => {
     const used = partnerDocCount(p);
-    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 거래처는 매입·매출 전표 ${used}건에 사용 중이라 삭제할 수 없습니다. 전표를 먼저 바꿔 주세요`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ partnerCode: String(p.code || p.id) }) }); return; }
-    if (!(await nmConfirm({ title: "거래처 삭제", message: `「${p.name}」 거래처를 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true }))) return;
+    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 ${PM.noun}는 매입·매출 전표 ${used}건에 사용 중이라 삭제할 수 없습니다. 전표를 먼저 바꿔 주세요`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ partnerCode: String(p.code || p.id) }) }); return; }
+    if (!(await nmConfirm({ title: PM.noun + " 삭제", message: `「${p.name}」 ${PM.obj} 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true }))) return;
     setPartners(prev => prev.filter(x => x.id !== p.id));
     setModalOpen(false);
-    showToast(`「${p.name}」 거래처를 삭제했습니다`);
+    showToast(`「${p.name}」 ${PM.obj} 삭제했습니다`);
   };
 
   const handleBulkDelete = async () => {
     if (checked.size === 0) return;
     const blocked = partners.filter(p => checked.has(p.id) && partnerDocCount(p) > 0);
     if (blocked.length) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `${blocked.map(p => "「" + p.name + "」").join(", ")} — 매입·매출 전표에 사용 중인 거래처가 포함되어 있습니다. 해당 거래처를 선택 해제한 뒤 다시 시도해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: "사용 중인 전표", docs: blocked.flatMap(p => nmUsedDocs({ partnerCode: String(p.code || p.id) })) }); return; }
-    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}개 거래처를 삭제하시겠습니까? 되돌릴 수 없습니다`, confirmLabel: "삭제", danger: true }))) return;
+    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}개 ${PM.noun} 삭제하시겠습니까? 되돌릴 수 없습니다`, confirmLabel: "삭제", danger: true }))) return;
     setPartners(prev => prev.filter(p => !checked.has(p.id)));
-    showToast(`${checked.size}개 거래처를 삭제했습니다`);
+    showToast(`${checked.size}개 ${PM.noun} 삭제했습니다`);
     setChecked(new Set());
   };
 
@@ -1200,7 +1227,7 @@ function App() {
       <div className="main">
         <TopBar />
 
-        {tab === "활동" && window.ActivityApp ? <window.ActivityApp embedded onView={setTab} /> : (tab === "계좌" || tab === "사원") && window.NmMasterApp ? <window.NmMasterApp key={tab} kind={tab} title="거래처" tabs={PARTNER_TABS} onView={setTab} /> : (
+        {tab === "활동" && window.ActivityApp ? <window.ActivityApp embedded onView={setTab} /> : (
         <div className={`content ${cc.cfg ? "is-cfg-mode" : ""}`}>
           <header className="page-head">
             <div className="page-head-l">
@@ -1326,7 +1353,7 @@ function App() {
 
             {filtered.length === 0 ? (
               <div className="t-empty">
-                조건에 맞는 거래처가 없습니다
+                조건에 맞는 {PM.noun}{PM.sbj.slice(PM.noun.length)} 없습니다
                 <button type="button" className="btn-link" onClick={() => { setQuery(""); setCond({}); }}>
                   필터 초기화
                 </button>
@@ -2075,10 +2102,10 @@ const css = `
 /* 공통: 다른 화면(매입·매출·활동 등)의 "거래처 검색 › 신규"에서 쓰는 독립 거래처 신규 팝업.
    거래처 화면의 PartnerModal 그대로 렌더하며, 저장 시 공유 저장소(NM_LIST_KEY.거래처)에 즉시 기록하고 onSaved(partner) 로 돌려준다 */
 function PartnerEntryModal({ initialName, onSaved, onClose }) {
-  const [partners, setPartners] = usePersistedList(NM_LIST_KEY.거래처, INITIAL_PARTNERS);
+  const [partners, setPartners] = usePersistedList(PM.mode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[PM.mode], INITIAL_PARTNERS);
   const initial = useMemo(() => initialName ? { name: initialName, __prefill: true } : null, [initialName]);
   const handleSave = (form) => {
-    const nextId = form.code || nmNextCode("nonamed.partner.fldMeta.v1", partners.map(x => x.code || x.id));
+    const nextId = form.code || nmNextCode((PM.ns + ".fldMeta.v1"), partners.map(x => x.code || x.id));
     const rec = stampSaved({ ...form, id: nextId, code: form.code || nextId, name: form.name, ceo: form.ceo, phone: form.phone, addr: [form.addr, form.addrDetail].filter(Boolean).join(" "), mgr: form.mgrName || "—", kind: form.kind, payment: form.payment, biz: form.biz });
     try { const k = NM_LIST_KEY.거래처; const cur = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify([rec, ...cur.filter(x => x.id !== rec.id)])); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setPartners(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);
@@ -2092,4 +2119,11 @@ function PartnerEntryModal({ initialName, onSaved, onClose }) {
 }
 window.PartnerEntryModal = PartnerEntryModal;
 
-if (!window.__PARTNERS_NO_MOUNT) ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+function PartnerRoot() {
+  const [tab, setTab] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return ["활동", "계좌", "사원"].includes(t) ? t : "거래처"; });
+  useNavTab("partners", tab, setTab);
+  const mode = (tab === "계좌" || tab === "사원") ? tab : "거래처";
+  applyPMode(mode);
+  return <App key={mode} tab={tab} setTab={setTab} />;
+}
+if (!window.__PARTNERS_NO_MOUNT) ReactDOM.createRoot(document.getElementById('app')).render(<PartnerRoot />);
