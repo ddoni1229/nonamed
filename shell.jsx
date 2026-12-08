@@ -578,6 +578,12 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
     '@media (max-width:520px){.ndk{padding:0 8px;}.ndk-bar{gap:0;padding:4px;flex-wrap:nowrap;}.ndk-item,.ndk-tool{width:38px;height:42px;}.ndk-sep{display:none;}.ndk-cell:nth-last-child(-n+5) .ndk-pop{left:auto;right:0;}}' +
     /* ── 휴대폰·좁은 화면 (760px 이하) — PC 화면에는 영향 없음 ──
        각 화면 CSS 뒤에 오지 않아도 이기도록 body 를 붙여 우선순위를 높임 */
+    /* 터치 기기(휴대폰 '데스크톱 사이트' 모드·태블릿 포함): 넓은 표가 페이지를 넓히지 않게 — 화면마다 확대 비율이 달라지는 문제 방지. 표는 안에서 옆으로 밀기 */
+    '@media (pointer:coarse){' +
+      'html,body{overflow-x:hidden;}' +
+      'body .table-card{max-width:100%!important;width:auto!important;margin-right:0!important;border-right:1px solid var(--line,#E5E5E5);border-radius:14px;overflow-x:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}' +
+      'body .t-scroll{max-width:none;}' +
+    '}' +
     '@media (max-width:760px){' +
       'html,body{overflow-x:hidden;}' +
       'body .main{min-width:0;max-width:100%;}' +
