@@ -7964,6 +7964,24 @@ var NM_MASTER_DEF = {
     }]
   }
 };
+function nmSharedCodes() {
+  var rd = function rd(k) {
+    try {
+      var v = JSON.parse(localStorage.getItem(k));
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  return [].concat(_toConsumableArray(rd(NM_LIST_KEY.거래처).map(function (p) {
+    return String(p.code || p.id || "");
+  })), _toConsumableArray(rd(NM_LIST_KEY.계좌).map(function (x) {
+    return String(x.code || "");
+  })), _toConsumableArray(rd(NM_LIST_KEY.사원).map(function (x) {
+    return String(x.code || "");
+  }))).filter(Boolean);
+}
+window.nmSharedCodes = nmSharedCodes;
 function nmMasterNextCode(list) {
   var n = list.reduce(function (m, x) {
     var v = parseInt(String(x.code || "").replace(/\D/g, ""), 10);
@@ -7998,7 +8016,11 @@ function NmMasterEntry(props) {
   var init = props.initial;
   var _React$useState29 = React.useState(function () {
       return init ? _objectSpread({}, init) : Object.fromEntries(def.fields.map(function (x) {
-        return [x.key, x.key === "code" ? nmMasterNextCode(props.list) : ""];
+        return [x.key, x.key === "code" ? nmMasterNextCode(nmSharedCodes().map(function (c) {
+          return {
+            code: c
+          };
+        })) : ""];
       }));
     }),
     _React$useState30 = _slicedToArray(_React$useState29, 2),
@@ -8023,9 +8045,9 @@ function NmMasterEntry(props) {
       if (x.required && !String(f[x.key] || "").trim()) e[x.key] = x.label + " 칸을 입력해 주세요";
     });
     var code = String(f.code || "").trim();
-    if (code && props.list.some(function (x) {
-      return String(x.code) === code && x !== init;
-    })) e.code = "이미 쓰는 코드입니다";
+    if (code && code !== String(init && init.code || "") && nmSharedCodes().some(function (c) {
+      return c.toLowerCase() === code.toLowerCase();
+    })) e.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";
     setErr(e);
     if (Object.keys(e).length) return;
     var rec = _objectSpread(_objectSpread({}, f), {}, {

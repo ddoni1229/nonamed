@@ -653,7 +653,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     e.preventDefault();
     const next = {};
     if (!form.code.trim())  next.code  = "거래처코드를 입력해 주세요.";
-    else if ((existingCodes || []).some(c => c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id))) next.code = "이미 사용 중인 거래처코드입니다.";
+    else if ((existingCodes || []).some(c => c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id))) next.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";
     else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
     if (!form.name.trim())  next.name  = "거래처명을 입력해 주세요.";
     xf.forEach(f => { if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다."; });
@@ -1393,7 +1393,7 @@ function App() {
 
       <PartnerModal
         open={modalOpen}
-        existingCodes={partners.map(p => p.id)}
+        existingCodes={[...partners.map(p => p.id), ...nmSharedCodes().filter(c => !partners.some(p => String(p.id) === c))]}
         initial={editing ? {
           ...editing,
           id: editing.id,
@@ -2086,7 +2086,7 @@ function PartnerEntryModal({ initialName, onSaved, onClose }) {
     if (onSaved) onSaved({ name: rec.name, code: rec.code, ceo: rec.ceo || "", phone: rec.phone || rec.mobile || "", region: rec.addr || "", biz: rec.biz || "" });
   };
   return (
-    <PartnerModal open initial={initial} existingCodes={partners.map(p => p.id)} formLayout={TWEAK_DEFAULTS.formLayout} afterSave="목록으로" setAfterSave={() => {}} showHelper={false}
+    <PartnerModal open initial={initial} existingCodes={[...partners.map(p => p.id), ...nmSharedCodes().filter(c => !partners.some(p => String(p.id) === c))]} formLayout={TWEAK_DEFAULTS.formLayout} afterSave="목록으로" setAfterSave={() => {}} showHelper={false}
       onSave={handleSave} onDelete={() => {}} onClose={onClose} setToast={showToast} />
   );
 }

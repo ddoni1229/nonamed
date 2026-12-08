@@ -1761,9 +1761,10 @@ function imxCodeGen(metaKey, fallbackPat, fallbackLen) {
       m = (JSON.parse(localStorage.getItem(metaKey)) || {}).code || {};
     } catch (e) {}
     var pat = m.fmt === "auto" && m.autoPat ? m.autoPat : fallbackPat;
+    var all = /partner/.test(metaKey) && window.nmSharedCodes ? [].concat(_toConsumableArray(used || []), _toConsumableArray(window.nmSharedCodes())) : used;
     return (window.nextAutoCode || function (p) {
       return p;
-    })(pat, used, m.maxLen || fallbackLen);
+    })(pat, all, m.maxLen || fallbackLen);
   };
 }
 window.imxCodeGen = imxCodeGen;

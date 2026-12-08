@@ -1933,7 +1933,7 @@ function PartnerModal(_ref1) {
     var next = {};
     if (!form.code.trim()) next.code = "거래처코드를 입력해 주세요.";else if ((existingCodes || []).some(function (c) {
       return c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id);
-    })) next.code = "이미 사용 중인 거래처코드입니다.";else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
+    })) next.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
     if (!form.name.trim()) next.name = "거래처명을 입력해 주세요.";
     xf.forEach(function (f) {
       if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다.";
@@ -3928,9 +3928,13 @@ function App() {
     }
   }) : null, React.createElement(PartnerModal, {
     open: modalOpen,
-    existingCodes: partners.map(function (p) {
+    existingCodes: [].concat(_toConsumableArray(partners.map(function (p) {
       return p.id;
-    }),
+    })), _toConsumableArray(nmSharedCodes().filter(function (c) {
+      return !partners.some(function (p) {
+        return String(p.id) === c;
+      });
+    }))),
     initial: editing ? _objectSpread(_objectSpread({}, editing), {}, {
       id: editing.id,
       code: editing.code || editing.id,
@@ -4247,9 +4251,13 @@ function PartnerEntryModal(_ref16) {
   return React.createElement(PartnerModal, {
     open: true,
     initial: initial,
-    existingCodes: partners.map(function (p) {
+    existingCodes: [].concat(_toConsumableArray(partners.map(function (p) {
       return p.id;
-    }),
+    })), _toConsumableArray(nmSharedCodes().filter(function (c) {
+      return !partners.some(function (p) {
+        return String(p.id) === c;
+      });
+    }))),
     formLayout: TWEAK_DEFAULTS.formLayout,
     afterSave: "\uBAA9\uB85D\uC73C\uB85C",
     setAfterSave: function setAfterSave() {},

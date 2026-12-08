@@ -3396,6 +3396,12 @@ const NM_MASTER_DEF = {
     { key: "memo", label: "메모", w: "minmax(140px,1fr)" },
   ] },
 };
+/* 거래처·계좌·사원은 코드를 함께 쓴다 (한 코드 = 하나만) */
+function nmSharedCodes() {
+  const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  return [...rd(NM_LIST_KEY.거래처).map(p => String(p.code || p.id || "")), ...rd(NM_LIST_KEY.계좌).map(x => String(x.code || "")), ...rd(NM_LIST_KEY.사원).map(x => String(x.code || ""))].filter(Boolean);
+}
+window.nmSharedCodes = nmSharedCodes;
 function nmMasterNextCode(list) { const n = list.reduce((m, x) => { const v = parseInt(String(x.code || "").replace(/\D/g, ""), 10); return isNaN(v) ? m : Math.max(m, v); }, 0) + 1; return String(n).padStart(5, "0"); }
 function nmBankAccounts() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.계좌)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
 function nmEmployees() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.사원)); return Array.isArray(v) ? v.filter(x => !x.stopped) : null; } catch (e) { return null; } }
@@ -3404,7 +3410,7 @@ window.nmBankAccounts = nmBankAccounts; window.nmEmployees = nmEmployees;
 function NmMasterEntry(props) {
   const def = NM_MASTER_DEF[props.kind];
   const init = props.initial;
-  const [f, setF] = React.useState(() => init ? { ...init } : Object.fromEntries(def.fields.map(x => [x.key, x.key === "code" ? nmMasterNextCode(props.list) : ""])));
+  const [f, setF] = React.useState(() => init ? { ...init } : Object.fromEntries(def.fields.map(x => [x.key, x.key === "code" ? nmMasterNextCode(nmSharedCodes().map(c => ({ code: c }))) : ""])));
   const [err, setErr] = React.useState({});
   const firstRef = React.useRef(null);
   React.useEffect(() => { const t = setTimeout(() => firstRef.current && firstRef.current.focus(), 40); return () => clearTimeout(t); }, []);
@@ -3412,7 +3418,7 @@ function NmMasterEntry(props) {
     const e = {};
     def.fields.forEach(x => { if (x.required && !String(f[x.key] || "").trim()) e[x.key] = x.label + " 칸을 입력해 주세요"; });
     const code = String(f.code || "").trim();
-    if (code && props.list.some(x => String(x.code) === code && x !== init)) e.code = "이미 쓰는 코드입니다";
+    if (code && code !== String((init && init.code) || "") && nmSharedCodes().some(c => c.toLowerCase() === code.toLowerCase())) e.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";
     setErr(e); if (Object.keys(e).length) return;
     const rec = { ...f, code, name: String(f.name || "").trim() };
     props.onSave(rec, init);
