@@ -238,12 +238,15 @@ function TopBar() { return <CommonTopBar crumb="입출금" />; }
    ───────────────────────────────────────────── */
 function CashModal({ open, onSave, onClose, initial }) {
   const ACCTS = ["국민 1234", "농협 5678", "기업 9012", "현금"];
-  const ACCT_MASTER = [
+  // 계좌 = 거래처 메뉴 › 계좌 탭에서 등록한 것. 한 번도 등록하지 않은 회사(저장소 없음)만 예시 계좌
+  const ACCT_SAMPLE = [
     { code: "A01", name: "국민 1234", bank: "국민은행" },
     { code: "A02", name: "농협 5678", bank: "농협" },
     { code: "A03", name: "기업 9012", bank: "기업은행" },
     { code: "A04", name: "현금", bank: "-" },
   ];
+  const ACCT_REG = nmBankAccounts();
+  const ACCT_MASTER = ACCT_REG ? ACCT_REG.map(a => ({ code: a.code, name: a.name, bank: a.bank || "" })) : ACCT_SAMPLE;
   const emptyLine = () => ({ kind: "입금", gubun: "", acct: "", account: "", partner: "", amount: "", memo: "" });
   const ecRef = useRef([]);
   const lineActive = (l) => !!(String(l.gubun || "").trim() || String(l.partner || "").trim() || String(l.amount || "").trim());
@@ -381,7 +384,7 @@ function CashModal({ open, onSave, onClose, initial }) {
   const submit = () => {
     const valid = lines.filter(l => l.partner.trim() && numOf(l.amount) > 0);
     const bad = lines.reduce((acc, l, i) => { if (!lineActive(l)) return acc; if (!(l.gubun === "차변" || l.gubun === "대변") && !String(l.acct || "").trim()) acc.push(`${i}-acct`); if (!l.partner.trim()) acc.push(`${i}-partner`); if (!(numOf(l.amount) > 0)) acc.push(`${i}-amt`); return acc; }, []);
-    if (bad.length) { setInvalid(new Set(bad)); setErr(bad.some(k => /-acct$/.test(k)) ? "입금·지급은 계좌를 입력해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요"); return; }
+    if (bad.length) { setInvalid(new Set(bad)); setErr(bad.some(k => /-acct$/.test(k)) ? (ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요") : "필수 항목(거래처·금액)을 입력해 주세요"); return; }
     setInvalid(new Set());
     if (!valid.length) { setErr("거래처와 금액을 입력해 주세요."); return; }
     const vl = valid.map(l => { let o = { ...l, kind: l.kind, gubun: l.gubun || (l.kind === "입금" ? "입금" : "지급"), partner: l.partner.trim(), amount: numOf(l.amount), memo: l.memo.trim(), acct: l.acct, account: l.account };

@@ -4874,7 +4874,9 @@ var NM_LIST_KEY = {
   매출: "nonamed.list.sales.v1",
   거래처: "nonamed.list.partners.v1",
   품목: "nonamed.list.items.v1",
-  세금: "nonamed.list.tax.v1"
+  세금: "nonamed.list.tax.v1",
+  계좌: "nonamed.list.accounts.v1",
+  사원: "nonamed.list.employees.v1"
 };
 function readPartnerList() {
   try {
@@ -4957,10 +4959,10 @@ function nmExcel(_x, _x2, _x3, _x4) {
   return _nmExcel.apply(this, arguments);
 }
 function _nmExcel() {
-  _nmExcel = _asyncToGenerator(_regenerator().m(function _callee(filename, headers, matrix, sheetName) {
+  _nmExcel = _asyncToGenerator(_regenerator().m(function _callee2(filename, headers, matrix, sheetName) {
     var base, rows, X, ws, wb, out, url, el, esc, blob, _url, a, _t;
-    return _regenerator().w(function (_context) {
-      while (1) switch (_context.p = _context.n) {
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
         case 0:
           base = String(filename || "목록").replace(/\.(csv|xlsx)$/i, "");
           rows = (matrix || []).map(function (r) {
@@ -4968,11 +4970,11 @@ function _nmExcel() {
               return nmCellOut(v, headers[i]);
             });
           });
-          _context.p = 1;
-          _context.n = 2;
+          _context2.p = 1;
+          _context2.n = 2;
           return nmLoadXlsx();
         case 2:
-          X = _context.v;
+          X = _context2.v;
           ws = X.utils.aoa_to_sheet([headers].concat(_toConsumableArray(rows)));
           headers.forEach(function (h, i) {
             for (var r = 1; r <= rows.length; r++) {
@@ -5009,11 +5011,11 @@ function _nmExcel() {
           setTimeout(function () {
             return URL.revokeObjectURL(url);
           }, 1500);
-          _context.n = 4;
+          _context2.n = 4;
           break;
         case 3:
-          _context.p = 3;
-          _t = _context.v;
+          _context2.p = 3;
+          _t = _context2.v;
           esc = function esc(v) {
             var t = v == null ? "" : String(v);
             return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
@@ -5032,9 +5034,9 @@ function _nmExcel() {
             return URL.revokeObjectURL(_url);
           }, 1000);
         case 4:
-          return _context.a(2);
+          return _context2.a(2);
       }
-    }, _callee, null, [[1, 3]]);
+    }, _callee2, null, [[1, 3]]);
   }));
   return _nmExcel.apply(this, arguments);
 }
@@ -7882,4 +7884,438 @@ window.nmItemFind = nmItemFind;
   s.id = "nm-lt-css";
   s.textContent = "\n.nm-lt{ border:1px solid #EAEAEA; border-radius:10px; overflow:visible; background:#fff; }\n.nm-lt-row{ display:grid; grid-template-columns:var(--lt-cols); align-items:center; border-top:1px solid #F0F0F0; min-height:40px; }\n.nm-lt-row:first-child{ border-top:0; }\n.nm-lt-hd{ background:#FAFAFA; font-size:12.5px; color:#6B6B6B; min-height:36px; border-radius:10px 10px 0 0; }\n.nm-lt-hd > span, .nm-lt-ft > span{ padding:0 10px; } .nm-lt-row .r{ text-align:right; }\n.nm-lt-ft{ background:#FAFAFA; font-weight:600; border-radius:0 0 10px 10px; }\n.nm-lt-no{ text-align:center; color:#9A9A9A; font-size:12.5px; }\n.nm-lt-c{ padding:0 4px; min-width:0; }\n.nm-lt-ro{ padding:0 10px; font-size:13.5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.nm-lt-in{ width:100%; height:32px; border:1px solid transparent; border-radius:6px; background:transparent; padding:0 6px; font:13.5px Inter,\"Noto Sans KR\",sans-serif; color:#111; box-sizing:border-box; box-shadow:none; }\n.nm-lt-in:hover{ border-color:#E6E6E6; }\n.nm-lt-in:focus{ outline:0 !important; border-color:#111 !important; background:#fff; box-shadow:none !important; } .nm-lt-in.r{ text-align:right; }\n.nm-lt-pick{ position:relative; display:block; }\n.nm-lt-x{ appearance:none; border:0; background:none; color:#C4C4C4; width:28px; height:28px; display:grid; place-items:center; cursor:pointer; } .nm-lt-x svg{ width:13px; height:13px; } .nm-lt-x:hover{ color:#111; }\n.nmsp-root{ position:fixed; inset:0; z-index:300; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:10vh 16px 16px; }\n.nmsp{ width:720px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }\n.nmsp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 24px; border-bottom:1px solid #EEE; }\n.nmsp-head h3{ margin:0; font:700 19px \"Noto Sans KR\",Inter,sans-serif; color:#111; display:flex; align-items:center; gap:8px; }\n.nmsp-head em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }\n.nmsp-x{ appearance:none; border:0; background:none; width:34px; height:34px; border-radius:8px; cursor:pointer; color:#333; font-size:16px; } .nmsp-x:hover{ background:#F3F3F3; }\n.nmsp-q{ display:flex; align-items:center; padding:12px 24px; border-bottom:1px solid #EEE; }\n.nmsp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px \"Noto Sans KR\",Inter,sans-serif; color:#111; background:none; min-width:0; }\n.nmsp-row{ display:grid; grid-template-columns:100px minmax(120px,1.4fr) 110px 70px; gap:12px; align-items:center; padding:0 24px; min-height:42px; font:13.5px \"Noto Sans KR\",Inter,sans-serif; color:#333; text-align:left; }\n.nmsp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:38px; border-bottom:1px solid #EEE; }\n.nmsp-list{ overflow-y:auto; min-height:90px; flex:1; }\n.nmsp-list .nmsp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }\n.nmsp-list .nmsp-row.is-act{ background:#F3F3F3; }\n.nmsp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.nmsp-row .is-name{ font-weight:600; color:#111; } .nmsp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }\n.nmsp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }\n.nmsp-foot{ display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }\n.nmsp-new{ appearance:none; border:0; background:#111; color:#fff; height:40px; padding:0 16px; border-radius:10px; font:700 14px \"Noto Sans KR\",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }\n.nmsp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }\n@media (max-width:760px){\n  .nmsp-root{ padding:0; place-items:end stretch; }\n  .nmsp{ width:100%; max-height:88vh; border-radius:16px 16px 0 0; }\n  .nmsp-row{ grid-template-columns:76px minmax(0,1fr) 56px; gap:10px; padding:0 16px; min-height:48px; }\n  .nmsp-spec{ display:none; }\n  .nmsp-q{ padding:12px 16px; } .nmsp-q input{ font-size:16px; }\n  .nmsp-foot > span{ display:none; } .nmsp-foot{ justify-content:flex-end; }\n}\n.nm-lt-add{ appearance:none; border:0; background:none; padding:6px 0; text-align:left; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:#111; cursor:pointer; align-self:flex-start; }\n@media (max-width:760px){\n  .nm-lt{ border:0; background:transparent; display:flex; flex-direction:column; gap:10px; }\n  .nm-lt-hd{ display:none !important; }\n  .nm-lt-row{ position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px 34px 10px 10px; border:1px solid #EAEAEA !important; border-radius:10px; background:#fff; min-height:0; align-items:end; }\n  .nm-lt-row > .nm-lt-no{ display:none; }\n  .nm-lt-row > .nm-lt-x{ position:absolute; right:3px; top:4px; }\n  .nm-lt-c{ padding:0; min-width:0; }\n  .nm-lt-c.is-w{ grid-column:span 2; } .nm-lt-c.is-f{ grid-column:1/-1; }\n  .nm-lt-c[data-l]::before{ content:attr(data-l); display:block; font-size:11px; font-weight:400; color:#8A8A8A; margin:0 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n  .nm-lt-ro{ display:block; padding:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:38px; }\n  .nm-lt-ro[data-l]::before{ line-height:1.3; }\n  .nm-lt-ro::after{ content:\"\\200b\"; }\n  .nm-lt-c.is-t{ font-weight:600; }\n  .nm-lt-in{ height:38px; background:#F3F3F3; font-size:16px; padding:0 8px; border-radius:8px; }\n  .nm-lt-ft{ display:flex !important; justify-content:flex-end; padding:10px 12px; border:0 !important; background:transparent; }\n  .nm-lt-ft > span:not(.nm-lt-sum){ display:none; }\n}";
   document.head.appendChild(s);
+})();
+var NM_MASTER_DEF = {
+  계좌: {
+    title: "계좌",
+    noun: "계좌",
+    obj: "계좌를",
+    sbj: "계좌가",
+    fields: [{
+      key: "code",
+      label: "코드",
+      required: true,
+      mono: true,
+      w: "100px"
+    }, {
+      key: "name",
+      label: "계좌명",
+      required: true,
+      w: "minmax(140px,1.2fr)"
+    }, {
+      key: "bank",
+      label: "은행",
+      w: "minmax(110px,0.8fr)"
+    }, {
+      key: "acctNo",
+      label: "계좌번호",
+      mono: true,
+      w: "minmax(160px,1fr)",
+      clean: function clean(v) {
+        return v.replace(/[^0-9-]/g, "");
+      }
+    }, {
+      key: "holder",
+      label: "예금주",
+      w: "minmax(100px,0.7fr)"
+    }, {
+      key: "memo",
+      label: "메모",
+      w: "minmax(140px,1fr)"
+    }]
+  },
+  사원: {
+    title: "사원",
+    noun: "사원",
+    obj: "사원을",
+    sbj: "사원이",
+    fields: [{
+      key: "code",
+      label: "사번",
+      required: true,
+      mono: true,
+      w: "100px"
+    }, {
+      key: "name",
+      label: "이름",
+      required: true,
+      w: "minmax(120px,1fr)"
+    }, {
+      key: "dept",
+      label: "부서",
+      w: "minmax(110px,0.8fr)"
+    }, {
+      key: "phone",
+      label: "연락처",
+      mono: true,
+      w: "minmax(130px,0.9fr)",
+      clean: function clean(v) {
+        var d = v.replace(/\D/g, "").slice(0, 11);
+        return d.length < 4 ? d : d.length < 8 ? d.replace(/^(\d{3})(\d+)/, "$1-$2") : d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+      }
+    }, {
+      key: "email",
+      label: "이메일",
+      w: "minmax(160px,1fr)"
+    }, {
+      key: "memo",
+      label: "메모",
+      w: "minmax(140px,1fr)"
+    }]
+  }
+};
+function nmMasterNextCode(list) {
+  var n = list.reduce(function (m, x) {
+    var v = parseInt(String(x.code || "").replace(/\D/g, ""), 10);
+    return isNaN(v) ? m : Math.max(m, v);
+  }, 0) + 1;
+  return String(n).padStart(5, "0");
+}
+function nmBankAccounts() {
+  try {
+    var v = JSON.parse(localStorage.getItem(NM_LIST_KEY.계좌));
+    return Array.isArray(v) ? v.filter(function (x) {
+      return !x.stopped;
+    }) : null;
+  } catch (e) {
+    return null;
+  }
+}
+function nmEmployees() {
+  try {
+    var v = JSON.parse(localStorage.getItem(NM_LIST_KEY.사원));
+    return Array.isArray(v) ? v.filter(function (x) {
+      return !x.stopped;
+    }) : null;
+  } catch (e) {
+    return null;
+  }
+}
+window.nmBankAccounts = nmBankAccounts;
+window.nmEmployees = nmEmployees;
+function NmMasterEntry(props) {
+  var def = NM_MASTER_DEF[props.kind];
+  var init = props.initial;
+  var _React$useState29 = React.useState(function () {
+      return init ? _objectSpread({}, init) : Object.fromEntries(def.fields.map(function (x) {
+        return [x.key, x.key === "code" ? nmMasterNextCode(props.list) : ""];
+      }));
+    }),
+    _React$useState30 = _slicedToArray(_React$useState29, 2),
+    f = _React$useState30[0],
+    setF = _React$useState30[1];
+  var _React$useState31 = React.useState({}),
+    _React$useState32 = _slicedToArray(_React$useState31, 2),
+    err = _React$useState32[0],
+    setErr = _React$useState32[1];
+  var firstRef = React.useRef(null);
+  React.useEffect(function () {
+    var t = setTimeout(function () {
+      return firstRef.current && firstRef.current.focus();
+    }, 40);
+    return function () {
+      return clearTimeout(t);
+    };
+  }, []);
+  var save = function save() {
+    var e = {};
+    def.fields.forEach(function (x) {
+      if (x.required && !String(f[x.key] || "").trim()) e[x.key] = x.label + " 칸을 입력해 주세요";
+    });
+    var code = String(f.code || "").trim();
+    if (code && props.list.some(function (x) {
+      return String(x.code) === code && x !== init;
+    })) e.code = "이미 쓰는 코드입니다";
+    setErr(e);
+    if (Object.keys(e).length) return;
+    var rec = _objectSpread(_objectSpread({}, f), {}, {
+      code: code,
+      name: String(f.name || "").trim()
+    });
+    props.onSave(rec, init);
+  };
+  React.useEffect(function () {
+    var h = function h(e) {
+      if (e.key === "F8") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        save();
+      } else if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        props.onClose();
+      }
+    };
+    window.addEventListener("keydown", h);
+    return function () {
+      return window.removeEventListener("keydown", h);
+    };
+  });
+  return React.createElement("div", {
+    className: "modal-root",
+    role: "dialog",
+    "aria-modal": "true"
+  }, React.createElement("div", {
+    className: "modal-scrim",
+    onClick: props.onClose
+  }), React.createElement("div", {
+    className: "modal nmm-modal"
+  }, React.createElement("header", {
+    className: "modal-head"
+  }, React.createElement("h2", {
+    className: "modal-title"
+  }, def.noun, " ", init ? "수정" : "신규"), React.createElement("button", {
+    type: "button",
+    className: "modal-close",
+    "aria-label": "\uB2EB\uAE30",
+    onClick: props.onClose
+  }, CC_I.close)), React.createElement("div", {
+    className: "nmm-body",
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "Enter" && e.target.tagName === "INPUT") {
+        e.preventDefault();
+        var ins = Array.from(e.currentTarget.querySelectorAll("input"));
+        var i = ins.indexOf(e.target);
+        if (ins[i + 1]) ins[i + 1].focus();else save();
+      }
+    }
+  }, def.fields.map(function (x, i) {
+    return React.createElement("label", {
+      key: x.key,
+      className: "fld" + (x.key === "memo" ? " nmm-wide" : "")
+    }, React.createElement("span", {
+      className: "fld-label"
+    }, x.label, x.required ? React.createElement("span", {
+      className: "req"
+    }, "*") : null), React.createElement("input", {
+      ref: i === 1 ? firstRef : null,
+      className: "fld-input" + (x.mono ? " is-mono" : "") + (err[x.key] ? " is-invalid" : ""),
+      value: f[x.key] || "",
+      readOnly: x.key === "code" && init && props.usedCode && props.usedCode(init.code),
+      onChange: function onChange(e) {
+        var v = x.clean ? x.clean(e.target.value) : e.target.value;
+        setF(function (p) {
+          return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, x.key, v));
+        });
+        if (err[x.key]) setErr(function (p) {
+          var n = _objectSpread({}, p);
+          delete n[x.key];
+          return n;
+        });
+      }
+    }), err[x.key] ? React.createElement("span", {
+      className: "fset-err"
+    }, err[x.key]) : null);
+  })), React.createElement("footer", {
+    className: "modal-foot"
+  }, init ? React.createElement("button", {
+    type: "button",
+    className: "btn-ghost btn-danger",
+    onClick: function onClick() {
+      return props.onDelete(init);
+    }
+  }, "\uC0AD\uC81C") : React.createElement("span", null), React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8
+    }
+  }, React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    onClick: props.onClose
+  }, "\uCDE8\uC18C"), React.createElement("button", {
+    type: "button",
+    className: "btn-primary",
+    onClick: save
+  }, "\uC800\uC7A5 ", React.createElement("kbd", {
+    className: "btn-kbd"
+  }, "F8"))))));
+}
+function NmMasterApp(props) {
+  var def = NM_MASTER_DEF[props.kind];
+  var _usePersistedList = usePersistedList(NM_LIST_KEY[props.kind], []),
+    _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
+    list = _usePersistedList2[0],
+    setList = _usePersistedList2[1];
+  var _React$useState33 = React.useState(""),
+    _React$useState34 = _slicedToArray(_React$useState33, 2),
+    q = _React$useState34[0],
+    setQ = _React$useState34[1];
+  var _React$useState35 = React.useState(null),
+    _React$useState36 = _slicedToArray(_React$useState35, 2),
+    edit = _React$useState36[0],
+    setEdit = _React$useState36[1];
+  React.useEffect(function () {
+    var h = function h(e) {
+      if (e.key === "F2" && !document.querySelector(".modal-root")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setEdit({});
+      }
+    };
+    window.addEventListener("keydown", h, true);
+    return function () {
+      return window.removeEventListener("keydown", h, true);
+    };
+  }, []);
+  var t = q.trim().toLowerCase();
+  var rows = list.filter(function (x) {
+    return !t || def.fields.some(function (fd) {
+      return String(x[fd.key] || "").toLowerCase().includes(t);
+    });
+  });
+  var tmpl = def.fields.map(function (x) {
+    return x.w;
+  }).join(" ");
+  var onSave = function onSave(rec, init) {
+    setList(function (prev) {
+      return init ? prev.map(function (x) {
+        return x === init ? rec : x;
+      }) : [].concat(_toConsumableArray(prev), [rec]);
+    });
+    showToast("\u300C".concat(rec.name, "\u300D ").concat(def.obj, " ").concat(init ? "수정" : "등록", "\uD588\uC2B5\uB2C8\uB2E4"));
+    setEdit(null);
+  };
+  var onDelete = function () {
+    var _ref28 = _asyncToGenerator(_regenerator().m(function _callee(rec) {
+      var ok;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            _context.n = 1;
+            return nmConfirm({
+              title: def.noun + " 삭제",
+              message: "\u300C".concat(rec.name, "\u300D ").concat(def.obj, " \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
+              confirmLabel: "삭제",
+              danger: true
+            });
+          case 1:
+            ok = _context.v;
+            if (!(ok !== true)) {
+              _context.n = 2;
+              break;
+            }
+            return _context.a(2);
+          case 2:
+            setList(function (prev) {
+              return prev.filter(function (x) {
+                return x !== rec;
+              });
+            });
+            setEdit(null);
+            showToast("\u300C".concat(rec.name, "\u300D ").concat(def.obj, " \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
+          case 3:
+            return _context.a(2);
+        }
+      }, _callee);
+    }));
+    return function onDelete(_x5) {
+      return _ref28.apply(this, arguments);
+    };
+  }();
+  return React.createElement("div", {
+    className: "content"
+  }, React.createElement("header", {
+    className: "page-head"
+  }, React.createElement("div", {
+    className: "page-head-l"
+  }, React.createElement("h1", {
+    className: "page-title"
+  }, props.title || "거래처"), React.createElement("button", {
+    type: "button",
+    className: "btn-primary title-add",
+    onClick: function onClick() {
+      return setEdit({});
+    }
+  }, "\uFF0B \uC2E0\uADDC ", React.createElement("kbd", {
+    className: "btn-kbd"
+  }, "F2")))), React.createElement("div", {
+    className: "view-row"
+  }, React.createElement("div", {
+    className: "view-tabs"
+  }, props.tabs.map(function (v) {
+    return React.createElement("button", {
+      key: v,
+      type: "button",
+      className: "view-tab ".concat(v === props.kind ? "is-on" : ""),
+      onClick: function onClick() {
+        return props.onView && props.onView(v);
+      }
+    }, v);
+  }))), React.createElement("div", {
+    className: "toolbar"
+  }, React.createElement("div", {
+    className: "list-search"
+  }, React.createElement("span", {
+    className: "ls-icon"
+  }, CC_I.search), React.createElement("input", {
+    value: q,
+    onChange: function onChange(e) {
+      return setQ(e.target.value);
+    },
+    placeholder: def.fields.slice(0, 3).map(function (x) {
+      return x.label;
+    }).join(", ") + " 검색"
+  }))), React.createElement("div", {
+    className: "table-card nm-nochk",
+    style: {
+      "--cols-template": "40px " + tmpl
+    }
+  }, React.createElement("div", {
+    className: "t-scroll"
+  }, React.createElement("div", {
+    className: "t-row t-head",
+    style: {
+      gridTemplateColumns: "40px " + tmpl
+    }
+  }, React.createElement("div", {
+    className: "tc-check"
+  }), def.fields.map(function (x) {
+    return React.createElement("div", {
+      key: x.key,
+      className: "tc"
+    }, x.label);
+  })), rows.length ? rows.map(function (r, i) {
+    return React.createElement("div", {
+      key: (r.code || "") + "-" + i,
+      className: "t-row",
+      style: {
+        gridTemplateColumns: "40px " + tmpl,
+        cursor: "pointer"
+      },
+      onClick: function onClick() {
+        return setEdit({
+          rec: r
+        });
+      }
+    }, React.createElement("div", {
+      className: "tc-check"
+    }), def.fields.map(function (x) {
+      return React.createElement("div", {
+        key: x.key,
+        className: "tc"
+      }, React.createElement("span", {
+        className: "tc-val" + (x.mono ? " is-mono" : "") + (x.key === "name" ? " nmm-name" : "")
+      }, r[x.key] || "—"));
+    }));
+  }) : React.createElement("div", {
+    className: "t-empty"
+  }, list.length ? "검색 결과가 없습니다" : "\uB4F1\uB85D\uB41C ".concat(def.noun).concat(def.sbj.slice(def.noun.length), " \uC5C6\uC2B5\uB2C8\uB2E4")))), edit ? React.createElement(NmMasterEntry, {
+    kind: props.kind,
+    list: list,
+    initial: edit.rec || null,
+    onSave: onSave,
+    onDelete: onDelete,
+    onClose: function onClose() {
+      return setEdit(null);
+    },
+    usedCode: props.usedCode
+  }) : null);
+}
+window.NmMasterApp = NmMasterApp;
+(function injectNmmCss() {
+  if (document.getElementById("nmm-css")) return;
+  var st = document.createElement("style");
+  st.id = "nmm-css";
+  st.textContent = "\n.modal.nmm-modal{ width:560px !important; max-width:calc(100vw - 32px) !important; }\n.nmm-body{ padding:18px 24px; display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }\n.nmm-body .fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.nmm-body .nmm-wide{ grid-column:1/-1; }\n.nmm-modal .modal-foot{ display:flex; justify-content:space-between; align-items:center; }\n.nmm-name{ font-weight:600; color:#111; }\n@media (max-width:760px){ .nmm-body{ grid-template-columns:1fr; padding:14px 16px; } .nmm-body .fld-input{ font-size:16px; } }";
+  document.head.appendChild(st);
 })();

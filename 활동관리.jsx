@@ -283,7 +283,7 @@ function App({ embedded = false, onView } = {}) {
 
           {embedded ? (
             <div className="view-row"><div className="view-tabs">
-              {["거래처", "활동"].map(v => <button key={v} type="button" className={`view-tab ${v === "활동" ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg && onView) onView(v); }}>{v}</button>)}
+              {["거래처", "계좌", "사원", "활동"].map(v => <button key={v} type="button" className={`view-tab ${v === "활동" ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg && onView) onView(v); }}>{v}</button>)}
             </div></div>
           ) : null}
 

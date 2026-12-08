@@ -924,7 +924,7 @@ function CashModal(_ref3) {
     onClose = _ref3.onClose,
     initial = _ref3.initial;
   var ACCTS = ["국민 1234", "농협 5678", "기업 9012", "현금"];
-  var ACCT_MASTER = [{
+  var ACCT_SAMPLE = [{
     code: "A01",
     name: "국민 1234",
     bank: "국민은행"
@@ -941,6 +941,14 @@ function CashModal(_ref3) {
     name: "현금",
     bank: "-"
   }];
+  var ACCT_REG = nmBankAccounts();
+  var ACCT_MASTER = ACCT_REG ? ACCT_REG.map(function (a) {
+    return {
+      code: a.code,
+      name: a.name,
+      bank: a.bank || ""
+    };
+  }) : ACCT_SAMPLE;
   var emptyLine = function emptyLine() {
     return {
       kind: "입금",
@@ -1464,7 +1472,7 @@ function CashModal(_ref3) {
       setInvalid(new Set(bad));
       setErr(bad.some(function (k) {
         return /-acct$/.test(k);
-      }) ? "입금·지급은 계좌를 입력해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요");
+      }) ? ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요");
       return;
     }
     setInvalid(new Set());

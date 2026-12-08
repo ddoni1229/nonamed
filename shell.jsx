@@ -58,7 +58,7 @@
       "body .table-card:not(.nm-tbl) .t-row.t-foot > [data-role=check]{display:none;}" +
       "body .table-card:not(.nm-tbl) .t-row.t-head{display:flex!important;align-items:center;gap:8px;min-height:40px;padding:0 48px 0 12px!important;margin:0 0 8px;border:0!important;background:transparent!important;}" +
       "body .table-card:not(.nm-tbl) .t-row.t-head > :not(.tc-check):not(.th-cfg){display:none!important;}" +
-      "body .table-card:not(.nm-tbl) .t-row.t-head > .tc-check::after{content:'전체 선택';margin-left:8px;font-size:13px;font-weight:500;color:#444;white-space:nowrap;}" +
+      "body .table-card:not(.nm-tbl):not(.nm-nochk) .t-row.t-head > .tc-check::after{content:'전체 선택';margin-left:8px;font-size:13px;font-weight:500;color:#444;white-space:nowrap;}" +
       "body .table-card:not(.nm-tbl) .t-row.t-head > .tc-check{width:auto!important;overflow:visible!important;}" +
       "body .table-card:not(.nm-tbl) .cfg-hint,body .table-card:not(.nm-tbl) .th-resize{display:none!important;}" +
     "}" +
@@ -79,7 +79,7 @@
     return null;
   };
   /* 휴대폰 목록형: 표 머리 글자를 각 칸에 이름표(data-label)로 달고, 역할(제목·금액·상태·숨김)을 정함 */
-  var TITLE_RE = /^(거래처명|거래처|상호|품목명|품목|이름|제목|계정과목|적요)$/, AMT_RE = /(합계|금액|공급가|잔액|입금액|출금액|차변|대변|판매가)/;
+  var TITLE_RE = /^(거래처명|거래처|상호|품목명|품목|이름|계좌명|제목|계정과목|적요)$/, AMT_RE = /(합계|금액|공급가|잔액|입금액|출금액|차변|대변|판매가)/;
   var labelRows = function () {
     var cards = document.querySelectorAll(".table-card");
     for (var c = 0; c < cards.length; c++) {

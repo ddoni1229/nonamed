@@ -640,6 +640,7 @@ var INITIAL_PARTNERS = [{
 })();
 INITIAL_PARTNERS.length = 0;
 var KIND_OPTIONS = ["납품처", "매입처", "둘다"];
+var PARTNER_TABS = ["거래처", "계좌", "사원", "활동"];
 var PARTNER_IMPORT_BASE = [{
   key: "code",
   label: "거래처코드",
@@ -3243,7 +3244,8 @@ function App() {
     setModalOpen(true);
   };
   var _useState95 = useState(function () {
-      return new URLSearchParams(window.location.search).get("tab") === "활동" ? "활동" : "거래처";
+      var t = new URLSearchParams(window.location.search).get("tab");
+      return ["활동", "계좌", "사원"].includes(t) ? t : "거래처";
     }),
     _useState96 = _slicedToArray(_useState95, 2),
     tab = _useState96[0],
@@ -3505,6 +3507,12 @@ function App() {
   }, React.createElement(TopBar, null), tab === "활동" && window.ActivityApp ? React.createElement(window.ActivityApp, {
     embedded: true,
     onView: setTab
+  }) : (tab === "계좌" || tab === "사원") && window.NmMasterApp ? React.createElement(window.NmMasterApp, {
+    key: tab,
+    kind: tab,
+    title: "\uAC70\uB798\uCC98",
+    tabs: PARTNER_TABS,
+    onView: setTab
   }) : React.createElement("div", {
     className: "content ".concat(cc.cfg ? "is-cfg-mode" : "")
   }, React.createElement("header", {
@@ -3642,7 +3650,7 @@ function App() {
     className: "view-row"
   }, React.createElement("div", {
     className: "view-tabs"
-  }, ["거래처", "활동"].map(function (v) {
+  }, PARTNER_TABS.map(function (v) {
     return React.createElement("button", {
       key: v,
       type: "button",

@@ -91,6 +91,7 @@ const INITIAL_PARTNERS = [
 INITIAL_PARTNERS.length = 0; // 샘플 데이터 제거(배포용)
 
 const KIND_OPTIONS = ["납품처", "매입처", "둘다"];
+const PARTNER_TABS = ["거래처", "계좌", "사원", "활동"];
 /* 엑셀 일괄 등록: 칸 정의 (다른 프로그램 머리글도 알아듣게) */
 const PARTNER_IMPORT_BASE = [
   { key: "code", label: "거래처코드", required: true, aliases: ["코드", "거래처 코드", "업체코드", "고객코드", "거래처번호"], example: "" },
@@ -1127,7 +1128,7 @@ function App() {
   const allChecked = filtered.length > 0 && checked.size === filtered.length;
 
   const openNew = () => { if (cc.cfg) return; setEditing(null); setModalOpen(true); };
-  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get("tab") === "활동" ? "활동" : "거래처");
+  const [tab, setTab] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return ["활동", "계좌", "사원"].includes(t) ? t : "거래처"; });
   useEffect(() => { const nw = new URLSearchParams(window.location.search); if (nw.get("new") === "1") { const nm = nw.get("name") || ""; setEditing(nm ? { name: nm, __prefill: true } : null); setModalOpen(true); } }, []);
   useNavTab("partners", tab, setTab);
   const cfgRef = useRef(false);
@@ -1199,7 +1200,7 @@ function App() {
       <div className="main">
         <TopBar />
 
-        {tab === "활동" && window.ActivityApp ? <window.ActivityApp embedded onView={setTab} /> : (
+        {tab === "활동" && window.ActivityApp ? <window.ActivityApp embedded onView={setTab} /> : (tab === "계좌" || tab === "사원") && window.NmMasterApp ? <window.NmMasterApp key={tab} kind={tab} title="거래처" tabs={PARTNER_TABS} onView={setTab} /> : (
         <div className={`content ${cc.cfg ? "is-cfg-mode" : ""}`}>
           <header className="page-head">
             <div className="page-head-l">
@@ -1244,7 +1245,7 @@ function App() {
 
           {window.ActivityApp ? (
             <div className="view-row"><div className="view-tabs">
-              {["거래처", "활동"].map(v => <button key={v} type="button" className={`view-tab ${tab === v ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg) setTab(v); }}>{v}</button>)}
+              {PARTNER_TABS.map(v => <button key={v} type="button" className={`view-tab ${tab === v ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg) setTab(v); }}>{v}</button>)}
             </div></div>
           ) : null}
 

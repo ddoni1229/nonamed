@@ -911,6 +911,15 @@ var ITEM_MASTER = [{
         biz: p.biz || ""
       };
     }))));
+    var ems = typeof nmEmployees === "function" ? nmEmployees() : null;
+    if (ems) MGR_MASTER.splice.apply(MGR_MASTER, [0, MGR_MASTER.length].concat(_toConsumableArray(ems.map(function (e) {
+      return {
+        name: e.name,
+        code: e.code,
+        dept: e.dept || "",
+        phone: e.phone || ""
+      };
+    }))));
     var its = read(NM_LIST_KEY.품목);
     var sm = its ? nmStockMap() : {};
     if (its) ITEM_MASTER.splice.apply(ITEM_MASTER, [0, ITEM_MASTER.length].concat(_toConsumableArray(its.filter(function (x) {

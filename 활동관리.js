@@ -1155,7 +1155,7 @@ function App() {
     className: "view-row"
   }, React.createElement("div", {
     className: "view-tabs"
-  }, ["거래처", "활동"].map(function (v) {
+  }, ["거래처", "계좌", "사원", "활동"].map(function (v) {
     return React.createElement("button", {
       key: v,
       type: "button",
