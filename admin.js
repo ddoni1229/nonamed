@@ -92,10 +92,10 @@ function adErr(e) {
   var m = e && (e.message || e.error_description) || String(e || "");
   if (/Invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않습니다.";
   if (/Email not confirmed/i.test(m)) return "이메일 인증이 안 된 계정입니다. Supabase에서 Auto Confirm으로 만든 계정을 써 주세요.";
-  if (/NM_NOT_STAFF/.test(m)) return "운영자 권한이 없어요. (운영자 등록 또는 2단계 인증 확인)";
+  if (/NM_NOT_STAFF/.test(m)) return "운영자 권한이 없습니다. (운영자 등록 또는 2단계 인증 확인)";
   if (/Invalid TOTP|invalid.*code|otp/i.test(m)) return "인증 번호가 맞지 않습니다. 앱에 지금 보이는 6자리를 넣어 주세요.";
   if (/mfa.*disabled|MFA enroll is disabled|not enabled/i.test(m)) return "Supabase에서 2단계 인증(TOTP)이 꺼져 있습니다. Authentication › Multi-Factor 에서 켜 주세요.";
-  if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없어요";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없습니다";
   if (/function .* does not exist|Could not find the function/i.test(m)) return "서버에 운영자용 SQL(step5_admin_console.sql)이 아직 실행되지 않았습니다.";
   return m || "알 수 없는 오류가 발생했습니다.";
 }
@@ -588,7 +588,7 @@ function AdPending(_ref6) {
             });
           case 3:
             _t11(_context5.v);
-            toast(adKind(k) + " 새 초안 v" + v + "을 만들었어요. 미리보기로 확인하고 발행해 주세요.");
+            toast(adKind(k) + " 새 초안 v" + v + "을 만들었습니다. 미리보기로 확인하고 발행해 주세요.");
             _context5.n = 4;
             return reload();
           case 4:
@@ -620,7 +620,7 @@ function AdPending(_ref6) {
     className: "ad-h3"
   }, "\uBC18\uC601 \uB300\uAE30 ", React.createElement("span", {
     className: "ad-muted ad-small"
-  }, "\uC571\uC5D0 \uC0C8 \uBA54\uB274\xB7\uC5F4\uC774 \uC0DD\uACA8 \uD15C\uD50C\uB9BF\uC5D0 \uCD94\uAC00\uAC00 \uD544\uC694\uD55C \uAC83 \xB7 \uACE0\uAC1D \uD68C\uC0AC\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC544\uC694"))), React.createElement("ul", null, pend.map(function (p) {
+  }, "\uC571\uC5D0 \uC0C8 \uBA54\uB274\xB7\uC5F4\uC774 \uC0DD\uACA8 \uD15C\uD50C\uB9BF\uC5D0 \uCD94\uAC00\uAC00 \uD544\uC694\uD55C \uAC83 \xB7 \uACE0\uAC1D \uD68C\uC0AC\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"))), React.createElement("ul", null, pend.map(function (p) {
     return React.createElement("li", {
       key: p.e.id + p.k
     }, React.createElement("span", {
@@ -691,7 +691,7 @@ function AdTemplates(_ref9) {
     var c = (cos || []).find(function (x) {
       return x.id === from;
     });
-    if (!confirm("'".concat(c ? c.name : "", "' \uC758 \uD654\uBA74 \uC124\uC815\uC73C\uB85C \uC774 \uCD08\uC548 \uB0B4\uC6A9\uC744 \uBC14\uAFC0\uAE4C\uC694? (\uC800\uC7A5 \uC804\uAE4C\uC9C0\uB294 \uBC18\uC601\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)"))) return;
+    if (!confirm("'".concat(c ? c.name : "", "' \uC758 \uD654\uBA74 \uC124\uC815\uC73C\uB85C \uC774 \uCD08\uC548 \uB0B4\uC6A9\uC744 \uBC14\uAFB8\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? (\uC800\uC7A5 \uC804\uAE4C\uC9C0\uB294 \uBC18\uC601\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)"))) return;
     run(_asyncToGenerator(_regenerator().m(function _callee6() {
       var cfg, _t13;
       return _regenerator().w(function (_context6) {
@@ -756,7 +756,7 @@ function AdTemplates(_ref9) {
   var openLive = function openLive() {
     if (!cur) return;
     window.open("dashboard.html?tpl=" + encodeURIComponent(cur.key) + "&v=" + cur.version + "&label=" + encodeURIComponent(adKind(cur.key)), "_blank");
-    toast("새 탭에서 편집하세요. 돌아오면 내용이 새로고침돼요.");
+    toast("새 탭에서 편집하세요. 돌아오면 내용이 새로고침됩니다.");
   };
   var selRef = useRef(null);
   selRef.current = sel;
@@ -889,7 +889,7 @@ function AdTemplates(_ref9) {
       toast("먼저 저장해 주세요", true);
       return;
     }
-    if (!confirm("".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD560\uAE4C\uC694?\n\uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB3FC\uC694"))) return;
+    if (!confirm("".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?\n\uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4"))) return;
     run(_asyncToGenerator(_regenerator().m(function _callee1() {
       var _t19;
       return _regenerator().w(function (_context1) {
@@ -909,10 +909,10 @@ function AdTemplates(_ref9) {
             return _context1.a(2);
         }
       }, _callee1);
-    })), "발행했어요");
+    })), "발행했습니다");
   };
   var remove = function remove() {
-    if (!confirm("v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B8\uAE4C\uC694?"))) return;
+    if (!confirm("v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"))) return;
     run(_asyncToGenerator(_regenerator().m(function _callee10() {
       var _t20;
       return _regenerator().w(function (_context10) {
@@ -978,7 +978,7 @@ function AdTemplates(_ref9) {
     className: "ad-muted"
   }, "\uBD88\uB7EC\uC624\uB294 \uC911\u2026") : !list.length ? React.createElement("p", {
     className: "ad-empty"
-  }, "\uC544\uC9C1 \uBC84\uC804\uC774 \uC5C6\uC5B4\uC694. \uBC1C\uD589\uBCF8\uC774 \uC5C6\uC73C\uBA74 \uC774 \uC5C5\uC885 \uD68C\uC0AC\uB294 ", React.createElement("b", null, "\uAE30\uBCF8(default)"), " \uBC1C\uD589\uBCF8\uC744 \uBC1B\uACE0, \uADF8\uAC83\uB3C4 \uC5C6\uC73C\uBA74 \uBE48 \uC124\uC815\uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4.") : React.createElement("table", {
+  }, "\uC544\uC9C1 \uBC84\uC804\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uBC1C\uD589\uBCF8\uC774 \uC5C6\uC73C\uBA74 \uC774 \uC5C5\uC885 \uD68C\uC0AC\uB294 ", React.createElement("b", null, "\uAE30\uBCF8(default)"), " \uBC1C\uD589\uBCF8\uC744 \uBC1B\uACE0, \uADF8\uAC83\uB3C4 \uC5C6\uC73C\uBA74 \uBE48 \uC124\uC815\uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4.") : React.createElement("table", {
     className: "ad-tbl"
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\uBC84\uC804"), React.createElement("th", null, "\uC0C1\uD0DC"), React.createElement("th", null, "\uBA54\uBAA8"), React.createElement("th", null, "\uB9CC\uB4E0 \uB54C"), React.createElement("th", null, "\uBC1C\uD589\uD55C \uB54C"))), React.createElement("tbody", null, list.map(function (t) {
     return React.createElement("tr", {
@@ -1118,7 +1118,7 @@ function AdChangelog() {
     className: "ad-muted"
   }, "\uBD88\uB7EC\uC624\uB294 \uC911\u2026") : !log.length ? React.createElement("p", {
     className: "ad-empty"
-  }, "\uC774\uB825\uC774 \uC5C6\uC5B4\uC694") : React.createElement("ol", {
+  }, "\uC774\uB825\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("ol", {
     className: "ad-log-list"
   }, shown.map(function (e, i) {
     return React.createElement("li", {
@@ -1191,13 +1191,13 @@ function AdCompanies() {
     }
   })), React.createElement("p", {
     className: "ad-muted ad-small"
-  }, "\uD68C\uC0AC \uAE30\uBCF8 \uC815\uBCF4\uB9CC \uBCF4\uC785\uB2C8\uB2E4. \uACE0\uAC1D\uC758 \uAC70\uB798 \uB370\uC774\uD130\uB294 \uACE0\uAC1D \uB3D9\uC758 \uC5C6\uC774\uB294 \uBCFC \uC218 \uC5C6\uC5B4\uC694"), err ? React.createElement("p", {
+  }, "\uD68C\uC0AC \uAE30\uBCF8 \uC815\uBCF4\uB9CC \uBCF4\uC785\uB2C8\uB2E4. \uACE0\uAC1D\uC758 \uAC70\uB798 \uB370\uC774\uD130\uB294 \uACE0\uAC1D \uB3D9\uC758 \uC5C6\uC774\uB294 \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"), err ? React.createElement("p", {
     className: "ad-err"
   }, err) : null, rows === null ? React.createElement("p", {
     className: "ad-muted"
   }, "\uBD88\uB7EC\uC624\uB294 \uC911\u2026") : !shown.length ? React.createElement("p", {
     className: "ad-empty"
-  }, rows.length ? "검색 결과가 없어요" : "아직 가입한 회사가 없어요") : React.createElement("div", {
+  }, rows.length ? "검색 결과가 없습니다" : "아직 가입한 회사가 없습니다") : React.createElement("div", {
     className: "ad-scroll"
   }, React.createElement("table", {
     className: "ad-tbl"
@@ -1254,7 +1254,7 @@ function AdAudit(_ref15) {
     className: "ad-muted"
   }, "\uBD88\uB7EC\uC624\uB294 \uC911\u2026") : !rows.length ? React.createElement("p", {
     className: "ad-empty"
-  }, "\uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694") : React.createElement("div", {
+  }, "\uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("div", {
     className: "ad-scroll"
   }, React.createElement("table", {
     className: "ad-tbl"
@@ -1495,7 +1495,7 @@ function AdPreview(_ref16) {
     }, n);
   })), React.createElement("p", {
     className: "ad-muted ad-small"
-  }, sel === "__default" ? "모든 회사의 기본 화면이에요. 업종 템플릿이 없거나 비어 있으면 이 화면으로 시작해요." : curVer == null ? "이 업종은 템플릿이 없어서 기본값과 같은 화면으로 시작해요." : "이 업종으로 가입하면 이 화면으로 시작해요" + (curRow && curRow.status !== "published" ? " (발행해야 적용돼요)" : "") + ".", " \uB370\uC774\uD130\uB294 \uACAC\uBCF8\uC774\uACE0, \uBBF8\uB9AC\uBCF4\uAE30 \uC548\uC5D0\uC11C \uBC14\uAFBC \uAC74 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC544\uC694. \uB2E4\uB978 \uD0ED\uC5D0\uC11C \uD3B8\uC9D1\uD558\uACE0 \uB3CC\uC544\uC624\uBA74 \uC790\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uB3FC\uC694."), React.createElement("div", {
+  }, sel === "__default" ? "모든 회사의 기본 화면입니다. 업종 템플릿이 없거나 비어 있으면 이 화면으로 시작합니다." : curVer == null ? "이 업종은 템플릿이 없어서 기본값과 같은 화면으로 시작합니다." : "이 업종으로 가입하면 이 화면으로 시작합니다" + (curRow && curRow.status !== "published" ? " (발행해야 적용됩니다)" : "") + ".", " \uB370\uC774\uD130\uB294 \uACAC\uBCF8\uC774\uACE0, \uBBF8\uB9AC\uBCF4\uAE30 \uC548\uC5D0\uC11C \uBC14\uAFBC \uAC74 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB2E4\uB978 \uD0ED\uC5D0\uC11C \uD3B8\uC9D1\uD558\uACE0 \uB3CC\uC544\uC624\uBA74 \uC790\uB3D9\uC73C\uB85C \uC0C8\uB85C\uACE0\uCE68\uB429\uB2C8\uB2E4."), React.createElement("div", {
     className: "ad-pv-box",
     ref: boxRef
   }, React.createElement("div", {

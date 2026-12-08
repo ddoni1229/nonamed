@@ -13,7 +13,7 @@ function imxLoadXLSX() {
   imxLoading = new Promise((res, rej) => {
     const s = document.createElement("script"); s.src = IMX_SHEETJS; s.async = true;
     s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error("XLSX"));
-    s.onerror = () => { imxLoading = null; rej(new Error("엑셀 읽기 도구를 불러오지 못했어요")); };
+    s.onerror = () => { imxLoading = null; rej(new Error("엑셀 읽기 도구를 불러오지 못했습니다")); };
     document.head.appendChild(s);
   });
   return imxLoading;
@@ -201,7 +201,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     return m;
   };
   const openBook = (b) => {
-    if (!b.sheets.length) { setErr("내용이 있는 시트가 없어요"); return; }
+    if (!b.sheets.length) { setErr("내용이 있는 시트가 없습니다"); return; }
     const si = Math.max(0, b.sheets.findIndex(s => imxFindHeader(s.rows, fields) >= 0 && s.rows.slice(0, 10).some(r => r.some(h => imxMatchField(h, fields)))));
     const hr = imxFindHeader(b.sheets[si].rows, fields), sp = imxGuessSpan(b.sheets[si].rows, hr);
     setBook(b); setSheetIx(si); setHdrRow(hr); setSpan(sp); setMap(autoMap(b.sheets[si].rows, hr, sp)); setEdits({}); setVmap(loadV()); setErr(""); setStep(2);
@@ -210,7 +210,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     if (!file) return;
     setBusy("파일을 읽는 중…"); setErr("");
     try { const b = await imxReadFile(file); openBook({ name: file.name, ...b }); }
-    catch (e) { setErr((e && e.message) || "파일을 읽지 못했어요. CSV로 저장해서 올려 보세요."); }
+    catch (e) { setErr((e && e.message) || "파일을 읽지 못했습니다. CSV로 저장해서 올려 보세요."); }
     setBusy("");
   };
   const onPasteText = (text) => { const rows = imxParseDelimited(text); if (rows.length < 2) { setErr("머리글 줄과 내용 줄을 함께 복사해 주세요"); return; } openBook({ name: "붙여넣기", sheets: [{ name: "붙여넣기", rows }] }); };
@@ -379,7 +379,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     setDone({ added: adds.length, updated: Object.keys(upd).length, skipped: (cnt.skip || 0) + (cnt.same || 0), errs: cnt.err || 0, before, beforeLists });
     setStep(4);
   };
-  const undo = () => { if (done) { setList(done.before); if (done.beforeLists) try { localStorage.setItem("cc.customLists.v1", done.beforeLists); } catch (e) {} if (window.showToast) window.showToast("일괄 등록을 되돌렸어요"); onClose(); } };
+  const undo = () => { if (done) { setList(done.before); if (done.beforeLists) try { localStorage.setItem("cc.customLists.v1", done.beforeLists); } catch (e) {} if (window.showToast) window.showToast("일괄 등록을 되돌렸습니다"); onClose(); } };
 
   if (!open) return null;
   const ST = { new: ["새로", "is-new"], upd: ["바뀜", "is-upd"], same: ["같음", "is-same"], skip: ["건너뜀", "is-same"], err: ["오류", "is-err"] };
@@ -406,7 +406,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
   const RulesBox = () => (
     <div className="imx-rules">
       <div className="imx-rules-g">
-        <h4><span className="dot is-err" />오류 — 이 줄은 등록되지 않아요</h4>
+        <h4><span className="dot is-err" />오류 — 이 줄은 등록되지 않습니다</h4>
         <ul>
           {reqs.length ? <li><b>필수 칸이 비어 있음</b> · {reqs.join(", ")}</li> : null}
           {lim.map(f => <li key={"l" + f.key}><b>형식이 다름</b> · {f.label}: {[f.digits ? "숫자만" : "", f.maxLen ? f.maxLen + "자 이내" : ""].filter(Boolean).join(", ")}</li>)}
@@ -434,7 +434,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         <ul>
           <li><b>코드 기준</b> · {A.match.map(lbl).join(" → ")}가 같은 {A.noun}만 이미 있는 것으로 봐요. 코드가 없으면 새로 등록</li>
           <li><b>바뀐 칸만 덮어쓰기</b> · 엑셀에 값이 있는 칸만 바꾸고, 빈 칸은 지금 값을 그대로 둬요</li>
-          <li><b>건너뛰기</b> · 이미 있는 {A.noun}는 손대지 않아요</li>
+          <li><b>건너뛰기</b> · 이미 있는 {A.noun}는 손대지 않습니다</li>
           {codeF && codeF.auto ? <li><b>{codeF.label}가 비어 있으면</b> · 저장할 때 다음 번호를 자동으로 매겨요 (입력화면 '자동' 설정)</li> : null}
           {codeF && !codeF.auto ? <li><b>{codeF.label}</b> · 입력화면이 직접 입력이라 꼭 적어야 해요</li> : null}
           {dfs.length ? <li><b>기본값</b> · 새로 등록할 때 빈 칸은 입력화면 기본값으로 채워요: {dfs.map(f => f.label + "=" + f.dflt).join(", ")}</li> : null}
@@ -481,7 +481,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
               <span className="imx-grow" />
               <span className="imx-hint num">{body.length}건</span>
             </div>
-            {needMissing.length ? <p className="imx-err">꼭 필요한 칸이 아직 없어요: {needMissing.map(f => f.label).join(", ")}</p> : null}
+            {needMissing.length ? <p className="imx-err">꼭 필요한 칸이 아직 없습니다: {needMissing.map(f => f.label).join(", ")}</p> : null}
             <div className="imx-map">
               <div className="imx-map-h"><span>파일의 칸</span><span>예시</span><span>{A.noun} 칸</span></div>
               {headers.map((h, i) => !colShown(i) ? null : (
@@ -585,13 +585,13 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
                 </tbody>
               </table>
               {shown.length > LIMIT ? <p className="imx-hint" style={{ padding: "8px 10px" }}>{LIMIT} / {shown.length}줄</p> : null}
-              {!shown.length ? <p className="imx-hint" style={{ padding: "20px 10px" }}>해당하는 줄이 없어요</p> : null}
+              {!shown.length ? <p className="imx-hint" style={{ padding: "20px 10px" }}>해당하는 줄이 없습니다</p> : null}
             </div>
             <footer className="imx-foot">
               <button type="button" className="imx-btn" onClick={() => setStep(2)}>칸 다시 맞추기</button>
               <span className="imx-grow" />
               <button type="button" className="imx-btn is-main" disabled={!((cnt.new || 0) + (cnt.upd || 0))} onClick={apply}>
-                {[(cnt.new ? cnt.new + "건 새로 등록" : ""), (cnt.upd ? cnt.upd + "건 덮어쓰기" : "")].filter(Boolean).join(" · ") || "등록할 줄이 없어요"}
+                {[(cnt.new ? cnt.new + "건 새로 등록" : ""), (cnt.upd ? cnt.upd + "건 덮어쓰기" : "")].filter(Boolean).join(" · ") || "등록할 줄이 없습니다"}
               </button>
             </footer>
           </div>
@@ -600,7 +600,7 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
         {step === 4 && done ? (
           <div className="imx-body imx-done">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#111" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <h3>{A.noun} {done.added + done.updated}건을 반영했어요</h3>
+            <h3>{A.noun} {done.added + done.updated}건을 반영했습니다</h3>
             <ul className="num">
               <li>새로 등록 <b>{done.added}</b></li>
               {A.toRecords ? null : <li>덮어쓰기 <b>{done.updated}</b></li>}

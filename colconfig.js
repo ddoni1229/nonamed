@@ -251,7 +251,7 @@ function ColFieldSettingsModal(_ref) {
     placeholder: "\uC5F4 \uC774\uB984"
   })), React.createElement("div", {
     className: "cfs-rows"
-  }, cfsRow(inputable, setInputable, "입력 가능", "이 열에 값을 입력할 수 있어요"), cfsRow(editable, setEditable, "수정 가능", "채워진 값을 바꿀 수 있어요"), cfsRow(required, setRequired, "필수", "비어 있으면 붉게 표시돼요"))), React.createElement("footer", {
+  }, cfsRow(inputable, setInputable, "입력 가능", "이 열에 값을 입력할 수 있습니다"), cfsRow(editable, setEditable, "수정 가능", "채워진 값을 바꿀 수 있습니다"), cfsRow(required, setRequired, "필수", "비어 있으면 붉게 표시됩니다"))), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
@@ -768,7 +768,7 @@ function ViewPresetMenu(_ref7) {
         return !o;
       });
     },
-    title: enabled ? "저장된 화면" : "화면 설정을 켜면 사용할 수 있어요"
+    title: enabled ? "저장된 화면" : "화면 설정을 켜면 사용할 수 있습니다"
   }, React.createElement("svg", {
     viewBox: "0 0 24 24",
     fill: "none",
@@ -803,7 +803,7 @@ function ViewPresetMenu(_ref7) {
     className: "vpm-list"
   }, views.length === 0 ? React.createElement("div", {
     className: "vpm-empty"
-  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC5B4\uC694.") : views.map(function (v) {
+  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : views.map(function (v) {
     return React.createElement("div", {
       key: v.code,
       className: "vpm-item ".concat(v.code === activeCode ? "is-on" : "")
@@ -1226,7 +1226,7 @@ function ColPickModal(_ref9) {
     style: {
       padding: 14
     }
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : null)), React.createElement("footer", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null)), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
@@ -2041,7 +2041,7 @@ function AddColModal(_ref0) {
     className: "ae-h"
   }, "\uCD94\uAC00\uB41C \uC5F4", existing.length ? " · " + existing.length + "개" : ""), existing.length === 0 ? React.createElement("div", {
     className: "ae-empty"
-  }, "\uC544\uC9C1 \uCD94\uAC00\uD55C \uC5F4\uC774 \uC5C6\uC5B4\uC694.") : React.createElement("div", {
+  }, "\uC544\uC9C1 \uCD94\uAC00\uD55C \uC5F4\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : React.createElement("div", {
     className: "ae-list"
   }, function () {
     var grpOf = function grpOf(x) {
@@ -2348,7 +2348,7 @@ function AddColModal(_ref0) {
     style: {
       padding: 14
     }
-  }, "\uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694") : null, editRows.map(function (v, i) {
+  }, "\uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : null, editRows.map(function (v, i) {
     return {
       v: v,
       i: i
@@ -2689,7 +2689,7 @@ function AddColModal(_ref0) {
       style: {
         padding: 14
       }
-    }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : null);
+    }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null);
   }())))) : null, rowsOpen ? React.createElement("div", {
     className: "modal-root",
     style: {
@@ -2721,7 +2721,7 @@ function AddColModal(_ref0) {
     }
   }, rowsDraft.length === 0 ? React.createElement("div", {
     className: "fld-hint"
-  }, "\uB4F1\uB85D\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694") : null, rowsDraft.map(function (v, i) {
+  }, "\uB4F1\uB85D\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : null, rowsDraft.map(function (v, i) {
     return React.createElement("div", {
       key: i,
       style: {
@@ -3177,7 +3177,7 @@ function useColConfig(_ref15) {
     setCustom(c.custom || []);
     setDflts(c.dflts || {});
     setActiveView(code);
-    if (!silent) showToast(code + ' "' + v.name + '" 화면을 적용했어요', "info");
+    if (!silent) showToast(code + ' "' + v.name + '" 화면을 적용했습니다', "info");
   };
   var saveView = function saveView(name) {
     var code = nextViewCode(views);
@@ -3189,7 +3189,7 @@ function useColConfig(_ref15) {
       }]);
     });
     setActiveView(code);
-    showToast(code + ' "' + name + '" 화면을 저장했어요');
+    showToast(code + ' "' + name + '" 화면을 저장했습니다');
   };
   var overwriteView = function overwriteView(code) {
     var v = views.find(function (x) {
@@ -3203,7 +3203,7 @@ function useColConfig(_ref15) {
       });
     });
     setActiveView(code);
-    showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 현재 상태로 갱신했어요");
+    showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 현재 상태로 갱신했습니다");
   };
   var renameView = function renameView(code, name) {
     setViews(function (prev) {
@@ -3213,7 +3213,7 @@ function useColConfig(_ref15) {
         }) : v;
       });
     });
-    showToast("화면 이름을 변경했어요", "info");
+    showToast("화면 이름을 변경했습니다", "info");
   };
   var deleteView = function deleteView(code) {
     var v = views.find(function (x) {
@@ -3227,7 +3227,7 @@ function useColConfig(_ref15) {
     setActiveView(function (a) {
       return a === code ? null : a;
     });
-    showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 삭제했어요", "info");
+    showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 삭제했습니다", "info");
   };
   var cfgSnap = useRef(null);
   useEffect(function () {
@@ -3784,7 +3784,7 @@ function FlatAddColModal(_ref17) {
       style: {
         padding: "14px"
       }
-    }, "\uC77C\uCE58\uD558\uB294 \uACC4\uC815\uACFC\uBAA9\uC774 \uC5C6\uC5B4\uC694"))));
+    }, "\uC77C\uCE58\uD558\uB294 \uACC4\uC815\uACFC\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4"))));
   }() : null, React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
@@ -4707,7 +4707,7 @@ function SearchCondModal(_ref21) {
     }, f.node));
   })), !shown.length ? React.createElement("div", {
     className: "sc-empty"
-  }, "\uD45C\uC2DC\uD560 \uAC80\uC0C9 \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694.") : null), React.createElement("footer", {
+  }, "\uD45C\uC2DC\uD560 \uAC80\uC0C9 \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : null), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
@@ -4728,7 +4728,7 @@ function SearchCondModal(_ref21) {
     className: "btn-primary",
     onClick: function onClick() {
       setCfg(false);
-      showToast("검색 항목 설정을 적용했어요");
+      showToast("검색 항목 설정을 적용했습니다");
     }
   }, "\uC124\uC815 \uC644\uB8CC") : React.createElement(React.Fragment, null, React.createElement("button", {
     type: "button",
@@ -6074,7 +6074,7 @@ function useCcLookup(_ref26) {
       className: "pick-tbody"
     }, opts.length === 0 ? React.createElement("div", {
       className: "pick-empty"
-    }, q ? "「" + q + "」와 일치하는 항목이 없어요" : "등록된 항목이 없어요") : null, opts.map(function (o, i) {
+    }, q ? "「" + q + "」와 일치하는 항목이 없습니다" : "등록된 항목이 없습니다") : null, opts.map(function (o, i) {
       var mm = String(o).match(/^(\S+)\s*·\s*(.+)$/);
       return React.createElement("div", {
         key: o + i,
@@ -6833,7 +6833,7 @@ function MobileEntry(_ref27) {
     });
   };
   var close = function close() {
-    if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫을까요?")) return;
+    if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫으시겠습니까?")) return;
     onClose();
   };
   var title = editing ? kind + " 수정" : kind + " 입력";
@@ -6909,7 +6909,7 @@ function MobileEntry(_ref27) {
     }, React.createElement("b", null, p.name), p.date ? React.createElement("em", null, meMD(p.date), " \xB7 ", meWon(p.total), "\uC6D0") : React.createElement("em", null, "\uAC70\uB798 \uAE30\uB85D \uC5C6\uC74C")), meIc(ME_I.chev, 14));
   }) : React.createElement("div", {
     className: "me-empty"
-  }, "\uCC3E\uB294 ", cfg.partnerLabel, "\uAC00 \uC5C6\uC5B4\uC694. PC\uC758 \uAC70\uB798\uCC98 \uD654\uBA74\uC5D0\uC11C \uBA3C\uC800 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694."))) : null, step === 2 ? React.createElement(React.Fragment, null, React.createElement("button", {
+  }, "\uCC3E\uB294 ", cfg.partnerLabel, "\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. PC\uC758 \uAC70\uB798\uCC98 \uD654\uBA74\uC5D0\uC11C \uBA3C\uC800 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694."))) : null, step === 2 ? React.createElement(React.Fragment, null, React.createElement("button", {
     type: "button",
     className: "me-chip",
     onClick: function onClick() {
@@ -6968,7 +6968,7 @@ function MobileEntry(_ref27) {
     }, meIc(ME_I.plus, 14)));
   }) : React.createElement("div", {
     className: "me-empty"
-  }, "\uCC3E\uB294 \uD488\uBAA9\uC774 \uC5C6\uC5B4\uC694."))) : null, step === 3 ? React.createElement(React.Fragment, null, React.createElement("h1", {
+  }, "\uCC3E\uB294 \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."))) : null, step === 3 ? React.createElement(React.Fragment, null, React.createElement("h1", {
     className: "me-h"
   }, "\uD655\uC778\uD558\uACE0 \uC800\uC7A5"), React.createElement("div", {
     className: "me-tray"
@@ -7778,7 +7778,7 @@ function NmItemSearchPop(props) {
     }, x.spec || ""), React.createElement("span", null, x.unit || ""));
   }) : React.createElement("div", {
     className: "nmsp-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694")), React.createElement("footer", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4")), React.createElement("footer", {
     className: "nmsp-foot"
   }, React.createElement("span", null, rows.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD", canNew ? " · F2 신규" : ""), canNew ? React.createElement("button", {
     type: "button",

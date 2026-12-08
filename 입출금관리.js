@@ -773,7 +773,7 @@ function PickerOverlay(_ref) {
     className: "pick-tbody"
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : null, list.map(function (it, i) {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null, list.map(function (it, i) {
     return React.createElement("button", {
       key: it.code || it.name,
       type: "button",
@@ -1537,7 +1537,7 @@ function CashModal(_ref3) {
     type: "button",
     className: "btn-ghost btn-sm ".concat(ecfg ? "is-on-cfg" : ""),
     onClick: function onClick() {
-      if (ecfg) setEDonePrompt(true);else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없어요. 저장 후 신규 입력화면에서 가능합니다.");else {
+      if (ecfg) setEDonePrompt(true);else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없습니다. 저장 후 신규 입력화면에서 가능합니다.");else {
         esnap.current = ec.snapshot();
         setEcfg(true);
       }
@@ -2589,7 +2589,7 @@ function CashModal(_ref3) {
       var v = ec.views.find(function (x) {
         return x.code === eOwCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -2623,7 +2623,7 @@ function CashModal(_ref3) {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5"), React.createElement("p", {
       className: "confirm-msg"
-    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC5B4\uC694", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?")), React.createElement("footer", {
+    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"
@@ -2730,7 +2730,7 @@ function SmsModal(_ref4) {
       color: "var(--bad)",
       fontSize: 12.5
     }
-  }, "\uC778\uC2DD\uB41C \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : React.createElement("table", {
+  }, "\uC778\uC2DD\uB41C \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("table", {
     className: "paylist-tb"
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\uC77C\uC790"), React.createElement("th", null, "\uAD6C\uBD84"), React.createElement("th", null, "\uAC70\uB798\uCC98"), React.createElement("th", {
     style: {
@@ -3029,7 +3029,7 @@ function CashTable(_ref5) {
     className: "tc"
   })), rows.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uD45C\uC2DC\uD560 \uC785\uCD9C\uAE08 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : rows.map(function (r, ri) {
+  }, "\uD45C\uC2DC\uD560 \uC785\uCD9C\uAE08 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : rows.map(function (r, ri) {
     return React.createElement(React.Fragment, {
       key: r.id + "-" + ri
     }, React.createElement("div", {
@@ -3203,7 +3203,7 @@ function CashDetail(_ref6) {
     className: "tc ck-price"
   }, "\uC794\uC561")), asc.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uD45C\uC2DC\uD560 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : asc.map(function (r) {
+  }, "\uD45C\uC2DC\uD560 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : asc.map(function (r) {
     var inA = r.inAmt != null ? r.inAmt : r.kind === "입금" ? r.amount : 0;
     var outA = r.outAmt != null ? r.outAmt : r.kind === "출금" ? r.amount : 0;
     bal += inA - outA;
@@ -3324,7 +3324,7 @@ function CashPanel(_ref7) {
     style: {
       gridColumn: "1/-1"
     }
-  }, "\uD45C\uC2DC\uD560 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : dates.map(function (d) {
+  }, "\uD45C\uC2DC\uD560 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : dates.map(function (d) {
     var list = byDate[d];
     var inS = list.filter(function (r) {
       return r.kind === "입금";
@@ -3515,7 +3515,7 @@ function App() {
     try {
       navigator.clipboard.writeText(txt);
     } catch (e) {}
-    showToast(rows.length + "건을 복사했어요");
+    showToast(rows.length + "건을 복사했습니다");
   };
   var deleteChecked = function deleteChecked() {
     setRecords(function (prev) {
@@ -3525,7 +3525,7 @@ function App() {
       persistCash(next);
       return next;
     });
-    showToast(checked.size + "건을 삭제했어요");
+    showToast(checked.size + "건을 삭제했습니다");
     setChecked(new Set());
   };
   var addRecords = function addRecords(items) {
@@ -3570,7 +3570,7 @@ function App() {
       persistCash(next);
       return next;
     });
-    showToast(r.id + " 내역을 삭제했어요");
+    showToast(r.id + " 내역을 삭제했습니다");
   };
   var drFix = function drFix(v) {
     var m = /^(\d{5,})(-\d{2}-\d{2})$/.exec(v);
@@ -3813,7 +3813,7 @@ function App() {
       className: "dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : ""),
       onClick: function onClick() {
         if (drBad) {
-          showToast("끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않아요", "info");
+          showToast("끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않습니다", "info");
           return;
         }
         setAppliedRange(range);
@@ -3924,7 +3924,7 @@ function App() {
       var v = cc.views.find(function (x) {
         return x.code === owCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -3958,7 +3958,7 @@ function App() {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5"), React.createElement("p", {
       className: "confirm-msg"
-    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC5B4\uC694", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?")), React.createElement("footer", {
+    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"
@@ -3995,11 +3995,11 @@ function App() {
       if (editRec) {
         updateRecord(editRec, items);
         setEditRec(null);
-        showToast(editRec.id + " 전표를 수정했어요");
+        showToast(editRec.id + " 전표를 수정했습니다");
       } else {
         addRecords(items);
         setAddOpen(false);
-        showToast(items.length + "건을 등록했어요");
+        showToast(items.length + "건을 등록했습니다");
       }
     },
     onClose: function onClose() {
@@ -4013,7 +4013,7 @@ function App() {
       addRecords(items);
       setSmsOpen(false);
       setSmsInitial("");
-      showToast(items.length + "건이 문자에서 등록됐어요");
+      showToast(items.length + "건이 문자에서 등록되었습니다");
     },
     onClose: function onClose() {
       setSmsOpen(false);

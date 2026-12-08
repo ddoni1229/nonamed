@@ -370,7 +370,7 @@ function useActEntryCfg() {
     if (!v) return;
     restore(v.config);
     setActiveView(code);
-    showToast(code + " \"" + v.name + "\" 양식을 적용했어요", "info");
+    showToast(code + " \"" + v.name + "\" 양식을 적용했습니다", "info");
   };
   var saveView = function saveView(name) {
     var code = nextViewCode(views);
@@ -382,7 +382,7 @@ function useActEntryCfg() {
       }]);
     });
     setActiveView(code);
-    showToast(code + " \"" + name + "\" 양식을 저장했어요");
+    showToast(code + " \"" + name + "\" 양식을 저장했습니다");
   };
   var overwriteView = function overwriteView(code) {
     setViews(function (vs) {
@@ -393,7 +393,7 @@ function useActEntryCfg() {
       });
     });
     setActiveView(code);
-    showToast("현재 양식에 적용했어요");
+    showToast("현재 양식에 적용했습니다");
   };
   var renameView = function renameView(code, name) {
     return setViews(function (vs) {
@@ -676,7 +676,7 @@ function ActEntryScreen(_ref) {
     }
     if (dirty.current) setConfirm({
       title: "입력 취소",
-      message: "저장하지 않고 닫을까요? 입력한 내용이 사라져요",
+      message: "저장하지 않고 닫으시겠습니까? 입력한 내용이 사라집니다",
       confirmLabel: "닫기",
       danger: true,
       onConfirm: onClose
@@ -689,7 +689,7 @@ function ActEntryScreen(_ref) {
   var finishCfg = function finishCfg() {
     if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) {
       ec.setCfg(false);
-      showToast("바뀐 내용이 없어요", "info");
+      showToast("바뀐 내용이 없습니다", "info");
     } else setDonePrompt(true);
   };
   var cancelCfg = function cancelCfg() {
@@ -751,7 +751,7 @@ function ActEntryScreen(_ref) {
       className: "aef-rename",
       value: fd.label,
       readOnly: !!fd.locked,
-      title: fd.locked ? "시스템 항목은 이름을 바꿀 수 없어요" : undefined,
+      title: fd.locked ? "시스템 항목은 이름을 바꿀 수 없습니다" : undefined,
       onChange: function onChange(e) {
         if (!fd.locked) ec.rename(fd.key, e.target.value);
       },
@@ -1143,7 +1143,7 @@ function ActEntryScreen(_ref) {
     onClick: function onClick() {
       return setConfirm({
         title: "활동 삭제",
-        message: "".concat(initial.id, " \u300C").concat(initial.title, "\u300D \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?"),
+        message: "".concat(initial.id, " \u300C").concat(initial.title, "\u300D \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
         confirmLabel: "삭제",
         danger: true,
         onConfirm: function onConfirm() {
@@ -1288,7 +1288,7 @@ function ActEntryScreen(_ref) {
       var v = ec.views.find(function (x) {
         return x.code === owCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uC591\uC2DD\uC744 \uC9C0\uAE08 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uC591\uC2DD\uC744 \uC9C0\uAE08 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -1307,7 +1307,7 @@ function ActEntryScreen(_ref) {
       var v = ec.views.find(function (x) {
         return x.code === delCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uC591\uC2DD\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uC591\uC2DD\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     onConfirm: function onConfirm() {
       ec.deleteView(delCode);
@@ -1319,7 +1319,7 @@ function ActEntryScreen(_ref) {
   }), React.createElement(ConfirmModal, {
     open: donePrompt,
     title: "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5",
-    message: av ? "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ".concat(av.code, " \"").concat(av.name, "\". \uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?") : "현재 적용된 저장 양식이 없어요. 변경한 화면 설정을 새 양식으로 저장할까요?",
+    message: av ? "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ".concat(av.code, " \"").concat(av.name, "\". \uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "현재 적용된 저장 양식이 없습니다. 변경한 화면 설정을 새 양식으로 저장하시겠습니까?",
     extraLabel: av ? "현재 양식에 적용" : undefined,
     onExtra: function onExtra() {
       setDonePrompt(false);
@@ -1445,7 +1445,7 @@ function ActPartnerLookup(_ref4) {
     className: "pick-tbody"
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
-  }, "\u300C", q, "\u300D\uC640 \uC77C\uCE58\uD558\uB294 \uAC70\uB798\uCC98\uAC00 \uC5C6\uC5B4\uC694. Enter \uB97C \uB204\uB974\uBA74 \uC785\uB825\uD55C \uC774\uB984\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4.") : null, list.map(function (p, i) {
+  }, "\u300C", q, "\u300D\uC640 \uC77C\uCE58\uD558\uB294 \uAC70\uB798\uCC98\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. Enter \uB97C \uB204\uB974\uBA74 \uC785\uB825\uD55C \uC774\uB984\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4.") : null, list.map(function (p, i) {
     return React.createElement("button", {
       key: p,
       type: "button",

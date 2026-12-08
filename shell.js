@@ -699,7 +699,7 @@ function NavEditModal(_ref4) {
       labels: labels
     }));
     onClose();
-    if (window.showToast) showToast("메뉴 설정을 저장했어요");
+    if (window.showToast) showToast("메뉴 설정을 저장했습니다");
   };
   return React.createElement("div", {
     className: "modal-root",

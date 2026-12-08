@@ -84,7 +84,7 @@ function SignupApp() {
       <main className="mn-main">
         <div className="mn-card mn-sent" role="status">
           <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4" stroke="#111111" strokeWidth="1.5"/><path d="M8 14l16 12 16-12" stroke="#111111" strokeWidth="1.5" strokeLinejoin="round"/></svg>
-          <h1 className="mn-h">인증 메일을 보냈어요</h1>
+          <h1 className="mn-h">인증 메일을 보냈습니다</h1>
           <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 로그인 화면으로 이동합니다.</p>
           <ol className="mn-steps" aria-label="다음 순서">
             <li className="is-done"><i>1</i>가입 정보 입력</li>
@@ -93,7 +93,7 @@ function SignupApp() {
           </ol>
           {preview ? <button type="button" className="mn-btn" onClick={fakeClick}>메일 링크 누른 것처럼 진행</button> : null}
           <nav className="mn-links" aria-label="메일 도움">
-            <button type="button" className="mn-linkbtn" onClick={doResend} disabled={resend === "busy"}>{resend === "busy" ? "보내는 중…" : resend === "done" ? "다시 보냈어요" : "메일 다시 보내기"}</button>
+            <button type="button" className="mn-linkbtn" onClick={doResend} disabled={resend === "busy"}>{resend === "busy" ? "보내는 중…" : resend === "done" ? "다시 보냈습니다" : "메일 다시 보내기"}</button>
             <span className="mn-sep" aria-hidden="true" />
             <button type="button" className="mn-linkbtn" onClick={() => { setSent(false); setResend(""); }}>이메일 다시 입력</button>
             <span className="mn-sep" aria-hidden="true" />

@@ -1549,7 +1549,7 @@ function PrintPreviewModal(_ref4) {
 }
 function printList(rows, total) {
   if (!rows || rows.length === 0) {
-    alert("인쇄할 내역이 없어요");
+    alert("인쇄할 내역이 없습니다");
     return;
   }
   var tr = rows.map(function (s, i) {
@@ -2358,9 +2358,9 @@ function MappingModal(_ref9) {
     className: "map-body"
   }, mappings.length === 0 ? React.createElement("div", {
     className: "map-empty"
-  }, "\uC544\uC9C1 \uB9E4\uD551\uB41C \uD488\uBAA9\uC774 \uC5C6\uC5B4\uC694") : groupNames.length === 0 ? React.createElement("div", {
+  }, "\uC544\uC9C1 \uB9E4\uD551\uB41C \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : groupNames.length === 0 ? React.createElement("div", {
     className: "map-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : React.createElement("div", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("div", {
     className: "map-table"
   }, React.createElement("div", {
     className: "map-trow map-thead"
@@ -3006,7 +3006,7 @@ function PeriodView(_ref10) {
     className: "tc tc-go"
   })), rows.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uD574\uB2F9 \uC870\uAC74\uC5D0 \uB9E4\uC785 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : null, rows.map(function (s, ri) {
+  }, "\uD574\uB2F9 \uC870\uAC74\uC5D0 \uB9E4\uC785 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : null, rows.map(function (s, ri) {
     var on = checked.has(s.id);
     return React.createElement("div", {
       key: s.id,
@@ -3623,7 +3623,7 @@ function SummaryView(_ref12) {
       border: "1px solid var(--line)",
       borderRadius: 14
     }
-  }, "\uD574\uB2F9 \uAE30\uAC04\uC5D0 \uB9E4\uC785 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : layout ? React.createElement(A4Layout, {
+  }, "\uD574\uB2F9 \uAE30\uAC04\uC5D0 \uB9E4\uC785 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : layout ? React.createElement(A4Layout, {
     groups: groups,
     items: items
   }) : React.createElement(React.Fragment, null, React.createElement("div", {
@@ -4506,12 +4506,12 @@ function DetailView(_ref14) {
   }, "F8"))) : null) : null, React.createElement(ConfirmModal, {
     open: editDonePrompt,
     title: "\uB2E8\uAC00 \uBCC0\uACBD \uC800\uC7A5",
-    message: "\uBC14\uAFBC \uB2E8\uAC00\uB97C \uC800\uC7A5\uD560\uAE4C\uC694? \uC800\uC7A5\uD558\uBA74 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694",
+    message: "\uBC14\uAFBC \uB2E8\uAC00\uB97C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC800\uC7A5\uD558\uBA74 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
     confirmLabel: "\uC800\uC7A5",
     onConfirm: function onConfirm() {
       setEditDonePrompt(false);
       setEditMode(false);
-      showToast("단가 변경을 저장했어요");
+      showToast("단가 변경을 저장했습니다");
     },
     onClose: function onClose() {
       return setEditDonePrompt(false);
@@ -4616,7 +4616,7 @@ function DetailView(_ref14) {
     }, "\uC5F4 \uC0AD\uC81C") : null));
   }() : null, lineRows.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uD574\uB2F9 \uC870\uAC74\uC5D0 \uC0C1\uC138 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : null, lineRows.map(function (r) {
+  }, "\uD574\uB2F9 \uC870\uAC74\uC5D0 \uC0C1\uC138 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : null, lineRows.map(function (r) {
     var on = checked.has(r.key);
     return React.createElement("div", {
       key: r.key,
@@ -4848,7 +4848,7 @@ function PickerOverlay(_ref15) {
     className: "pick-tbody"
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : null, list.map(function (it, i) {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null, list.map(function (it, i) {
     return React.createElement("button", {
       key: it._key || it.code || it.name,
       type: "button",
@@ -5058,7 +5058,7 @@ function AddColModal(_ref16) {
     className: "ae-h"
   }, "\uCD94\uAC00\uB41C \uC5F4", existing.length ? " · " + existing.length + "개" : ""), existing.length === 0 ? React.createElement("div", {
     className: "ae-empty"
-  }, "\uC544\uC9C1 \uCD94\uAC00\uD55C \uC5F4\uC774 \uC5C6\uC5B4\uC694.") : React.createElement("div", {
+  }, "\uC544\uC9C1 \uCD94\uAC00\uD55C \uC5F4\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : React.createElement("div", {
     className: "ae-list"
   }, existing.map(function (c) {
     return React.createElement("div", {
@@ -6246,7 +6246,7 @@ function SalesEntryModal(_ref19) {
             className: "recside-empty"
           }, React.createElement("div", {
             className: "rs-emoji"
-          }, "\uD83D\uDCCB"), React.createElement("div", null, priceMode === "buy" ? "최근 매입 내역이" : "등록된 판매단가가", " \uC5C6\uC5B4\uC694")) : React.createElement("div", {
+          }, "\uD83D\uDCCB"), React.createElement("div", null, priceMode === "buy" ? "최근 매입 내역이" : "등록된 판매단가가", " \uC5C6\uC2B5\uB2C8\uB2E4")) : React.createElement("div", {
             className: "rs-list"
           }, r.map(function (rr, k) {
             return React.createElement("button", {
@@ -6696,7 +6696,7 @@ function SalesEntryModal(_ref19) {
   }), React.createElement(ConfirmModal, {
     open: savePrompt,
     title: "\uC218\uC815\uC0AC\uD56D \uC800\uC7A5",
-    message: "\uC218\uC815\uD55C \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD560\uAE4C\uC694? \uC800\uC7A5\uD558\uBA74 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694",
+    message: "\uC218\uC815\uD55C \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC800\uC7A5\uD558\uBA74 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
     confirmLabel: "\uC800\uC7A5",
     onConfirm: function onConfirm() {
       setSavePrompt(false);
@@ -7722,7 +7722,7 @@ function SalesEntryModal(_ref19) {
     type: "button",
     className: "addcol-link addcol-link-muted",
     onClick: function onClick() {
-      if (confirm("추가한 열을 모두 초기화할까요?")) customCols.slice().forEach(function (c) {
+      if (confirm("추가한 열을 모두 초기화하시겠습니까?")) customCols.slice().forEach(function (c) {
         return onRemoveCol(c.key);
       });
     }
@@ -7812,7 +7812,7 @@ function SalesEntryModal(_ref19) {
     open: true,
     title: "\uC804\uD45C \uC0AD\uC81C",
     tone: "danger",
-    message: "".concat(form.editId, " \uC804\uD45C\uB97C \uC0AD\uC81C\uD560\uAE4C\uC694? \uCD5C\uADFC \uC804\uD45C\uC5D0\uC11C \uB418\uB3CC\uB9B4 \uC218 \uC788\uC5B4\uC694"),
+    message: "".concat(form.editId, " \uC804\uD45C\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uCD5C\uADFC \uC804\uD45C\uC5D0\uC11C \uB418\uB3CC\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4"),
     confirmLabel: "\uC0AD\uC81C",
     onConfirm: function onConfirm() {
       setDelPrompt(false);
@@ -8091,7 +8091,7 @@ function SalesEntryModal(_ref19) {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5"), React.createElement("p", {
       className: "confirm-msg"
-    }, av ? "\uBCC0\uACBD\uD55C \uD654\uBA74 \uAD6C\uC131\uC744 ".concat(av.code, " \"").concat(av.name, "\"\uC5D0 \uC801\uC6A9\uD560\uAE4C\uC694? \uC0C8 \uD654\uBA74\uC73C\uB85C \uC800\uC7A5\uD560 \uC218\uB3C4 \uC788\uC5B4\uC694.") : "변경한 화면 구성을 저장된 화면으로 등록할까요?")), React.createElement("footer", {
+    }, av ? "\uBCC0\uACBD\uD55C \uD654\uBA74 \uAD6C\uC131\uC744 ".concat(av.code, " \"").concat(av.name, "\"\uC5D0 \uC801\uC6A9\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC0C8 \uD654\uBA74\uC73C\uB85C \uC800\uC7A5\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4.") : "변경한 화면 구성을 저장된 화면으로 등록하시겠습니까?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"
@@ -8131,7 +8131,7 @@ function SalesEntryModal(_ref19) {
               }) : x;
             });
           });
-          showToast("현재 양식에 적용했어요");
+          showToast("현재 양식에 적용했습니다");
         }
       }
     }, "\uD604\uC7AC \uC591\uC2DD\uC5D0 \uC801\uC6A9"), React.createElement("button", {
@@ -8171,7 +8171,7 @@ function SalesEntryModal(_ref19) {
       var v = entryViews.find(function (x) {
         return x.code === entryOverwriteCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: confirmOverwriteEntry,
@@ -8187,7 +8187,7 @@ function SalesEntryModal(_ref19) {
       var v = entryViews.find(function (x) {
         return x.code === entryDeleteCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4") : "";
     }(),
     onConfirm: confirmDeleteEntry,
     onClose: function onClose() {
@@ -8198,7 +8198,7 @@ function SalesEntryModal(_ref19) {
     title: "\uC785\uB825 \uCDE8\uC18C",
     danger: true,
     confirmLabel: "\uB2EB\uAE30",
-    message: "\uC800\uC7A5\uD558\uC9C0 \uC54A\uACE0 \uB2EB\uC744\uAE4C\uC694? \uC785\uB825\uD55C \uB0B4\uC6A9\uC774 \uC0AC\uB77C\uC838\uC694",
+    message: "\uC800\uC7A5\uD558\uC9C0 \uC54A\uACE0 \uB2EB\uC73C\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC785\uB825\uD55C \uB0B4\uC6A9\uC774 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4",
     onConfirm: function onConfirm() {
       setCloseAsk(false);
       handleCancel();
@@ -10536,7 +10536,7 @@ function LedgerModal(_ref21) {
       var v = cc.views.find(function (x) {
         return x.code === owCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -10555,7 +10555,7 @@ function LedgerModal(_ref21) {
       var v = cc.views.find(function (x) {
         return x.code === delCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4") : "";
     }(),
     onConfirm: function onConfirm() {
       cc.deleteView(delCode);
@@ -10576,7 +10576,7 @@ function LedgerModal(_ref21) {
       });
       if (av) cc.overwriteView(av.code);
     },
-    message: "\uBC14\uAFBC \uD654\uBA74 \uAD6C\uC131\uC744 \uC800\uC7A5\uB41C \uD654\uBA74\uC73C\uB85C \uB4F1\uB85D\uD560\uAE4C\uC694? \uB4F1\uB85D\uD558\uC9C0 \uC54A\uC544\uB3C4 \uBC14\uAFBC \uB0B4\uC6A9\uC740 \uC720\uC9C0\uB3FC\uC694",
+    message: "\uBC14\uAFBC \uD654\uBA74 \uAD6C\uC131\uC744 \uC800\uC7A5\uB41C \uD654\uBA74\uC73C\uB85C \uB4F1\uB85D\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB4F1\uB85D\uD558\uC9C0 \uC54A\uC544\uB3C4 \uBC14\uAFBC \uB0B4\uC6A9\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4",
     confirmLabel: "\uC800\uC7A5\uD558\uACE0 \uC801\uC6A9",
     onConfirm: function onConfirm() {
       setLdDonePrompt(false);
@@ -10849,7 +10849,7 @@ function BalAdjModal(_ref27) {
       return;
     }
     if (!diff) {
-      setErr("지금 잔액과 같아요.");
+      setErr("지금 잔액과 같습니다.");
       return;
     }
     var name = (opts.find(function (o) {
@@ -11046,7 +11046,7 @@ function PaymentListModal(_ref32) {
     style: {
       padding: 20
     }
-  }, kindLabel, " \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694") : React.createElement("table", {
+  }, kindLabel, " \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("table", {
     className: "paylist-tb"
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\uC77C\uC790"), React.createElement("th", null, "\uAC70\uB798\uCC98"), React.createElement("th", {
     style: {
@@ -11264,7 +11264,7 @@ function ReceivableView(_ref33) {
       border: "1px solid var(--line)",
       borderRadius: 14
     }
-  }, "\uBBF8\uC218\uAE08(\uC8FC\uBB38 \uB300\uAE30) \uC804\uD45C\uAC00 \uC5C6\uC5B4\uC694") : React.createElement("div", {
+  }, "\uBBF8\uC218\uAE08(\uC8FC\uBB38 \uB300\uAE30) \uC804\uD45C\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("div", {
     className: "table-card",
     style: {
       "--cols-template": tmpl,
@@ -11461,7 +11461,7 @@ function ReceivableView(_ref33) {
     onSave: function onSave(p) {
       onAddPayment(p);
       setPayOpen(false);
-      showToast("".concat(p.partner, " \uC9C0\uAE09 ").concat(_fmt(p.amount), "\uC6D0\uC774 \uBC18\uC601\uB410\uC5B4\uC694"));
+      showToast("".concat(p.partner, " \uC9C0\uAE09 ").concat(_fmt(p.amount), "\uC6D0\uC774 \uBC18\uC601\uB418\uC5C8\uC2B5\uB2C8\uB2E4"));
     },
     onClose: function onClose() {
       return setPayOpen(false);
@@ -11645,7 +11645,7 @@ function ViewPresetMenu(_ref35) {
         return !o;
       });
     },
-    title: enabled ? "저장된 화면" : "화면 설정을 켜면 사용할 수 있어요"
+    title: enabled ? "저장된 화면" : "화면 설정을 켜면 사용할 수 있습니다"
   }, React.createElement("svg", {
     viewBox: "0 0 24 24",
     fill: "none",
@@ -11680,7 +11680,7 @@ function ViewPresetMenu(_ref35) {
     className: "vpm-list"
   }, views.length === 0 ? React.createElement("div", {
     className: "vpm-empty"
-  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC5B4\uC694.") : views.map(function (v) {
+  }, "\uC544\uC9C1 \uC800\uC7A5\uB41C \uD654\uBA74\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : views.map(function (v) {
     return React.createElement("div", {
       key: v.code,
       className: "vpm-item ".concat(v.code === activeCode ? "is-on" : "")
@@ -12051,7 +12051,7 @@ function App() {
     setListLabels(c.listLabels || {});
     setListWidths(c.widths || {});
     setActiveListView(code);
-    showToast(code + " \"" + v.name + "\" 화면을 적용했어요", "info");
+    showToast(code + " \"" + v.name + "\" 화면을 적용했습니다", "info");
   };
   var overwriteListView = function overwriteListView(code) {
     return setListOverwriteCode(code);
@@ -12255,7 +12255,7 @@ function App() {
   var finishListCfg = function finishListCfg() {
     if (listCfgSnap.current && JSON.stringify(captureListCfgSnap()) === JSON.stringify(listCfgSnap.current)) {
       setListCfg(false);
-      showToast("바뀐 내용이 없어요", "info");
+      showToast("바뀐 내용이 없습니다", "info");
     } else setListDonePrompt(true);
   };
   var cancelListCfg = function cancelListCfg() {
@@ -12532,7 +12532,7 @@ function App() {
               _context.n = 2;
               break;
             }
-            showToast("이미지 인식을 쓸 수 없어요");
+            showToast("이미지 인식을 쓸 수 없습니다");
             return _context.a(2);
           case 2:
             setOcrBusy(true);
@@ -12582,14 +12582,14 @@ function App() {
               });
               setEntryOpen(true);
               setQuery("");
-              showToast(parsed.lines.length + "줄을 이미지에서 불러왔어요. 확인해 주세요");
-            } else showToast("이미지에서 주문 내용을 찾지 못했어요");
+              showToast(parsed.lines.length + "줄을 이미지에서 불러왔습니다. 확인해 주세요");
+            } else showToast("이미지에서 주문 내용을 찾지 못했습니다");
             _context.n = 7;
             break;
           case 6:
             _context.p = 6;
             _t = _context.v;
-            showToast("이미지 인식에 실패했어요");
+            showToast("이미지 인식에 실패했습니다");
           case 7:
             setOcrBusy(false);
           case 8:
@@ -12769,7 +12769,7 @@ function App() {
             _context2.n = 2;
             return nmConfirm({
               title: "선택 삭제",
-              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC7A0\uC2DC \uB3D9\uC548 \uB418\uB3CC\uB9B4 \uC218 \uC788\uC5B4\uC694"),
+              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC7A0\uC2DC \uB3D9\uC548 \uB418\uB3CC\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4"),
               confirmLabel: "삭제",
               danger: true
             });
@@ -12810,7 +12810,7 @@ function App() {
         }) : s;
       });
     });
-    showToast("".concat(restoreSale.id, " \uC0AD\uC81C\uB97C \uCDE8\uC18C\uD588\uC5B4\uC694"));
+    showToast("".concat(restoreSale.id, " \uC0AD\uC81C\uB97C \uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4"));
     setRestoreSale(null);
   };
   var copyChecked = function copyChecked() {
@@ -13207,7 +13207,7 @@ function App() {
       className: "dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : ""),
       onClick: function onClick() {
         if (drBad) {
-          showToast("끝 일자가 시작 일자보다 빠르거나 형식(YYYY-MM-DD)이 맞지 않아요", "info");
+          showToast("끝 일자가 시작 일자보다 빠르거나 형식(YYYY-MM-DD)이 맞지 않습니다", "info");
           return;
         }
         setAppliedRange(range);
@@ -13397,7 +13397,7 @@ function App() {
       if (status === "완료" && sale && sale.lines.some(function (l) {
         return !l.code || !String(l.code).trim();
       })) {
-        alert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없어요.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
+        alert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없습니다.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
         return;
       }
       setSalesList(function (prev) {
@@ -13563,7 +13563,7 @@ function App() {
         });
       });
       setEntryOpen(false);
-      showToast("".concat(id, " \uC804\uD45C\uB97C \uC0AD\uC81C\uD588\uC5B4\uC694 \xB7 \uCD5C\uADFC \uC804\uD45C\uC5D0\uC11C \uB418\uB3CC\uB9B4 \uC218 \uC788\uC5B4\uC694"));
+      showToast("".concat(id, " \uC804\uD45C\uB97C \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4 \xB7 \uCD5C\uADFC \uC804\uD45C\uC5D0\uC11C \uB418\uB3CC\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4"));
     },
     onMap: addMapping,
     resolvePartnerItems: resolvePartnerItems,
@@ -13639,7 +13639,7 @@ function App() {
       var v = listViews.find(function (x) {
         return x.code === listOverwriteCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: confirmOverwriteList,
@@ -13655,7 +13655,7 @@ function App() {
       var v = listViews.find(function (x) {
         return x.code === listDeleteCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4") : "";
     }(),
     onConfirm: confirmDeleteList,
     onClose: function onClose() {
@@ -13683,7 +13683,7 @@ function App() {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5"), React.createElement("p", {
       className: "confirm-msg"
-    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC5B4\uC694", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?")), React.createElement("footer", {
+    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"

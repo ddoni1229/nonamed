@@ -130,7 +130,7 @@ function DbSearchPop({ q0, onPick, onClose }) {
               <button key={r.code + i} type="button" className={"dbp-row" + (i === act ? " is-act" : "")} style={{ gridTemplateColumns: tpl }} onMouseEnter={() => setAct(i)} onClick={() => onPick(r, kind)}>
                 {cols.map(c => <span key={c[0]} className={(c[3] ? "is-mono " : "") + (c[0] === "name" ? "is-name" : "")}>{r[c[0]] || ""}</span>)}
               </button>
-            )) : <div className="dbp-empty">검색 결과가 없어요</div>}
+            )) : <div className="dbp-empty">검색 결과가 없습니다</div>}
           </div>
         </div>
         <footer className="dbp-foot">
@@ -618,7 +618,7 @@ function WidgetView({ spec, data, anchor }) {
   const r = wCompute(spec, data, anchor);
   const fmtV = (v) => won(v) + (r.unit === "원" ? "" : r.unit);
   if (r.table) {
-    if (!r.rows.length) return <div className="wg-empty">{r.info.M.date ? "해당 기간에 자료가 없어요" : "자료가 없어요"}</div>;
+    if (!r.rows.length) return <div className="wg-empty">{r.info.M.date ? "해당 기간에 자료가 없습니다" : "자료가 없습니다"}</div>;
     const cell = (c, v) => c.num ? won(v) : c.date ? String(v || "").slice(5).replace("-", "/") : (v === "" || v == null ? "-" : String(v));
     return (
       <div className="wg-tbl-w">
@@ -640,7 +640,7 @@ function WidgetView({ spec, data, anchor }) {
     const pct = (cur - prev) / prev * 100, up = pct >= 0;
     return <em className={"wg-delta " + (Math.abs(pct) < 0.05 ? "" : (up === goodUp ? "is-good" : "is-bad"))}>{up ? "▲" : "▼"} {Math.abs(pct).toFixed(1)}%  {PREV_LBL[r.spec.period]}</em>;
   };
-  if (!r.rows.length) return <div className="wg-empty">{low ? "부족한 품목이 없어요" : r.info.M.date ? "해당 기간에 자료가 없어요" : "자료가 없어요"}</div>;
+  if (!r.rows.length) return <div className="wg-empty">{low ? "부족한 품목이 없습니다" : r.info.M.date ? "해당 기간에 자료가 없습니다" : "자료가 없습니다"}</div>;
   if (r.spec.shape === "card") {
     const one = !r.spec.group || r.rows.length === 1;
     const big = low ? r.rows.length + "개" : one ? fmtV(r.rows[0].v) : fmtV(r.spec.agg === "합계" || r.spec.value === "건수" ? r.total : r.rows[0].v);
@@ -696,7 +696,7 @@ async function wAsk(text, current) {
     ]);
     if (r.error || !r.data || !r.data.spec) {
       let code = ""; try { code = (r.data && r.data.error) || (r.error && r.error.context && (await r.error.context.json()).error) || ""; } catch (e) {}
-      return { spec: null, note: code === "NM_AI_LIMIT" ? "오늘 AI 사용 횟수를 다 썼어요. 간단 해석으로 만들었어요." : "" };
+      return { spec: null, note: code === "NM_AI_LIMIT" ? "오늘 AI 사용 횟수를 다 썼습니다. 간단 해석으로 만들었습니다." : "" };
     }
     const { reply, ...sp } = r.data.spec;
     ["group", "value", "filter"].forEach(k => { if (typeof sp[k] === "string") sp[k] = sp[k].replace(/\s*\(.*\)\s*$/, "").trim(); });
@@ -870,7 +870,7 @@ class WgSafe extends React.Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(err) { try { console.error("[widget]", err); } catch (e) {} }
-  render() { return this.state.err ? <div className="wg-empty">표시할 수 없어요</div> : this.props.children; }
+  render() { return this.state.err ? <div className="wg-empty">표시할 수 없습니다</div> : this.props.children; }
 }
 function App() {
   const [profileOpen, setProfileOpen] = useState(() => { try { const s = JSON.parse(localStorage.getItem("nonamed.session.v1")); return !!(s && s.needsProfile); } catch (e) { return false; } });
@@ -943,7 +943,7 @@ function App() {
     const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setMovingId(null); };
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
   };
-  const remove = (id) => { if (window.confirm("이 위젯을 지울까요?")) save(widgets.filter(w => w.id !== id)); };
+  const remove = (id) => { if (window.confirm("이 위젯을 지우시겠습니까?")) save(widgets.filter(w => w.id !== id)); };
 
   return (
     <div className="layout db-root">

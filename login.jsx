@@ -318,7 +318,7 @@ function FindIdModal({ onClose, onUseId }) {
           <div className="lg-result-k">가입된 아이디</div>
           {res.map(u => <div key={u.id} className="lg-result-row"><b className="is-mono">{lgMask(u.id)}</b><span>{u.company}{u.at ? " · " + String(u.at).slice(0, 10) + " 가입" : ""}</span></div>)}
         </div>
-      ) : <div className="lg-msg is-err">일치하는 계정이 없어요. 입력한 정보를 다시 확인해 주세요.</div>) : null}
+      ) : <div className="lg-msg is-err">일치하는 계정이 없습니다. 입력한 정보를 다시 확인해 주세요.</div>) : null}
     </LgModal>
   );
 }
@@ -330,7 +330,7 @@ function ResetPwModal({ initialId, onClose }) {
   const send = async (e) => {
     e && e.preventDefault(); setErr("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setErr("가입한 이메일을 입력해 주세요.");
-    if (!window.nmAuth || !window.nmAuth.on) return setErr("서버 설정이 없어 재설정 메일을 보낼 수 없어요");
+    if (!window.nmAuth || !window.nmAuth.on) return setErr("서버 설정이 없어 재설정 메일을 보낼 수 없습니다");
     setBusy(true);
     try { await window.nmAuth.resetPw(email); setSent(true); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
   };
@@ -476,8 +476,8 @@ function SignupCard({ onLogin, initialEmail, onPrivacy, onVerified }) {
   if (sent) return (
     <div className="mn-card mn-sent mn-swap" role="status">
       <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4" stroke="#111111" strokeWidth="1.5"/><path d="M8 14l16 12 16-12" stroke="#111111" strokeWidth="1.5" strokeLinejoin="round"/></svg>
-      <h1 className="mn-h">인증 메일을 보냈어요</h1>
-      <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 이 화면이 자동으로 다음 단계로 넘어가요.</p>
+      <h1 className="mn-h">인증 메일을 보냈습니다</h1>
+      <p className="mn-p"><b>{f.email.trim()}</b> 로 보낸 메일에서<br /><b>「이메일 인증하기」</b> 링크를 눌러 주세요.<br />인증이 끝나면 이 화면이 자동으로 다음 단계로 넘어갑니다.</p>
       <ol className="mn-steps" aria-label="다음 순서">
         <li className="is-done"><i>1</i>가입 정보 입력</li>
         <li className="is-on"><i>2</i>메일 링크 클릭</li>
@@ -486,7 +486,7 @@ function SignupCard({ onLogin, initialEmail, onPrivacy, onVerified }) {
       </ol>
       {preview ? <button type="button" className="mn-btn" onClick={fakeClick}>메일 링크 누른 것처럼 진행</button> : null}
       <nav className="mn-links" aria-label="메일 도움">
-        <button type="button" className="mn-linkbtn" onClick={doResend} disabled={resend === "busy" || cool > 0}>{resend === "busy" ? "보내는 중…" : cool > 0 ? (resend === "done" ? "다시 보냈어요 · " : "메일 다시 보내기 · ") + cool + "초 후 가능" : "메일 다시 보내기"}</button>
+        <button type="button" className="mn-linkbtn" onClick={doResend} disabled={resend === "busy" || cool > 0}>{resend === "busy" ? "보내는 중…" : cool > 0 ? (resend === "done" ? "다시 보냈습니다 · " : "메일 다시 보내기 · ") + cool + "초 후 가능" : "메일 다시 보내기"}</button>
         <span className="mn-sep" aria-hidden="true" />
         <button type="button" className="mn-linkbtn" onClick={() => { setSent(false); setResend(""); setCool(0); }}>이메일 다시 입력</button>
         <span className="mn-sep" aria-hidden="true" />
@@ -567,7 +567,7 @@ function CompanyCard({ who, onDone, onHelp }) {
     setBusy(true);
     try {
       let r;
-      if (pick === "join") { r = await window.nmAuth.joinCompany(code); if (!r || !r.companyId) throw new Error("일치하는 회사가 없어요"); }
+      if (pick === "join") { r = await window.nmAuth.joinCompany(code); if (!r || !r.companyId) throw new Error("일치하는 회사가 없습니다"); }
       else r = await window.nmAuth.createCompany({ ...co, kind: kind ? kind.key : "default", name: co.name.trim(), ceo: co.ceo.trim(), phone: co.mobile });
       onDone(r);
     } catch (x) { setErr(window.nmAuth.errMsg(x)); setBusy(false); }
@@ -604,7 +604,7 @@ function CompanyCard({ who, onDone, onHelp }) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>이전
       </button>
       <p className="hb-eyebrow">회사 연결</p>
-      <h1 className="hb-h">{me ? me + "님, 처음 오셨네요." : "처음 오셨네요."}<br />장부는 회사 단위로 관리돼요.</h1>
+      <h1 className="hb-h">{me ? me + "님, 처음 오셨네요." : "처음 오셨네요."}<br />장부는 회사 단위로 관리됩니다.</h1>
 
       <div className="hb-meta">
         <span><b>{(who && who.email) || ""}</b>{who && who.email ? " 로 로그인됨" : ""}</span>
@@ -664,7 +664,7 @@ function CompanyCard({ who, onDone, onHelp }) {
 
       <div className="hb-bar">
         <span className={"hb-note" + (err ? " is-err" : "")} role={err ? "alert" : undefined}>
-          {err || (pick === "join" ? "합류하면 「일반」 권한으로 시작해요." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있어요." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")}
+          {err || (pick === "join" ? "합류하면 「일반」 권한으로 시작합니다." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있습니다." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")}
         </span>
         {pick === "new" && step === "kind" ? null : <button type="submit" className="hb-go" disabled={busy}>{busy ? "처리 중…" : pick === "join" ? "합류하고 시작" : "회사 만들고 시작"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
       </div>
@@ -736,7 +736,7 @@ function PrivacyCard({ onBack }) {
         <li>회원은 언제든지 자신의 개인정보 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다.</li>
         <li>요청은 서비스 내 사용자 메뉴 또는 제10항의 개인정보 보호책임자에게 서면·이메일로 할 수 있으며, 회사는 지체 없이 조치합니다.</li>
         <li>대리인을 통해 요청하는 경우 위임장을 제출해야 합니다.</li>
-        <li>법령에서 보존을 정한 정보는 삭제를 요구할 수 없어요</li>
+        <li>법령에서 보존을 정한 정보는 삭제를 요구할 수 없습니다</li>
       </ul>
 
       <h2 id="pv7">7. 파기 절차 및 방법</h2>
@@ -824,7 +824,7 @@ function LoginCard() {
   const afterVerify = (s) => { if (s.companyId) window.location.replace("dashboard.html"); else goCompany(s); };
   useEffect(() => {
     const h = location.hash, q = lgQ;
-    if (/error_code=otp_expired|error=access_denied/.test(h)) { history.replaceState(null, "", location.pathname); setNotice("인증 링크가 만료됐거나 이미 사용됐어요. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요."); return; }
+    if (/error_code=otp_expired|error=access_denied/.test(h)) { history.replaceState(null, "", location.pathname); setNotice("인증 링크가 만료됐거나 이미 사용되었습니다. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요."); return; }
     if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;
     if (!window.nmAuth || !window.nmAuth.adopt) return;
     window.nmAuth.adopt().then(s => { if (s && s.id) afterVerify(s); }).catch(() => {});

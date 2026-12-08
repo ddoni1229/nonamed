@@ -88,9 +88,9 @@ function ColFieldSettingsModal({ open, initial, onSave, onClose }) {
           <label className="fld"><span className="fld-label">열 이름 <span className="req">*</span></span>
             <input ref={inputRef} className="fld-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 이름" /></label>
           <div className="cfs-rows">
-            {cfsRow(inputable, setInputable, "입력 가능", "이 열에 값을 입력할 수 있어요")}
-            {cfsRow(editable, setEditable, "수정 가능", "채워진 값을 바꿀 수 있어요")}
-            {cfsRow(required, setRequired, "필수", "비어 있으면 붉게 표시돼요")}
+            {cfsRow(inputable, setInputable, "입력 가능", "이 열에 값을 입력할 수 있습니다")}
+            {cfsRow(editable, setEditable, "수정 가능", "채워진 값을 바꿀 수 있습니다")}
+            {cfsRow(required, setRequired, "필수", "비어 있으면 붉게 표시됩니다")}
           </div>
         </div>
         <footer className="modal-foot">
@@ -256,7 +256,7 @@ function ViewPresetMenu({ views = [], activeCode, enabled = true, onApply, onSav
   if (!enabled) return null;
   return (
     <div className="vpm">
-      <button type="button" className={`btn-ghost vpm-btn ${active ? "is-on" : ""} ${!enabled ? "is-disabled" : ""}`} disabled={!enabled} onClick={() => { if (enabled) setOpen(o => !o); }} title={enabled ? "저장된 화면" : "화면 설정을 켜면 사용할 수 있어요"}>
+      <button type="button" className={`btn-ghost vpm-btn ${active ? "is-on" : ""} ${!enabled ? "is-disabled" : ""}`} disabled={!enabled} onClick={() => { if (enabled) setOpen(o => !o); }} title={enabled ? "저장된 화면" : "화면 설정을 켜면 사용할 수 있습니다"}>
         <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M4 7l8-3 8 3-8 3-8-3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M4 12l8 3 8-3M4 17l8 3 8-3" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>
         {active ? <><span className="vpm-code">{active.code}</span><span className="vpm-name">{active.name}</span></> : "저장된 화면"}
         <span className="vpm-caret">{CC_I.chevron}</span>
@@ -268,7 +268,7 @@ function ViewPresetMenu({ views = [], activeCode, enabled = true, onApply, onSav
             <div className="vpm-menu-h">저장된 화면</div>
             <div className="vpm-list">
               {views.length === 0 ? (
-                <div className="vpm-empty">아직 저장된 화면이 없어요.</div>
+                <div className="vpm-empty">아직 저장된 화면이 없습니다.</div>
               ) : views.map(v => (
                 <div key={v.code} className={`vpm-item ${v.code === activeCode ? "is-on" : ""}`}>
                   <button type="button" className="vpm-pick" onClick={() => { onApply(v.code); setOpen(false); }}>
@@ -402,7 +402,7 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
         <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <input className="fld-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색" />
           <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }} onMouseDown={(e) => e.preventDefault()}>
-            {body}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없어요</div> : null}
+            {body}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없습니다</div> : null}
           </div>
         </div>
         <footer className="modal-foot">
@@ -669,7 +669,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
         <aside className="addcol-existing" style={{ display: "none" }}>
           <div className="ae-h">추가된 열{existing.length ? " · " + existing.length + "개" : ""}</div>
           {existing.length === 0 ? (
-            <div className="ae-empty">아직 추가한 열이 없어요.</div>
+            <div className="ae-empty">아직 추가한 열이 없습니다.</div>
           ) : (
             <div className="ae-list">
               {(() => {
@@ -788,7 +788,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
                   </div>
                   <div style={{ maxHeight: 300, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }}>
                     <div className="slotpick-grp" style={{ padding: "8px 12px" }}>{editListName}</div>
-                    {editRows.filter(v => !itemQ.trim() || String(v).includes(itemQ.trim())).length === 0 ? <div className="fld-hint" style={{ padding: 14 }}>항목이 없어요</div> : null}
+                    {editRows.filter(v => !itemQ.trim() || String(v).includes(itemQ.trim())).length === 0 ? <div className="fld-hint" style={{ padding: 14 }}>항목이 없습니다</div> : null}
                     {editRows.map((v, i) => ({ v, i })).filter(({ v }) => !itemQ.trim() || String(v).includes(itemQ.trim())).map(({ v, i }) => (
                       <button key={i} type="button" className={`pickrow ${editChk[0] === i ? "is-on" : ""}`} onClick={() => setEditChk([i])}>
                         <span>{String(v).trim().split(/\s+/).length > 1 ? String(v).trim().replace(/\s+/, " · ") : v}</span>
@@ -891,7 +891,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
                       </React.Fragment>
                     );
                   });
-                  return <React.Fragment>{out}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없어요</div> : null}</React.Fragment>;
+                  return <React.Fragment>{out}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없습니다</div> : null}</React.Fragment>;
                 })()}
               </div>
             </div>
@@ -903,7 +903,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
           <div className="modal" style={{ width: 420, maxWidth: "92vw" }}>
             <header className="modal-head"><div><h2 className="modal-title">항목 리스트 등록</h2><div className="modal-sub">{newListName.trim() || "새 리스트"}에 들어갈 값을 추가하세요.</div></div></header>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 360, overflowY: "auto" }}>
-              {rowsDraft.length === 0 ? <div className="fld-hint">등록된 항목이 없어요</div> : null}
+              {rowsDraft.length === 0 ? <div className="fld-hint">등록된 항목이 없습니다</div> : null}
               {rowsDraft.map((v, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span className="fld-hint is-mono" style={{ width: 22, textAlign: "right" }}>{i + 1}</span>
@@ -1072,11 +1072,11 @@ function useColConfig({ allColumns, defaultVisible, prefix }) {
   // 저장된 화면(뷰)
   const snapshot = () => ({ hidden: [...hidden], order: order ? [...order] : null, widths: { ...widths }, labels: { ...labels }, custom: custom.map(c => ({ ...c })), dflts: { ...dflts } });
   const restore = (s) => { if (!s) return; setHidden(s.hidden || []); setOrder(s.order || null); setWidths(s.widths || {}); setLabels(s.labels || {}); setCustom(s.custom || []); setDflts(s.dflts || {}); };
-  const applyView = (code, silent) => { const v = views.find(x => x.code === code); if (!v) return; const c = v.config || {}; setHidden(c.hidden || []); setOrder(c.order || null); setWidths(c.widths || {}); setLabels(c.labels || {}); setCustom(c.custom || []); setDflts(c.dflts || {}); setActiveView(code); if (!silent) showToast(code + ' "' + v.name + '" 화면을 적용했어요', "info"); };
-  const saveView = (name) => { const code = nextViewCode(views); setViews(prev => [...prev, { code, name, config: snapshot() }]); setActiveView(code); showToast(code + ' "' + name + '" 화면을 저장했어요'); };
-  const overwriteView = (code) => { const v = views.find(x => x.code === code); setViews(prev => prev.map(x => x.code === code ? { ...x, config: snapshot() } : x)); setActiveView(code); showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 현재 상태로 갱신했어요"); };
-  const renameView = (code, name) => { setViews(prev => prev.map(v => v.code === code ? { ...v, name } : v)); showToast("화면 이름을 변경했어요", "info"); };
-  const deleteView = (code) => { const v = views.find(x => x.code === code); setViews(prev => prev.filter(x => x.code !== code)); setActiveView(a => a === code ? null : a); showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 삭제했어요", "info"); };
+  const applyView = (code, silent) => { const v = views.find(x => x.code === code); if (!v) return; const c = v.config || {}; setHidden(c.hidden || []); setOrder(c.order || null); setWidths(c.widths || {}); setLabels(c.labels || {}); setCustom(c.custom || []); setDflts(c.dflts || {}); setActiveView(code); if (!silent) showToast(code + ' "' + v.name + '" 화면을 적용했습니다', "info"); };
+  const saveView = (name) => { const code = nextViewCode(views); setViews(prev => [...prev, { code, name, config: snapshot() }]); setActiveView(code); showToast(code + ' "' + name + '" 화면을 저장했습니다'); };
+  const overwriteView = (code) => { const v = views.find(x => x.code === code); setViews(prev => prev.map(x => x.code === code ? { ...x, config: snapshot() } : x)); setActiveView(code); showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 현재 상태로 갱신했습니다"); };
+  const renameView = (code, name) => { setViews(prev => prev.map(v => v.code === code ? { ...v, name } : v)); showToast("화면 이름을 변경했습니다", "info"); };
+  const deleteView = (code) => { const v = views.find(x => x.code === code); setViews(prev => prev.filter(x => x.code !== code)); setActiveView(a => a === code ? null : a); showToast(code + (v ? ' "' + v.name + '"' : "") + " 화면을 삭제했습니다", "info"); };
 
   // 설정 진입 시 스냅샷 → 취소 시 진입 전 구성으로 복원 (전 화면 공통)
   const cfgSnap = useRef(null);
@@ -1236,7 +1236,7 @@ function FlatAddColModal({ open, initial, baseColumns = [], srcGroups = [], onAd
                     <button key={a.code} type="button" className="cc-pick-grid cc-pick-row" onClick={() => { setDflt(a.name); if (!label.trim()) setLabel(a.name); setDfltPick(false); }}>
                       <div className="cc-acc-code">{a.code}</div><div>{a.name}</div>
                     </button>
-                  )) : <div className="fx-hint" style={{ padding: "14px" }}>일치하는 계정과목이 없어요</div>}
+                  )) : <div className="fx-hint" style={{ padding: "14px" }}>일치하는 계정과목이 없습니다</div>}
                 </div>
               </div>
             </div>
@@ -1559,7 +1559,7 @@ function SearchCondModal({ open, prefix = "common", title = "조건 검색", sub
               );
             })}
           </div>
-          {!shown.length ? <div className="sc-empty">표시할 검색 항목이 없어요.</div> : null}
+          {!shown.length ? <div className="sc-empty">표시할 검색 항목이 없습니다.</div> : null}
         </div>
         <footer className="modal-foot">
           <div className="ff-left">
@@ -1569,7 +1569,7 @@ function SearchCondModal({ open, prefix = "common", title = "조건 검색", sub
           </div>
           <div className="ff-right">
             {cfg
-              ? <button type="button" className="btn-primary" onClick={() => { setCfg(false); showToast("검색 항목 설정을 적용했어요"); }}>설정 완료</button>
+              ? <button type="button" className="btn-primary" onClick={() => { setCfg(false); showToast("검색 항목 설정을 적용했습니다"); }}>설정 완료</button>
               : <React.Fragment>
                   <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
                   <button type="button" className="btn-primary" onClick={onSearch}>검색 <kbd className="btn-kbd">F8</kbd></button>
@@ -2608,7 +2608,7 @@ function useCcLookup({ fldMeta, setValue, setToast, builtin }) {
           <div className="pick-table">
             <div className="pick-trow pick-thead" style={{ gridTemplateColumns: "110px 1fr auto" }}><div className="pk-cell">코드</div><div className="pk-cell">{lookupFor.cat || lookupFor.label}</div><div className="pk-cell">{editMode && isCustom ? "클릭하여 수정" : ""}</div></div>
             <div className="pick-tbody">
-              {opts.length === 0 ? <div className="pick-empty">{q ? "「" + q + "」와 일치하는 항목이 없어요" : "등록된 항목이 없어요"}</div> : null}
+              {opts.length === 0 ? <div className="pick-empty">{q ? "「" + q + "」와 일치하는 항목이 없습니다" : "등록된 항목이 없습니다"}</div> : null}
               {opts.map((o, i) => { const mm = String(o).match(/^(\S+)\s*·\s*(.+)$/); return (
                 <div key={o + i} className="pick-trow pick-opt" style={{ gridTemplateColumns: "110px 1fr auto", cursor: "pointer" }}
                   onClick={() => {
@@ -2847,7 +2847,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
     onSave({ editId: initial && initial.editId, date: head.date, partner: partner.trim(), partnerCode: (() => { if (initial && initial.partnerCode && partner.trim() === initial.partner) return initial.partnerCode; const pm = (partners || []).find(p => p.name === partner.trim()); return pm && pm.code ? String(pm.code) : nmPartnerCode(partner.trim()); })(), mgr: head.mgr.trim() || "—", status: head.status, hdr: head.hdr,
       lines: lines.map(l => ({ code: l.code, name: l.name, spec: l.spec, qty: l.qty, price: l.price, tax: l.tax, memo: l.memo || "" })) });
   };
-  const close = () => { if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫을까요?")) return; onClose(); };
+  const close = () => { if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫으시겠습니까?")) return; onClose(); };
   const title = editing ? kind + " 수정" : kind + " 입력";
   const showMemo = cfg.cols.some(c => c.key === "memo");
 
@@ -2875,7 +2875,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
                   <span className="me-c-main"><b>{p.name}</b>{p.date ? <em>{meMD(p.date)} · {meWon(p.total)}원</em> : <em>거래 기록 없음</em>}</span>
                   {meIc(ME_I.chev, 14)}
                 </button>
-              )) : <div className="me-empty">찾는 {cfg.partnerLabel}가 없어요. PC의 거래처 화면에서 먼저 등록해 주세요.</div>}
+              )) : <div className="me-empty">찾는 {cfg.partnerLabel}가 없습니다. PC의 거래처 화면에서 먼저 등록해 주세요.</div>}
             </div>
           </>
         ) : null}
@@ -2898,7 +2898,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
                     {n ? <span className="me-qty num">{n}</span> : <span className="me-add" aria-label="담기">{meIc(ME_I.plus, 14)}</span>}
                   </button>
                 );
-              }) : <div className="me-empty">찾는 품목이 없어요.</div>}
+              }) : <div className="me-empty">찾는 품목이 없습니다.</div>}
             </div>
           </>
         ) : null}
@@ -3253,7 +3253,7 @@ function NmItemSearchPop(props) {
             <button key={(x.id || x.code) + "-" + i} type="button" className={"nmsp-row" + (i === act ? " is-act" : "")} onMouseEnter={() => setAct(i)} onClick={() => props.onPick(x)}>
               <span className="is-mono">{x.code || x.id}</span><span className="is-name">{x.name}</span><span className="nmsp-spec">{x.spec || ""}</span><span>{x.unit || ""}</span>
             </button>
-          )) : <div className="nmsp-empty">검색 결과가 없어요</div>}
+          )) : <div className="nmsp-empty">검색 결과가 없습니다</div>}
         </div>
         <footer className="nmsp-foot">
           <span>{rows.length}건 · ↑↓ 이동 · Enter 선택{canNew ? " · F2 신규" : ""}</span>

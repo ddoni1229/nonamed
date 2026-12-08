@@ -898,7 +898,7 @@ function FindIdModal(_ref8) {
     }, lgMask(u.id)), React.createElement("span", null, u.company, u.at ? " · " + String(u.at).slice(0, 10) + " 가입" : ""));
   })) : React.createElement("div", {
     className: "lg-msg is-err"
-  }, "\uC77C\uCE58\uD558\uB294 \uACC4\uC815\uC774 \uC5C6\uC5B4\uC694. \uC785\uB825\uD55C \uC815\uBCF4\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.") : null);
+  }, "\uC77C\uCE58\uD558\uB294 \uACC4\uC815\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC785\uB825\uD55C \uC815\uBCF4\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.") : null);
 }
 function ResetPwModal(_ref9) {
   var initialId = _ref9.initialId,
@@ -937,7 +937,7 @@ function ResetPwModal(_ref9) {
               _context.n = 2;
               break;
             }
-            return _context.a(2, setErr("서버 설정이 없어 재설정 메일을 보낼 수 없어요"));
+            return _context.a(2, setErr("서버 설정이 없어 재설정 메일을 보낼 수 없습니다"));
           case 2:
             setBusy(true);
             _context.p = 3;
@@ -1457,9 +1457,9 @@ function SignupCard(_ref15) {
     strokeLinejoin: "round"
   })), React.createElement("h1", {
     className: "mn-h"
-  }, "\uC778\uC99D \uBA54\uC77C\uC744 \uBCF4\uB0C8\uC5B4\uC694"), React.createElement("p", {
+  }, "\uC778\uC99D \uBA54\uC77C\uC744 \uBCF4\uB0C8\uC2B5\uB2C8\uB2E4"), React.createElement("p", {
     className: "mn-p"
-  }, React.createElement("b", null, f.email.trim()), " \uB85C \uBCF4\uB0B8 \uBA54\uC77C\uC5D0\uC11C", React.createElement("br", null), React.createElement("b", null, "\u300C\uC774\uBA54\uC77C \uC778\uC99D\uD558\uAE30\u300D"), " \uB9C1\uD06C\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.", React.createElement("br", null), "\uC778\uC99D\uC774 \uB05D\uB098\uBA74 \uC774 \uD654\uBA74\uC774 \uC790\uB3D9\uC73C\uB85C \uB2E4\uC74C \uB2E8\uACC4\uB85C \uB118\uC5B4\uAC00\uC694."), React.createElement("ol", {
+  }, React.createElement("b", null, f.email.trim()), " \uB85C \uBCF4\uB0B8 \uBA54\uC77C\uC5D0\uC11C", React.createElement("br", null), React.createElement("b", null, "\u300C\uC774\uBA54\uC77C \uC778\uC99D\uD558\uAE30\u300D"), " \uB9C1\uD06C\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.", React.createElement("br", null), "\uC778\uC99D\uC774 \uB05D\uB098\uBA74 \uC774 \uD654\uBA74\uC774 \uC790\uB3D9\uC73C\uB85C \uB2E4\uC74C \uB2E8\uACC4\uB85C \uB118\uC5B4\uAC11\uB2C8\uB2E4."), React.createElement("ol", {
     className: "mn-steps",
     "aria-label": "\uB2E4\uC74C \uC21C\uC11C"
   }, React.createElement("li", {
@@ -1478,7 +1478,7 @@ function SignupCard(_ref15) {
     className: "mn-linkbtn",
     onClick: doResend,
     disabled: resend === "busy" || cool > 0
-  }, resend === "busy" ? "보내는 중…" : cool > 0 ? (resend === "done" ? "다시 보냈어요 · " : "메일 다시 보내기 · ") + cool + "초 후 가능" : "메일 다시 보내기"), React.createElement("span", {
+  }, resend === "busy" ? "보내는 중…" : cool > 0 ? (resend === "done" ? "다시 보냈습니다 · " : "메일 다시 보내기 · ") + cool + "초 후 가능" : "메일 다시 보내기"), React.createElement("span", {
     className: "mn-sep",
     "aria-hidden": "true"
   }), React.createElement("button", {
@@ -1839,7 +1839,7 @@ function CompanyCard(_ref18) {
               _context5.n = 8;
               break;
             }
-            throw new Error("일치하는 회사가 없어요");
+            throw new Error("일치하는 회사가 없습니다");
           case 8:
             _context5.n = 11;
             break;
@@ -1957,7 +1957,7 @@ function CompanyCard(_ref18) {
     className: "hb-eyebrow"
   }, "\uD68C\uC0AC \uC5F0\uACB0"), React.createElement("h1", {
     className: "hb-h"
-  }, me ? me + "님, 처음 오셨네요." : "처음 오셨네요.", React.createElement("br", null), "\uC7A5\uBD80\uB294 \uD68C\uC0AC \uB2E8\uC704\uB85C \uAD00\uB9AC\uB3FC\uC694."), React.createElement("div", {
+  }, me ? me + "님, 처음 오셨네요." : "처음 오셨네요.", React.createElement("br", null), "\uC7A5\uBD80\uB294 \uD68C\uC0AC \uB2E8\uC704\uB85C \uAD00\uB9AC\uB429\uB2C8\uB2E4."), React.createElement("div", {
     className: "hb-meta"
   }, React.createElement("span", null, React.createElement("b", null, who && who.email || ""), who && who.email ? " 로 로그인됨" : ""), React.createElement("span", null, "\uC2DC\uC791 \uBC29\uBC95\uC744 \uC120\uD0DD\uD558\uC138\uC694")), React.createElement("div", {
     className: "hb-tiles",
@@ -2105,7 +2105,7 @@ function CompanyCard(_ref18) {
   }, React.createElement("span", {
     className: "hb-note" + (err ? " is-err" : ""),
     role: err ? "alert" : undefined
-  }, err || (pick === "join" ? "합류하면 「일반」 권한으로 시작해요." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있어요." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")), pick === "new" && step === "kind" ? null : React.createElement("button", {
+  }, err || (pick === "join" ? "합류하면 「일반」 권한으로 시작합니다." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있습니다." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")), pick === "new" && step === "kind" ? null : React.createElement("button", {
     type: "submit",
     className: "hb-go",
     disabled: busy
@@ -2227,7 +2227,7 @@ function PrivacyCard(_ref20) {
     className: "mn-tbl"
   }, React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\uC218\uD0C1\uC790"), React.createElement("th", null, "\uC704\uD0C1 \uC5C5\uBB34"), React.createElement("th", null, "\uBCF4\uAD00 \uC704\uCE58"))), React.createElement("tbody", null, React.createElement("tr", null, React.createElement("td", null, "Supabase Inc."), React.createElement("td", null, "\uD68C\uC6D0 \uC778\uC99D, \uB370\uC774\uD130\uBCA0\uC774\uC2A4 \uC800\uC7A5 \uBC0F \uC6B4\uC601"), React.createElement("td", null, React.createElement(PH, null, "[\uBCF4\uAD00 \uC9C0\uC5ED]"))), React.createElement("tr", null, React.createElement("td", null, "GitHub, Inc."), React.createElement("td", null, "\uC11C\uBE44\uC2A4 \uD654\uBA74(\uC6F9\uD398\uC774\uC9C0) \uD638\uC2A4\uD305"), React.createElement("td", null, "\uBBF8\uAD6D \uB4F1")), React.createElement("tr", null, React.createElement("td", null, React.createElement(PH, null, "[\uACB0\uC81C\uB300\uD589\uC0AC]")), React.createElement("td", null, "\uACB0\uC81C \uCC98\uB9AC \uBC0F \uC815\uAE30\uACB0\uC81C"), React.createElement("td", null, "\uAD6D\uB0B4"))))), React.createElement("p", null, "\uAD6D\uC678\uC5D0 \uC788\uB294 \uC218\uD0C1\uC790\uC5D0\uAC8C \uCC98\uB9AC\uB97C \uC704\uD0C1\uD558\uB294 \uACBD\uC6B0, \uC774\uC804\uB418\uB294 \uD56D\uBAA9\uC740 \uC81C1\uD56D\uC758 \uC815\uBCF4\uC774\uBA70 \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uC744 \uD1B5\uD574 \uC11C\uBE44\uC2A4 \uC774\uC6A9 \uC2DC\uC810\uC5D0 \uC804\uC1A1\uB429\uB2C8\uB2E4. \uD68C\uC6D0\uC740 \uAD6D\uC678 \uC774\uC804\uC744 \uAC70\uBD80\uD560 \uC218 \uC788\uC73C\uB098, \uC774 \uACBD\uC6B0 \uC11C\uBE44\uC2A4 \uC774\uC6A9\uC774 \uC81C\uD55C\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), React.createElement("h2", {
     id: "pv6"
-  }, "6. \uC815\uBCF4\uC8FC\uCCB4\uC758 \uAD8C\uB9AC\uC640 \uD589\uC0AC \uBC29\uBC95"), React.createElement("ul", null, React.createElement("li", null, "\uD68C\uC6D0\uC740 \uC5B8\uC81C\uB4E0\uC9C0 \uC790\uC2E0\uC758 \uAC1C\uC778\uC815\uBCF4 \uC5F4\uB78C, \uC815\uC815, \uC0AD\uC81C, \uCC98\uB9AC \uC815\uC9C0\uB97C \uC694\uAD6C\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), React.createElement("li", null, "\uC694\uCCAD\uC740 \uC11C\uBE44\uC2A4 \uB0B4 \uC0AC\uC6A9\uC790 \uBA54\uB274 \uB610\uB294 \uC81C10\uD56D\uC758 \uAC1C\uC778\uC815\uBCF4 \uBCF4\uD638\uCC45\uC784\uC790\uC5D0\uAC8C \uC11C\uBA74\xB7\uC774\uBA54\uC77C\uB85C \uD560 \uC218 \uC788\uC73C\uBA70, \uD68C\uC0AC\uB294 \uC9C0\uCCB4 \uC5C6\uC774 \uC870\uCE58\uD569\uB2C8\uB2E4."), React.createElement("li", null, "\uB300\uB9AC\uC778\uC744 \uD1B5\uD574 \uC694\uCCAD\uD558\uB294 \uACBD\uC6B0 \uC704\uC784\uC7A5\uC744 \uC81C\uCD9C\uD574\uC57C \uD569\uB2C8\uB2E4."), React.createElement("li", null, "\uBC95\uB839\uC5D0\uC11C \uBCF4\uC874\uC744 \uC815\uD55C \uC815\uBCF4\uB294 \uC0AD\uC81C\uB97C \uC694\uAD6C\uD560 \uC218 \uC5C6\uC5B4\uC694")), React.createElement("h2", {
+  }, "6. \uC815\uBCF4\uC8FC\uCCB4\uC758 \uAD8C\uB9AC\uC640 \uD589\uC0AC \uBC29\uBC95"), React.createElement("ul", null, React.createElement("li", null, "\uD68C\uC6D0\uC740 \uC5B8\uC81C\uB4E0\uC9C0 \uC790\uC2E0\uC758 \uAC1C\uC778\uC815\uBCF4 \uC5F4\uB78C, \uC815\uC815, \uC0AD\uC81C, \uCC98\uB9AC \uC815\uC9C0\uB97C \uC694\uAD6C\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), React.createElement("li", null, "\uC694\uCCAD\uC740 \uC11C\uBE44\uC2A4 \uB0B4 \uC0AC\uC6A9\uC790 \uBA54\uB274 \uB610\uB294 \uC81C10\uD56D\uC758 \uAC1C\uC778\uC815\uBCF4 \uBCF4\uD638\uCC45\uC784\uC790\uC5D0\uAC8C \uC11C\uBA74\xB7\uC774\uBA54\uC77C\uB85C \uD560 \uC218 \uC788\uC73C\uBA70, \uD68C\uC0AC\uB294 \uC9C0\uCCB4 \uC5C6\uC774 \uC870\uCE58\uD569\uB2C8\uB2E4."), React.createElement("li", null, "\uB300\uB9AC\uC778\uC744 \uD1B5\uD574 \uC694\uCCAD\uD558\uB294 \uACBD\uC6B0 \uC704\uC784\uC7A5\uC744 \uC81C\uCD9C\uD574\uC57C \uD569\uB2C8\uB2E4."), React.createElement("li", null, "\uBC95\uB839\uC5D0\uC11C \uBCF4\uC874\uC744 \uC815\uD55C \uC815\uBCF4\uB294 \uC0AD\uC81C\uB97C \uC694\uAD6C\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4")), React.createElement("h2", {
     id: "pv7"
   }, "7. \uD30C\uAE30 \uC808\uCC28 \uBC0F \uBC29\uBC95"), React.createElement("ul", null, React.createElement("li", null, "\uBCF4\uC720 \uAE30\uAC04\uC774 \uC9C0\uB098\uAC70\uB098 \uBAA9\uC801\uC774 \uB2EC\uC131\uB41C \uAC1C\uC778\uC815\uBCF4\uB294 \uC9C0\uCCB4 \uC5C6\uC774 \uD30C\uAE30\uD569\uB2C8\uB2E4."), React.createElement("li", null, "\uBC95\uB839\uC5D0 \uB530\uB77C \uBCF4\uC874\uD558\uB294 \uC815\uBCF4\uB294 \uBCC4\uB3C4\uB85C \uBD84\uB9AC\uD558\uC5EC \uBCF4\uAD00\uD558\uACE0, \uBCF4\uC874 \uAE30\uAC04\uC774 \uB05D\uB098\uBA74 \uD30C\uAE30\uD569\uB2C8\uB2E4."), React.createElement("li", null, "\uC804\uC790 \uD30C\uC77C\uC740 \uBCF5\uAD6C\uD560 \uC218 \uC5C6\uB294 \uBC29\uBC95\uC73C\uB85C \uC0AD\uC81C\uD558\uACE0, \uC885\uC774 \uBB38\uC11C\uB294 \uBD84\uC1C4\uD558\uAC70\uB098 \uC18C\uAC01\uD569\uB2C8\uB2E4.")), React.createElement("h2", {
     id: "pv8"
@@ -2398,7 +2398,7 @@ function LoginCard() {
       q = lgQ;
     if (/error_code=otp_expired|error=access_denied/.test(h)) {
       history.replaceState(null, "", location.pathname);
-      setNotice("인증 링크가 만료됐거나 이미 사용됐어요. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요.");
+      setNotice("인증 링크가 만료됐거나 이미 사용되었습니다. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요.");
       return;
     }
     if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;

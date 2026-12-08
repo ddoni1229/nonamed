@@ -120,9 +120,9 @@ function OnboardModal({ onDone }) {
       try { await window.nmAuth.createCompany(f); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
     } else {
       if (acDigits(code).length !== 6) return setErr("회사 코드 6자리 숫자를 입력해 주세요.");
-      if (!acServer()) { if (!acJoinCompany(code)) return setErr("일치하는 회사가 없어요. 초대코드를 다시 확인해 주세요."); onDone(); return; }
+      if (!acServer()) { if (!acJoinCompany(code)) return setErr("일치하는 회사가 없습니다. 초대코드를 다시 확인해 주세요."); onDone(); return; }
       setBusy(true);
-      try { const s = await window.nmAuth.joinCompany(code); if (!s || !s.companyId) throw new Error("일치하는 회사가 없어요"); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
+      try { const s = await window.nmAuth.joinCompany(code); if (!s || !s.companyId) throw new Error("일치하는 회사가 없습니다"); onDone(); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
     }
   };
   React.useEffect(() => { const fn = (e) => { if (e.key === "F8") { e.preventDefault(); submit(); } }; window.addEventListener("keydown", fn); return () => window.removeEventListener("keydown", fn); });
@@ -169,14 +169,14 @@ function CompanyModal({ initialTab = "members", onClose }) {
   const save = (next) => { acSaveCompany(next); setC(next); if (next.name !== s.company) acSetSession({ company: next.name }); };
   const flash = (m) => { setMsg(m); setTimeout(() => setMsg(""), 2200); };
   const copy = () => { const link = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "") + "signup.html?invite=" + encodeURIComponent(c.invite); const t = `[nonamed] ${c.name} 장부 초대\n초대코드: ${c.invite}\n가입하기: ${link}\n(이미 가입했다면 로그인 후 「초대코드로 합류」에 코드를 입력하세요.)`; try { navigator.clipboard.writeText(t); flash("초대 안내가 복사되었습니다."); } catch (e) { flash(c.invite); } };
-  const reissue = async () => { if (window.nmConfirm && !(await window.nmConfirm({ title: "초대코드 재발급", message: "초대코드를 재발급할까요? 기존 코드는 더 이상 쓸 수 없어요", confirmLabel: "재발급" }))) return; save({ ...c, invite: acCode() }); flash("새 초대코드가 발급되었습니다."); };
+  const reissue = async () => { if (window.nmConfirm && !(await window.nmConfirm({ title: "초대코드 재발급", message: "초대코드를 재발급하시겠습니까? 기존 코드는 더 이상 쓸 수 없습니다", confirmLabel: "재발급" }))) return; save({ ...c, invite: acCode() }); flash("새 초대코드가 발급되었습니다."); };
   const setRole = (uid, role) => {
     if (c.members.filter(m => m.role === "관리자" && m.userId !== uid).length === 0 && role !== "관리자") return flash("관리자는 최소 1명 있어야 합니다.");
     save({ ...c, members: c.members.map(m => m.userId === uid ? { ...m, role } : m) });
     if (uid === s.id) acSetSession({ role });
   };
   const remove = async (m) => {
-    if (window.nmConfirm && !(await window.nmConfirm({ title: "구성원 내보내기", message: `「${m.name}」님을 회사에서 내보낼까요? 더 이상 이 장부를 볼 수 없어요`, confirmLabel: "내보내기", danger: true }))) return;
+    if (window.nmConfirm && !(await window.nmConfirm({ title: "구성원 내보내기", message: `「${m.name}」님을 회사에서 내보내시겠습니까? 더 이상 이 장부를 볼 수 없습니다`, confirmLabel: "내보내기", danger: true }))) return;
     save({ ...c, members: c.members.filter(x => x.userId !== m.userId) });
   };
   const saveInfo = (e) => { e && e.preventDefault(); if (!f.name.trim()) return flash("회사명을 입력해 주세요."); save({ ...c, ...f, name: f.name.trim() }); flash("회사 정보가 저장되었습니다."); };
@@ -263,7 +263,7 @@ function PaymentModal({ locked, onClose, onDone }) {
     setTimeout(() => {
       const next = new Date(Math.max(Date.now(), b.trialEnd || 0)); next.setMonth(next.getMonth() + 1);
       acSaveCompany({ ...c, billing: { status: "active", card: { last4: n.slice(-4), brand: n[0] === "4" ? "VISA" : n[0] === "5" ? "Master" : "국내카드", type: f.type }, registered: new Date().toISOString(), nextBill: next.toISOString(), price: AC_PRICE } });
-      if (window.showToast) window.showToast("결제수단을 등록했어요");
+      if (window.showToast) window.showToast("결제수단을 등록했습니다");
       onDone && onDone();
     }, 600);
   };
@@ -356,7 +356,7 @@ window.addEventListener("keydown", (e) => {
   const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
   // F8 은 저장 버튼이 떠 있을 때만 차단 (조건검색 F8 은 허용)
   const saveOpen = e.key === "F8" && [...document.querySelectorAll("[data-perm-edit]")].some(b => /저장/.test(b.textContent)) && !document.querySelector(".scm, .search-cond-modal, [data-search-modal]");
-  if (e.key === "F2" || e.key === "F9" || saveOpen || (e.key === "Delete" && !inField)) { e.preventDefault(); e.stopImmediatePropagation(); if (window.showToast) window.showToast("조회 전용이라 입력·수정할 수 없어요"); }
+  if (e.key === "F2" || e.key === "F9" || saveOpen || (e.key === "Delete" && !inField)) { e.preventDefault(); e.stopImmediatePropagation(); if (window.showToast) window.showToast("조회 전용이라 입력·수정할 수 없습니다"); }
 }, true);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", acApplyPerm); else acApplyPerm();
 window.addEventListener("nonamed:account", acApplyPerm);

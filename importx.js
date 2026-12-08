@@ -35,7 +35,7 @@ function imxLoadXLSX() {
     };
     s.onerror = function () {
       imxLoading = null;
-      rej(new Error("엑셀 읽기 도구를 불러오지 못했어요"));
+      rej(new Error("엑셀 읽기 도구를 불러오지 못했습니다"));
     };
     document.head.appendChild(s);
   });
@@ -580,7 +580,7 @@ function ImportWizard(_ref) {
   };
   var openBook = function openBook(b) {
     if (!b.sheets.length) {
-      setErr("내용이 있는 시트가 없어요");
+      setErr("내용이 있는 시트가 없습니다");
       return;
     }
     var si = Math.max(0, b.sheets.findIndex(function (s) {
@@ -629,7 +629,7 @@ function ImportWizard(_ref) {
           case 4:
             _context.p = 4;
             _t = _context.v;
-            setErr(_t && _t.message || "파일을 읽지 못했어요. CSV로 저장해서 올려 보세요.");
+            setErr(_t && _t.message || "파일을 읽지 못했습니다. CSV로 저장해서 올려 보세요.");
           case 5:
             setBusy("");
           case 6:
@@ -1081,7 +1081,7 @@ function ImportWizard(_ref) {
       if (done.beforeLists) try {
         localStorage.setItem("cc.customLists.v1", done.beforeLists);
       } catch (e) {}
-      if (window.showToast) window.showToast("일괄 등록을 되돌렸어요");
+      if (window.showToast) window.showToast("일괄 등록을 되돌렸습니다");
       onClose();
     }
   };
@@ -1154,7 +1154,7 @@ function ImportWizard(_ref) {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot is-err"
-    }), "\uC624\uB958 \u2014 \uC774 \uC904\uC740 \uB4F1\uB85D\uB418\uC9C0 \uC54A\uC544\uC694"), React.createElement("ul", null, reqs.length ? React.createElement("li", null, React.createElement("b", null, "\uD544\uC218 \uCE78\uC774 \uBE44\uC5B4 \uC788\uC74C"), " \xB7 ", reqs.join(", ")) : null, lim.map(function (f) {
+    }), "\uC624\uB958 \u2014 \uC774 \uC904\uC740 \uB4F1\uB85D\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"), React.createElement("ul", null, reqs.length ? React.createElement("li", null, React.createElement("b", null, "\uD544\uC218 \uCE78\uC774 \uBE44\uC5B4 \uC788\uC74C"), " \xB7 ", reqs.join(", ")) : null, lim.map(function (f) {
       return React.createElement("li", {
         key: "l" + f.key
       }, React.createElement("b", null, "\uD615\uC2DD\uC774 \uB2E4\uB984"), " \xB7 ", f.label, ": ", [f.digits ? "숫자만" : "", f.maxLen ? f.maxLen + "자 이내" : ""].filter(Boolean).join(", "));
@@ -1187,7 +1187,7 @@ function ImportWizard(_ref) {
       className: "imx-rules-g"
     }, React.createElement("h4", null, React.createElement("span", {
       className: "dot"
-    }), "\uC774\uBBF8 \uC788\uB294 ", A.noun), React.createElement("ul", null, React.createElement("li", null, React.createElement("b", null, "\uCF54\uB4DC \uAE30\uC900"), " \xB7 ", A.match.map(lbl).join(" → "), "\uAC00 \uAC19\uC740 ", A.noun, "\uB9CC \uC774\uBBF8 \uC788\uB294 \uAC83\uC73C\uB85C \uBD10\uC694. \uCF54\uB4DC\uAC00 \uC5C6\uC73C\uBA74 \uC0C8\uB85C \uB4F1\uB85D"), React.createElement("li", null, React.createElement("b", null, "\uBC14\uB010 \uCE78\uB9CC \uB36E\uC5B4\uC4F0\uAE30"), " \xB7 \uC5D1\uC140\uC5D0 \uAC12\uC774 \uC788\uB294 \uCE78\uB9CC \uBC14\uAFB8\uACE0, \uBE48 \uCE78\uC740 \uC9C0\uAE08 \uAC12\uC744 \uADF8\uB300\uB85C \uB46C\uC694"), React.createElement("li", null, React.createElement("b", null, "\uAC74\uB108\uB6F0\uAE30"), " \xB7 \uC774\uBBF8 \uC788\uB294 ", A.noun, "\uB294 \uC190\uB300\uC9C0 \uC54A\uC544\uC694"), codeF && codeF.auto ? React.createElement("li", null, React.createElement("b", null, codeF.label, "\uAC00 \uBE44\uC5B4 \uC788\uC73C\uBA74"), " \xB7 \uC800\uC7A5\uD560 \uB54C \uB2E4\uC74C \uBC88\uD638\uB97C \uC790\uB3D9\uC73C\uB85C \uB9E4\uACA8\uC694 (\uC785\uB825\uD654\uBA74 '\uC790\uB3D9' \uC124\uC815)") : null, codeF && !codeF.auto ? React.createElement("li", null, React.createElement("b", null, codeF.label), " \xB7 \uC785\uB825\uD654\uBA74\uC774 \uC9C1\uC811 \uC785\uB825\uC774\uB77C \uAF2D \uC801\uC5B4\uC57C \uD574\uC694") : null, dfs.length ? React.createElement("li", null, React.createElement("b", null, "\uAE30\uBCF8\uAC12"), " \xB7 \uC0C8\uB85C \uB4F1\uB85D\uD560 \uB54C \uBE48 \uCE78\uC740 \uC785\uB825\uD654\uBA74 \uAE30\uBCF8\uAC12\uC73C\uB85C \uCC44\uC6CC\uC694: ", dfs.map(function (f) {
+    }), "\uC774\uBBF8 \uC788\uB294 ", A.noun), React.createElement("ul", null, React.createElement("li", null, React.createElement("b", null, "\uCF54\uB4DC \uAE30\uC900"), " \xB7 ", A.match.map(lbl).join(" → "), "\uAC00 \uAC19\uC740 ", A.noun, "\uB9CC \uC774\uBBF8 \uC788\uB294 \uAC83\uC73C\uB85C \uBD10\uC694. \uCF54\uB4DC\uAC00 \uC5C6\uC73C\uBA74 \uC0C8\uB85C \uB4F1\uB85D"), React.createElement("li", null, React.createElement("b", null, "\uBC14\uB010 \uCE78\uB9CC \uB36E\uC5B4\uC4F0\uAE30"), " \xB7 \uC5D1\uC140\uC5D0 \uAC12\uC774 \uC788\uB294 \uCE78\uB9CC \uBC14\uAFB8\uACE0, \uBE48 \uCE78\uC740 \uC9C0\uAE08 \uAC12\uC744 \uADF8\uB300\uB85C \uB46C\uC694"), React.createElement("li", null, React.createElement("b", null, "\uAC74\uB108\uB6F0\uAE30"), " \xB7 \uC774\uBBF8 \uC788\uB294 ", A.noun, "\uB294 \uC190\uB300\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"), codeF && codeF.auto ? React.createElement("li", null, React.createElement("b", null, codeF.label, "\uAC00 \uBE44\uC5B4 \uC788\uC73C\uBA74"), " \xB7 \uC800\uC7A5\uD560 \uB54C \uB2E4\uC74C \uBC88\uD638\uB97C \uC790\uB3D9\uC73C\uB85C \uB9E4\uACA8\uC694 (\uC785\uB825\uD654\uBA74 '\uC790\uB3D9' \uC124\uC815)") : null, codeF && !codeF.auto ? React.createElement("li", null, React.createElement("b", null, codeF.label), " \xB7 \uC785\uB825\uD654\uBA74\uC774 \uC9C1\uC811 \uC785\uB825\uC774\uB77C \uAF2D \uC801\uC5B4\uC57C \uD574\uC694") : null, dfs.length ? React.createElement("li", null, React.createElement("b", null, "\uAE30\uBCF8\uAC12"), " \xB7 \uC0C8\uB85C \uB4F1\uB85D\uD560 \uB54C \uBE48 \uCE78\uC740 \uC785\uB825\uD654\uBA74 \uAE30\uBCF8\uAC12\uC73C\uB85C \uCC44\uC6CC\uC694: ", dfs.map(function (f) {
       return f.label + "=" + f.dflt;
     }).join(", ")) : null)));
   };
@@ -1347,7 +1347,7 @@ function ImportWizard(_ref) {
     className: "imx-hint num"
   }, body.length, "\uAC74")), needMissing.length ? React.createElement("p", {
     className: "imx-err"
-  }, "\uAF2D \uD544\uC694\uD55C \uCE78\uC774 \uC544\uC9C1 \uC5C6\uC5B4\uC694: ", needMissing.map(function (f) {
+  }, "\uAF2D \uD544\uC694\uD55C \uCE78\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4: ", needMissing.map(function (f) {
     return f.label;
   }).join(", ")) : null, React.createElement("div", {
     className: "imx-map"
@@ -1644,7 +1644,7 @@ function ImportWizard(_ref) {
     style: {
       padding: "20px 10px"
     }
-  }, "\uD574\uB2F9\uD558\uB294 \uC904\uC774 \uC5C6\uC5B4\uC694") : null), React.createElement("footer", {
+  }, "\uD574\uB2F9\uD558\uB294 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : null), React.createElement("footer", {
     className: "imx-foot"
   }, React.createElement("button", {
     type: "button",
@@ -1659,7 +1659,7 @@ function ImportWizard(_ref) {
     className: "imx-btn is-main",
     disabled: !((cnt["new"] || 0) + (cnt.upd || 0)),
     onClick: apply
-  }, [cnt["new"] ? cnt["new"] + "건 새로 등록" : "", cnt.upd ? cnt.upd + "건 덮어쓰기" : ""].filter(Boolean).join(" · ") || "등록할 줄이 없어요"))) : null, step === 4 && done ? React.createElement("div", {
+  }, [cnt["new"] ? cnt["new"] + "건 새로 등록" : "", cnt.upd ? cnt.upd + "건 덮어쓰기" : ""].filter(Boolean).join(" · ") || "등록할 줄이 없습니다"))) : null, step === 4 && done ? React.createElement("div", {
     className: "imx-body imx-done"
   }, React.createElement("svg", {
     width: "40",
@@ -1678,7 +1678,7 @@ function ImportWizard(_ref) {
     strokeWidth: "1.8",
     strokeLinecap: "round",
     strokeLinejoin: "round"
-  })), React.createElement("h3", null, A.noun, " ", done.added + done.updated, "\uAC74\uC744 \uBC18\uC601\uD588\uC5B4\uC694"), React.createElement("ul", {
+  })), React.createElement("h3", null, A.noun, " ", done.added + done.updated, "\uAC74\uC744 \uBC18\uC601\uD588\uC2B5\uB2C8\uB2E4"), React.createElement("ul", {
     className: "num"
   }, React.createElement("li", null, "\uC0C8\uB85C \uB4F1\uB85D ", React.createElement("b", null, done.added)), A.toRecords ? null : React.createElement("li", null, "\uB36E\uC5B4\uC4F0\uAE30 ", React.createElement("b", null, done.updated)), A.toRecords ? null : React.createElement("li", null, "\uAC74\uB108\uB700\xB7\uAC19\uC74C ", React.createElement("b", null, done.skipped)), done.errs ? React.createElement("li", {
     className: "is-err"

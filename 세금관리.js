@@ -1913,7 +1913,7 @@ function ItemModal(_ref9) {
       var v = pViews.find(function (x) {
         return x.code === pOwCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -1942,7 +1942,7 @@ function ItemModal(_ref9) {
       var v = pViews.find(function (x) {
         return x.code === pDelCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uC0AD\uC81C",
     onConfirm: function onConfirm() {
@@ -1981,7 +1981,7 @@ function ItemModal(_ref9) {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC644\uB8CC"), React.createElement("p", {
       className: "confirm-msg"
-    }, "\uBCC0\uACBD\uD55C \uC785\uB825\uD56D\uBAA9 \uAD6C\uC131\uC744 \uC800\uC7A5\uD560\uAE4C\uC694?")), React.createElement("footer", {
+    }, "\uBCC0\uACBD\uD55C \uC785\uB825\uD56D\uBAA9 \uAD6C\uC131\uC744 \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"
@@ -2527,7 +2527,7 @@ function App() {
   var finishListCfg = function finishListCfg() {
     if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) {
       cc.setCfg(false);
-      showToast("바뀐 내용이 없어요", "info");
+      showToast("바뀐 내용이 없습니다", "info");
     } else setListDonePrompt(true);
   };
   var cancelListCfg = function cancelListCfg() {
@@ -2549,7 +2549,7 @@ function App() {
       });
     });
     nmExcel("\uC138\uAE08\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
-    showToast("".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC5B4\uC694"));
+    showToast("".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
   };
   useHotkeys({
     F9: function F9() {
@@ -2589,7 +2589,7 @@ function App() {
       }));
     }, 0);
     setModalOpen(true);
-    showToast("\u300C".concat(p.name, "\u300D\uC744(\uB97C) \uBCF5\uC0AC\uD574 \uC0C8 \uD488\uBAA9\uC73C\uB85C \uB4F1\uB85D\uD574\uC694"));
+    showToast("\u300C".concat(p.name, "\u300D\uC744(\uB97C) \uBCF5\uC0AC\uD574 \uC0C8 \uD488\uBAA9\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4"));
   };
   var today = function today() {
     return new Date().toISOString().slice(0, 10);
@@ -2635,7 +2635,7 @@ function App() {
             _context.n = 1;
             return nmConfirm({
               title: "삭제",
-              message: "\u300C".concat(p.name, "\u300D \uAC74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?"),
+              message: "\u300C".concat(p.name, "\u300D \uAC74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
               confirmLabel: "삭제",
               danger: true
             });
@@ -2652,7 +2652,7 @@ function App() {
               });
             });
             setModalOpen(false);
-            showToast("\u300C".concat(p.name, "\u300D \uD488\uBAA9\uC744 \uC0AD\uC81C\uD588\uC5B4\uC694"));
+            showToast("\u300C".concat(p.name, "\u300D \uD488\uBAA9\uC744 \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
           case 3:
             return _context.a(2);
         }
@@ -2676,7 +2676,7 @@ function App() {
             _context2.n = 2;
             return nmConfirm({
               title: "선택 삭제",
-              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694"),
+              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"),
               confirmLabel: "삭제",
               danger: true
             });
@@ -2692,7 +2692,7 @@ function App() {
                 return !checked.has(p.id);
               });
             });
-            showToast("".concat(checked.size, "\uAC1C \uD488\uBAA9\uC744 \uC0AD\uC81C\uD588\uC5B4\uC694"));
+            showToast("".concat(checked.size, "\uAC1C \uD488\uBAA9\uC744 \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
             setChecked(new Set());
           case 4:
             return _context2.a(2);
@@ -2717,7 +2717,7 @@ function App() {
         return _objectSpread(_objectSpread({}, it), {}, _defineProperty(_defineProperty({}, target, next), "updated", today()));
       });
     });
-    showToast("".concat(checked.size, "\uAC1C \uD488\uBAA9\uC758 ").concat(target === "price" ? "판매단가" : "매입단가", "\uAC00 ").concat(mode === "percent" ? value + "%" : (value > 0 ? "+" : "") + formatMoney(Math.abs(value)) + "원", " \uC870\uC815\uB410\uC5B4\uC694"));
+    showToast("".concat(checked.size, "\uAC1C \uD488\uBAA9\uC758 ").concat(target === "price" ? "판매단가" : "매입단가", "\uAC00 ").concat(mode === "percent" ? value + "%" : (value > 0 ? "+" : "") + formatMoney(Math.abs(value)) + "원", " \uC870\uC815\uB418\uC5C8\uC2B5\uB2C8\uB2E4"));
     setBulkOpen(false);
   };
   return React.createElement("div", {
@@ -2857,7 +2857,7 @@ function App() {
     type: "button",
     className: "period-search",
     disabled: cc.cfg,
-    title: cc.cfg ? "화면 설정 중에는 사용할 수 없어요" : undefined,
+    title: cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined,
     onClick: function onClick() {
       if (cc.cfg) return;
       setSearchOpen(true);
@@ -3000,7 +3000,7 @@ function App() {
     className: "tc tc-act"
   })), filtered.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uC790\uB8CC\uAC00 \uC5C6\uC5B4\uC694", React.createElement("button", {
+  }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uC790\uB8CC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("button", {
     type: "button",
     className: "btn-link",
     onClick: function onClick() {
@@ -3115,14 +3115,14 @@ function App() {
   }), React.createElement(ConfirmModal, {
     open: listResetAsk,
     title: "\uD654\uBA74 \uCD08\uAE30\uD654",
-    message: "\uBAA9\uB85D \uD654\uBA74\uC744 \uAE30\uBCF8 \uAD6C\uC131\uC73C\uB85C \uB418\uB3CC\uB9B4\uAE4C\uC694? \uCD94\uAC00\uD55C \uC5F4\xB7\uC21C\uC11C\xB7\uB108\uBE44\xB7\uC774\uB984 \uC124\uC815\uC774 \uC0AC\uB77C\uC838\uC694",
+    message: "\uBAA9\uB85D \uD654\uBA74\uC744 \uAE30\uBCF8 \uAD6C\uC131\uC73C\uB85C \uB418\uB3CC\uB9AC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uCD94\uAC00\uD55C \uC5F4\xB7\uC21C\uC11C\xB7\uB108\uBE44\xB7\uC774\uB984 \uC124\uC815\uC774 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4",
     confirmLabel: "\uCD08\uAE30\uD654",
     danger: true,
     onConfirm: function onConfirm() {
       cc.resetCols();
       setTmpW({});
       setListResetAsk(false);
-      showToast("기본 구성으로 되돌렸어요");
+      showToast("기본 구성으로 되돌렸습니다");
     },
     onClose: function onClose() {
       return setListResetAsk(false);
@@ -3149,7 +3149,7 @@ function App() {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5"), React.createElement("p", {
       className: "confirm-msg"
-    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC5B4\uC694", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?")), React.createElement("footer", {
+    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"
@@ -3345,7 +3345,7 @@ function App() {
       var v = cc.views.find(function (x) {
         return x.code === owCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -3364,7 +3364,7 @@ function App() {
       var v = cc.views.find(function (x) {
         return x.code === delCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC774 \uC791\uC5C5\uC740 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4") : "";
     }(),
     onConfirm: function onConfirm() {
       cc.deleteView(delCode);

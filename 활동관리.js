@@ -534,7 +534,7 @@ function ActivityModal(_ref) {
     title: "\uD65C\uB3D9 \uC0AD\uC81C",
     danger: true,
     confirmLabel: "\uC0AD\uC81C",
-    message: initial ? "".concat(initial.id, " \u300C").concat(initial.title, "\u300D \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?") : "",
+    message: initial ? "".concat(initial.id, " \u300C").concat(initial.title, "\u300D \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "",
     onConfirm: function onConfirm() {
       setDelAsk(false);
       onDelete(initial);
@@ -590,7 +590,7 @@ function ActivityTimeline(_ref2) {
     }, "\u2192 ", a.next, a.nextDate ? " (".concat(a.nextDate, ")") : "") : null);
   }), !list.length ? React.createElement("div", {
     className: "t-empty"
-  }, "\uAE30\uB85D\uB41C \uD65C\uB3D9\uC774 \uC5C6\uC5B4\uC694") : null));
+  }, "\uAE30\uB85D\uB41C \uD65C\uB3D9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : null));
 }
 function App() {
   var _ref3 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
@@ -656,7 +656,7 @@ function App() {
   var finishListCfg = function finishListCfg() {
     if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) {
       cc.setCfg(false);
-      showToast("바뀐 내용이 없어요", "info");
+      showToast("바뀐 내용이 없습니다", "info");
     } else setListDonePrompt(true);
   };
   var cancelListCfg = function cancelListCfg() {
@@ -909,7 +909,7 @@ function App() {
           return a.id === editing.id ? stampSaved(_objectSpread(_objectSpread({}, a), form)) : a;
         });
       });
-      showToast("".concat(editing.id, " \uD65C\uB3D9\uC744 \uC218\uC815\uD588\uC5B4\uC694"));
+      showToast("".concat(editing.id, " \uD65C\uB3D9\uC744 \uC218\uC815\uD588\uC2B5\uB2C8\uB2E4"));
     } else {
       var n = acts.reduce(function (m, a) {
         var k = parseInt(String(a.id).replace(/\D/g, ""), 10);
@@ -923,7 +923,7 @@ function App() {
           userMade: true
         }))].concat(_toConsumableArray(prev));
       });
-      showToast("\uD65C\uB3D9 ".concat(id, " \uB97C \uB4F1\uB85D\uD588\uC5B4\uC694"));
+      showToast("\uD65C\uB3D9 ".concat(id, " \uB97C \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4"));
     }
     setModalOpen(false);
   };
@@ -934,7 +934,7 @@ function App() {
       });
     });
     setModalOpen(false);
-    showToast("".concat(a.id, " \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD588\uC5B4\uC694"));
+    showToast("".concat(a.id, " \uD65C\uB3D9\uC744 \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4"));
   };
   var allPartners = useMemo(function () {
     var tbl = readPartnerList().filter(function (p) {
@@ -958,7 +958,7 @@ function App() {
             _context.n = 1;
             return nmConfirm({
               title: "선택 삭제",
-              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694"),
+              message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"),
               confirmLabel: "삭제",
               danger: true
             });
@@ -977,7 +977,7 @@ function App() {
               });
             });
             setChecked(new Set());
-            showToast("선택한 활동을 삭제했어요");
+            showToast("선택한 활동을 삭제했습니다");
           case 4:
             return _context.a(2);
         }
@@ -996,7 +996,7 @@ function App() {
         return c.isCustom ? calcFlatCol(c.def, a, ACT_COLUMNS) : a[c.key];
       });
     }));
-    showToast("\uD65C\uB3D9 ".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC5B4\uC694"));
+    showToast("\uD65C\uB3D9 ".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
   };
   var cell = function cell(c, a, idx) {
     if (c.isCustom && (c.def.source === "순번" || c.def.slot === "순번")) return React.createElement("span", {
@@ -1348,7 +1348,7 @@ function App() {
     }));
   })), filtered.length === 0 ? React.createElement("div", {
     className: "t-empty"
-  }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD65C\uB3D9\uC774 \uC5C6\uC5B4\uC694 ", React.createElement("button", {
+  }, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD65C\uB3D9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 ", React.createElement("button", {
     type: "button",
     className: "btn-link",
     onClick: function onClick() {
@@ -1420,7 +1420,7 @@ function App() {
       className: "confirm-title"
     }, "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5"), React.createElement("p", {
       className: "confirm-msg"
-    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC5B4\uC694", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?")), React.createElement("footer", {
+    }, av ? React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ", React.createElement("b", null, av.code, " \"", av.name, "\""), React.createElement("br", null)) : React.createElement(React.Fragment, null, "\uD604\uC7AC \uC801\uC6A9\uB41C \uC800\uC7A5 \uC591\uC2DD\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", React.createElement("br", null)), "\uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")), React.createElement("footer", {
       className: "modal-foot"
     }, React.createElement("div", {
       className: "ff-left"
@@ -1450,14 +1450,14 @@ function App() {
   }() : null, React.createElement(ConfirmModal, {
     open: listResetAsk,
     title: "\uD654\uBA74 \uCD08\uAE30\uD654",
-    message: "\uBAA9\uB85D \uD654\uBA74\uC744 \uAE30\uBCF8 \uAD6C\uC131\uC73C\uB85C \uB418\uB3CC\uB9B4\uAE4C\uC694? \uCD94\uAC00\uD55C \uC5F4\xB7\uC21C\uC11C\xB7\uB108\uBE44\xB7\uC774\uB984 \uC124\uC815\uC774 \uC0AC\uB77C\uC838\uC694",
+    message: "\uBAA9\uB85D \uD654\uBA74\uC744 \uAE30\uBCF8 \uAD6C\uC131\uC73C\uB85C \uB418\uB3CC\uB9AC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uCD94\uAC00\uD55C \uC5F4\xB7\uC21C\uC11C\xB7\uB108\uBE44\xB7\uC774\uB984 \uC124\uC815\uC774 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4",
     confirmLabel: "\uCD08\uAE30\uD654",
     danger: true,
     onConfirm: function onConfirm() {
       cc.resetCols();
       setTmpW({});
       setListResetAsk(false);
-      showToast("기본 구성으로 되돌렸어요");
+      showToast("기본 구성으로 되돌렸습니다");
     },
     onClose: function onClose() {
       return setListResetAsk(false);
@@ -1573,7 +1573,7 @@ function App() {
       var v = cc.views.find(function (x) {
         return x.code === owCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F8\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC9C0\uAE08 \uD654\uBA74 \uAD6C\uC131\uC73C\uB85C \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     confirmLabel: "\uB36E\uC5B4\uC4F0\uAE30",
     onConfirm: function onConfirm() {
@@ -1592,7 +1592,7 @@ function App() {
       var v = cc.views.find(function (x) {
         return x.code === delCode;
       });
-      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?") : "";
+      return v ? "".concat(v.code, " \"").concat(v.name, "\" \uD654\uBA74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?") : "";
     }(),
     onConfirm: function onConfirm() {
       cc.deleteView(delCode);

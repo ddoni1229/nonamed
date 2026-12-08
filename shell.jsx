@@ -283,7 +283,7 @@ function NavEditModal({ onClose }) {
     Object.entries(cfg.labels).forEach(([k, v]) => { const t = String(v || "").trim(); const base = SIDE_MENUS.find(m => m.key === k); if (t && base && t !== base.label) labels[k] = t; });
     writeNavCfg({ ...cfg, labels });
     onClose();
-    if (window.showToast) showToast("메뉴 설정을 저장했어요");
+    if (window.showToast) showToast("메뉴 설정을 저장했습니다");
   };
   return (
     <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 150 }}>

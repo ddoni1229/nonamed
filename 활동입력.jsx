@@ -68,9 +68,9 @@ function useActEntryCfg() {
   const snapshot = () => ({ order: [...order], hidden: [...hidden], labels: { ...labels }, meta: JSON.parse(JSON.stringify(meta)), panelKeys: [...panelKeys] });
   const restore = (s) => { if (!s) return; setOrder(s.order); setHidden(s.hidden); setLabels(s.labels || {}); setMeta(s.meta || {}); setPanelKeys(s.panelKeys || ACT_PANEL_DEFAULT); };
   const reset = () => { setOrder(ACT_FIELD_DEFS.map(f => f.key)); setHidden([]); setLabels({}); setMeta({}); setPanelKeys(ACT_PANEL_DEFAULT); setActiveView(null); };
-  const applyView = (code) => { const v = views.find(x => x.code === code); if (!v) return; restore(v.config); setActiveView(code); showToast(code + " \"" + v.name + "\" 양식을 적용했어요", "info"); };
-  const saveView = (name) => { const code = nextViewCode(views); setViews(vs => [...vs, { code, name, config: snapshot() }]); setActiveView(code); showToast(code + " \"" + name + "\" 양식을 저장했어요"); };
-  const overwriteView = (code) => { setViews(vs => vs.map(v => v.code === code ? { ...v, config: snapshot() } : v)); setActiveView(code); showToast("현재 양식에 적용했어요"); };
+  const applyView = (code) => { const v = views.find(x => x.code === code); if (!v) return; restore(v.config); setActiveView(code); showToast(code + " \"" + v.name + "\" 양식을 적용했습니다", "info"); };
+  const saveView = (name) => { const code = nextViewCode(views); setViews(vs => [...vs, { code, name, config: snapshot() }]); setActiveView(code); showToast(code + " \"" + name + "\" 양식을 저장했습니다"); };
+  const overwriteView = (code) => { setViews(vs => vs.map(v => v.code === code ? { ...v, config: snapshot() } : v)); setActiveView(code); showToast("현재 양식에 적용했습니다"); };
   const renameView = (code, name) => setViews(vs => vs.map(v => v.code === code ? { ...v, name } : v));
   const deleteView = (code) => { setViews(vs => vs.filter(v => v.code !== code)); setActiveView(a => a === code ? null : a); };
   return { fields, meta, setFieldMeta, addSlots, removeSlot, cfg, setCfg, toggle, move, rename, reset, snapshot, restore, panelKeys, setPanelKeys, views, activeView, applyView, saveView, overwriteView, renameView, deleteView };
@@ -130,9 +130,9 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
     setErr("");
     onSave(nmWithPCode({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }), isEdit);
   };
-  const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current) setConfirm({ title: "입력 취소", message: "저장하지 않고 닫을까요? 입력한 내용이 사라져요", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
+  const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current) setConfirm({ title: "입력 취소", message: "저장하지 않고 닫으시겠습니까? 입력한 내용이 사라집니다", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
   const enterCfg = () => { cfgSnap.current = ec.snapshot(); ec.setCfg(true); };
-  const finishCfg = () => { if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) { ec.setCfg(false); showToast("바뀐 내용이 없어요", "info"); } else setDonePrompt(true); };
+  const finishCfg = () => { if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) { ec.setCfg(false); showToast("바뀐 내용이 없습니다", "info"); } else setDonePrompt(true); };
   const cancelCfg = () => { setDonePrompt(false); ec.restore(cfgSnap.current); ec.setCfg(false); };
 
   React.useEffect(() => {
@@ -152,7 +152,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
   const fieldHead = (fd) => ec.cfg ? (
     <div className={`aef-head ${fd.hidden ? "is-off" : ""}`}>
       <span className="aef-grip" title="드래그하여 순서 변경">⣿</span>
-      <input className="aef-rename" value={fd.label} readOnly={!!fd.locked} title={fd.locked ? "시스템 항목은 이름을 바꿀 수 없어요" : undefined} onChange={(e) => { if (!fd.locked) ec.rename(fd.key, e.target.value); }} onMouseDown={(e) => e.stopPropagation()} />
+      <input className="aef-rename" value={fd.label} readOnly={!!fd.locked} title={fd.locked ? "시스템 항목은 이름을 바꿀 수 없습니다" : undefined} onChange={(e) => { if (!fd.locked) ec.rename(fd.key, e.target.value); }} onMouseDown={(e) => e.stopPropagation()} />
       <span className="fld-menu-wrap" onMouseDown={(e) => e.stopPropagation()}>
         <button type="button" className="aef-eye" title="항목 설정" aria-label="항목 설정" onClick={() => setFldMenu(m => m && m.key === fd.key ? null : { key: fd.key })}>{window.NmDots ? <window.NmDots size={14} /> : "⋯"}</button>
         {fldMenu && fldMenu.key === fd.key ? (
@@ -249,7 +249,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
         <div className="ff-right">
           <button type="button" className="btn-ghost" onClick={tryClose}>취소</button>
           <button type="button" className="btn-primary" disabled={ec.cfg} onClick={submit}>{isEdit ? "수정저장" : "저장"} <kbd className="btn-kbd">F8</kbd></button>
-          {isEdit ? <button type="button" className="btn-ghost btn-danger" disabled={ec.cfg} onClick={() => setConfirm({ title: "활동 삭제", message: `${initial.id} 「${initial.title}」 활동을 삭제할까요?`, confirmLabel: "삭제", danger: true, onConfirm: () => onDelete(initial) })}>삭제</button> : null}
+          {isEdit ? <button type="button" className="btn-ghost btn-danger" disabled={ec.cfg} onClick={() => setConfirm({ title: "활동 삭제", message: `${initial.id} 「${initial.title}」 활동을 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true, onConfirm: () => onDelete(initial) })}>삭제</button> : null}
         </div>
       </footer>
       </div>
@@ -264,9 +264,9 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       {newPartner ? <window.PartnerEntryModal initialName={newPartner.name} onSaved={(p) => { mark("partner", p.name); setNewPartner(null); }} onClose={() => setNewPartner(null)} /> : null}
       <SaveViewModal open={saveOpen} code={nextViewCode(ec.views)} title="양식 저장" fieldLabel="양식 이름" onSave={(n) => { ec.saveView(n); setSaveOpen(false); ec.setCfg(false); }} onClose={() => setSaveOpen(false)} />
       <SaveViewModal open={!!renameCode} title="양식 이름 변경" saveLabel="변경" initialName={(ec.views.find(v => v.code === renameCode) || {}).name || ""} onSave={(n) => { ec.renameView(renameCode, n); setRenameCode(null); }} onClose={() => setRenameCode(null)} />
-      <ConfirmModal open={!!owCode} title="양식 덮어쓰기" message={(() => { const v = ec.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 양식을 지금 구성으로 덮어쓸까요?` : ""; })()} confirmLabel="덮어쓰기" onConfirm={() => { ec.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
-      <ConfirmModal open={!!delCode} title="양식 삭제" danger confirmLabel="삭제" message={(() => { const v = ec.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 양식을 삭제할까요?` : ""; })()} onConfirm={() => { ec.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
-      <ConfirmModal open={donePrompt} title="화면 설정 저장" message={av ? `현재 적용된 양식: ${av.code} "${av.name}". 변경한 화면 설정을 어떻게 저장할까요?` : "현재 적용된 저장 양식이 없어요. 변경한 화면 설정을 새 양식으로 저장할까요?"} extraLabel={av ? "현재 양식에 적용" : undefined} onExtra={() => { setDonePrompt(false); ec.setCfg(false); ec.overwriteView(av.code); }} confirmLabel="신규 저장" onConfirm={() => { setDonePrompt(false); setSaveOpen(true); }} onClose={cancelCfg} />
+      <ConfirmModal open={!!owCode} title="양식 덮어쓰기" message={(() => { const v = ec.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 양식을 지금 구성으로 덮어쓰시겠습니까?` : ""; })()} confirmLabel="덮어쓰기" onConfirm={() => { ec.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
+      <ConfirmModal open={!!delCode} title="양식 삭제" danger confirmLabel="삭제" message={(() => { const v = ec.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 양식을 삭제하시겠습니까?` : ""; })()} onConfirm={() => { ec.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
+      <ConfirmModal open={donePrompt} title="화면 설정 저장" message={av ? `현재 적용된 양식: ${av.code} "${av.name}". 변경한 화면 설정을 어떻게 저장하시겠습니까?` : "현재 적용된 저장 양식이 없습니다. 변경한 화면 설정을 새 양식으로 저장하시겠습니까?"} extraLabel={av ? "현재 양식에 적용" : undefined} onExtra={() => { setDonePrompt(false); ec.setCfg(false); ec.overwriteView(av.code); }} confirmLabel="신규 저장" onConfirm={() => { setDonePrompt(false); setSaveOpen(true); }} onClose={cancelCfg} />
       {confirm ? <ConfirmModal open title={confirm.title} message={confirm.message} confirmLabel={confirm.confirmLabel} danger={confirm.danger} onConfirm={() => { const fn = confirm.onConfirm; setConfirm(null); fn(); }} onClose={() => setConfirm(null)} /> : null}
     </div>
   );
@@ -296,7 +296,7 @@ function ActPartnerLookup({ partners, contacts, q: q0, onPick, onNew, onClose })
         <div className="pick-table">
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }}><div className="pk-cell">거래처명</div><div className="pk-cell">담당자</div></div>
           <div className="pick-tbody">
-            {list.length === 0 ? <div className="pick-empty">「{q}」와 일치하는 거래처가 없어요. Enter 를 누르면 입력한 이름으로 등록합니다.</div> : null}
+            {list.length === 0 ? <div className="pick-empty">「{q}」와 일치하는 거래처가 없습니다. Enter 를 누르면 입력한 이름으로 등록합니다.</div> : null}
             {list.map((p, i) => <button key={p} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }} onMouseEnter={() => setHi(i)} onClick={() => onPick(p)}><div className="pk-cell is-strong">{p}</div><div className="pk-cell">{(contacts || {})[p] || "—"}</div></button>)}
           </div>
         </div>

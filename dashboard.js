@@ -445,7 +445,7 @@ function DbSearchPop(_ref2) {
     }));
   }) : React.createElement("div", {
     className: "dbp-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694"))), React.createElement("footer", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4"))), React.createElement("footer", {
     className: "dbp-foot"
   }, React.createElement("span", null, rows.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD \xB7 F2 \uC2E0\uADDC"), React.createElement("button", {
     type: "button",
@@ -1802,7 +1802,7 @@ function WidgetView(_ref13) {
   if (r.table) {
     if (!r.rows.length) return React.createElement("div", {
       className: "wg-empty"
-    }, r.info.M.date ? "해당 기간에 자료가 없어요" : "자료가 없어요");
+    }, r.info.M.date ? "해당 기간에 자료가 없습니다" : "자료가 없습니다");
     var cell = function cell(c, v) {
       return c.num ? won(v) : c.date ? String(v || "").slice(5).replace("-", "/") : v === "" || v == null ? "-" : String(v);
     };
@@ -1858,7 +1858,7 @@ function WidgetView(_ref13) {
   };
   if (!r.rows.length) return React.createElement("div", {
     className: "wg-empty"
-  }, low ? "부족한 품목이 없어요" : r.info.M.date ? "해당 기간에 자료가 없어요" : "자료가 없어요");
+  }, low ? "부족한 품목이 없습니다" : r.info.M.date ? "해당 기간에 자료가 없습니다" : "자료가 없습니다");
   if (r.spec.shape === "card") {
     var one = !r.spec.group || r.rows.length === 1;
     var big = low ? r.rows.length + "개" : one ? fmtV(r.rows[0].v) : fmtV(r.spec.agg === "합계" || r.spec.value === "건수" ? r.total : r.rows[0].v);
@@ -2043,7 +2043,7 @@ function _wAsk() {
         case 9:
           return _context3.a(2, {
             spec: null,
-            note: code === "NM_AI_LIMIT" ? "오늘 AI 사용 횟수를 다 썼어요. 간단 해석으로 만들었어요." : ""
+            note: code === "NM_AI_LIMIT" ? "오늘 AI 사용 횟수를 다 썼습니다. 간단 해석으로 만들었습니다." : ""
           });
         case 10:
           _r$data$spec = r.data.spec, reply = _r$data$spec.reply, sp = _objectWithoutProperties(_r$data$spec, _excluded);
@@ -2661,7 +2661,7 @@ var WgSafe = function (_React$Component) {
     value: function render() {
       return this.state.err ? React.createElement("div", {
         className: "wg-empty"
-      }, "\uD45C\uC2DC\uD560 \uC218 \uC5C6\uC5B4\uC694") : this.props.children;
+      }, "\uD45C\uC2DC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4") : this.props.children;
     }
   }], [{
     key: "getDerivedStateFromError",
@@ -2926,7 +2926,7 @@ function App() {
     window.addEventListener("pointerup", _up2);
   };
   var remove = function remove(id) {
-    if (window.confirm("이 위젯을 지울까요?")) save(widgets.filter(function (w) {
+    if (window.confirm("이 위젯을 지우시겠습니까?")) save(widgets.filter(function (w) {
       return w.id !== id;
     }));
   };

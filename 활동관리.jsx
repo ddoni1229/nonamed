@@ -128,7 +128,7 @@ function ActivityModal({ open, initial, onSave, onDelete, onClose }) {
           </div>
         </footer>
       </form>
-      <ConfirmModal open={delAsk} title="활동 삭제" danger confirmLabel="삭제" message={initial ? `${initial.id} 「${initial.title}」 활동을 삭제할까요?` : ""} onConfirm={() => { setDelAsk(false); onDelete(initial); }} onClose={() => setDelAsk(false)} />
+      <ConfirmModal open={delAsk} title="활동 삭제" danger confirmLabel="삭제" message={initial ? `${initial.id} 「${initial.title}」 활동을 삭제하시겠습니까?` : ""} onConfirm={() => { setDelAsk(false); onDelete(initial); }} onClose={() => setDelAsk(false)} />
     </div>
   );
 }
@@ -150,7 +150,7 @@ function ActivityTimeline({ partner: sel, acts, onOpen, onClose }) {
             {a.next ? <span className="act-tl-next">→ {a.next}{a.nextDate ? ` (${a.nextDate})` : ""}</span> : null}
           </button>
         ))}
-        {!list.length ? <div className="t-empty">기록된 활동이 없어요</div> : null}
+        {!list.length ? <div className="t-empty">기록된 활동이 없습니다</div> : null}
       </div>
     </aside>
   );
@@ -173,7 +173,7 @@ function App({ embedded = false, onView } = {}) {
   const [listDonePrompt, setListDonePrompt] = useState(false);
   const listCfgSnap = useRef(null);
   const enterListCfg = () => { listCfgSnap.current = cc.snapshot(); cc.setCfg(true); };
-  const finishListCfg = () => { if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) { cc.setCfg(false); showToast("바뀐 내용이 없어요", "info"); } else setListDonePrompt(true); };
+  const finishListCfg = () => { if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) { cc.setCfg(false); showToast("바뀐 내용이 없습니다", "info"); } else setListDonePrompt(true); };
   const cancelListCfg = () => { setListDonePrompt(false); if (listCfgSnap.current) cc.restore(listCfgSnap.current); cc.setCfg(false); };
   const openColPop = (e, col) => { const cell = e.currentTarget; const card = cell.closest(".table-card"); const cr = card ? card.getBoundingClientRect() : { left: 0, top: 0 }; const b = cell.getBoundingClientRect(); setColPop({ key: col.key, x: b.left - cr.left + b.width / 2, y: b.bottom - cr.top + 4 }); };
   const startResize = (e, col) => { e.preventDefault(); e.stopPropagation(); const sx = e.clientX; const sw = parseInt(tmpW[col.key] || col.width) || 120; const move = (ev) => { const w = Math.max(60, sw + ev.clientX - sx); if (cc.cfg) cc.setWidth(col.key, w); else setTmpW(p => ({ ...p, [col.key]: w })); }; const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); }; window.addEventListener("mousemove", move); window.addEventListener("mouseup", up); };
@@ -226,17 +226,17 @@ function App({ embedded = false, onView } = {}) {
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); }, F8: () => { setPeriod("기본"); setRange(draft); } });
 
   const handleSave = (form, isEdit) => {
-    if (isEdit) { setActs(prev => prev.map(a => a.id === editing.id ? stampSaved({ ...a, ...form }) : a)); showToast(`${editing.id} 활동을 수정했어요`); }
-    else { const n = acts.reduce((m, a) => { const k = parseInt(String(a.id).replace(/\D/g, ""), 10); return isNaN(k) ? m : Math.max(m, k); }, 0) + 1; const id = "AC-" + String(n).padStart(3, "0"); setActs(prev => [stampSaved({ id, ...form, userMade: true }), ...prev]); showToast(`활동 ${id} 를 등록했어요`); }
+    if (isEdit) { setActs(prev => prev.map(a => a.id === editing.id ? stampSaved({ ...a, ...form }) : a)); showToast(`${editing.id} 활동을 수정했습니다`); }
+    else { const n = acts.reduce((m, a) => { const k = parseInt(String(a.id).replace(/\D/g, ""), 10); return isNaN(k) ? m : Math.max(m, k); }, 0) + 1; const id = "AC-" + String(n).padStart(3, "0"); setActs(prev => [stampSaved({ id, ...form, userMade: true }), ...prev]); showToast(`활동 ${id} 를 등록했습니다`); }
     setModalOpen(false);
   };
-  const handleDelete = (a) => { setActs(prev => prev.filter(x => x.id !== a.id)); setModalOpen(false); showToast(`${a.id} 활동을 삭제했어요`); };
+  const handleDelete = (a) => { setActs(prev => prev.filter(x => x.id !== a.id)); setModalOpen(false); showToast(`${a.id} 활동을 삭제했습니다`); };
   const allPartners = useMemo(() => { const tbl = readPartnerList().filter(p => !p.stopped).map(p => p.name); return [...new Set(localStorage.getItem(NM_LIST_KEY.거래처) != null ? tbl : ACT_PARTNERS)].filter(Boolean); }, [acts]);
-  const handleBulkDelete = async () => { if (!checked.size || !(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제할까요? 되돌릴 수 없어요`, confirmLabel: "삭제", danger: true }))) return; setActs(prev => prev.filter(a => !checked.has(a.id))); setChecked(new Set()); showToast("선택한 활동을 삭제했어요"); };
+  const handleBulkDelete = async () => { if (!checked.size || !(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제하시겠습니까? 되돌릴 수 없습니다`, confirmLabel: "삭제", danger: true }))) return; setActs(prev => prev.filter(a => !checked.has(a.id))); setChecked(new Set()); showToast("선택한 활동을 삭제했습니다"); };
   const exportExcel = () => {
     const cols = cc.visibleCols;
     nmExcel(`활동목록_${ACT_TODAY}`, cols.map(c => c.label), filtered.map(a => cols.map(c => c.isCustom ? calcFlatCol(c.def, a, ACT_COLUMNS) : a[c.key])));
-    showToast(`활동 ${filtered.length}건을 내려받았어요`);
+    showToast(`활동 ${filtered.length}건을 내려받았습니다`);
   };
 
   const cell = (c, a, idx) => {
@@ -329,7 +329,7 @@ function App({ embedded = false, onView } = {}) {
                     onDrop={(e) => { if (!cc.cfg) return; e.preventDefault(); cc.moveCol(dragKey.current, c.key); dragKey.current = null; }}>{c.label}<span className="th-resize" onMouseDown={(e) => startResize(e, c)} onClick={(e) => e.stopPropagation()} draggable={false} /></div>
                 ))}
               </div>
-              {filtered.length === 0 ? <div className="t-empty">조건에 맞는 활동이 없어요 <button type="button" className="btn-link" onClick={() => { setQuery(""); setCond({}); pickPeriod("최근 3개월"); }}>필터 초기화</button></div> : null}
+              {filtered.length === 0 ? <div className="t-empty">조건에 맞는 활동이 없습니다 <button type="button" className="btn-link" onClick={() => { setQuery(""); setCond({}); pickPeriod("최근 3개월"); }}>필터 초기화</button></div> : null}
               {filtered.map((a, idx) => {
                 const on = checked.has(a.id);
                 return (
@@ -350,7 +350,7 @@ function App({ embedded = false, onView } = {}) {
         <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 95 }}>
           <div className="modal-scrim" onClick={cancelListCfg} />
           <div className="modal modal-confirm confirm-modal">
-            <div className="confirm-body"><h2 className="confirm-title">화면 설정 저장</h2><p className="confirm-msg">{av ? <>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></> : <>현재 적용된 저장 양식이 없어요<br/></>}변경한 화면 설정을 어떻게 저장할까요?</p></div>
+            <div className="confirm-body"><h2 className="confirm-title">화면 설정 저장</h2><p className="confirm-msg">{av ? <>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></> : <>현재 적용된 저장 양식이 없습니다<br/></>}변경한 화면 설정을 어떻게 저장하시겠습니까?</p></div>
             <footer className="modal-foot"><div className="ff-left" /><div className="ff-right">
               <button type="button" className="btn-ghost" onClick={cancelListCfg}>취소</button>
               <button type="button" className="btn-ghost" onClick={() => { setListDonePrompt(false); cc.setCfg(false); if (av) cc.overwriteView(av.code); }}>현재 양식에 적용</button>
@@ -359,7 +359,7 @@ function App({ embedded = false, onView } = {}) {
           </div>
         </div>
       ); })() : null}
-      <ConfirmModal open={listResetAsk} title="화면 초기화" message="목록 화면을 기본 구성으로 되돌릴까요? 추가한 열·순서·너비·이름 설정이 사라져요" confirmLabel="초기화" danger onConfirm={() => { cc.resetCols(); setTmpW({}); setListResetAsk(false); showToast("기본 구성으로 되돌렸어요"); }} onClose={() => setListResetAsk(false)} />
+      <ConfirmModal open={listResetAsk} title="화면 초기화" message="목록 화면을 기본 구성으로 되돌리시겠습니까? 추가한 열·순서·너비·이름 설정이 사라집니다" confirmLabel="초기화" danger onConfirm={() => { cc.resetCols(); setTmpW({}); setListResetAsk(false); showToast("기본 구성으로 되돌렸습니다"); }} onClose={() => setListResetAsk(false)} />
       <ColPickModal open={addColOpen} scope="활동" baseKeys={ACT_BASE_KEYS} srcGroups={ACT_SRC_GROUPS} activeSlots={[]} existing={(cc.allCols || []).map(c => ({ label: c.label }))} onApply={(cols) => cc.addCustomMany(cols)} onClose={() => setAddColOpen(false)} />
       <FlatAddColModal open={!!editCol} initial={editCol} baseColumns={ACT_COLUMNS} onAdd={(c) => { if (editCol._base) cc.renameCol(editCol.key, c.label); else cc.updateCustom(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} />
       <SearchCondModal open={searchOpen} prefix="activity" sub="거래처·유형·결과·담당·제목으로 검색합니다."
@@ -373,8 +373,8 @@ function App({ embedded = false, onView } = {}) {
         onReset={() => { setDcond({}); setCond({}); setQuery(""); }} onSearch={() => { setCond(dcond); setSearchOpen(false); }} onClose={() => setSearchOpen(false)} />
       <SaveViewModal open={saveOpen} code={nextViewCode(cc.views)} onSave={(n) => { cc.saveView(n); setSaveOpen(false); }} onClose={() => setSaveOpen(false)} />
       <SaveViewModal open={!!renameCode} title="화면 이름 변경" saveLabel="변경" initialName={(cc.views.find(v => v.code === renameCode) || {}).name || ""} onSave={(n) => { cc.renameView(renameCode, n); setRenameCode(null); }} onClose={() => setRenameCode(null)} />
-      <ConfirmModal open={!!owCode} title="화면 덮어쓰기" message={(() => { const v = cc.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓸까요?` : ""; })()} confirmLabel="덮어쓰기" onConfirm={() => { cc.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
-      <ConfirmModal open={!!delCode} title="화면 삭제" danger confirmLabel="삭제" message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요?` : ""; })()} onConfirm={() => { cc.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
+      <ConfirmModal open={!!owCode} title="화면 덮어쓰기" message={(() => { const v = cc.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓰시겠습니까?` : ""; })()} confirmLabel="덮어쓰기" onConfirm={() => { cc.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
+      <ConfirmModal open={!!delCode} title="화면 삭제" danger confirmLabel="삭제" message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제하시겠습니까?` : ""; })()} onConfirm={() => { cc.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
     </div>
   );
 }

@@ -314,7 +314,7 @@ function SignupApp() {
     strokeLinejoin: "round"
   })), React.createElement("h1", {
     className: "mn-h"
-  }, "\uC778\uC99D \uBA54\uC77C\uC744 \uBCF4\uB0C8\uC5B4\uC694"), React.createElement("p", {
+  }, "\uC778\uC99D \uBA54\uC77C\uC744 \uBCF4\uB0C8\uC2B5\uB2C8\uB2E4"), React.createElement("p", {
     className: "mn-p"
   }, React.createElement("b", null, f.email.trim()), " \uB85C \uBCF4\uB0B8 \uBA54\uC77C\uC5D0\uC11C", React.createElement("br", null), React.createElement("b", null, "\u300C\uC774\uBA54\uC77C \uC778\uC99D\uD558\uAE30\u300D"), " \uB9C1\uD06C\uB97C \uB20C\uB7EC \uC8FC\uC138\uC694.", React.createElement("br", null), "\uC778\uC99D\uC774 \uB05D\uB098\uBA74 \uB85C\uADF8\uC778 \uD654\uBA74\uC73C\uB85C \uC774\uB3D9\uD569\uB2C8\uB2E4."), React.createElement("ol", {
     className: "mn-steps",
@@ -335,7 +335,7 @@ function SignupApp() {
     className: "mn-linkbtn",
     onClick: doResend,
     disabled: resend === "busy"
-  }, resend === "busy" ? "보내는 중…" : resend === "done" ? "다시 보냈어요" : "메일 다시 보내기"), React.createElement("span", {
+  }, resend === "busy" ? "보내는 중…" : resend === "done" ? "다시 보냈습니다" : "메일 다시 보내기"), React.createElement("span", {
     className: "mn-sep",
     "aria-hidden": "true"
   }), React.createElement("button", {
