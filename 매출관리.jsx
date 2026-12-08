@@ -4521,8 +4521,6 @@ function App() {
   const renameEntryCol = (key, label) => setEntryCols(prev => prev.map(c => c.key === key ? { ...c, label } : c));
   const updateEntryCol = (key, patch) => setEntryCols(prev => prev.map(c => c.key === key ? { ...c, ...patch } : c));
   useEffect(() => { const fix = () => document.querySelectorAll("input:not([autocomplete])").forEach(el => el.setAttribute("autocomplete", "off")); fix(); const mo = new MutationObserver(fix); mo.observe(document.body, { childList: true, subtree: true }); return () => mo.disconnect(); }, []);
-  const [kpiOpen, setKpiOpen] = useState(() => { try { return localStorage.getItem("nonamed.sales.kpiOpen.v1") !== "0"; } catch (e) { return true; } });
-  useEffect(() => { try { localStorage.setItem("nonamed.sales.kpiOpen.v1", kpiOpen ? "1" : "0"); } catch (e) {} }, [kpiOpen]);
   const [mapOpen, setMapOpen] = useState(false);
   const [mappings, setMappings] = useState(() => {
     try { return JSON.parse(localStorage.getItem("nonamed.sales.itemMap.v1")) || []; } catch (e) { return []; }
@@ -4808,14 +4806,9 @@ function App() {
               ) : null}
               <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
               <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>
-              <button type="button" className="btn-ghost" onClick={() => setKpiOpen(o => !o)}>
-                {kpiOpen ? "요약 접기" : "요약 펼치기"}
-              </button>
             </div>
           </header>
 
-          {/* KPI */}
-          {kpiOpen ? <KpiCards rows={filtered} allSales={salesList} /> : null}
 
           {/* primary view tabs */}
           <div className="view-row">

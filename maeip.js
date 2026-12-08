@@ -12470,35 +12470,20 @@ function App() {
       return mo.disconnect();
     };
   }, []);
-  var _useState303 = useState(function () {
-      try {
-        return localStorage.getItem("nonamed.purchase.kpiOpen.v1") !== "0";
-      } catch (e) {
-        return true;
-      }
-    }),
+  var _useState303 = useState(false),
     _useState304 = _slicedToArray(_useState303, 2),
-    kpiOpen = _useState304[0],
-    setKpiOpen = _useState304[1];
-  useEffect(function () {
-    try {
-      localStorage.setItem("nonamed.purchase.kpiOpen.v1", kpiOpen ? "1" : "0");
-    } catch (e) {}
-  }, [kpiOpen]);
-  var _useState305 = useState(false),
-    _useState306 = _slicedToArray(_useState305, 2),
-    mapOpen = _useState306[0],
-    setMapOpen = _useState306[1];
-  var _useState307 = useState(function () {
+    mapOpen = _useState304[0],
+    setMapOpen = _useState304[1];
+  var _useState305 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.purchase.itemMap.v1")) || [];
       } catch (e) {
         return [];
       }
     }),
-    _useState308 = _slicedToArray(_useState307, 2),
-    mappings = _useState308[0],
-    setMappings = _useState308[1];
+    _useState306 = _slicedToArray(_useState305, 2),
+    mappings = _useState306[0],
+    setMappings = _useState306[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.purchase.itemMap.v1", JSON.stringify(mappings));
@@ -12582,10 +12567,10 @@ function App() {
       setQuery("");
     }
   };
-  var _useState309 = useState(false),
-    _useState310 = _slicedToArray(_useState309, 2),
-    ocrBusy = _useState310[0],
-    setOcrBusy = _useState310[1];
+  var _useState307 = useState(false),
+    _useState308 = _slicedToArray(_useState307, 2),
+    ocrBusy = _useState308[0],
+    setOcrBusy = _useState308[1];
   var ocrImage = function () {
     var _ref39 = _asyncToGenerator(_regenerator().m(function _callee(file) {
       var _window$claude;
@@ -12710,33 +12695,33 @@ function App() {
       if (listCfg) finishListCfg();else enterListCfg();
     }
   });
+  var _useState309 = useState({
+      partner: "",
+      item: "",
+      mgr: ""
+    }),
+    _useState310 = _slicedToArray(_useState309, 2),
+    cond = _useState310[0],
+    setCond = _useState310[1];
   var _useState311 = useState({
       partner: "",
       item: "",
       mgr: ""
     }),
     _useState312 = _slicedToArray(_useState311, 2),
-    cond = _useState312[0],
-    setCond = _useState312[1];
-  var _useState313 = useState({
-      partner: "",
-      item: "",
-      mgr: ""
-    }),
+    dcond = _useState312[0],
+    setDcond = _useState312[1];
+  var _useState313 = useState("전체"),
     _useState314 = _slicedToArray(_useState313, 2),
-    dcond = _useState314[0],
-    setDcond = _useState314[1];
-  var _useState315 = useState("전체"),
-    _useState316 = _slicedToArray(_useState315, 2),
-    dstatus = _useState316[0],
-    setDstatus = _useState316[1];
-  var _useState317 = useState({
+    dstatus = _useState314[0],
+    setDstatus = _useState314[1];
+  var _useState315 = useState({
       from: "",
       to: ""
     }),
-    _useState318 = _slicedToArray(_useState317, 2),
-    drange = _useState318[0],
-    setDrange = _useState318[1];
+    _useState316 = _slicedToArray(_useState315, 2),
+    drange = _useState316[0],
+    setDrange = _useState316[1];
   useEffect(function () {
     if (searchOpen) {
       setDcond(cond);
@@ -12868,10 +12853,10 @@ function App() {
       return _ref40.apply(this, arguments);
     };
   }();
-  var _useState319 = useState(null),
-    _useState320 = _slicedToArray(_useState319, 2),
-    restoreSale = _useState320[0],
-    setRestoreSale = _useState320[1];
+  var _useState317 = useState(null),
+    _useState318 = _slicedToArray(_useState317, 2),
+    restoreSale = _useState318[0],
+    setRestoreSale = _useState318[1];
   var undoDelete = function undoDelete() {
     if (!restoreSale) return;
     setSalesList(function (prev) {
@@ -13150,18 +13135,7 @@ function App() {
     type: "button",
     className: "btn-ghost",
     onClick: exportExcel
-  }, I.download, " excel"), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost",
-    onClick: function onClick() {
-      return setKpiOpen(function (o) {
-        return !o;
-      });
-    }
-  }, kpiOpen ? "요약 접기" : "요약 펼치기"))), kpiOpen ? React.createElement(KpiCards, {
-    rows: filtered,
-    allSales: salesList
-  }) : null, React.createElement("div", {
+  }, I.download, " excel"))), React.createElement("div", {
     className: "view-row"
   }, React.createElement("div", {
     className: "view-tabs"
