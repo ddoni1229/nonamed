@@ -851,7 +851,7 @@ function WidgetMaker({ initial, data, dataAll, anchor, onSave, onClose }) {
                 </div>
                 <div className="wm-foot">
                   <span className="wm-lbl2">크기</span>
-                  <div className="db-seg" role="group" aria-label="크기">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === spec.size ? "is-on" : ""} aria-pressed={Number(z) === spec.size} onClick={() => setSpec({ ...spec, size: Number(z) })}>{W_SIZES[z]}</button>)}</div>
+                  <div className="db-seg" role="group" aria-label="크기">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === spec.size ? "is-on" : ""} aria-pressed={Number(z) === spec.size} onClick={() => setSpec({ ...spec, size: Number(z), w: undefined, h: undefined })}>{W_SIZES[z]}</button>)}</div>
                   <div className="db-grow" />
                   <button type="button" className="wm-btn" onClick={undo} disabled={!hist.length}>이전 결과로</button>
                   <button type="button" className="wm-btn is-main" onClick={() => onSave({ ...spec, id: spec.id || wId() })}>{initial ? "저장" : "대시보드에 추가"}</button>
@@ -888,19 +888,18 @@ function App() {
   /* 드래그로 크기: 오른쪽 아래 손잡이를 끌면 칸 수(1~4)로 맞춰짐 */
   const gridRef = useRef(null);
   const [drag, setDrag] = useState(null); /* { id, size } */
+  /* 자유 크기: 손잡이를 끌면 가로·세로 픽셀 단위로 자유롭게 (칸에 맞추지 않음). 메뉴의 1~4칸은 빠른 기본 크기 */
   const startResize = (e, w) => {
     e.preventDefault();
-    const sec = e.currentTarget.closest(".wg"), grid = gridRef.current; if (!sec || !grid) return;
-    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length || 4;
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 16;
-    const colW = (grid.clientWidth - gap * (cols - 1)) / cols;
-    const left = sec.getBoundingClientRect().left;
-    let cur = w.size || 2;
-    const mv = (ev) => { const n = Math.max(1, Math.min(cols, Math.round((ev.clientX - left + gap) / (colW + gap)))); if (n !== cur) { cur = n; setDrag({ id: w.id, size: n }); } };
-    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setDrag(null); resize(w.id, cols < 4 && cur === cols ? 4 : cur); document.body.classList.remove("wg-resizing"); };
-    document.body.classList.add("wg-resizing"); setDrag({ id: w.id, size: cur });
+    const sec = e.currentTarget.closest(".wg"); if (!sec) return;
+    const r0 = sec.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+    let cur = { w: Math.round(r0.width), h: Math.round(r0.height) };
+    const mv = (ev) => { cur = { w: Math.max(200, Math.round(r0.width + ev.clientX - x0)), h: Math.max(120, Math.round(r0.height + ev.clientY - y0)) }; setDrag({ id: w.id, ...cur }); };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setDrag(null); resizeFree(w.id, cur.w, cur.h); document.body.classList.remove("wg-resizing"); };
+    document.body.classList.add("wg-resizing"); setDrag({ id: w.id, ...cur });
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
   };
+  const wgStyle = (w) => { const d = drag && drag.id === w.id ? drag : null; const W = d ? d.w : w.w, Hh = d ? d.h : w.h; return { ...(W ? { width: W + "px" } : null), ...(Hh ? { height: Hh + "px" } : null) }; };
   const anchor = useMemo(() => { const ds = H.SALES.concat(H.PURCH).map(d => d.date).sort(); return ds.length ? dParse(ds[ds.length - 1]) : new Date(); }, []);
   const put = (sp) => {
     const base = sp.f8 ? widgets.map(w => w.id === sp.id ? w : { ...w, f8: false }) : widgets;
@@ -922,7 +921,8 @@ function App() {
     window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
   }, []);
   const move = (id, d) => { const i = widgets.findIndex(w => w.id === id), j = i + d; if (j < 0 || j >= widgets.length) return; const a = widgets.slice(); [a[i], a[j]] = [a[j], a[i]]; save(a); };
-  const resize = (id, size) => { if (arrRef.current) setArr(prev => prev.map(w => w.id === id ? { ...w, size } : w)); else save(widgets.map(w => w.id === id ? { ...w, size } : w)); };
+  const resize = (id, size) => { const f = (w) => w.id === id ? { ...w, size, w: undefined, h: undefined } : w; if (arrRef.current) setArr(prev => prev.map(f)); else save(widgets.map(f)); };
+  const resizeFree = (id, W, Hh) => { const f = (w) => w.id === id ? { ...w, w: W, h: Hh } : w; if (arrRef.current) setArr(prev => prev.map(f)); else save(widgets.map(f)); };
   /* 위치 변경: ⋯ › 위치 변경 → 위젯을 끌어 순서 바꾸기 → 저장 */
   const [arr, setArr] = useState(null);
   const [movingId, setMovingId] = useState(null);
@@ -980,14 +980,14 @@ function App() {
           ) : (
             <div className={"wg-scroll" + (arr ? " wg-arr" : "")}><div className="wg-grid" ref={gridRef}>
               {list.map((w, i) => (
-                <section key={w.id} data-wid={w.id} onPointerDown={arr ? (e) => startMove(e, w.id) : undefined} className={"db-tray wg is-" + (drag && drag.id === w.id ? drag.size : (w.size || 2)) + (drag && drag.id === w.id ? " is-drag" : "") + (movingId === w.id ? " is-moving" : "")} aria-label={w.title}>
+                <section key={w.id} data-wid={w.id} onPointerDown={arr ? (e) => startMove(e, w.id) : undefined} style={wgStyle(w)} className={"db-tray wg is-" + (w.size || 2) + (w.w ? " is-free" : "") + (w.h ? " is-freeh" : "") + (drag && drag.id === w.id ? " is-drag" : "") + (movingId === w.id ? " is-moving" : "")} aria-label={w.title}>
                   <WidgetHead spec={w} q={w.link !== false ? data.q : ""}>
                     <div className="wg-menu-w">
                       <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}><NmDots size={16} /></button>
                       {menuFor === w.id ? (
                         <div className="wg-menu" role="menu">
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setMaker({ spec: w }); }}>고치기</button>
-                          <div className="wg-menu-sz">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === (w.size || 2) ? "is-on" : ""} onClick={() => resize(w.id, Number(z))}>{W_SIZES[z]}</button>)}</div>
+                          <div className="wg-menu-sz">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === (w.size || 2) && !w.w ? "is-on" : ""} onClick={() => resize(w.id, Number(z))}>{W_SIZES[z]}</button>)}</div>
                           {wLinks(wFix(w)).some(([k]) => k === "입력") ? <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setF8(w.id); }}>{w.f8 ? "F8 기본값 해제" : "입력 버튼을 F8 기본값으로"}</button> : null}
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); toggleLink(w.id); }}>{w.link === false ? "검색창과 묶기" : "검색창과 따로 (독립)"}</button>
                           <button type="button" role="menuitem" disabled={i === 0} onClick={() => { setMenuFor(null); move(w.id, -1); }}>앞으로</button>
@@ -999,7 +999,7 @@ function App() {
                   </WidgetHead>
                   <div className="db-card wg-body"><WgSafe key={data.q || ""}><WidgetView spec={w} data={w.link === false ? dataAll : data} anchor={anchor} /></WgSafe></div>
                   <span className="wg-rz" role="separator" aria-label={w.title + " 크기 조절 (끌기)"} title="끌어서 크기 조절" onPointerDown={(e) => { e.stopPropagation(); startResize(e, w); }} />
-                  {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.size}칸</span> : null}
+                  {drag && drag.id === w.id ? <span className="wg-rz-tip">{drag.w} × {drag.h}</span> : null}
                 </section>
               ))}
               {arr ? null : <button type="button" className="wg-plus" onClick={() => setMaker({})} aria-label="위젯 추가">{ic("M8 3v10M3 8h10", 20, 1.6)}</button>}
@@ -1071,7 +1071,7 @@ function App() {
 .wg-arr .wg{ cursor:grab; touch-action:none; user-select:none; outline:2px dashed #CFCFCF; outline-offset:3px; border-radius:16px; }
 .wg-arr .wg > *:not(.wg-rz){ pointer-events:none; }
 .wg-arr .wg-dots{ display:none; }
-.wg-arr .wg-rz{ opacity:1 !important; cursor:ew-resize; }
+.wg-arr .wg-rz{ opacity:1 !important; cursor:nwse-resize; }
 .wg-arr .wg.is-moving{ opacity:.45; cursor:grabbing; }
 body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .dbp-root{ position:fixed; inset:0; z-index:250; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:12vh 16px 16px; }
@@ -1225,18 +1225,20 @@ body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .wg-first b{ font-size:14px; font-weight:500; color:#444; letter-spacing:-.01em; }
 .wg-first-ic{ width:44px; height:44px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.18); transition:transform .15s; }
 .wg-first:hover .wg-first-ic{ transform:scale(1.06); }
-/* PC: 위젯 칸 너비 고정 — 창 크기·확대/축소에 따라 늘어나거나 줄지 않음 (좁으면 가로 스크롤) */
+/* PC: 위젯은 칸에 묶이지 않음 — 줄 바꿈 배치, 크기는 끌어서 자유롭게(가로·세로). 기본 1~4칸 = 320px 단위 */
 .wg-scroll{ overflow-x:auto; padding-bottom:4px; }
-.wg-grid{ display:grid; grid-template-columns:repeat(4,320px); width:max-content; gap:16px; align-items:start; }
-.wg.is-1{ grid-column:span 1; } .wg.is-2{ grid-column:span 2; } .wg.is-3{ grid-column:span 3; } .wg.is-4{ grid-column:span 4; }
-@media (max-width:760px){ .wg-scroll{ overflow:visible; } .wg-grid{ grid-template-columns:minmax(0,1fr); width:auto; } .wg.is-1,.wg.is-2,.wg.is-3,.wg.is-4{ grid-column:span 1; } .wg-rz{ display:none; } }
+.wg-grid{ display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+.wg{ flex:0 0 auto; box-sizing:border-box; } .wg:not(.is-free){ max-width:100%; }
+.wg.is-1{ width:320px; } .wg.is-2{ width:656px; } .wg.is-3{ width:992px; } .wg.is-4{ width:1328px; }
+.wg.is-freeh{ display:flex; flex-direction:column; overflow:hidden; } .wg.is-freeh .wg-body{ flex:1; min-height:0; overflow:auto; }
+@media (max-width:760px){ .wg-scroll{ overflow:visible; } .wg-grid{ flex-direction:column; align-items:stretch; } .wg, .wg.is-1, .wg.is-2, .wg.is-3, .wg.is-4{ width:auto !important; height:auto !important; } .wg-rz{ display:none; } }
 .wg{ position:relative; }
 .wg.is-drag{ box-shadow:0 0 0 2px #111; }
-.wg-rz{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; cursor:ew-resize; touch-action:none; border-radius:4px; opacity:0; transition:opacity .15s;
+.wg-rz{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; cursor:nwse-resize; touch-action:none; border-radius:4px; opacity:0; transition:opacity .15s;
   background:linear-gradient(135deg,transparent 0 45%,#9A9A9A 45% 52%,transparent 52% 64%,#9A9A9A 64% 71%,transparent 71%); }
 .wg:hover .wg-rz, .wg.is-drag .wg-rz{ opacity:1; }
 .wg-rz-tip{ position:absolute; right:24px; bottom:6px; background:#111; color:#fff; font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; pointer-events:none; }
-body.wg-resizing{ cursor:ew-resize; user-select:none; }
+body.wg-resizing{ cursor:nwse-resize; user-select:none; }
 .wg-q{ display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:#111; color:#fff !important; font-size:11px !important; font-weight:500 !important; vertical-align:2px; }
 .wg-pop-ov{ position:fixed; inset:0; width:100%; height:100%; border:0; z-index:300; background:transparent; color-scheme:normal; }
 .wg-pop{ position:fixed; inset:0; z-index:300; display:grid; place-items:center; }
@@ -1338,7 +1340,7 @@ body.wg-resizing{ cursor:ew-resize; user-select:none; }
 .wg-kbd{ margin-left:6px; background:rgba(255,255,255,.2); color:inherit; }
 .wm-btns button{ height:32px; padding:0 12px; border:1px solid #E2E2E2; border-radius:8px; background:#fff; font-size:13px; cursor:pointer; color:#6B6B6B; }
 .wm-btns button.is-on{ border-color:#111; background:#111; color:#fff; font-weight:600; }
-.wg-plus{ appearance:none; cursor:pointer; min-height:120px; border:2px dashed #D4D4D4; border-radius:12px; background:transparent; color:#6B6B6B; display:grid; place-items:center; }
+.wg-plus{ appearance:none; cursor:pointer; min-height:120px; width:320px; flex:0 0 auto; border:2px dashed #D4D4D4; border-radius:12px; background:transparent; color:#6B6B6B; display:grid; place-items:center; }
 .wg-plus:hover{ border-color:#111; color:#111; background:#fff; }
 .wg-body{ padding:16px 18px; min-height:120px; }
 .wg-menu-w{ position:relative; }
