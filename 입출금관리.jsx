@@ -47,6 +47,7 @@ const I = {
 
 
 const TODAY = new Date().toISOString().slice(0, 10);
+const CASH_DFLT_RANGE = (() => { var back = 3; try { const v = JSON.parse(localStorage.getItem("nonamed.cash.defaultRange.v1")); if (v && v.back != null) back = v.back; } catch (e) {} const d = new Date(TODAY); d.setMonth(d.getMonth() - back); return { from: d.toISOString().slice(0, 10), to: TODAY }; })();
 const PERIOD_OPTIONS = ["기본", "금일", "전일", "다음일", "이번주", "다음주"];
 function shiftDate(base, days) { const d = new Date(base); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
 function weekRange(base, offsetWeeks) { const d = new Date(base); const dow = (d.getDay() + 6) % 7; const mon = new Date(d); mon.setDate(d.getDate() - dow + offsetWeeks * 7); const sun = new Date(mon); sun.setDate(mon.getDate() + 6); return [mon.toISOString().slice(0, 10), sun.toISOString().slice(0, 10)]; }
@@ -101,14 +102,14 @@ const ACCOUNT_MASTER = [
   { code: "901", name: "이자수익" },
 ];
 const CASH_ENTRY_COLS = [
-  { key: "gubun", label: "구분", width: "50px" },
-  { key: "acct", label: "계좌", width: "minmax(64px,0.8fr)" },
-  { key: "account", label: "계정과목", width: "minmax(64px,0.8fr)" },
-  { key: "partner", label: "거래처", width: "minmax(80px,1fr)" },
-  { key: "jrpartner", label: "차대변 거래처", width: "minmax(80px,1fr)" },
-  { key: "memo", label: "적요", width: "minmax(70px,1fr)" },
-  { key: "debit", label: "차변", width: "minmax(64px,0.7fr)" },
-  { key: "credit", label: "대변", width: "minmax(64px,0.7fr)" },
+  { key: "gubun", label: "구분", width: "56px" },
+  { key: "acct", label: "계좌", width: "minmax(110px,1fr)" },
+  { key: "account", label: "계정과목", width: "minmax(110px,1fr)" },
+  { key: "partner", label: "거래처", width: "minmax(150px,1.3fr)" },
+  { key: "jrpartner", label: "차대변 거래처", width: "minmax(110px,0.9fr)" },
+  { key: "memo", label: "적요", width: "minmax(100px,1fr)" },
+  { key: "debit", label: "차변", width: "minmax(88px,0.8fr)" },
+  { key: "credit", label: "대변", width: "minmax(88px,0.8fr)" },
 ];
 const PARTNER_MASTER = [
   { code: "P-001", name: "한양식자재", ceo: "이한양", phone: "02-555-1241", region: "강남구", bank: "국민은행 445601-01-2234" },
@@ -260,6 +261,8 @@ function CashModal({ open, onSave, onClose, initial }) {
   const setGubun = (i, g) => setLines(ls => ls.map((x, j) => j === i ? { ...x, gubun: g, kind: (g === "입금" || g === "차변") ? "입금" : (g === "지급" || g === "대변") ? "출금" : x.kind } : x));
   const [picker, setPicker] = useState(null); // {row, q}
   const gridRef = useRef(null);
+  // 휴대폰 카드 보기용 칸 이름 (data-l)
+  useEffect(() => { const g = gridRef.current; if (!g) return; const cols = (window.__cashEntryCols || []); g.querySelectorAll(".vch-row").forEach(r => Array.from(r.children).forEach((c, j) => { const col = cols[j - 1]; if (j > 0 && col) c.setAttribute("data-l", col.label); })); });
   // 화면설정 (매입입력 공통화)
   const ec = useColConfig({ allColumns: CASH_ENTRY_COLS, defaultVisible: CASH_ENTRY_COLS.map(c => c.key), prefix: "nonamed.cash.entry" });
   const [ecfg, setEcfg] = useState(false);
@@ -377,8 +380,8 @@ function CashModal({ open, onSave, onClose, initial }) {
   const sumOut = lines.filter(l => l.kind === "출금").reduce((s, l) => s + numOf(l.amount), 0);
   const submit = () => {
     const valid = lines.filter(l => l.partner.trim() && numOf(l.amount) > 0);
-    const bad = lines.reduce((acc, l, i) => { if (!lineActive(l)) return acc; if (!l.partner.trim()) acc.push(`${i}-partner`); if (!(numOf(l.amount) > 0)) acc.push(`${i}-amt`); return acc; }, []);
-    if (bad.length) { setInvalid(new Set(bad)); setErr("필수 항목(거래처·금액)을 입력해 주세요."); return; }
+    const bad = lines.reduce((acc, l, i) => { if (!lineActive(l)) return acc; if (!(l.gubun === "차변" || l.gubun === "대변") && !String(l.acct || "").trim()) acc.push(`${i}-acct`); if (!l.partner.trim()) acc.push(`${i}-partner`); if (!(numOf(l.amount) > 0)) acc.push(`${i}-amt`); return acc; }, []);
+    if (bad.length) { setInvalid(new Set(bad)); setErr(bad.some(k => /-acct$/.test(k)) ? "입금·지급은 계좌를 입력해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요"); return; }
     setInvalid(new Set());
     if (!valid.length) { setErr("거래처와 금액을 입력해 주세요."); return; }
     const vl = valid.map(l => { let o = { ...l, kind: l.kind, gubun: l.gubun || (l.kind === "입금" ? "입금" : "지급"), partner: l.partner.trim(), amount: numOf(l.amount), memo: l.memo.trim(), acct: l.acct, account: l.account };
@@ -459,6 +462,7 @@ function CashModal({ open, onSave, onClose, initial }) {
           <div className="vch">
             <div className="vch-grid vch-head" style={{ gridTemplateColumns: tmpl }}>
               <div className="vc c">No</div>
+              {(window.__cashEntryCols = displayCols, null)}
               {displayCols.map(c => (
                 <div key={c.key} className={`vc th-drag ${(c.key === "debit" || c.key === "credit") ? "r" : ""} ${ecfg && c.hidden ? "is-colhidden" : ""}`}
                   draggable={!!ecfg}
@@ -499,7 +503,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                   ) : null; })() : null}
                 </div>);
                   if (c.key === "acct") { const isJournal = l.gubun === "차변" || l.gubun === "대변"; return (
-                <div key="acct" className={"vc vc-in" + hidCls} style={{ position: "relative" }}>
+                <div key="acct" className={"vc vc-in" + hidCls + (invalid.has(`${i}-acct`) ? " vc-bad" : "")} style={{ position: "relative" }}>
                   <input data-cell={`${i}-acct`} value={dv(c, l, "acct")} placeholder={isJournal ? (l.gubun + "계정") : ""}
                     onChange={(e) => upd(i, "acct", e.target.value)}
                     onKeyDown={(e) => {
@@ -759,13 +763,13 @@ function SmsModal({ open, initial, onSave, onClose }) {
    입출금 테이블 — 매입 조회 화면 스타일
    ───────────────────────────────────────────── */
 const CASH_COLUMNS = [
-  { key: "id",      label: "전표번호", width: "120px" },
+  { key: "id",      label: "전표번호", width: "170px" },
   { key: "date",    label: "일자",    width: "104px" },
   { key: "kind",    label: "구분",    width: "76px" },
   { key: "partner", label: "거래처",   width: "minmax(120px,1.3fr)" },
   { key: "amount",  label: "금액",    width: "120px" },
   { key: "memo",    label: "메모",    width: "minmax(110px,1fr)" },
-  { key: "journal", label: "분개",    width: "72px" },
+  { key: "journal", label: "분개",    width: "80px" },
   { key: "source",  label: "출처",    width: "92px" },
 ];
 const cashMinPx = (w) => { const m = /minmax\((\d+)px/.exec(String(w)); if (m) return Number(m[1]); const p = /^(\d+(?:\.\d+)?)px$/.exec(String(w).trim()); return p ? Number(p[1]) : 110; };
@@ -803,7 +807,7 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
       case "partner": return <span className="ln-text">{r.partner}</span>;
       case "amount": return <span className="tc-val is-mono" style={{ color: r.kind === "출금" ? "var(--bad)" : r.kind === "대체" ? "var(--ink)" : "oklch(0.42 0.12 150)", fontWeight: 600 }}>{r.kind === "출금" ? "−" : r.kind === "대체" ? "" : "+"}{fmt(r.amount)}</span>;
       case "memo": return <span className="tc-val">{r.memo || "—"}</span>;
-      case "journal": return <button type="button" className={`jr-btn ${expanded.has(r.id) ? "is-open" : ""}`} title={expanded.has(r.id) ? "분개 닫기" : "분개 보기"} onClick={() => toggleJournal(r.id)}>{expanded.has(r.id) ? "▴" : "▾"}</button>;
+      case "journal": return <button type="button" className={`jr-btn ${expanded.has(r.id) ? "is-open" : ""}`} title={expanded.has(r.id) ? "분개 닫기" : "분개 보기"} onClick={() => toggleJournal(r.id)}>{expanded.has(r.id) ? "닫기 ▴" : "보기 ▾"}</button>;
       case "source": return <span className={`status-chip ${r.source === "문자" ? "s-주문" : ""}`} style={r.source === "문자" ? undefined : { background: "var(--bg-2)", color: "var(--ink-3)" }}>{r.source === "문자" ? "문자" : "직접 입력"}</span>;
       default: return <span className="tc-val">{r[c.key] || "—"}</span>;
     }
@@ -882,7 +886,7 @@ function CashDetail({ rows, onOpen }) {
     <div className="table-card" style={{ "--cols-template": tmpl, "--row-min": rowMin + "px" }}>
       <div className="t-scroll">
       <div className="t-row t-head">
-        <div className="tc">일자</div><div className="tc">전표번호</div><div className="tc">구분</div><div className="tc">계정과목 / 계좌</div><div className="tc">거래처</div><div className="tc">적요</div><div className="tc ck-price">차변</div><div className="tc ck-price">대변</div><div className="tc ck-price">잔액</div>
+        <div className="tc">일자</div><div className="tc">전표번호</div><div className="tc">구분</div><div className="tc">계정과목 / 계좌</div><div className="tc">거래처</div><div className="tc">적요</div><div className="tc ck-price">차변</div><div className="tc ck-price">대변</div><div className="tc ck-price" title="입금 − 출금 누적">입출금 잔액</div>
       </div>
       {asc.length === 0 ? <div className="t-empty">표시할 내역이 없습니다</div> : asc.map(r => {
         const inA = r.inAmt != null ? r.inAmt : (r.kind === "입금" ? r.amount : 0);
@@ -901,7 +905,7 @@ function CashDetail({ rows, onOpen }) {
               <div className="tc">{k === 0 ? <span className="tc-val">{r.memo || "—"}</span> : null}</div>
               <div className="tc ck-price"><span className="tc-val is-mono" style={{ color: "oklch(0.42 0.12 150)" }}>{j.side === "차변" ? fmt(j.amt) : ""}</span></div>
               <div className="tc ck-price"><span className="tc-val is-mono" style={{ color: "var(--bad)" }}>{j.side === "대변" ? fmt(j.amt) : ""}</span></div>
-              <div className="tc ck-price">{k === js.length - 1 ? <span className="tc-val is-mono" style={{ fontWeight: 600, color: bal < 0 ? "var(--bad)" : "var(--ink)" }}>{fmt(bal)}</span> : null}</div>
+              <div className="tc ck-price">{k === 0 ? <span className="tc-val is-mono" style={{ fontWeight: 600, color: bal < 0 ? "var(--bad)" : "var(--ink)" }}>{fmt(bal)}</span> : null}</div>
             </div>
           ))}
           </React.Fragment>
@@ -956,7 +960,7 @@ function App() {
   const [records, setRecords] = useState(loadCash);
   const [filter, setFilter] = useState("전체");
   const [q, setQ] = useState("");
-  const [range, setRange] = useState({ from: "", to: "" });
+  const [range, setRange] = useState(CASH_DFLT_RANGE);
   const [addOpen, setAddOpen] = useState(false);
   const [editRec, setEditRec] = useState(null);
   const [smsOpen, setSmsOpen] = useState(false);
@@ -969,7 +973,7 @@ function App() {
   const [viewPickOpen, setViewPickOpen] = useState(false);
   const [view, setView] = useState("조회");
   const [period, setPeriod] = useState("기본");
-  const [appliedRange, setAppliedRange] = useState({ from: "", to: "" });
+  const [appliedRange, setAppliedRange] = useState(() => new URLSearchParams(window.location.search).get("q") ? { from: "", to: "" } : CASH_DFLT_RANGE);
   const [checked, setChecked] = useState(() => new Set());
   const CASH_RBASE = CASH_COLUMNS.map(c => ({ key: c.key, label: c.label, width: c.width, locked: c.key === "id" }));
   const cc = useColConfig({ allColumns: CASH_RBASE, defaultVisible: CASH_RBASE.map(c => c.key), prefix: "nonamed.cash" });
@@ -1099,6 +1103,7 @@ function App() {
                   <button type="button" className="dr-clear" onClick={() => { setRange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); }} title="기간 지정 해제">{I.close}</button>
                 ) : null}
                 <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않습니다", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
+                <button type="button" className="dr-dflt" title="지금 기간 길이를 다음부터 기본 기간으로" onClick={() => { const f = range.from ? new Date(range.from) : null; const t = new Date(TODAY); const back = f ? Math.max(0, Math.round((t - f) / (1000 * 60 * 60 * 24 * 30.4))) : 3; try { localStorage.setItem("nonamed.cash.defaultRange.v1", JSON.stringify({ back })); } catch (e) {} showToast(`기본 기간을 최근 ${back}개월로 저장했습니다`); }}>기본값 설정</button>
               </div>
             ); })() : (
               (() => { const pr = periodRange(period); return pr ? (
@@ -1542,6 +1547,16 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vch-grid:last-child .vc:last-child{ border-bottom-right-radius: 10px; }
 .vch-head .vc, .vch-foot .vc{ overflow: hidden; }
 .vch-grid{ display:grid; grid-template-columns: 34px 52px 106px 106px minmax(110px,1fr) minmax(110px,1.2fr) 100px 100px 30px; align-items: stretch; }
+@media (max-width:760px){
+  .vch{ border:0 !important; overflow:visible !important; }
+  .vch-head, .vch-foot{ display:none !important; }
+  .vch-grid.vch-row{ display:grid !important; grid-template-columns:1fr 1fr !important; gap:8px 10px; padding:10px 12px; border:1px solid var(--line) !important; border-radius:12px; margin:0 0 10px; background:#fff; min-width:0 !important; width:auto !important; }
+  .vch-row > .vc{ border:0 !important; min-height:0; padding:0 !important; flex-wrap:wrap; align-items:center; position:relative; background:transparent; }
+  .vch-row > .vc[data-l]::before{ content:attr(data-l); flex-basis:100%; font-size:11px; color:#8A8A8A; margin:0 0 3px; }
+  .vch-row > .vc input{ flex:1; min-width:0; height:40px; background:#F3F3F3; border-radius:8px; font-size:16px !important; padding:0 10px !important; }
+  .vch-row > .vc-no{ display:none !important; }
+  .vch-row > .vc[data-l="거래처"], .vch-row > .vc[data-l="적요"]{ grid-column:1/-1; }
+}
 .vch-grid + .vch-grid{ border-top: 1px solid var(--line-soft); }
 .vc{ padding: 0 8px; display:flex; align-items:center; min-height: 36px; border-right: 1px solid var(--line-soft); font-size: 13px; }
 .vc:last-child{ border-right: 0; }
@@ -1559,6 +1574,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vc-in input:focus{ background: #fff; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .vc-in input::placeholder{ color: rgba(17,17,17,.28); font-weight: 400; }
 .vc-in.vc-blocked{ background: repeating-linear-gradient(45deg, var(--bg-2), var(--bg-2) 4px, transparent 4px, transparent 9px); }
+.dr-dflt{ appearance:none; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; margin-left:6px; } .dr-dflt:hover{ background:var(--card-2); }
 .vc-in.vc-bad{ box-shadow: inset 0 0 0 2px var(--bad); background: color-mix(in oklab, var(--bad) 8%, #fff); }
 .vc-in input:disabled{ cursor: not-allowed; background: transparent; }
 .vc-sel{ appearance:none; border:0; outline:0; background:transparent; width:100%; height:100%; min-height:36px; padding: 0 8px; font: 500 12.5px Inter,"Noto Sans KR",sans-serif; color: var(--ink); cursor:pointer; }
@@ -1841,7 +1857,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vpm-mini.vpm-del svg{ width:12px; height:12px; }
 .vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px Inter,"Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
 .vpm-new:hover{ background:var(--accent-soft); }
-.toast-host{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.toast-host{ position:fixed; left:50%; bottom:100px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
 .toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px Inter,"Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 .toast.is-in{ opacity:1; transform:translateY(0); }
 .toast-ic{ display:grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:12px; flex:none; }

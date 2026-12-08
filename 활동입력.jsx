@@ -130,7 +130,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
     setErr("");
     onSave(nmWithPCode({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }), isEdit);
   };
-  const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current) setConfirm({ title: "입력 취소", message: "저장하지 않고 닫으시겠습니까? 입력한 내용이 사라집니다", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
+  const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current && !(window.nmDiscardRecent && window.nmDiscardRecent())) setConfirm({ title: "입력 취소", message: "저장하지 않고 닫으시겠습니까? 입력한 내용이 사라집니다", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
   const enterCfg = () => { cfgSnap.current = ec.snapshot(); ec.setCfg(true); };
   const finishCfg = () => { if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) { ec.setCfg(false); showToast("바뀐 내용이 없습니다", "info"); } else setDonePrompt(true); };
   const cancelCfg = () => { setDonePrompt(false); ec.restore(cfgSnap.current); ec.setCfg(false); };

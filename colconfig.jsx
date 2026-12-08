@@ -2090,7 +2090,7 @@ function CommonTopBar({ crumb }) {
 
 .vpm-new:hover{ background:var(--accent-soft); }
 
-.toast-host{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.toast-host{ position:fixed; left:50%; bottom:100px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
 
 .toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px Inter,"Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 
@@ -2677,6 +2677,50 @@ if (!window.__f2GlobalNew) {
     if (document.querySelector(".is-cfg-mode")) return;
     const pb = Array.from(document.querySelectorAll(".page-head .btn-primary, .page-actions .btn-primary, .title-add")).find(b => /신규/.test(b.textContent || "") && !b.disabled && b.offsetParent !== null);
     if (pb) { e.preventDefault(); e.stopImmediatePropagation(); pb.click(); }
+  }, true);
+}
+
+/* ★ 입력 중 닫기 확인 (전 화면 공통)
+   저장 버튼이 있는 입력 팝업에서 글자를 입력한 뒤 ESC·X·취소·바깥 클릭으로 닫으려 하면
+   "저장하지 않고 닫으시겠습니까?" 를 먼저 묻는다. 확인하면 window.__nmDiscardOK 를 찍고 원래 닫기를 실행
+   (화면별 자체 확인 requestClose/tryClose 는 이 값을 보고 다시 묻지 않음) */
+function nmTopModal() { const roots = Array.from(document.querySelectorAll(".modal-root, .pick-root")); return roots[roots.length - 1] || null; }
+function nmIsEntryRoot(r) { if (!r) return false; return Array.from(r.querySelectorAll("button")).some(b => b.closest(".modal-root, .pick-root") === r && /^\s*저장/.test(b.textContent || "")); }
+function nmDiscardRecent() { return Date.now() - (window.__nmDiscardOK || 0) < 1500; }
+window.nmDiscardRecent = nmDiscardRecent;
+if (!window.__nmDirtyGuard) {
+  window.__nmDirtyGuard = true;
+  document.addEventListener("input", (e) => { const t = e.target; if (!t || !t.closest) return; const r = t.closest(".modal-root, .pick-root"); if (r && nmIsEntryRoot(r)) r.__nmDirty = true; }, true);
+  const ask = (r, go) => {
+    if (r.__nmAsking) return; r.__nmAsking = true;
+    nmConfirm({ title: "입력 취소", message: "저장하지 않고 닫으시겠습니까? 입력한 내용이 사라집니다", confirmLabel: "닫기", danger: true }).then(ok => {
+      r.__nmAsking = false;
+      if (ok === true) { r.__nmDirty = false; window.__nmDiscardOK = Date.now(); go(); }
+    });
+  };
+  const closeBtnOf = (r) => {
+    const own = (el) => el.closest(".modal-root, .pick-root") === r;
+    const btns = Array.from(r.querySelectorAll(".modal-foot button, .entry-foot button, button")).filter(b => own(b) && !b.disabled && /^\s*(취소|닫기)/.test(b.textContent || ""));
+    return btns[0] || Array.from(r.querySelectorAll(".modal-close")).find(own) || null;
+  };
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (document.getElementById("nm-confirm-host") && document.querySelector("#nm-confirm-host .modal-root, #nm-confirm-host .confirm-modal")) return;
+    const r = nmTopModal();
+    if (!r || !r.__nmDirty || !nmIsEntryRoot(r)) return;
+    const b = closeBtnOf(r); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    ask(r, () => b.click());
+  }, true);
+  document.addEventListener("click", (e) => {
+    const t = e.target; if (!t || !t.closest) return;
+    const r = t.closest(".modal-root, .pick-root");
+    if (!r || !r.__nmDirty || !nmIsEntryRoot(r) || r !== nmTopModal()) return;
+    const btn = t.closest("button");
+    const isClose = (btn && btn.closest(".modal-root, .pick-root") === r && (btn.classList.contains("modal-close") || /^\s*(취소|닫기)\s*$/.test(btn.textContent || ""))) || t.classList.contains("modal-scrim");
+    if (!isClose || nmDiscardRecent()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    ask(r, () => { (btn || t).click(); });
   }, true);
 }
 

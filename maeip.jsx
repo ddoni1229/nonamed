@@ -2660,7 +2660,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     if (form.hdr && Object.values(form.hdr).some(v => (v || "").toString().trim())) return true;
     return (form.lines || []).some(l => (l.name || "").trim() || (l.code || "").trim() || (l.qty || "").toString().trim() || (l.price || "").toString().trim() || (l.memo || "").trim());
   };
-  const requestClose = () => { if (cfgOpen) { setEntryDonePrompt(true); return; } if (isDirty()) setCloseAsk(true); else handleCancel(); };
+  const requestClose = () => { if (cfgOpen) { setEntryDonePrompt(true); return; } if (isDirty() && !(window.nmDiscardRecent && window.nmDiscardRecent())) setCloseAsk(true); else handleCancel(); };
   // 저장 없이 닫기 — 화면설정 변경(열 너비/순서/숨김/이름/커스텀열)을 진입 시점으로 되돌림
   const handleCancel = () => {
     const s = draftSnap.current;
@@ -5628,7 +5628,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vpm-mini.vpm-del svg{ width:12px; height:12px; }
 .vpm-new{ width:100%; margin-top:4px; appearance:none; cursor:pointer; border:1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background:transparent; color:var(--accent-ink); font:600 12.5px Inter,"Noto Sans KR",sans-serif; padding:8px; border-radius:9px; }
 .vpm-new:hover{ background:var(--accent-soft); }
-.toast-host{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.toast-host{ position:fixed; left:50%; bottom:100px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
 .toast{ display:flex; align-items:center; gap:9px; background:var(--ink); color:#fff; font:500 13.5px Inter,"Noto Sans KR",sans-serif; padding:11px 18px; border-radius:999px; box-shadow:0 12px 32px -8px rgba(17,17,17,.45); opacity:0; transform:translateY(12px); transition:opacity .24s, transform .24s; max-width:80vw; }
 .toast.is-in{ opacity:1; transform:translateY(0); }
 .toast-ic{ display:grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:12px; flex:none; }

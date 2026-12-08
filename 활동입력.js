@@ -674,7 +674,7 @@ function ActEntryScreen(_ref) {
       finishCfg();
       return;
     }
-    if (dirty.current) setConfirm({
+    if (dirty.current && !(window.nmDiscardRecent && window.nmDiscardRecent())) setConfirm({
       title: "입력 취소",
       message: "저장하지 않고 닫으시겠습니까? 입력한 내용이 사라집니다",
       confirmLabel: "닫기",
