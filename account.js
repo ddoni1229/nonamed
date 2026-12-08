@@ -1784,3 +1784,196 @@ window.NmSearchPop = NmSearchPop;
   s.textContent = "\n.db-top{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:16px 24px; }\n.db-search{ position:relative; flex:1 1 260px; max-width:560px; display:flex; align-items:center; gap:10px; background:#EEEEEE; border-radius:10px; padding:0 12px 0 16px; height:42px; color:#555; }\n.db-search input{ flex:1; min-width:0; border:0; background:transparent; font-size:14px; color:#111; outline:none; }\n.db-search input::placeholder{ color:#6B6B6B; }\n.db-search kbd{ font:500 11px Inter,sans-serif; color:#555; border:1px solid #CFCFCF; border-radius:5px; padding:2px 6px; }\n.db-clear{ width:28px; height:28px; border:0; border-radius:6px; background:transparent; color:#555; cursor:pointer; }\n.db-clear:hover{ background:#E2E2E2; }\n.db-user{ appearance:none; height:42px; display:inline-flex; align-items:center; gap:8px; padding:0 10px 0 5px; border:0; border-radius:10px; background:transparent; color:#111; cursor:pointer; font-size:13px; }\n.db-user:hover{ background:#EEEEEE; }\n.db-top .ac-menu{ left:0; right:auto; }\n.db-user .user-av{ width:32px; height:32px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:13px; font-weight:600; }\n.db-user .user-name{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.25; font-weight:600; }\n.db-user .ac-co{ font-size:11px; font-weight:400; color:#6B6B6B; }\n.db-user .ac-co.is-role{ display:none; }\n.dbp-root{ position:fixed; inset:0; z-index:250; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:12vh 16px 16px; }\n.dbp{ width:840px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }\n.dbp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 18px; border-bottom:1px solid #EEE; }\n.dbp-tabs{ display:flex; gap:4px; }\n.dbp-tabs button{ appearance:none; border:0; background:none; font:700 19px \"Noto Sans KR\",Inter,sans-serif; color:#B5B5B5; padding:4px 8px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }\n.dbp-tabs button.is-on{ color:#111; }\n.dbp-tabs em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }\n.dbp-x{ appearance:none; border:0; background:none; width:34px; height:34px; display:grid; place-items:center; border-radius:8px; cursor:pointer; color:#333; } .dbp-x:hover{ background:#F3F3F3; }\n.dbp-q{ display:flex; align-items:center; gap:10px; padding:12px 24px; border-bottom:1px solid #EEE; color:#555; }\n.dbp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px \"Noto Sans KR\",Inter,sans-serif; color:#111; background:none; min-width:0; }\n.dbp-tbl{ display:flex; flex-direction:column; min-height:0; flex:1; }\n.dbp-row{ display:grid; gap:12px; align-items:center; padding:0 20px; min-height:42px; font:13.5px \"Noto Sans KR\",Inter,sans-serif; color:#333; text-align:left; }\n.dbp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:40px; border-bottom:1px solid #EEE; }\n.dbp-list{ overflow-y:auto; min-height:90px; }\n.dbp-list .dbp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }\n.dbp-list .dbp-row.is-act{ background:#F3F3F3; }\n.dbp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.dbp-row .is-name{ font-weight:600; color:#111; } .dbp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }\n.dbp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }\n.dbp-foot{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }\n.dbp-new{ appearance:none; border:0; background:#111; color:#fff; height:44px; padding:0 18px; border-radius:10px; font:700 14px \"Noto Sans KR\",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }\n.dbp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }\n.db-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }\n.topbar.nm-top{ padding:16px 24px; border-bottom:0; gap:12px; flex-wrap:nowrap; }\n.nm-top .db-search{ margin-left:auto; }\n@media (max-width:760px){\n  .dbp-root{ padding:0; place-items:end stretch; }\n  .dbp{ width:100%; max-height:88vh; border-radius:18px 18px 0 0; }\n  .dbp-row{ padding:0 14px; gap:8px; }\n  .dbp-row > span:nth-child(n+4){ display:none; }\n  .dbp-row{ grid-template-columns:80px 1fr 80px !important; }\n  .dbp-foot > span{ display:none; }\n  .db-top, .topbar.nm-top{ padding:12px 16px; }\n  .nm-top .db-user .user-name{ display:none; }\n}\n";
   document.head.appendChild(s);
 })();
+(function nmPopWin() {
+  if (window.__nmPopWin) return;
+  window.__nmPopWin = true;
+  var SK = "nonamed.popwin.v1";
+  var readAll = function readAll() {
+    try {
+      return JSON.parse(localStorage.getItem(SK)) || {};
+    } catch (e) {
+      return {};
+    }
+  };
+  var writeOne = function writeOne(k, v) {
+    try {
+      var a = readAll();
+      if (v) a[k] = v;else delete a[k];
+      localStorage.setItem(SK, JSON.stringify(a));
+    } catch (e) {}
+  };
+  var PANELS = [[".pick-box", ".pick-head", ".modal-close"], [".nmsp", ".nmsp-head", ".nmsp-x"], [".dbp", ".dbp-head", ".dbp-x"]];
+  var keyOf = function keyOf(box, head) {
+    var h = head.querySelector("h3, h2, [role=tablist]");
+    return (h && h.textContent || "검색").replace(/\d+/g, "").trim().slice(0, 40);
+  };
+  var closeMenus = function closeMenus() {
+    return document.querySelectorAll(".nm-pmenu").forEach(function (m) {
+      return m.remove();
+    });
+  };
+  function enhance(box, head, closeSel) {
+    if (box.__nmPW) return;
+    box.__nmPW = true;
+    var key = keyOf(box, head);
+    box.classList.add("nm-pwin");
+    var saved = readAll()[key];
+    if (saved && saved.w) {
+      box.style.width = saved.w + "px";
+      box.style.maxWidth = "calc(100vw - 24px)";
+    }
+    if (saved && saved.h) {
+      box.style.height = saved.h + "px";
+      box.style.maxHeight = "calc(100vh - 24px)";
+    }
+    if (saved && saved.full) box.classList.add("is-full");
+    var tools = document.createElement("div");
+    tools.className = "nm-ptools";
+    var bFull = document.createElement("button");
+    bFull.type = "button";
+    bFull.className = "win-tool nm-pfull";
+    bFull.title = "전체화면";
+    bFull.textContent = "⛶";
+    var bCfg = document.createElement("button");
+    bCfg.type = "button";
+    bCfg.className = "nm-pcfg";
+    bCfg.title = "설정";
+    bCfg.setAttribute("aria-label", "설정");
+    bCfg.innerHTML = "<span></span><span></span><span></span>";
+    tools.appendChild(bFull);
+    tools.appendChild(bCfg);
+    var x = head.querySelector(closeSel);
+    if (x && x.parentNode === head) head.insertBefore(tools, x);else head.appendChild(tools);
+    var setFull = function setFull(on) {
+      box.classList.toggle("is-full", on);
+      bFull.classList.toggle("is-on", on);
+      var cur = readAll()[key] || {};
+      writeOne(key, _objectSpread(_objectSpread({}, cur), {}, {
+        full: on || undefined
+      }));
+    };
+    bFull.classList.toggle("is-on", box.classList.contains("is-full"));
+    bFull.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setFull(!box.classList.contains("is-full"));
+    });
+    bCfg.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (box.querySelector(".nm-pmenu")) {
+        closeMenus();
+        return;
+      }
+      closeMenus();
+      var m = document.createElement("div");
+      m.className = "nm-pmenu";
+      m.setAttribute("role", "menu");
+      var item = function item(label, fn) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "menuitem");
+        b.textContent = label;
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          closeMenus();
+          fn();
+        });
+        m.appendChild(b);
+      };
+      item(box.classList.contains("is-full") ? "전체화면 끄기" : "전체화면", function () {
+        return setFull(!box.classList.contains("is-full"));
+      });
+      item("기본 크기로", function () {
+        box.style.width = "";
+        box.style.height = "";
+        box.style.transform = "";
+        box.classList.remove("is-full");
+        bFull.classList.remove("is-on");
+        writeOne(key, null);
+      });
+      tools.appendChild(m);
+    });
+    var grip = document.createElement("span");
+    grip.className = "nm-pgrip";
+    grip.title = "끌어서 크기 조절";
+    box.appendChild(grip);
+    grip.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (box.classList.contains("is-full")) return;
+      var r = box.getBoundingClientRect(),
+        sx = e.clientX,
+        sy = e.clientY;
+      var w = r.width,
+        h = r.height;
+      box.style.maxWidth = "calc(100vw - 24px)";
+      box.style.maxHeight = "calc(100vh - 24px)";
+      var mv = function mv(ev) {
+        w = Math.max(360, r.width + ev.clientX - sx);
+        h = Math.max(240, r.height + ev.clientY - sy);
+        box.style.width = w + "px";
+        box.style.height = h + "px";
+      };
+      var _up = function up() {
+        window.removeEventListener("pointermove", mv);
+        window.removeEventListener("pointerup", _up);
+        var cur = readAll()[key] || {};
+        writeOne(key, _objectSpread(_objectSpread({}, cur), {}, {
+          w: Math.round(w),
+          h: Math.round(h)
+        }));
+      };
+      window.addEventListener("pointermove", mv);
+      window.addEventListener("pointerup", _up);
+    });
+    var pos = {
+      x: 0,
+      y: 0
+    };
+    head.addEventListener("pointerdown", function (e) {
+      if (e.button > 0 || e.target.closest("button, input, select, a, .nm-pmenu") || box.classList.contains("is-full")) return;
+      var sx = e.clientX,
+        sy = e.clientY,
+        o = _objectSpread({}, pos);
+      var mv = function mv(ev) {
+        pos = {
+          x: o.x + ev.clientX - sx,
+          y: o.y + ev.clientY - sy
+        };
+        box.style.transform = "translate(" + pos.x + "px," + pos.y + "px)";
+      };
+      var _up2 = function up() {
+        window.removeEventListener("pointermove", mv);
+        window.removeEventListener("pointerup", _up2);
+      };
+      window.addEventListener("pointermove", mv);
+      window.addEventListener("pointerup", _up2);
+    });
+  }
+  var scan = function scan() {
+    return PANELS.forEach(function (_ref15) {
+      var _ref16 = _slicedToArray(_ref15, 3),
+        b = _ref16[0],
+        h = _ref16[1],
+        x = _ref16[2];
+      return document.querySelectorAll(b).forEach(function (box) {
+        var head = box.querySelector(":scope > " + h);
+        if (head) enhance(box, head, x);
+      });
+    });
+  };
+  var start = function start() {
+    scan();
+    new MutationObserver(scan).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (!e.target.closest(".nm-pmenu, .nm-pcfg")) closeMenus();
+    }, true);
+  };
+  if (document.body) start();else document.addEventListener("DOMContentLoaded", start);
+  var s = document.createElement("style");
+  s.id = "nm-popwin-css";
+  s.textContent = "\n.nm-pwin{ position:relative; }\n.nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:move; user-select:none; gap:8px; }\n.nm-pwin > .pick-head h3, .nm-pwin > .nmsp-head h3{ margin-right:auto; }\n.nm-pwin > .dbp-head .dbp-tabs{ margin-right:auto; }\n.nm-ptools{ position:relative; display:flex; align-items:center; gap:6px; cursor:default; }\n.nm-ptools .win-tool{ appearance:none; cursor:pointer; border:1px solid var(--line,#E2E2E2); background:var(--card,#fff); color:var(--ink-2,#444); width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:14px; line-height:1; padding:0; }\n.nm-ptools .win-tool:hover{ background:var(--card-2,#F5F5F5); color:var(--ink,#111); }\n.nm-ptools .win-tool.is-on{ background:var(--accent,#111); color:#fff; border-color:transparent; }\n.nm-pcfg{ appearance:none; cursor:pointer; height:30px; padding:0 10px; border:1px solid var(--line,#E2E2E2); border-radius:999px; background:var(--card,#fff); display:inline-flex; align-items:center; gap:3px; }\n.nm-pcfg span{ width:4px; height:4px; border-radius:50%; background:var(--ink-2,#444); }\n.nm-pcfg:hover{ background:var(--card-2,#F5F5F5); }\n.nm-pmenu{ position:absolute; top:36px; right:0; z-index:20; min-width:200px; background:#fff; border:1px solid var(--line,#E2E2E2); border-radius:12px; box-shadow:0 16px 40px -12px rgba(0,0,0,.25); padding:6px; display:flex; flex-direction:column; cursor:default; }\n.nm-pmenu button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:8px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink,#111); cursor:pointer; }\n.nm-pmenu button:hover{ background:var(--card-2,#F3F3F3); }\n.nm-pmenu-h{ padding:8px 12px 6px; font:400 11.5px \"Noto Sans KR\",Inter,sans-serif; color:var(--ink-3,#6B6B6B); border-top:1px solid var(--line-soft,#EEE); margin-top:4px; line-height:1.5; }\n.nm-pgrip{ position:absolute; right:3px; bottom:3px; width:16px; height:16px; cursor:nwse-resize; z-index:3; touch-action:none;\n  background:linear-gradient(135deg,transparent 0 45%,#A6A6A6 45% 52%,transparent 52% 64%,#A6A6A6 64% 71%,transparent 71%); opacity:.7; }\n.nm-pgrip:hover{ opacity:1; }\n.nm-pwin.is-full{ position:fixed !important; inset:12px !important; width:auto !important; height:auto !important; max-width:none !important; max-height:none !important; transform:none !important; z-index:5; }\n.nm-pwin.is-full .nm-pgrip{ display:none; }\n.dbp.nm-pwin .dbp-list{ flex:1; }\n@media (max-width:760px){ .nm-pgrip, .nm-pfull{ display:none; } .nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:default; } }\n";
+  document.head.appendChild(s);
+})();

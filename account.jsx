@@ -615,3 +615,91 @@ window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
 `;
   document.head.appendChild(s);
 })();
+
+/* ══ 검색 팝업 공통 창 도구 (전 화면): 전체화면 ⛶ · 설정 ⋯ · 닫기 ✕ + 모서리 끌어 크기 조절 + 머리 끌어 이동
+   대상: .pick-box(거래처·항목 검색) · .nmsp(품목 검색) · .dbp(통합 검색). 크기는 창 제목별로 기억(nonamed.popwin.v1) ══ */
+(function nmPopWin() {
+  if (window.__nmPopWin) return; window.__nmPopWin = true;
+  const SK = "nonamed.popwin.v1";
+  const readAll = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } };
+  const writeOne = (k, v) => { try { const a = readAll(); if (v) a[k] = v; else delete a[k]; localStorage.setItem(SK, JSON.stringify(a)); } catch (e) {} };
+  const PANELS = [[".pick-box", ".pick-head", ".modal-close"], [".nmsp", ".nmsp-head", ".nmsp-x"], [".dbp", ".dbp-head", ".dbp-x"]];
+  const keyOf = (box, head) => { const h = head.querySelector("h3, h2, [role=tablist]"); return ((h && h.textContent) || "검색").replace(/\d+/g, "").trim().slice(0, 40); };
+  const closeMenus = () => document.querySelectorAll(".nm-pmenu").forEach(m => m.remove());
+  function enhance(box, head, closeSel) {
+    if (box.__nmPW) return; box.__nmPW = true;
+    const key = keyOf(box, head);
+    box.classList.add("nm-pwin");
+    const saved = readAll()[key];
+    if (saved && saved.w) { box.style.width = saved.w + "px"; box.style.maxWidth = "calc(100vw - 24px)"; }
+    if (saved && saved.h) { box.style.height = saved.h + "px"; box.style.maxHeight = "calc(100vh - 24px)"; }
+    if (saved && saved.full) box.classList.add("is-full");
+    const tools = document.createElement("div"); tools.className = "nm-ptools";
+    const bFull = document.createElement("button"); bFull.type = "button"; bFull.className = "win-tool nm-pfull"; bFull.title = "전체화면"; bFull.textContent = "⛶";
+    const bCfg = document.createElement("button"); bCfg.type = "button"; bCfg.className = "nm-pcfg"; bCfg.title = "설정"; bCfg.setAttribute("aria-label", "설정"); bCfg.innerHTML = "<span></span><span></span><span></span>";
+    tools.appendChild(bFull); tools.appendChild(bCfg);
+    const x = head.querySelector(closeSel);
+    if (x && x.parentNode === head) head.insertBefore(tools, x); else head.appendChild(tools);
+    const setFull = (on) => { box.classList.toggle("is-full", on); bFull.classList.toggle("is-on", on); const cur = readAll()[key] || {}; writeOne(key, { ...cur, full: on || undefined }); };
+    bFull.classList.toggle("is-on", box.classList.contains("is-full"));
+    bFull.addEventListener("click", (e) => { e.stopPropagation(); setFull(!box.classList.contains("is-full")); });
+    bCfg.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (box.querySelector(".nm-pmenu")) { closeMenus(); return; }
+      closeMenus();
+      const m = document.createElement("div"); m.className = "nm-pmenu"; m.setAttribute("role", "menu");
+      const item = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = label; b.addEventListener("click", (ev) => { ev.stopPropagation(); closeMenus(); fn(); }); m.appendChild(b); };
+      item(box.classList.contains("is-full") ? "전체화면 끄기" : "전체화면", () => setFull(!box.classList.contains("is-full")));
+      item("기본 크기로", () => { box.style.width = ""; box.style.height = ""; box.style.transform = ""; box.classList.remove("is-full"); bFull.classList.remove("is-on"); writeOne(key, null); });
+      tools.appendChild(m);
+    });
+    /* 크기 조절 손잡이 */
+    const grip = document.createElement("span"); grip.className = "nm-pgrip"; grip.title = "끌어서 크기 조절"; box.appendChild(grip);
+    grip.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation(); if (box.classList.contains("is-full")) return;
+      const r = box.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; let w = r.width, h = r.height;
+      box.style.maxWidth = "calc(100vw - 24px)"; box.style.maxHeight = "calc(100vh - 24px)";
+      const mv = (ev) => { w = Math.max(360, r.width + ev.clientX - sx); h = Math.max(240, r.height + ev.clientY - sy); box.style.width = w + "px"; box.style.height = h + "px"; };
+      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); const cur = readAll()[key] || {}; writeOne(key, { ...cur, w: Math.round(w), h: Math.round(h) }); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    });
+    /* 제목줄 끌어 이동 */
+    let pos = { x: 0, y: 0 };
+    head.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || e.target.closest("button, input, select, a, .nm-pmenu") || box.classList.contains("is-full")) return;
+      const sx = e.clientX, sy = e.clientY, o = { ...pos };
+      const mv = (ev) => { pos = { x: o.x + ev.clientX - sx, y: o.y + ev.clientY - sy }; box.style.transform = "translate(" + pos.x + "px," + pos.y + "px)"; };
+      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    });
+  }
+  const scan = () => PANELS.forEach(([b, h, x]) => document.querySelectorAll(b).forEach(box => { const head = box.querySelector(":scope > " + h); if (head) enhance(box, head, x); }));
+  const start = () => { scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".nm-pmenu, .nm-pcfg")) closeMenus(); }, true); };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  const s = document.createElement("style"); s.id = "nm-popwin-css";
+  s.textContent = `
+.nm-pwin{ position:relative; }
+.nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:move; user-select:none; gap:8px; }
+.nm-pwin > .pick-head h3, .nm-pwin > .nmsp-head h3{ margin-right:auto; }
+.nm-pwin > .dbp-head .dbp-tabs{ margin-right:auto; }
+.nm-ptools{ position:relative; display:flex; align-items:center; gap:6px; cursor:default; }
+.nm-ptools .win-tool{ appearance:none; cursor:pointer; border:1px solid var(--line,#E2E2E2); background:var(--card,#fff); color:var(--ink-2,#444); width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:14px; line-height:1; padding:0; }
+.nm-ptools .win-tool:hover{ background:var(--card-2,#F5F5F5); color:var(--ink,#111); }
+.nm-ptools .win-tool.is-on{ background:var(--accent,#111); color:#fff; border-color:transparent; }
+.nm-pcfg{ appearance:none; cursor:pointer; height:30px; padding:0 10px; border:1px solid var(--line,#E2E2E2); border-radius:999px; background:var(--card,#fff); display:inline-flex; align-items:center; gap:3px; }
+.nm-pcfg span{ width:4px; height:4px; border-radius:50%; background:var(--ink-2,#444); }
+.nm-pcfg:hover{ background:var(--card-2,#F5F5F5); }
+.nm-pmenu{ position:absolute; top:36px; right:0; z-index:20; min-width:200px; background:#fff; border:1px solid var(--line,#E2E2E2); border-radius:12px; box-shadow:0 16px 40px -12px rgba(0,0,0,.25); padding:6px; display:flex; flex-direction:column; cursor:default; }
+.nm-pmenu button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:8px; font:500 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#111); cursor:pointer; }
+.nm-pmenu button:hover{ background:var(--card-2,#F3F3F3); }
+.nm-pmenu-h{ padding:8px 12px 6px; font:400 11.5px "Noto Sans KR",Inter,sans-serif; color:var(--ink-3,#6B6B6B); border-top:1px solid var(--line-soft,#EEE); margin-top:4px; line-height:1.5; }
+.nm-pgrip{ position:absolute; right:3px; bottom:3px; width:16px; height:16px; cursor:nwse-resize; z-index:3; touch-action:none;
+  background:linear-gradient(135deg,transparent 0 45%,#A6A6A6 45% 52%,transparent 52% 64%,#A6A6A6 64% 71%,transparent 71%); opacity:.7; }
+.nm-pgrip:hover{ opacity:1; }
+.nm-pwin.is-full{ position:fixed !important; inset:12px !important; width:auto !important; height:auto !important; max-width:none !important; max-height:none !important; transform:none !important; z-index:5; }
+.nm-pwin.is-full .nm-pgrip{ display:none; }
+.dbp.nm-pwin .dbp-list{ flex:1; }
+@media (max-width:760px){ .nm-pgrip, .nm-pfull{ display:none; } .nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:default; } }
+`;
+  document.head.appendChild(s);
+})();
