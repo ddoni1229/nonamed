@@ -780,7 +780,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
     if (Object.keys(next).length) return;
 
     onSave?.(form, isEdit);
-    setToast?.(`「${form.name}」 품목이 ${isEdit ? "수정" : "등록"}되었습니다.`);
+    setToast?.(`「${form.name}」 품목을 ${isEdit ? "수정" : "등록"}했습니다`);
 
     if (afterSave === "목록으로" || isEdit) {
       onClose();

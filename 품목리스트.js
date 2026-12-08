@@ -2438,7 +2438,7 @@ function ItemModal(_ref10) {
     setErrors(next);
     if (Object.keys(next).length) return;
     onSave === null || onSave === void 0 || onSave(form, isEdit);
-    setToast === null || setToast === void 0 || setToast("\u300C".concat(form.name, "\u300D \uD488\uBAA9\uC774 ").concat(isEdit ? "수정" : "등록", "\uB418\uC5C8\uC2B5\uB2C8\uB2E4."));
+    setToast === null || setToast === void 0 || setToast("\u300C".concat(form.name, "\u300D \uD488\uBAA9\uC744 ").concat(isEdit ? "수정" : "등록", "\uD588\uC2B5\uB2C8\uB2E4"));
     if (afterSave === "목록으로" || isEdit) {
       onClose();
     } else {
@@ -3525,6 +3525,18 @@ function App() {
   }, [modalOpen]);
   useEffect(function () {
     var nw = new URLSearchParams(window.location.search);
+    var ed = nw.get("edit");
+    if (ed) {
+      var hit = items.find(function (x) {
+        return String(x.code || x.id) === ed;
+      });
+      window.history.replaceState(null, "", window.location.pathname);
+      if (hit) {
+        setEditing(hit);
+        setModalOpen(true);
+      }
+      return;
+    }
     if (nw.get("new") === "1") {
       var nm = nw.get("name") || "";
       setEditing(nm ? {
@@ -4545,7 +4557,6 @@ function ItemEntryModal(_ref20) {
         return x.id !== rec.id;
       })));
     });
-    showToast("\u300C".concat(rec.name, "\u300D \uD488\uBAA9\uC744 \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4"));
     if (onSaved) onSaved({
       code: rec.code,
       name: rec.name,

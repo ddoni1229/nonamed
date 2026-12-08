@@ -1166,7 +1166,7 @@ function App(props) {
 
   const openNew = () => { if (cc.cfg) return; setEditing(null); setModalOpen(true); };
   const tab = props.tab, setTab = props.setTab;
-  useEffect(() => { const nw = new URLSearchParams(window.location.search); if (nw.get("new") === "1") { const nm = nw.get("name") || ""; setEditing(nm ? { name: nm, __prefill: true } : null); setModalOpen(true); } }, []);
+  useEffect(() => { const nw = new URLSearchParams(window.location.search); const ed = nw.get("edit"); if (ed && PM.mode === "거래처") { const hit = partners.find(x => String(x.code || x.id) === ed); window.history.replaceState(null, "", window.location.pathname); if (hit) { setEditing(hit); setModalOpen(true); } return; } if (nw.get("new") === "1") { const nm = nw.get("name") || ""; setEditing(nm ? { name: nm, __prefill: true } : null); setModalOpen(true); } }, []);
   const cfgRef = useRef(false);
   const rowDrag = useRef(null);
   useEffect(() => { const up = () => { rowDrag.current = null; }; window.addEventListener("mouseup", up); return () => window.removeEventListener("mouseup", up); }, []);
@@ -2114,7 +2114,6 @@ function PartnerEntryModal({ initialName, onSaved, onClose }) {
     const rec = stampSaved({ ...form, id: nextId, code: form.code || nextId, name: form.name, ceo: form.ceo, phone: form.phone, addr: [form.addr, form.addrDetail].filter(Boolean).join(" "), mgr: form.mgrName || "—", kind: form.kind, payment: form.payment, biz: form.biz });
     try { const k = NM_LIST_KEY.거래처; const cur = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify([rec, ...cur.filter(x => x.id !== rec.id)])); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setPartners(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);
-    showToast(`「${rec.name}」 거래처를 등록했습니다`);
     if (onSaved) onSaved({ name: rec.name, code: rec.code, ceo: rec.ceo || "", phone: rec.phone || rec.mobile || "", region: rec.addr || "", biz: rec.biz || "" });
   };
   return (

@@ -1565,7 +1565,7 @@ function ItemModal(_ref9) {
     setErrors(next);
     if (Object.keys(next).length) return;
     onSave === null || onSave === void 0 || onSave(form, isEdit);
-    setToast === null || setToast === void 0 || setToast("\u300C".concat(form.name, "\u300D \uD488\uBAA9\uC774 ").concat(isEdit ? "수정" : "등록", "\uB418\uC5C8\uC2B5\uB2C8\uB2E4."));
+    setToast === null || setToast === void 0 || setToast("\u300C".concat(form.name, "\u300D \uD488\uBAA9\uC744 ").concat(isEdit ? "수정" : "등록", "\uD588\uC2B5\uB2C8\uB2E4"));
     if (afterSave === "목록으로" || isEdit) {
       onClose();
     } else {

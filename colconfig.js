@@ -5586,80 +5586,18 @@ function useSharedDocs() {
 }
 function CommonTopBar(_ref23) {
   var crumb = _ref23.crumb;
-  var ic = function ic(d) {
-    return React.createElement("svg", {
-      viewBox: "0 0 24 24",
-      fill: "none",
-      width: "16",
-      height: "16"
-    }, React.createElement("path", {
-      d: d,
-      stroke: "currentColor",
-      strokeWidth: "1.6",
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    }));
+  var pick = function pick(r, kind) {
+    var code = encodeURIComponent(r.code || "");
+    window.location.href = (kind === "품목" ? "품목리스트.html" : "거래처등록.html") + "?edit=" + code;
   };
-  return React.createElement("header", {
+  return window.NmTopBar ? React.createElement(window.NmTopBar, {
+    sticky: true,
+    onPick: pick
+  }) : React.createElement("header", {
     className: "topbar ctb"
   }, React.createElement("div", {
     className: "ctb-left"
-  }, window.AccountMenu ? React.createElement(window.AccountMenu, null) : null), React.createElement("form", {
-    className: "ctb-search",
-    onSubmit: function onSubmit(e) {
-      return e.preventDefault();
-    }
-  }, React.createElement("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    width: "15",
-    height: "15"
-  }, React.createElement("circle", {
-    cx: "11",
-    cy: "11",
-    r: "7",
-    stroke: "currentColor",
-    strokeWidth: "1.6"
-  }), React.createElement("path", {
-    d: "M20 20l-3.5-3.5",
-    stroke: "currentColor",
-    strokeWidth: "1.6",
-    strokeLinecap: "round"
-  })), React.createElement("input", {
-    placeholder: crumb ? crumb + " 검색" : "검색"
-  })), React.createElement("div", {
-    className: "ctb-right"
-  }, React.createElement("button", {
-    className: "ctb-ic",
-    type: "button",
-    title: "\uC804\uCCB4\uD654\uBA74"
-  }, ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")), React.createElement("button", {
-    className: "ctb-ic has-dot",
-    type: "button",
-    title: "\uBA54\uC2DC\uC9C0"
-  }, ic("M4 6h16v12H4zM4 7l8 6 8-6")), React.createElement("button", {
-    className: "ctb-ic has-dot",
-    type: "button",
-    title: "\uC54C\uB9BC"
-  }, ic("M18 16H6c1.2-1.2 1.8-2 1.8-6a4.2 4.2 0 018.4 0c0 4 .6 4.8 1.8 6zM10.5 19a1.8 1.8 0 003 0")), React.createElement("button", {
-    className: "ctb-ic",
-    type: "button",
-    title: "\uB85C\uADF8\uC544\uC6C3",
-    onClick: function onClick() {
-      if (window.acLogout) {
-        window.acLogout();
-        return;
-      }
-      try {
-        localStorage.removeItem("nonamed.session.v1");
-      } catch (e) {}
-      window.location.href = "login.html";
-    }
-  }, ic("M12 3v8M6.3 6.3a8 8 0 1011.4 0")), React.createElement("button", {
-    className: "ctb-ic",
-    type: "button",
-    title: "\uBA54\uB274"
-  }, ic("M4 6h16M4 12h16M4 18h10"))));
+  }, window.AccountMenu ? React.createElement(window.AccountMenu, null) : null));
 }
 (function injectColcfgCss() {
   if (document.getElementById("colconfig-css")) return;

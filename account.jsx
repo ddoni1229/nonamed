@@ -462,3 +462,156 @@ body[data-perm="view"] .main::before{ content:"조회 권한 — 보기만 가�
 `;
   document.head.appendChild(s);
 })();
+
+/* ══ 상단 바 (전 화면 공통: 사용자 버튼 + 거래처·품목 통합 검색) — 대시보드와 같은 모양 ══ */
+const nmTsIc = (path, size = 16, sw = 1.4) => <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const NM_TS_SEARCH = "M7 12A5 5 0 107 2a5 5 0 000 10zM11 11l3.5 3.5";
+const nmTsRead = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+function nmTsSets(q) {
+  const H0 = window.HANA || {};
+  const ps = nmTsRead("nonamed.list.partners.v1"), is = nmTsRead("nonamed.list.items.v1");
+  const P = (ps && ps.length ? ps.filter(p => !p.stopped) : H0.PARTNERS || []).map(p => ({ code: String(p.code || p.id || ""), name: p.name || "", ceo: p.ceo || "", phone: p.phone || p.tel || p.mobile || "", region: p.region || ((String(p.addr || p.address || "").match(/\S+[구군시]/) || [""])[0]) }));
+  const I = (is && is.length ? is.filter(x => !x.stopped && !/단종|사용중지/.test(x.status || "")) : H0.ITEMS || []).map(x => ({ code: String(x.code || x.id || ""), name: x.name || "", spec: x.spec || "", unit: x.unit || "" }));
+  const t = String(q || "").trim().toLowerCase();
+  const hit = (o, ks) => !t || ks.some(k => String(o[k] || "").toLowerCase().includes(t));
+  return { 거래처: P.filter(p => hit(p, ["name", "code", "ceo", "phone", "region"])), 품목: I.filter(x => hit(x, ["name", "code", "spec"])) };
+}
+const NM_TS_COLS = {
+  거래처: [["code", "코드", "90px", 1], ["name", "거래처명", "minmax(120px,1.4fr)"], ["ceo", "대표자", "90px"], ["phone", "전화번호", "130px", 1], ["region", "지역", "90px"]],
+  품목: [["code", "코드", "90px", 1], ["name", "품목명", "minmax(120px,1.4fr)"], ["spec", "규격", "100px"], ["unit", "단위", "70px"]],
+};
+const NM_TS_NEW = { 거래처: "거래처등록.html?new=1", 품목: "품목리스트.html?new=1" };
+function NmSearchPop({ q0, onPick, onClose }) {
+  const [q, setQ] = React.useState(q0 || "");
+  const sets = React.useMemo(() => nmTsSets(q), [q]);
+  const [kind, setKind] = React.useState(() => { const s0 = nmTsSets(q0); return s0.거래처.length || !s0.품목.length ? "거래처" : "품목"; });
+  const [act, setAct] = React.useState(0);
+  const rows = sets[kind] || [];
+  React.useEffect(() => { setAct(0); }, [q, kind]);
+  const inRef = React.useRef(null); React.useEffect(() => { inRef.current && inRef.current.focus(); }, []);
+  const listRef = React.useRef(null);
+  React.useEffect(() => { const el = listRef.current && listRef.current.children[act]; el && el.scrollIntoView({ block: "nearest" }); }, [act]);
+  const addNew = () => { onClose(); window.dispatchEvent(new CustomEvent("nm:popup", { detail: { href: NM_TS_NEW[kind] + (q.trim() ? "&name=" + encodeURIComponent(q.trim()) : ""), title: kind + " 신규" } })); };
+  const key = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setAct(a => Math.min(rows.length - 1, a + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) onPick(rows[act], kind); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
+    else if (e.key === "F2") { e.preventDefault(); addNew(); }
+    else if (e.key === "Tab") { e.preventDefault(); setKind(k => k === "거래처" ? "품목" : "거래처"); }
+  };
+  const cols = NM_TS_COLS[kind], tpl = cols.map(c => c[2]).join(" ");
+  return (
+    <div className="dbp-root" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="dbp" role="dialog" aria-modal="true" aria-label={kind + " 검색"}>
+        <header className="dbp-head">
+          <div className="dbp-tabs" role="tablist">{["거래처", "품목"].map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? "is-on" : ""} onClick={() => { setKind(k); inRef.current && inRef.current.focus(); }}>{k} 검색<em>{sets[k].length}</em></button>)}</div>
+          <button type="button" className="dbp-x" aria-label="닫기" onClick={onClose}>{nmTsIc("M4 4l8 8M12 4l-8 8", 18, 1.6)}</button>
+        </header>
+        <label className="dbp-q">{nmTsIc(NM_TS_SEARCH, 18)}<input ref={inRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} /></label>
+        <div className="dbp-tbl">
+          <div className="dbp-row dbp-hd" style={{ gridTemplateColumns: tpl }}>{cols.map(c => <span key={c[0]}>{c[1]}</span>)}</div>
+          <div className="dbp-list" ref={listRef}>
+            {rows.length ? rows.map((r, i) => (
+              <button key={r.code + i} type="button" className={"dbp-row" + (i === act ? " is-act" : "")} style={{ gridTemplateColumns: tpl }} onMouseEnter={() => setAct(i)} onClick={() => onPick(r, kind)}>
+                {cols.map(c => <span key={c[0]} className={(c[3] ? "is-mono " : "") + (c[0] === "name" ? "is-name" : "")}>{r[c[0]] || ""}</span>)}
+              </button>
+            )) : <div className="dbp-empty">검색 결과가 없습니다</div>}
+          </div>
+        </div>
+        <footer className="dbp-foot">
+          <span>{rows.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
+          <button type="button" className="dbp-new" onClick={addNew}>+ 신규 <kbd>F2</kbd></button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+function NmTopBar({ q, setQ, onPick, sticky }) {
+  const [pop, setPop] = React.useState(null);
+  const ref = React.useRef(null);
+  /* 입력 중에는 그대로, 엔터를 눌러야 위젯에 반영 */
+  const [txt, setTxt] = React.useState(q || "");
+  if (!setQ) setQ = () => {};
+  React.useEffect(() => { setTxt(q || ""); }, [q]);
+  React.useEffect(() => {
+    const fn = (e) => {
+      const a = document.activeElement, typing = a && /input|textarea|select/i.test(a.tagName);
+      if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ref.current && ref.current.focus(); return; }
+      if (e.key === "/" && !typing) { e.preventDefault(); ref.current && ref.current.focus(); }
+    };
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  }, []);
+  return (
+    <header className={"db-top nm-top" + (sticky ? " topbar" : "")}>
+      {window.AccountMenu ? <window.AccountMenu className="db-user" /> : null}
+      <div className="db-grow" />
+      <label className="db-search">
+        {nmTsIc(NM_TS_SEARCH, 15)}
+        <span className="db-sr">통합 검색</span>
+        <input ref={ref} value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const v = String(e.target.value).trim(); if (v) setPop({ q: v }); else setQ(""); } else if (e.key === "Escape") { setTxt(q); } }} enterKeyHint="search" placeholder="거래처 · 품목 검색" autoComplete="off" spellCheck={false} />
+        {q || txt ? <button type="button" className="db-clear" onClick={() => { setTxt(""); setQ(""); }} aria-label="검색어 지우기">✕</button> : <kbd>Ctrl K</kbd>}
+      </label>
+      {pop ? <NmSearchPop q0={pop.q} onClose={() => setPop(null)} onPick={(r, kind) => { setPop(null); if (onPick) { onPick(r, kind); return; } setTxt(r.name); setQ(r.name); }} /> : null}
+    </header>
+  );
+}
+window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
+(function injectNmTopCss() {
+  if (document.getElementById("nm-top-css")) return;
+  const s = document.createElement("style"); s.id = "nm-top-css";
+  s.textContent = `
+.db-top{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:16px 24px; }
+.db-search{ position:relative; flex:1 1 260px; max-width:560px; display:flex; align-items:center; gap:10px; background:#EEEEEE; border-radius:10px; padding:0 12px 0 16px; height:42px; color:#555; }
+.db-search input{ flex:1; min-width:0; border:0; background:transparent; font-size:14px; color:#111; outline:none; }
+.db-search input::placeholder{ color:#6B6B6B; }
+.db-search kbd{ font:500 11px Inter,sans-serif; color:#555; border:1px solid #CFCFCF; border-radius:5px; padding:2px 6px; }
+.db-clear{ width:28px; height:28px; border:0; border-radius:6px; background:transparent; color:#555; cursor:pointer; }
+.db-clear:hover{ background:#E2E2E2; }
+.db-user{ appearance:none; height:42px; display:inline-flex; align-items:center; gap:8px; padding:0 10px 0 5px; border:0; border-radius:10px; background:transparent; color:#111; cursor:pointer; font-size:13px; }
+.db-user:hover{ background:#EEEEEE; }
+.db-top .ac-menu{ left:0; right:auto; }
+.db-user .user-av{ width:32px; height:32px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:13px; font-weight:600; }
+.db-user .user-name{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.25; font-weight:600; }
+.db-user .ac-co{ font-size:11px; font-weight:400; color:#6B6B6B; }
+.db-user .ac-co.is-role{ display:none; }
+.dbp-root{ position:fixed; inset:0; z-index:250; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:12vh 16px 16px; }
+.dbp{ width:840px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }
+.dbp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px 18px; border-bottom:1px solid #EEE; }
+.dbp-tabs{ display:flex; gap:4px; }
+.dbp-tabs button{ appearance:none; border:0; background:none; font:700 19px "Noto Sans KR",Inter,sans-serif; color:#B5B5B5; padding:4px 8px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.dbp-tabs button.is-on{ color:#111; }
+.dbp-tabs em{ font:600 12px Inter,sans-serif; font-style:normal; color:#8A8A8A; background:#F2F2F2; border-radius:999px; padding:1px 7px; }
+.dbp-x{ appearance:none; border:0; background:none; width:34px; height:34px; display:grid; place-items:center; border-radius:8px; cursor:pointer; color:#333; } .dbp-x:hover{ background:#F3F3F3; }
+.dbp-q{ display:flex; align-items:center; gap:10px; padding:12px 24px; border-bottom:1px solid #EEE; color:#555; }
+.dbp-q input{ flex:1; border:0 !important; outline:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 16px "Noto Sans KR",Inter,sans-serif; color:#111; background:none; min-width:0; }
+.dbp-tbl{ display:flex; flex-direction:column; min-height:0; flex:1; }
+.dbp-row{ display:grid; gap:12px; align-items:center; padding:0 20px; min-height:42px; font:13.5px "Noto Sans KR",Inter,sans-serif; color:#333; text-align:left; }
+.dbp-hd{ background:#FAFAFA; color:#6B6B6B; font-size:12.5px; min-height:40px; border-bottom:1px solid #EEE; }
+.dbp-list{ overflow-y:auto; min-height:90px; }
+.dbp-list .dbp-row{ appearance:none; border:0; border-bottom:1px solid #F3F3F3; background:#fff; width:100%; cursor:pointer; }
+.dbp-list .dbp-row.is-act{ background:#F3F3F3; }
+.dbp-row span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dbp-row .is-name{ font-weight:600; color:#111; } .dbp-row .is-mono{ font-family:Inter,monospace; font-variant-numeric:tabular-nums; }
+.dbp-empty{ padding:36px 0; text-align:center; color:#6B6B6B; font-size:14px; }
+.dbp-foot{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid #EEE; background:#FAFAFA; font-size:12.5px; color:#6B6B6B; }
+.dbp-new{ appearance:none; border:0; background:#111; color:#fff; height:44px; padding:0 18px; border-radius:10px; font:700 14px "Noto Sans KR",Inter,sans-serif; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
+.dbp-new kbd{ font:600 11px Inter,sans-serif; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px; }
+.db-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.topbar.nm-top{ padding:16px 24px; border-bottom:0; gap:12px; flex-wrap:nowrap; }
+.nm-top .db-search{ margin-left:auto; }
+@media (max-width:760px){
+  .dbp-root{ padding:0; place-items:end stretch; }
+  .dbp{ width:100%; max-height:88vh; border-radius:18px 18px 0 0; }
+  .dbp-row{ padding:0 14px; gap:8px; }
+  .dbp-row > span:nth-child(n+4){ display:none; }
+  .dbp-row{ grid-template-columns:80px 1fr 80px !important; }
+  .dbp-foot > span{ display:none; }
+  .db-top, .topbar.nm-top{ padding:12px 16px; }
+  .nm-top .db-user .user-name{ display:none; }
+}
+`;
+  document.head.appendChild(s);
+})();

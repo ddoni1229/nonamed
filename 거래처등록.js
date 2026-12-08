@@ -3420,6 +3420,18 @@ function App(props) {
     setTab = props.setTab;
   useEffect(function () {
     var nw = new URLSearchParams(window.location.search);
+    var ed = nw.get("edit");
+    if (ed && PM.mode === "거래처") {
+      var hit = partners.find(function (x) {
+        return String(x.code || x.id) === ed;
+      });
+      window.history.replaceState(null, "", window.location.pathname);
+      if (hit) {
+        setEditing(hit);
+        setModalOpen(true);
+      }
+      return;
+    }
     if (nw.get("new") === "1") {
       var nm = nw.get("name") || "";
       setEditing(nm ? {
@@ -4377,7 +4389,6 @@ function PartnerEntryModal(_ref16) {
         return x.id !== rec.id;
       })));
     });
-    showToast("\u300C".concat(rec.name, "\u300D \uAC70\uB798\uCC98\uB97C \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4"));
     if (onSaved) onSaved({
       name: rec.name,
       code: rec.code,

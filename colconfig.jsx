@@ -1923,23 +1923,9 @@ function useSharedDocs() {
 }
 
 function CommonTopBar({ crumb }) {
-  const ic = (d) => <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d={d} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
-  return (
-    <header className="topbar ctb">
-      <div className="ctb-left">{window.AccountMenu ? <window.AccountMenu /> : null}</div>
-      <form className="ctb-search" onSubmit={(e) => e.preventDefault()}>
-        <svg viewBox="0 0 24 24" fill="none" width="15" height="15"><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.6"/><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
-        <input placeholder={crumb ? crumb + " 검색" : "검색"} />
-      </form>
-      <div className="ctb-right">
-        <button className="ctb-ic" type="button" title="전체화면">{ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")}</button>
-        <button className="ctb-ic has-dot" type="button" title="메시지">{ic("M4 6h16v12H4zM4 7l8 6 8-6")}</button>
-        <button className="ctb-ic has-dot" type="button" title="알림">{ic("M18 16H6c1.2-1.2 1.8-2 1.8-6a4.2 4.2 0 018.4 0c0 4 .6 4.8 1.8 6zM10.5 19a1.8 1.8 0 003 0")}</button>
-        <button className="ctb-ic" type="button" title="로그아웃" onClick={() => { if (window.acLogout) { window.acLogout(); return; } try { localStorage.removeItem("nonamed.session.v1"); } catch (e) {} window.location.href = "login.html"; }}>{ic("M12 3v8M6.3 6.3a8 8 0 1011.4 0")}</button>
-        <button className="ctb-ic" type="button" title="메뉴">{ic("M4 6h16M4 12h16M4 18h10")}</button>
-      </div>
-    </header>
-  );
+  /* 상단 바 = 대시보드와 같은 모양(account.jsx NmTopBar). 검색에서 고르면 그 거래처·품목 수정 화면을 엽니다 */
+  const pick = (r, kind) => { const code = encodeURIComponent(r.code || ""); window.location.href = (kind === "품목" ? "품목리스트.html" : "거래처등록.html") + "?edit=" + code; };
+  return window.NmTopBar ? <window.NmTopBar sticky onPick={pick} /> : <header className="topbar ctb"><div className="ctb-left">{window.AccountMenu ? <window.AccountMenu /> : null}</div></header>;
 }
 
 (function injectColcfgCss(){

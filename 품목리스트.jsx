@@ -723,7 +723,7 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
     if (Object.keys(next).length) return;
 
     onSave?.(form, isEdit);
-    setToast?.(`「${form.name}」 품목이 ${isEdit ? "수정" : "등록"}되었습니다.`);
+    setToast?.(`「${form.name}」 품목을 ${isEdit ? "수정" : "등록"}했습니다`);
 
     if (afterSave === "목록으로" || isEdit) {
       onClose();
@@ -1185,6 +1185,8 @@ function App() {
   useEffect(() => { const fn = (e) => { if (e.key === "F2" && tabRef.current === "품목" && !modalOpen && !cfgRef.current) { e.preventDefault(); openNew(); } }; window.addEventListener("keydown", fn); return () => window.removeEventListener("keydown", fn); }, [modalOpen]);
   useEffect(() => {
     const nw = new URLSearchParams(window.location.search);
+    const ed = nw.get("edit");
+    if (ed) { const hit = items.find(x => String(x.code || x.id) === ed); window.history.replaceState(null, "", window.location.pathname); if (hit) { setEditing(hit); setModalOpen(true); } return; }
     if (nw.get("new") === "1") {
       const nm = nw.get("name") || "";
       setEditing(nm ? { name: nm } : null);
@@ -2155,7 +2157,6 @@ function ItemEntryModal({ initialName, onSaved, onClose }) {
     // 팝업이 곧 닫히므로 공유 품목 저장소에 즉시 기록 (품목 화면 목록에 그대로 보관)
     try { const k = NM_LIST_KEY.품목; const cur = JSON.parse(localStorage.getItem(k)) || []; const next = [rec, ...cur.filter(x => x.id !== rec.id)]; localStorage.setItem(k, JSON.stringify(next)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setItems(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);
-    showToast(`「${rec.name}」 품목을 등록했습니다`);
     if (onSaved) onSaved({ code: rec.code, name: rec.name, spec: rec.spec || "", unit: rec.unit || "", price: Number(rec.price) || 0, cost: Number(rec.cost) || 0, tax: rec.tax || "과세", stock: Number(rec.stock) || 0, safety: Number(rec.safety) || 0 });
   };
   return (
