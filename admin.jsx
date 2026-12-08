@@ -26,10 +26,10 @@ function adErr(e) {
   const m = (e && (e.message || e.error_description)) || String(e || "");
   if (/Invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않습니다.";
   if (/Email not confirmed/i.test(m)) return "이메일 인증이 안 된 계정입니다. Supabase에서 Auto Confirm으로 만든 계정을 써 주세요.";
-  if (/NM_NOT_STAFF/.test(m)) return "운영자 권한이 없습니다. (운영자 등록 또는 2단계 인증 확인)";
+  if (/NM_NOT_STAFF/.test(m)) return "운영자 권한이 없어요. (운영자 등록 또는 2단계 인증 확인)";
   if (/Invalid TOTP|invalid.*code|otp/i.test(m)) return "인증 번호가 맞지 않습니다. 앱에 지금 보이는 6자리를 넣어 주세요.";
   if (/mfa.*disabled|MFA enroll is disabled|not enabled/i.test(m)) return "Supabase에서 2단계 인증(TOTP)이 꺼져 있습니다. Authentication › Multi-Factor 에서 켜 주세요.";
-  if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없습니다.";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "서버에 연결할 수 없어요";
   if (/function .* does not exist|Could not find the function/i.test(m)) return "서버에 운영자용 SQL(step5_admin_console.sql)이 아직 실행되지 않았습니다.";
   return m || "알 수 없는 오류가 발생했습니다.";
 }
@@ -207,7 +207,7 @@ function AdTemplates({ role, toast }) {
   const run = async (fn, msg) => { setBusy(true); try { const r = await fn(); toast(msg); return r; } catch (x) { toast(adErr(x), true); return null; } finally { setBusy(false); } };
   const newDraft = () => run(async () => { const v = adChk(await adSb.rpc("nm_admin_new_draft", { p_key: kind, p_from: cur ? cur.version : (live(kind) ? live(kind).version : null) })); await load({ key: kind, version: v }); }, "새 초안을 만들었습니다.");
   const save = () => { if (!parsed) return; run(async () => { adChk(await adSb.rpc("nm_admin_save_draft", { p_key: cur.key, p_version: cur.version, p_config: parsed, p_note: note || null })); await load(sel); }, "저장했습니다."); };
-  const publish = () => { if (dirty) { toast("먼저 저장해 주세요.", true); return; } if (!confirm(`${adKind(cur.key)} v${cur.version} 을 발행할까요?\n이후 이 업종으로 새로 만드는 회사부터 적용됩니다.`)) return; run(async () => { adChk(await adSb.rpc("nm_publish_template", { p_key: cur.key, p_version: cur.version })); await load(sel); }, "발행했습니다."); };
+  const publish = () => { if (dirty) { toast("먼저 저장해 주세요", true); return; } if (!confirm(`${adKind(cur.key)} v${cur.version} 을 발행할까요?\n이 업종으로 새로 만드는 회사부터 적용돼요`)) return; run(async () => { adChk(await adSb.rpc("nm_publish_template", { p_key: cur.key, p_version: cur.version })); await load(sel); }, "발행했어요"); };
   const remove = () => { if (!confirm(`v${cur.version} 초안을 지울까요?`)) return; run(async () => { adChk(await adSb.rpc("nm_admin_delete_draft", { p_key: cur.key, p_version: cur.version })); await load(); pick(null); }, "초안을 지웠습니다."); };
 
   return (
@@ -226,7 +226,7 @@ function AdTemplates({ role, toast }) {
           {canEdit ? <button className="ad-btn" onClick={newDraft} disabled={busy}>+ 새 버전 {cur ? `(v${cur.version} 복사)` : live(kind) ? `(v${live(kind).version} 복사)` : "(빈 설정)"}</button> : null}
         </div>
         {err ? <p className="ad-err">{err}</p> : null}
-        {rows === null ? <p className="ad-muted">불러오는 중…</p> : !list.length ? <p className="ad-empty">아직 버전이 없습니다. 발행본이 없으면 이 업종 회사는 <b>기본(default)</b> 발행본을 받고, 그것도 없으면 빈 설정으로 시작합니다.</p> : (
+        {rows === null ? <p className="ad-muted">불러오는 중…</p> : !list.length ? <p className="ad-empty">아직 버전이 없어요. 발행본이 없으면 이 업종 회사는 <b>기본(default)</b> 발행본을 받고, 그것도 없으면 빈 설정으로 시작합니다.</p> : (
           <table className="ad-tbl">
             <thead><tr><th>버전</th><th>상태</th><th>메모</th><th>만든 때</th><th>발행한 때</th></tr></thead>
             <tbody>{list.map(t => (
@@ -281,7 +281,7 @@ function AdChangelog() {
     <div className="ad-log">
       <div className="ad-bar"><h3 className="ad-h3">앱 기본값 변경 이력 <span className="ad-muted ad-small">모든 회사 공통 화면 · Claude가 바꿀 때마다 추가</span></h3></div>
       {err ? <p className="ad-err">{err}</p> : null}
-      {log === null ? <p className="ad-muted">불러오는 중…</p> : !log.length ? <p className="ad-empty">이력이 없습니다.</p> : (
+      {log === null ? <p className="ad-muted">불러오는 중…</p> : !log.length ? <p className="ad-empty">이력이 없어요</p> : (
         <ol className="ad-log-list">
           {shown.map((e, i) => (
             <li key={i} className="ad-log-item">
@@ -308,9 +308,9 @@ function AdCompanies() {
         <h2 className="ad-h2">회사 <span className="ad-muted">{rows ? rows.length : ""}</span></h2>
         <input className="ad-search" placeholder="회사명·대표자·사업자번호 검색" value={q} onChange={e => setQ(e.target.value)} />
       </div>
-      <p className="ad-muted ad-small">회사 기본 정보만 보입니다. 고객의 거래 데이터는 고객 동의 없이는 볼 수 없습니다.</p>
+      <p className="ad-muted ad-small">회사 기본 정보만 보입니다. 고객의 거래 데이터는 고객 동의 없이는 볼 수 없어요</p>
       {err ? <p className="ad-err">{err}</p> : null}
-      {rows === null ? <p className="ad-muted">불러오는 중…</p> : !shown.length ? <p className="ad-empty">{rows.length ? "검색 결과가 없습니다." : "아직 가입한 회사가 없습니다."}</p> : (
+      {rows === null ? <p className="ad-muted">불러오는 중…</p> : !shown.length ? <p className="ad-empty">{rows.length ? "검색 결과가 없어요" : "아직 가입한 회사가 없어요"}</p> : (
         <div className="ad-scroll"><table className="ad-tbl">
           <thead><tr><th>회사명</th><th>대표자</th><th>사업자번호</th><th>업종 템플릿</th><th>구성원</th><th>만든 때</th><th>무료 체험 끝</th></tr></thead>
           <tbody>{shown.map(c => (
@@ -336,7 +336,7 @@ function AdAudit({ role }) {
       <div className="ad-bar"><h2 className="ad-h2">감사 기록 <span className="ad-muted">최근 300건</span></h2></div>
       <p className="ad-muted ad-small">추가만 되고 고치거나 지울 수 없는 기록입니다.</p>
       {err ? <p className="ad-err">{err}</p> : null}
-      {rows === null ? <p className="ad-muted">불러오는 중…</p> : !rows.length ? <p className="ad-empty">기록이 없습니다.</p> : (
+      {rows === null ? <p className="ad-muted">불러오는 중…</p> : !rows.length ? <p className="ad-empty">기록이 없어요</p> : (
         <div className="ad-scroll"><table className="ad-tbl">
           <thead><tr><th>때</th><th>누가</th><th>무엇을</th><th>내용</th></tr></thead>
           <tbody>{rows.map(a => (

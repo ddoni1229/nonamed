@@ -944,7 +944,7 @@ function App() {
   const listCfgSnap = useRef(null);
   const enterListCfg = () => { listCfgSnap.current = cc.snapshot(); cc.setCfg(true); };
   const finishListCfg = () => {
-    if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) { cc.setCfg(false); showToast("변경사항이 없어 설정을 종료했어요", "info"); }
+    if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) { cc.setCfg(false); showToast("바뀐 내용이 없어요", "info"); }
     else setListDonePrompt(true);
   };
   const cancelListCfg = () => { setListDonePrompt(false); if (listCfgSnap.current) cc.restore(listCfgSnap.current); cc.setCfg(false); };
@@ -957,7 +957,7 @@ function App() {
       return v == null ? "" : String(v);
     }));
     nmExcel(`세금목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
-    showToast(`${filtered.length}건을 내려받았습니다.`);
+    showToast(`${filtered.length}건을 내려받았어요`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });
   useEffect(() => {
@@ -974,7 +974,7 @@ function App() {
     setEditing(copy);
     setTimeout(() => setEditing({ ...copy, id: undefined }), 0);
     setModalOpen(true);
-    showToast(`「${p.name}」을(를) 복사하여 새 품목으로 등록합니다.`);
+    showToast(`「${p.name}」을(를) 복사해 새 품목으로 등록해요`);
   };
 
   const today = () => new Date().toISOString().slice(0, 10);
@@ -996,14 +996,14 @@ function App() {
     if (!(await nmConfirm({ title: "삭제", message: `「${p.name}」 건을 삭제할까요?`, confirmLabel: "삭제", danger: true }))) return;
     setItems(prev => prev.filter(x => x.id !== p.id));
     setModalOpen(false);
-    showToast(`「${p.name}」 품목이 삭제되었습니다.`);
+    showToast(`「${p.name}」 품목을 삭제했어요`);
   };
 
   const handleBulkDelete = async () => {
     if (checked.size === 0) return;
-    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.`, confirmLabel: "삭제", danger: true }))) return;
+    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제할까요? 되돌릴 수 없어요`, confirmLabel: "삭제", danger: true }))) return;
     setItems(prev => prev.filter(p => !checked.has(p.id)));
-    showToast(`${checked.size}개 품목이 삭제되었습니다.`);
+    showToast(`${checked.size}개 품목을 삭제했어요`);
     setChecked(new Set());
   };
 
@@ -1017,7 +1017,7 @@ function App() {
       if (next < 0) next = 0;
       return { ...it, [target]: next, updated: today() };
     }));
-    showToast(`${checked.size}개 품목의 ${target === "price" ? "판매단가" : "매입단가"}가 ${mode === "percent" ? value + "%" : (value > 0 ? "+" : "") + formatMoney(Math.abs(value)) + "원"} 조정되었습니다.`);
+    showToast(`${checked.size}개 품목의 ${target === "price" ? "판매단가" : "매입단가"}가 ${mode === "percent" ? value + "%" : (value > 0 ? "+" : "") + formatMoney(Math.abs(value)) + "원"} 조정됐어요`);
     setBulkOpen(false);
   };
 
@@ -1072,7 +1072,7 @@ function App() {
 
           {/* toolbar */}
           <div className="period-bar">
-            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
+            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없어요" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
             <SearchCondChips items={[{ key: "code", label: "전표번호", value: cond.code }, { key: "name", label: "거래처", value: cond.name }, { key: "spec", label: "작성일자", value: cond.spec }, { key: "unit", label: "증빙유형", value: cond.unit }, { key: "tax", label: "구분", value: cond.tax }]}
               onClear={() => { const z = { code: "", name: "", spec: "", unit: "", tax: "전체" }; setCond(z); setDcond(z); }} />
           </div>
@@ -1130,7 +1130,7 @@ function App() {
 
             {filtered.length === 0 ? (
               <div className="t-empty">
-                조건에 맞는 자료가 없습니다.
+                조건에 맞는 자료가 없어요
                 <button type="button" className="btn-link" onClick={() => { setQuery(""); setStatusFilter("전체"); }}>
                   필터 초기화
                 </button>
@@ -1198,14 +1198,14 @@ function App() {
       />
 
       <ColPickModal open={addColOpen} scope="세금" baseKeys={ALL_COLUMNS.map(c => c.label)} srcGroups={{ "조회 기술키": ["순번", "인쇄"], "입력 기술키": ALL_COLUMNS.map(c => c.label) }} activeSlots={ITEM_EXTRA_SLOTS.map(s2 => ({ key: s2.label, label: s2.label, type: s2.type === "num" ? "money" : s2.type === "lookup" ? "lookup" : "text" }))} existing={(cc.allCols || []).map(c => ({ label: c.label }))} onApply={(cols) => cc.addCustomMany(cols)} onClose={() => setAddColOpen(false)} />
-      <ConfirmModal open={listResetAsk} title="화면 초기화" message="목록 화면을 기본 구성으로 되돌릴까요? 추가한 열·순서·너비·이름 설정이 사라집니다." confirmLabel="초기화" danger onConfirm={() => { cc.resetCols(); setTmpW({}); setListResetAsk(false); showToast("기본 구성으로 되돌렸습니다."); }} onClose={() => setListResetAsk(false)} />
+      <ConfirmModal open={listResetAsk} title="화면 초기화" message="목록 화면을 기본 구성으로 되돌릴까요? 추가한 열·순서·너비·이름 설정이 사라져요" confirmLabel="초기화" danger onConfirm={() => { cc.resetCols(); setTmpW({}); setListResetAsk(false); showToast("기본 구성으로 되돌렸어요"); }} onClose={() => setListResetAsk(false)} />
       {listDonePrompt ? (() => { const av = cc.views.find(v => v.code === cc.activeView); return (
         <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 95 }}>
           <div className="modal-scrim" onClick={cancelListCfg} />
           <div className="modal modal-confirm confirm-modal">
             <div className="confirm-body">
               <h2 className="confirm-title">화면 설정 저장</h2>
-              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없습니다.<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
+              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없어요<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
             </div>
             <footer className="modal-foot">
               <div className="ff-left" />
@@ -1250,7 +1250,7 @@ function App() {
         message={(() => { const v = cc.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓸까요?` : ""; })()}
         confirmLabel="덮어쓰기" onConfirm={() => { cc.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
       <ConfirmModal open={!!delCode} title="화면 삭제" danger confirmLabel="삭제"
-        message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없습니다.` : ""; })()}
+        message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없어요` : ""; })()}
         onConfirm={() => { cc.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
 
       <BulkPriceModal
@@ -1471,7 +1471,7 @@ const css = `
   display: grid;
   grid-template-columns: var(--cols-template);
   align-items: center; gap: 12px;
-  padding: 13px 18px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--line-soft);
   font: 500 14px Inter,"Noto Sans KR",sans-serif;
   transition: background .12s; outline: 0;

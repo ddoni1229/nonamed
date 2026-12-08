@@ -402,7 +402,7 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
         <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <input className="fld-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색" />
           <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }} onMouseDown={(e) => e.preventDefault()}>
-            {body}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없습니다.</div> : null}
+            {body}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없어요</div> : null}
           </div>
         </div>
         <footer className="modal-foot">
@@ -788,7 +788,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
                   </div>
                   <div style={{ maxHeight: 300, overflowY: "auto", border: "1px solid var(--line-soft)", borderRadius: 10 }}>
                     <div className="slotpick-grp" style={{ padding: "8px 12px" }}>{editListName}</div>
-                    {editRows.filter(v => !itemQ.trim() || String(v).includes(itemQ.trim())).length === 0 ? <div className="fld-hint" style={{ padding: 14 }}>항목이 없습니다.</div> : null}
+                    {editRows.filter(v => !itemQ.trim() || String(v).includes(itemQ.trim())).length === 0 ? <div className="fld-hint" style={{ padding: 14 }}>항목이 없어요</div> : null}
                     {editRows.map((v, i) => ({ v, i })).filter(({ v }) => !itemQ.trim() || String(v).includes(itemQ.trim())).map(({ v, i }) => (
                       <button key={i} type="button" className={`pickrow ${editChk[0] === i ? "is-on" : ""}`} onClick={() => setEditChk([i])}>
                         <span>{String(v).trim().split(/\s+/).length > 1 ? String(v).trim().replace(/\s+/, " · ") : v}</span>
@@ -891,7 +891,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
                       </React.Fragment>
                     );
                   });
-                  return <React.Fragment>{out}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없습니다.</div> : null}</React.Fragment>;
+                  return <React.Fragment>{out}{!any ? <div className="fld-hint" style={{ padding: 14 }}>검색 결과가 없어요</div> : null}</React.Fragment>;
                 })()}
               </div>
             </div>
@@ -903,7 +903,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
           <div className="modal" style={{ width: 420, maxWidth: "92vw" }}>
             <header className="modal-head"><div><h2 className="modal-title">항목 리스트 등록</h2><div className="modal-sub">{newListName.trim() || "새 리스트"}에 들어갈 값을 추가하세요.</div></div></header>
             <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 360, overflowY: "auto" }}>
-              {rowsDraft.length === 0 ? <div className="fld-hint">등록된 항목이 없습니다.</div> : null}
+              {rowsDraft.length === 0 ? <div className="fld-hint">등록된 항목이 없어요</div> : null}
               {rowsDraft.map((v, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span className="fld-hint is-mono" style={{ width: 22, textAlign: "right" }}>{i + 1}</span>
@@ -1236,7 +1236,7 @@ function FlatAddColModal({ open, initial, baseColumns = [], srcGroups = [], onAd
                     <button key={a.code} type="button" className="cc-pick-grid cc-pick-row" onClick={() => { setDflt(a.name); if (!label.trim()) setLabel(a.name); setDfltPick(false); }}>
                       <div className="cc-acc-code">{a.code}</div><div>{a.name}</div>
                     </button>
-                  )) : <div className="fx-hint" style={{ padding: "14px" }}>일치하는 계정과목이 없습니다.</div>}
+                  )) : <div className="fx-hint" style={{ padding: "14px" }}>일치하는 계정과목이 없어요</div>}
                 </div>
               </div>
             </div>
@@ -2608,7 +2608,7 @@ function useCcLookup({ fldMeta, setValue, setToast, builtin }) {
           <div className="pick-table">
             <div className="pick-trow pick-thead" style={{ gridTemplateColumns: "110px 1fr auto" }}><div className="pk-cell">코드</div><div className="pk-cell">{lookupFor.cat || lookupFor.label}</div><div className="pk-cell">{editMode && isCustom ? "클릭하여 수정" : ""}</div></div>
             <div className="pick-tbody">
-              {opts.length === 0 ? <div className="pick-empty">{q ? "「" + q + "」와 일치하는 항목이 없습니다." : "등록된 항목이 없습니다."}</div> : null}
+              {opts.length === 0 ? <div className="pick-empty">{q ? "「" + q + "」와 일치하는 항목이 없어요" : "등록된 항목이 없어요"}</div> : null}
               {opts.map((o, i) => { const mm = String(o).match(/^(\S+)\s*·\s*(.+)$/); return (
                 <div key={o + i} className="pick-trow pick-opt" style={{ gridTemplateColumns: "110px 1fr auto", cursor: "pointer" }}
                   onClick={() => {
@@ -3253,7 +3253,7 @@ function NmItemSearchPop(props) {
             <button key={(x.id || x.code) + "-" + i} type="button" className={"nmsp-row" + (i === act ? " is-act" : "")} onMouseEnter={() => setAct(i)} onClick={() => props.onPick(x)}>
               <span className="is-mono">{x.code || x.id}</span><span className="is-name">{x.name}</span><span className="nmsp-spec">{x.spec || ""}</span><span>{x.unit || ""}</span>
             </button>
-          )) : <div className="nmsp-empty">검색 결과가 없습니다.</div>}
+          )) : <div className="nmsp-empty">검색 결과가 없어요</div>}
         </div>
         <footer className="nmsp-foot">
           <span>{rows.length}건 · ↑↓ 이동 · Enter 선택{canNew ? " · F2 신규" : ""}</span>

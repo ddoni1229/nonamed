@@ -618,7 +618,7 @@ function PrintPreviewModal({ open, sales, onClose }) {
 
 // 매출 목록 인쇄
 function printList(rows, total) {
-  if (!rows || rows.length === 0) { alert("인쇄할 내역이 없습니다."); return; }
+  if (!rows || rows.length === 0) { alert("인쇄할 내역이 없어요"); return; }
   const tr = rows.map((s, i) => `<tr><td class="c">${i+1}</td><td>${s.date}</td><td>${s.partner}</td><td>${s.lines[0].name}${s.lines.length>1?` 외 ${s.lines.length-1}건`:""}</td><td>${s.status}</td><td class="r">${fmt(s.total)}</td></tr>`).join("");
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"/><title>매출 목록</title>
   <style>@page{size:A4;margin:14mm;}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#111111;margin:0;}
@@ -1025,10 +1025,10 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
         <div className="map-body">
           {mappings.length === 0 ? (
             <div className="map-empty">
-              아직 매핑된 품목이 없습니다.
+              아직 매핑된 품목이 없어요
             </div>
           ) : groupNames.length === 0 ? (
-            <div className="map-empty">검색 결과가 없습니다.</div>
+            <div className="map-empty">검색 결과가 없어요</div>
           ) : (
             <div className="map-table">
               <div className="map-trow map-thead">
@@ -1410,7 +1410,7 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
       </div>
 
       {rows.length === 0 ? (
-        <div className="t-empty">해당 조건에 매출 내역이 없습니다.</div>
+        <div className="t-empty">해당 조건에 매출 내역이 없어요</div>
       ) : null}
 
       {rows.map((s, ri) => {
@@ -1821,7 +1821,7 @@ function SummaryView({ rows, period, range, cfg }) {
       </div>
 
       {groups.length === 0 ? (
-        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>해당 기간에 매출 내역이 없습니다.</div>
+        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>해당 기간에 매출 내역이 없어요</div>
       ) : layout ? (
         <A4Layout groups={groups} items={items} />
       ) : (
@@ -2112,7 +2112,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
         </div>
       ) : null}
       <ConfirmModal open={editDonePrompt} title="단가 변경 저장"
-        message="변경한 단가를 저장할까요? 저장하면 이전 단가로 되돌릴 수 없습니다."
+        message="바꾼 단가를 저장할까요? 저장하면 되돌릴 수 없어요"
         confirmLabel="저장" onConfirm={() => { setEditDonePrompt(false); setEditMode(false); showToast("단가 변경을 저장했어요"); }} onClose={() => setEditDonePrompt(false)} />
       <div className="t-row t-head">
         <div className="tc-check"><button type="button" className={`cbx ${allChecked ? "is-on" : ""}`} aria-label="전체 선택" onClick={toggleAll}>{allChecked ? I.check : null}</button></div>
@@ -2144,7 +2144,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
       ); })() : null}
 
       {lineRows.length === 0 ? (
-        <div className="t-empty">해당 조건에 상세 내역이 없습니다.</div>
+        <div className="t-empty">해당 조건에 상세 내역이 없어요</div>
       ) : null}
 
       {lineRows.map(r => {
@@ -2257,7 +2257,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
             {columns.map(c => <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""}`}>{c.label}</div>)}
           </div>
           <div className="pick-tbody">
-            {list.length === 0 ? <div className="pick-empty">검색 결과가 없습니다.</div> : null}
+            {list.length === 0 ? <div className="pick-empty">검색 결과가 없어요</div> : null}
             {list.map((it, i) => (
               <button
                 key={it._key || it.code || it.name}
@@ -2764,7 +2764,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                 <button type="button" className={priceMode === "sell" ? "is-on" : ""} onClick={() => setPriceMode("sell")}>판매단가</button>
               </div>
               {r.length === 0 ? (
-                <div className="recside-empty"><div className="rs-emoji">📋</div><div>{priceMode === "buy" ? "최근 매입 내역이" : "등록된 판매단가가"} 없습니다.</div></div>
+                <div className="recside-empty"><div className="rs-emoji">📋</div><div>{priceMode === "buy" ? "최근 매입 내역이" : "등록된 판매단가가"} 없어요</div></div>
               ) : (
                 <div className="rs-list">
                   {r.map((rr, k) => (
@@ -2989,7 +2989,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     <div className="modal-root" role="dialog" aria-modal="true">
       <div className="modal-scrim" />
       <ConfirmModal open={savePrompt} title="수정사항 저장"
-        message="수정한 내용을 저장할까요? 저장하면 이전 내용으로 되돌릴 수 없습니다."
+        message="수정한 내용을 저장할까요? 저장하면 되돌릴 수 없어요"
         confirmLabel="저장" onConfirm={() => { setSavePrompt(false); doSave(); }} onClose={() => setSavePrompt(false)} />
       <form className="modal modal-entry" onSubmit={submit} ref={formRef} style={{ width: width, transform: (winPos.x || winPos.y) ? `translate(${winPos.x}px, ${winPos.y}px)` : undefined }}>
         <span className="entry-resize" onMouseDown={onResizeDown} title="너비 조절" />
@@ -3355,7 +3355,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       {delPrompt ? (
         <ConfirmModal
           open={true} title="전표 삭제" tone="danger"
-          message={`${form.editId} 전표를 삭제할까요? 삭제된 전표는 최근 전표에서 삭제 취소할 수 있습니다.`}
+          message={`${form.editId} 전표를 삭제할까요? 최근 전표에서 되돌릴 수 있어요`}
           confirmLabel="삭제" onConfirm={() => { setDelPrompt(false); onDelete && onDelete(form.editId); }} onClose={() => setDelPrompt(false)} />
       ) : null}
 
@@ -3477,10 +3477,10 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
         message={(() => { const v = entryViews.find(x => x.code === entryOverwriteCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓸까요?` : ""; })()}
         confirmLabel="덮어쓰기" onConfirm={confirmOverwriteEntry} onClose={() => setEntryOverwriteCode(null)} />
       <ConfirmModal open={!!entryDeleteCode} title="화면 삭제" danger confirmLabel="삭제"
-        message={(() => { const v = entryViews.find(x => x.code === entryDeleteCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없습니다.` : ""; })()}
+        message={(() => { const v = entryViews.find(x => x.code === entryDeleteCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없어요` : ""; })()}
         onConfirm={confirmDeleteEntry} onClose={() => setEntryDeleteCode(null)} />
       <ConfirmModal open={closeAsk} title="입력 취소" danger confirmLabel="닫기"
-        message="입력 중인 내용이 있습니다. 저장하지 않고 닫을까요? 입력한 내용은 사라집니다."
+        message="저장하지 않고 닫을까요? 입력한 내용이 사라져요"
         onConfirm={() => { setCloseAsk(false); handleCancel(); }} onClose={() => setCloseAsk(false)} />
     </div>
   );
@@ -3971,10 +3971,10 @@ tfoot td{ background:#eef2f9; font-weight:700; }
           message={(() => { const v = cc.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓸까요?` : ""; })()}
           confirmLabel="덮어쓰기" onConfirm={() => { overwriteViewFull(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
         <ConfirmModal open={!!delCode} title="화면 삭제" danger confirmLabel="삭제"
-          message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없습니다.` : ""; })()}
+          message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없어요` : ""; })()}
           onConfirm={() => { cc.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
         <ConfirmModal open={ldDonePrompt} title="화면 설정 저장" extraLabel="현재 양식에 적용" onExtra={() => { setLdDonePrompt(false); setLayoutMode(false); const av = cc.views.find(v => v.code === cc.activeView); if (av) cc.overwriteView(av.code); }}
-          message="변경한 화면 구성을 저장된 화면으로 등록할까요? 코드가 자동 부여되고 이름을 지정할 수 있어요. (등록하지 않아도 변경 내용은 유지됩니다)"
+          message="바꾼 화면 구성을 저장된 화면으로 등록할까요? 등록하지 않아도 바꾼 내용은 유지돼요"
           confirmLabel="저장하고 적용" onConfirm={() => { setLdDonePrompt(false); setLayoutMode(false); setSaveOpen(true); }} onClose={() => { setLdDonePrompt(false); setLayoutMode(false); }} />
       </div>
     </div>
@@ -4119,7 +4119,7 @@ function PaymentListModal({ open, payments, kindLabel, onRemove, onClose }) {
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
         <div style={{ padding: "14px 26px 6px", maxHeight: "52vh", overflowY: "auto" }}>
-          {list.length === 0 ? <div className="t-empty" style={{ padding: 20 }}>{kindLabel} 내역이 없습니다.</div> : (
+          {list.length === 0 ? <div className="t-empty" style={{ padding: 20 }}>{kindLabel} 내역이 없어요</div> : (
             <table className="paylist-tb">
               <thead><tr><th>일자</th><th>거래처</th><th style={{ textAlign: "right" }}>금액</th><th>메모</th><th>구분</th><th></th></tr></thead>
               <tbody>
@@ -4194,7 +4194,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
         </div>
       </div>
       {byPartner.length === 0 ? (
-        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금(주문 대기) 전표가 없습니다.</div>
+        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금(주문 대기) 전표가 없어요</div>
       ) : (
         <div className="table-card" style={{ "--cols-template": tmpl, position: "relative" }}>
           <div className="t-row t-head">
@@ -4243,7 +4243,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
       {addColOpen ? <AddColModal nextCode={"열추가 " + String.fromCharCode(65 + cc.custom.length)} existing={cc.custom} onAdd={(c) => { cc.addCustom(c); setAddColOpen(false); }} onClose={() => setAddColOpen(false)} /> : null}
       {editCol ? <AddColModal initial={editCol} existing={cc.custom} onAdd={(c) => { if (editCol._base) cc.renameCol(editCol.key, c.label); else cc.updateCustom(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} /> : null}
       <LedgerModal info={ledgerPartner} rows={rows} payments={payments} onClose={() => setLedgerPartner(null)} onOpen={onOpen} />
-      <PaymentModal open={payOpen} partners={byPartner.map(g => g.partner)} initialPartner={(byPartner.find(g => rsel[g.key]) || {}).partner || ""} onSave={(p) => { onAddPayment(p); setPayOpen(false); showToast(`${p.partner} 지급 ${fmt(p.amount)}원이 반영되었습니다.`); }} onClose={() => setPayOpen(false)} />
+      <PaymentModal open={payOpen} partners={byPartner.map(g => g.partner)} initialPartner={(byPartner.find(g => rsel[g.key]) || {}).partner || ""} onSave={(p) => { onAddPayment(p); setPayOpen(false); showToast(`${p.partner} 지급 ${fmt(p.amount)}원이 반영됐어요`); }} onClose={() => setPayOpen(false)} />
       <PaymentListModal open={payListOpen} payments={payments} kindLabel="수금" onRemove={(p) => onRemovePayment && onRemovePayment(p)} onClose={() => setPayListOpen(false)} />
       <BalAdjModal open={adjOpen} kind={BAL_KIND} byPartner={byPartner} initialKey={(byPartner.find(g => rsel[g.key]) || {}).key || ""} onClose={() => setAdjOpen(false)} onSaved={() => { setAdjOpen(false); setAdjVer(v => v + 1); }} />
       <PaymentListModal open={adjListOpen} payments={readBalAdj(BAL_KIND).map(a => ({ ...a, partner: nmPName(String(a.partnerCode), a.partner), manual: true }))} kindLabel="잔액 조정" onRemove={(a) => { writeBalAdj(BAL_KIND, readBalAdj(BAL_KIND).filter(x => x.id !== a.id)); setAdjVer(v => v + 1); showToast("조정 1건 삭제"); }} onClose={() => setAdjListOpen(false)} />
@@ -4476,7 +4476,7 @@ function App() {
   const captureListCfgSnap = () => ({ settings: colSettings.settings.map(s => ({ ...s })), listCols: listCols.map(c => ({ ...c })), listLabels: { ...listLabels }, widths: { ...listWidths } });
   const enterListCfg = () => { listCfgSnap.current = captureListCfgSnap(); setListCfg(true); };
   const applyListCfg = () => { setListDonePrompt(false); setListCfg(false); setListSaveOpen(true); };
-  const finishListCfg = () => { if (listCfgSnap.current && JSON.stringify(captureListCfgSnap()) === JSON.stringify(listCfgSnap.current)) { setListCfg(false); showToast("변경사항이 없어 설정을 종료했어요", "info"); } else setListDonePrompt(true); };
+  const finishListCfg = () => { if (listCfgSnap.current && JSON.stringify(captureListCfgSnap()) === JSON.stringify(listCfgSnap.current)) { setListCfg(false); showToast("바뀐 내용이 없어요", "info"); } else setListDonePrompt(true); };
   const cancelListCfg = () => { setListDonePrompt(false); const s = listCfgSnap.current; if (s) { colSettings.replace(s.settings); setListCols(s.listCols.map(c => ({ ...c }))); setListLabels({ ...s.listLabels }); setListWidths({ ...s.widths }); } setListCfg(false); };
   const [searchOpen, setSearchOpen] = useState(false);
   const [detail, setDetail] = useState(null);
@@ -4557,7 +4557,7 @@ function App() {
   const [ocrBusy, setOcrBusy] = useState(false);
   const ocrImage = async (file) => {
     if (!file || ocrBusy) return;
-    if (!window.claude?.complete) { showToast("이미지 인식을 사용할 수 없는 환경입니다."); return; }
+    if (!window.claude?.complete) { showToast("이미지 인식을 쓸 수 없어요"); return; }
     setOcrBusy(true);
     showToast("이미지에서 주문 내용을 읽는 중…");
     try {
@@ -4578,9 +4578,9 @@ function App() {
         setEntryInitial({ partner: parsed.partner || "", lines, focusPartner: !parsed.partner });
         setEntryOpen(true);
         setQuery("");
-        showToast(parsed.lines.length + "개 라인을 이미지에서 불러왔습니다. 내용을 확인해 주세요.");
-      } else showToast("이미지에서 주문 내용을 찾지 못했습니다.");
-    } catch (err) { showToast("이미지 인식에 실패했습니다."); }
+        showToast(parsed.lines.length + "줄을 이미지에서 불러왔어요. 확인해 주세요");
+      } else showToast("이미지에서 주문 내용을 찾지 못했어요");
+    } catch (err) { showToast("이미지 인식에 실패했어요"); }
     setOcrBusy(false);
   };
 
@@ -4674,13 +4674,13 @@ function App() {
 
   const deleteChecked = async () => {
     if (checked.size === 0) return;
-    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제할까요? 삭제 후 잠시 되돌릴 수 있습니다.`, confirmLabel: "삭제", danger: true }))) return;
+    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}건을 삭제할까요? 잠시 동안 되돌릴 수 있어요`, confirmLabel: "삭제", danger: true }))) return;
     setSalesList(prev => prev.map(s => checked.has(s.id) ? { ...s, deleted: true } : s));
     setChecked(new Set());
   };
 
   const [restoreSale, setRestoreSale] = useState(null);
-  const undoDelete = () => { if (!restoreSale) return; setSalesList(prev => prev.map(s => s.id === restoreSale.id ? { ...s, deleted: false } : s)); showToast(`${restoreSale.id} 삭제를 취소했습니다.`); setRestoreSale(null); };
+  const undoDelete = () => { if (!restoreSale) return; setSalesList(prev => prev.map(s => s.id === restoreSale.id ? { ...s, deleted: false } : s)); showToast(`${restoreSale.id} 삭제를 취소했어요`); setRestoreSale(null); };
 
   const copyChecked = () => {
     if (checked.size === 0) return;
@@ -4860,7 +4860,7 @@ function App() {
                   {(range.from || range.to) ? (
                     <button type="button" className="dr-clear" onClick={() => setRange({ from: "", to: "" })} title="기간 지정 해제">{I.close}</button>
                   ) : null}
-                  <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("일자를 확인해 주세요 — 끝 일자가 시작 일자보다 빠르거나 형식(YYYY-MM-DD)이 맞지 않습니다.", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
+                  <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식(YYYY-MM-DD)이 맞지 않아요", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
                   <button type="button" className="dr-savedef" title="기본 검색 기간 설정" onClick={() => setDefCfgOpen(true)}>기본값 설정</button>
                 </div>
               ); })() : (
@@ -4934,7 +4934,7 @@ function App() {
               onChangeStatus={(id, status) => {
                 const sale = salesList.find(s => s.id === id);
                 if (status === "완료" && sale && sale.lines.some(l => !l.code || !String(l.code).trim())) {
-                  alert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없습니다.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
+                  alert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없어요.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
                   return;
                 }
                 setSalesList(prev => prev.map(s => s.id === id ? { ...s, status } : s));
@@ -4969,7 +4969,7 @@ function App() {
       }} onClose={() => setDefCfgOpen(false)} />
 
       {entryOpen && narrow ? <MobileEntry ns="sales" kind="매출" partners={PARTNER_MASTER} items={ITEM_MASTER} mgrs={MGR_MASTER} records={salesList} customCols={entryCols} calcCustom={calcUnifiedCustom} initial={entryInitial} onSave={handleEntrySave} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} /> : null}
-      <SalesEntryModal open={entryOpen && !narrow} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했습니다. 최근 전표에서 취소할 수 있습니다.`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
+      <SalesEntryModal open={entryOpen && !narrow} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했어요 · 최근 전표에서 되돌릴 수 있어요`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
 
       <MappingModal open={mapOpen} mappings={mappings} onRemove={(key) => setMappings(prev => prev.filter(m => m.key !== key))} onClose={() => setMapOpen(false)} />
 
@@ -4985,7 +4985,7 @@ function App() {
         message={(() => { const v = listViews.find(x => x.code === listOverwriteCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓸까요?` : ""; })()}
         confirmLabel="덮어쓰기" onConfirm={confirmOverwriteList} onClose={() => setListOverwriteCode(null)} />
       <ConfirmModal open={!!listDeleteCode} title="화면 삭제" danger confirmLabel="삭제"
-        message={(() => { const v = listViews.find(x => x.code === listDeleteCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없습니다.` : ""; })()}
+        message={(() => { const v = listViews.find(x => x.code === listDeleteCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없어요` : ""; })()}
         onConfirm={confirmDeleteList} onClose={() => setListDeleteCode(null)} />
       {listDonePrompt ? (() => { const av = listViews.find(v => v.code === activeListView); return (
         <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 95 }}>
@@ -4993,7 +4993,7 @@ function App() {
           <div className="modal modal-confirm">
             <div className="confirm-body">
               <h2 className="confirm-title">화면 설정 저장</h2>
-              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없습니다.<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
+              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없어요<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
             </div>
             <footer className="modal-foot">
               <div className="ff-left" />
@@ -5052,8 +5052,8 @@ function App() {
    ───────────────────────────────────────────── */
 const css = `
 .layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }
-.layout[data-density="촘촘"]{ --row-pad: 11px 16px; }
-.layout[data-density="여유"]{ --row-pad: 15px 18px; }
+.layout[data-density="촘촘"]{ --row-pad: 8px 14px; }
+.layout[data-density="여유"]{ --row-pad: 11px 16px; }
 
 /* Sidebar */
 .sidebar{

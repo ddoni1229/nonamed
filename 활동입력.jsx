@@ -130,9 +130,9 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
     setErr("");
     onSave(nmWithPCode({ ...f, partner: f.partner.trim(), partnerCode: nmPartnerCode(f.partner.trim()) || (initial && initial.partnerCode) || "", title: f.title.trim() }), isEdit);
   };
-  const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current) setConfirm({ title: "입력 취소", message: "입력 중인 내용이 있습니다. 저장하지 않고 닫을까요?", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
+  const tryClose = () => { if (ec.cfg) { finishCfg(); return; } if (dirty.current) setConfirm({ title: "입력 취소", message: "저장하지 않고 닫을까요? 입력한 내용이 사라져요", confirmLabel: "닫기", danger: true, onConfirm: onClose }); else onClose(); };
   const enterCfg = () => { cfgSnap.current = ec.snapshot(); ec.setCfg(true); };
-  const finishCfg = () => { if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) { ec.setCfg(false); showToast("변경사항이 없어 설정을 종료했어요", "info"); } else setDonePrompt(true); };
+  const finishCfg = () => { if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) { ec.setCfg(false); showToast("바뀐 내용이 없어요", "info"); } else setDonePrompt(true); };
   const cancelCfg = () => { setDonePrompt(false); ec.restore(cfgSnap.current); ec.setCfg(false); };
 
   React.useEffect(() => {
@@ -266,7 +266,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
       <SaveViewModal open={!!renameCode} title="양식 이름 변경" saveLabel="변경" initialName={(ec.views.find(v => v.code === renameCode) || {}).name || ""} onSave={(n) => { ec.renameView(renameCode, n); setRenameCode(null); }} onClose={() => setRenameCode(null)} />
       <ConfirmModal open={!!owCode} title="양식 덮어쓰기" message={(() => { const v = ec.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 양식을 지금 구성으로 덮어쓸까요?` : ""; })()} confirmLabel="덮어쓰기" onConfirm={() => { ec.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
       <ConfirmModal open={!!delCode} title="양식 삭제" danger confirmLabel="삭제" message={(() => { const v = ec.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 양식을 삭제할까요?` : ""; })()} onConfirm={() => { ec.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
-      <ConfirmModal open={donePrompt} title="화면 설정 저장" message={av ? `현재 적용된 양식: ${av.code} "${av.name}". 변경한 화면 설정을 어떻게 저장할까요?` : "현재 적용된 저장 양식이 없습니다. 변경한 화면 설정을 새 양식으로 저장할까요?"} extraLabel={av ? "현재 양식에 적용" : undefined} onExtra={() => { setDonePrompt(false); ec.setCfg(false); ec.overwriteView(av.code); }} confirmLabel="신규 저장" onConfirm={() => { setDonePrompt(false); setSaveOpen(true); }} onClose={cancelCfg} />
+      <ConfirmModal open={donePrompt} title="화면 설정 저장" message={av ? `현재 적용된 양식: ${av.code} "${av.name}". 변경한 화면 설정을 어떻게 저장할까요?` : "현재 적용된 저장 양식이 없어요. 변경한 화면 설정을 새 양식으로 저장할까요?"} extraLabel={av ? "현재 양식에 적용" : undefined} onExtra={() => { setDonePrompt(false); ec.setCfg(false); ec.overwriteView(av.code); }} confirmLabel="신규 저장" onConfirm={() => { setDonePrompt(false); setSaveOpen(true); }} onClose={cancelCfg} />
       {confirm ? <ConfirmModal open title={confirm.title} message={confirm.message} confirmLabel={confirm.confirmLabel} danger={confirm.danger} onConfirm={() => { const fn = confirm.onConfirm; setConfirm(null); fn(); }} onClose={() => setConfirm(null)} /> : null}
     </div>
   );
@@ -296,7 +296,7 @@ function ActPartnerLookup({ partners, contacts, q: q0, onPick, onNew, onClose })
         <div className="pick-table">
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }}><div className="pk-cell">거래처명</div><div className="pk-cell">담당자</div></div>
           <div className="pick-tbody">
-            {list.length === 0 ? <div className="pick-empty">「{q}」와 일치하는 거래처가 없습니다. Enter 를 누르면 입력한 이름으로 등록합니다.</div> : null}
+            {list.length === 0 ? <div className="pick-empty">「{q}」와 일치하는 거래처가 없어요. Enter 를 누르면 입력한 이름으로 등록합니다.</div> : null}
             {list.map((p, i) => <button key={p} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }} onMouseEnter={() => setHi(i)} onClick={() => onPick(p)}><div className="pk-cell is-strong">{p}</div><div className="pk-cell">{(contacts || {})[p] || "—"}</div></button>)}
           </div>
         </div>

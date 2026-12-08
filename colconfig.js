@@ -1226,7 +1226,7 @@ function ColPickModal(_ref9) {
     style: {
       padding: 14
     }
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.") : null)), React.createElement("footer", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : null)), React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
     className: "ff-left"
@@ -2348,7 +2348,7 @@ function AddColModal(_ref0) {
     style: {
       padding: 14
     }
-  }, "\uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : null, editRows.map(function (v, i) {
+  }, "\uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694") : null, editRows.map(function (v, i) {
     return {
       v: v,
       i: i
@@ -2689,7 +2689,7 @@ function AddColModal(_ref0) {
       style: {
         padding: 14
       }
-    }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.") : null);
+    }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694") : null);
   }())))) : null, rowsOpen ? React.createElement("div", {
     className: "modal-root",
     style: {
@@ -2721,7 +2721,7 @@ function AddColModal(_ref0) {
     }
   }, rowsDraft.length === 0 ? React.createElement("div", {
     className: "fld-hint"
-  }, "\uB4F1\uB85D\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : null, rowsDraft.map(function (v, i) {
+  }, "\uB4F1\uB85D\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694") : null, rowsDraft.map(function (v, i) {
     return React.createElement("div", {
       key: i,
       style: {
@@ -3784,7 +3784,7 @@ function FlatAddColModal(_ref17) {
       style: {
         padding: "14px"
       }
-    }, "\uC77C\uCE58\uD558\uB294 \uACC4\uC815\uACFC\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."))));
+    }, "\uC77C\uCE58\uD558\uB294 \uACC4\uC815\uACFC\uBAA9\uC774 \uC5C6\uC5B4\uC694"))));
   }() : null, React.createElement("footer", {
     className: "modal-foot"
   }, React.createElement("div", {
@@ -6074,7 +6074,7 @@ function useCcLookup(_ref26) {
       className: "pick-tbody"
     }, opts.length === 0 ? React.createElement("div", {
       className: "pick-empty"
-    }, q ? "「" + q + "」와 일치하는 항목이 없습니다." : "등록된 항목이 없습니다.") : null, opts.map(function (o, i) {
+    }, q ? "「" + q + "」와 일치하는 항목이 없어요" : "등록된 항목이 없어요") : null, opts.map(function (o, i) {
       var mm = String(o).match(/^(\S+)\s*·\s*(.+)$/);
       return React.createElement("div", {
         key: o + i,
@@ -7778,7 +7778,7 @@ function NmItemSearchPop(props) {
     }, x.spec || ""), React.createElement("span", null, x.unit || ""));
   }) : React.createElement("div", {
     className: "nmsp-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.")), React.createElement("footer", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694")), React.createElement("footer", {
     className: "nmsp-foot"
   }, React.createElement("span", null, rows.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD", canNew ? " · F2 신규" : ""), canNew ? React.createElement("button", {
     type: "button",

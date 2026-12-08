@@ -130,7 +130,7 @@ function DbSearchPop({ q0, onPick, onClose }) {
               <button key={r.code + i} type="button" className={"dbp-row" + (i === act ? " is-act" : "")} style={{ gridTemplateColumns: tpl }} onMouseEnter={() => setAct(i)} onClick={() => onPick(r, kind)}>
                 {cols.map(c => <span key={c[0]} className={(c[3] ? "is-mono " : "") + (c[0] === "name" ? "is-name" : "")}>{r[c[0]] || ""}</span>)}
               </button>
-            )) : <div className="dbp-empty">검색 결과가 없습니다.</div>}
+            )) : <div className="dbp-empty">검색 결과가 없어요</div>}
           </div>
         </div>
         <footer className="dbp-foot">

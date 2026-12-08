@@ -318,7 +318,7 @@ function FindIdModal({ onClose, onUseId }) {
           <div className="lg-result-k">가입된 아이디</div>
           {res.map(u => <div key={u.id} className="lg-result-row"><b className="is-mono">{lgMask(u.id)}</b><span>{u.company}{u.at ? " · " + String(u.at).slice(0, 10) + " 가입" : ""}</span></div>)}
         </div>
-      ) : <div className="lg-msg is-err">일치하는 계정이 없습니다. 입력한 정보를 다시 확인해 주세요.</div>) : null}
+      ) : <div className="lg-msg is-err">일치하는 계정이 없어요. 입력한 정보를 다시 확인해 주세요.</div>) : null}
     </LgModal>
   );
 }
@@ -330,7 +330,7 @@ function ResetPwModal({ initialId, onClose }) {
   const send = async (e) => {
     e && e.preventDefault(); setErr("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setErr("가입한 이메일을 입력해 주세요.");
-    if (!window.nmAuth || !window.nmAuth.on) return setErr("서버 설정이 없어 재설정 메일을 보낼 수 없습니다.");
+    if (!window.nmAuth || !window.nmAuth.on) return setErr("서버 설정이 없어 재설정 메일을 보낼 수 없어요");
     setBusy(true);
     try { await window.nmAuth.resetPw(email); setSent(true); } catch (x) { setErr(window.nmAuth.errMsg(x)); } finally { setBusy(false); }
   };
@@ -567,7 +567,7 @@ function CompanyCard({ who, onDone, onHelp }) {
     setBusy(true);
     try {
       let r;
-      if (pick === "join") { r = await window.nmAuth.joinCompany(code); if (!r || !r.companyId) throw new Error("일치하는 회사가 없습니다"); }
+      if (pick === "join") { r = await window.nmAuth.joinCompany(code); if (!r || !r.companyId) throw new Error("일치하는 회사가 없어요"); }
       else r = await window.nmAuth.createCompany({ ...co, kind: kind ? kind.key : "default", name: co.name.trim(), ceo: co.ceo.trim(), phone: co.mobile });
       onDone(r);
     } catch (x) { setErr(window.nmAuth.errMsg(x)); setBusy(false); }
@@ -736,7 +736,7 @@ function PrivacyCard({ onBack }) {
         <li>회원은 언제든지 자신의 개인정보 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다.</li>
         <li>요청은 서비스 내 사용자 메뉴 또는 제10항의 개인정보 보호책임자에게 서면·이메일로 할 수 있으며, 회사는 지체 없이 조치합니다.</li>
         <li>대리인을 통해 요청하는 경우 위임장을 제출해야 합니다.</li>
-        <li>법령에서 보존을 정한 정보는 삭제를 요구할 수 없습니다.</li>
+        <li>법령에서 보존을 정한 정보는 삭제를 요구할 수 없어요</li>
       </ul>
 
       <h2 id="pv7">7. 파기 절차 및 방법</h2>

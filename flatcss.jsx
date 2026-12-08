@@ -211,7 +211,7 @@ const FLAT_CSS = `
   grid-template-columns: var(--cols-template, 84px minmax(180px, 1.6fr) 90px 130px minmax(220px, 2fr) 100px 56px);
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 11px 16px;
   border-bottom: 1px solid var(--line-soft);
   font: 500 14px Inter,"Noto Sans KR",sans-serif;
   transition: background .12s;
@@ -227,7 +227,7 @@ const FLAT_CSS = `
   font-family:Inter,"Noto Sans KR",sans-serif;
   font-size:12px; font-weight:600; letter-spacing:0; text-transform:none;
   color: var(--ink-3); cursor: default;
-  padding: 11px 18px;
+  padding: 9px 16px;
 }
 .t-row.t-head:hover{ background: var(--card-2); }
 .t-row.t-head .tc, .t-row.t-head .tc-val{ font-family:Inter,"Noto Sans KR",sans-serif !important; font-size:12px !important; font-weight:600; letter-spacing:0; color:var(--ink-3); }

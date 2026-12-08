@@ -167,7 +167,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
             {columns.map(c => <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""}`}>{c.label}</div>)}
           </div>
           <div className="pick-tbody">
-            {list.length === 0 ? <div className="pick-empty">검색 결과가 없습니다.</div> : null}
+            {list.length === 0 ? <div className="pick-empty">검색 결과가 없어요</div> : null}
             {list.map((it, i) => (
               <button key={it.code || it.name} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: tmpl }}
                 onMouseEnter={() => setHi(i)} onClick={() => onPick(it)}>
@@ -404,7 +404,7 @@ function CashModal({ open, onSave, onClose, initial }) {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <wf.WinTools />
             <ViewPresetMenu views={ec.views} activeCode={ec.activeView} enabled={true} onApply={ec.applyView} onSaveNew={() => setESaveOpen(true)} onOverwrite={(c) => setEOwCode(c)} onRename={ec.renameView} onDelete={ec.deleteView} />
-            <button type="button" className={`btn-ghost btn-sm ${ecfg ? "is-on-cfg" : ""}`} onClick={() => { if (ecfg) setEDonePrompt(true); else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없습니다. 저장 후 신규 입력화면에서 가능합니다."); else { esnap.current = ec.snapshot(); setEcfg(true); } }}><CfgLabel on={ecfg} /></button>
+            <button type="button" className={`btn-ghost btn-sm ${ecfg ? "is-on-cfg" : ""}`} onClick={() => { if (ecfg) setEDonePrompt(true); else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없어요. 저장 후 신규 입력화면에서 가능합니다."); else { esnap.current = ec.snapshot(); setEcfg(true); } }}><CfgLabel on={ecfg} /></button>
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
           </div>
         </header>
@@ -694,7 +694,7 @@ function CashModal({ open, onSave, onClose, initial }) {
             <div className="modal modal-confirm">
               <div className="confirm-body">
                 <h2 className="confirm-title">화면 설정 저장</h2>
-                <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없습니다.<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
+                <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없어요<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
               </div>
               <footer className="modal-foot">
                 <div className="ff-left" />
@@ -734,7 +734,7 @@ function SmsModal({ open, initial, onSave, onClose }) {
         <div style={{ padding: "16px 26px", display: "grid", gap: 12 }}>
           <textarea className="fld-input" style={{ minHeight: 120, resize: "vertical", font: "inherit" }} value={text} onChange={(e) => { setText(e.target.value); setPreview(null); }} />
           {preview ? (
-            preview.length === 0 ? <div style={{ color: "var(--bad)", fontSize: 12.5 }}>인식된 내역이 없습니다.</div> : (
+            preview.length === 0 ? <div style={{ color: "var(--bad)", fontSize: 12.5 }}>인식된 내역이 없어요</div> : (
               <table className="paylist-tb">
                 <thead><tr><th>일자</th><th>구분</th><th>거래처</th><th style={{ textAlign: "right" }}>금액</th></tr></thead>
                 <tbody>{preview.map((p, i) => <tr key={i}><td>{p.date}</td><td>{p.kind}</td><td>{p.partner}</td><td style={{ textAlign: "right" }}>{fmt(p.amount)}원</td></tr>)}</tbody>
@@ -829,7 +829,7 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
         <div className="tc"></div>
       </div>
       {rows.length === 0 ? (
-        <div className="t-empty">표시할 입출금 내역이 없습니다.</div>
+        <div className="t-empty">표시할 입출금 내역이 없어요</div>
       ) : rows.map((r, ri) => (
         <React.Fragment key={r.id + "-" + ri}>
         <div className={`t-row t-click ${checked.has(r.id) ? "is-checked" : ""} ${isRecent(r) ? "row-new" : ""}`} onClick={(e) => { if (e.target.closest("button")) return; if (onOpen) onOpen(r); }} title="누르면 입력화면에서 수정">
@@ -884,7 +884,7 @@ function CashDetail({ rows, onOpen }) {
       <div className="t-row t-head">
         <div className="tc">일자</div><div className="tc">전표번호</div><div className="tc">구분</div><div className="tc">계정과목 / 계좌</div><div className="tc">거래처</div><div className="tc">적요</div><div className="tc ck-price">차변</div><div className="tc ck-price">대변</div><div className="tc ck-price">잔액</div>
       </div>
-      {asc.length === 0 ? <div className="t-empty">표시할 내역이 없습니다.</div> : asc.map(r => {
+      {asc.length === 0 ? <div className="t-empty">표시할 내역이 없어요</div> : asc.map(r => {
         const inA = r.inAmt != null ? r.inAmt : (r.kind === "입금" ? r.amount : 0);
         const outA = r.outAmt != null ? r.outAmt : (r.kind === "출금" ? r.amount : 0);
         bal += inA - outA;
@@ -925,7 +925,7 @@ function CashPanel({ rows }) {
   const dates = Object.keys(byDate).sort((a, b) => a < b ? 1 : -1);
   return (
     <div className="kanban">
-      {dates.length === 0 ? <div className="t-empty" style={{ gridColumn: "1/-1" }}>표시할 내역이 없습니다.</div> : dates.map(d => {
+      {dates.length === 0 ? <div className="t-empty" style={{ gridColumn: "1/-1" }}>표시할 내역이 없어요</div> : dates.map(d => {
         const list = byDate[d];
         const inS = list.filter(r => r.kind === "입금").reduce((s, r) => s + r.amount, 0);
         const outS = list.filter(r => r.kind === "출금").reduce((s, r) => s + r.amount, 0);
@@ -981,11 +981,11 @@ function App() {
     const rows = records.filter(r => checked.has(r.id));
     const txt = rows.map(r => [r.id, r.date, r.kind, r.partner, r.amount, r.memo || ""].join("\t")).join("\n");
     try { navigator.clipboard.writeText(txt); } catch (e) {}
-    showToast(rows.length + "건을 복사했습니다.");
+    showToast(rows.length + "건을 복사했어요");
   };
   const deleteChecked = () => {
     setRecords(prev => { const next = prev.filter(r => !checked.has(r.id)); persistCash(next); return next; });
-    showToast(checked.size + "건을 삭제했습니다.");
+    showToast(checked.size + "건을 삭제했어요");
     setChecked(new Set());
   };
   const addRecords = (items) => {
@@ -1007,7 +1007,7 @@ function App() {
   };
   const removeRecord = (r) => {
     setRecords(prev => { const next = prev.filter(x => x !== r); persistCash(next); return next; });
-    showToast(r.id + " 내역을 삭제했습니다.");
+    showToast(r.id + " 내역을 삭제했어요");
   };
   const drFix = (v) => { const m = /^(\d{5,})(-\d{2}-\d{2})$/.exec(v); return m ? m[1].slice(0, 4) + m[2] : v; };
   const filtered = records.filter(r => {
@@ -1098,7 +1098,7 @@ function App() {
                 {(range.from || range.to) ? (
                   <button type="button" className="dr-clear" onClick={() => { setRange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); }} title="기간 지정 해제">{I.close}</button>
                 ) : null}
-                <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("일자를 확인해 주세요 — 끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않습니다.", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
+                <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않아요", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
               </div>
             ); })() : (
               (() => { const pr = periodRange(period); return pr ? (
@@ -1158,7 +1158,7 @@ function App() {
           <div className="modal modal-confirm">
             <div className="confirm-body">
               <h2 className="confirm-title">화면 설정 저장</h2>
-              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없습니다.<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
+              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없어요<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
             </div>
             <footer className="modal-foot">
               <div className="ff-left" />
@@ -1172,8 +1172,8 @@ function App() {
         </div>
       ); })() : null}
 
-      <CashModal open={addOpen || !!editRec} initial={editRec} onSave={(items) => { if (editRec) { updateRecord(editRec, items); setEditRec(null); showToast(editRec.id + " 전표를 수정했습니다."); } else { addRecords(items); setAddOpen(false); showToast(items.length + "건이 등록되었습니다."); } }} onClose={() => { setAddOpen(false); setEditRec(null); }} />
-      <SmsModal open={smsOpen} initial={smsInitial} onSave={(items) => { addRecords(items); setSmsOpen(false); setSmsInitial(""); showToast(items.length + "건이 문자에서 등록되었습니다."); }} onClose={() => { setSmsOpen(false); setSmsInitial(""); }} />
+      <CashModal open={addOpen || !!editRec} initial={editRec} onSave={(items) => { if (editRec) { updateRecord(editRec, items); setEditRec(null); showToast(editRec.id + " 전표를 수정했어요"); } else { addRecords(items); setAddOpen(false); showToast(items.length + "건을 등록했어요"); } }} onClose={() => { setAddOpen(false); setEditRec(null); }} />
+      <SmsModal open={smsOpen} initial={smsInitial} onSave={(items) => { addRecords(items); setSmsOpen(false); setSmsInitial(""); showToast(items.length + "건이 문자에서 등록됐어요"); }} onClose={() => { setSmsOpen(false); setSmsInitial(""); }} />
     </div>
   );
 }
@@ -1186,8 +1186,8 @@ const css = `
 .status-chip.s-출금{ background: color-mix(in oklab, var(--bad) 14%, transparent); color: var(--bad); }
 
 .layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }
-.layout[data-density="촘촘"]{ --row-pad: 11px 16px; }
-.layout[data-density="여유"]{ --row-pad: 15px 18px; }
+.layout[data-density="촘촘"]{ --row-pad: 8px 14px; }
+.layout[data-density="여유"]{ --row-pad: 11px 16px; }
 
 /* Sidebar */
 .sidebar{

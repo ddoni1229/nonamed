@@ -676,7 +676,7 @@ function ActEntryScreen(_ref) {
     }
     if (dirty.current) setConfirm({
       title: "입력 취소",
-      message: "입력 중인 내용이 있습니다. 저장하지 않고 닫을까요?",
+      message: "저장하지 않고 닫을까요? 입력한 내용이 사라져요",
       confirmLabel: "닫기",
       danger: true,
       onConfirm: onClose
@@ -689,7 +689,7 @@ function ActEntryScreen(_ref) {
   var finishCfg = function finishCfg() {
     if (cfgSnap.current && JSON.stringify(ec.snapshot()) === JSON.stringify(cfgSnap.current)) {
       ec.setCfg(false);
-      showToast("변경사항이 없어 설정을 종료했어요", "info");
+      showToast("바뀐 내용이 없어요", "info");
     } else setDonePrompt(true);
   };
   var cancelCfg = function cancelCfg() {
@@ -1319,7 +1319,7 @@ function ActEntryScreen(_ref) {
   }), React.createElement(ConfirmModal, {
     open: donePrompt,
     title: "\uD654\uBA74 \uC124\uC815 \uC800\uC7A5",
-    message: av ? "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ".concat(av.code, " \"").concat(av.name, "\". \uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?") : "현재 적용된 저장 양식이 없습니다. 변경한 화면 설정을 새 양식으로 저장할까요?",
+    message: av ? "\uD604\uC7AC \uC801\uC6A9\uB41C \uC591\uC2DD: ".concat(av.code, " \"").concat(av.name, "\". \uBCC0\uACBD\uD55C \uD654\uBA74 \uC124\uC815\uC744 \uC5B4\uB5BB\uAC8C \uC800\uC7A5\uD560\uAE4C\uC694?") : "현재 적용된 저장 양식이 없어요. 변경한 화면 설정을 새 양식으로 저장할까요?",
     extraLabel: av ? "현재 양식에 적용" : undefined,
     onExtra: function onExtra() {
       setDonePrompt(false);
@@ -1445,7 +1445,7 @@ function ActPartnerLookup(_ref4) {
     className: "pick-tbody"
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
-  }, "\u300C", q, "\u300D\uC640 \uC77C\uCE58\uD558\uB294 \uAC70\uB798\uCC98\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. Enter \uB97C \uB204\uB974\uBA74 \uC785\uB825\uD55C \uC774\uB984\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4.") : null, list.map(function (p, i) {
+  }, "\u300C", q, "\u300D\uC640 \uC77C\uCE58\uD558\uB294 \uAC70\uB798\uCC98\uAC00 \uC5C6\uC5B4\uC694. Enter \uB97C \uB204\uB974\uBA74 \uC785\uB825\uD55C \uC774\uB984\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4.") : null, list.map(function (p, i) {
     return React.createElement("button", {
       key: p,
       type: "button",

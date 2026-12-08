@@ -467,7 +467,7 @@ function OnboardModal(_ref4) {
               _context.n = 12;
               break;
             }
-            return _context.a(2, setErr("일치하는 회사가 없습니다. 초대코드를 다시 확인해 주세요."));
+            return _context.a(2, setErr("일치하는 회사가 없어요. 초대코드를 다시 확인해 주세요."));
           case 12:
             onDone();
             return _context.a(2);
@@ -482,7 +482,7 @@ function OnboardModal(_ref4) {
               _context.n = 16;
               break;
             }
-            throw new Error("일치하는 회사가 없습니다");
+            throw new Error("일치하는 회사가 없어요");
           case 16:
             onDone();
             _context.n = 18;
@@ -668,7 +668,7 @@ function CompanyModal(_ref6) {
             _context2.n = 1;
             return window.nmConfirm({
               title: "초대코드 재발급",
-              message: "기존 초대코드는 더 이상 사용할 수 없습니다. 재발급할까요?",
+              message: "초대코드를 재발급할까요? 기존 코드는 더 이상 쓸 수 없어요",
               confirmLabel: "재발급"
             });
           case 1:
@@ -722,7 +722,7 @@ function CompanyModal(_ref6) {
             _context3.n = 1;
             return window.nmConfirm({
               title: "구성원 내보내기",
-              message: "\u300C".concat(m.name, "\u300D\uB2D8\uC744 \uD68C\uC0AC\uC5D0\uC11C \uB0B4\uBCF4\uB0BC\uAE4C\uC694? \uB354 \uC774\uC0C1 \uC774 \uC7A5\uBD80\uC5D0 \uC811\uADFC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."),
+              message: "\u300C".concat(m.name, "\u300D\uB2D8\uC744 \uD68C\uC0AC\uC5D0\uC11C \uB0B4\uBCF4\uB0BC\uAE4C\uC694? \uB354 \uC774\uC0C1 \uC774 \uC7A5\uBD80\uB97C \uBCFC \uC218 \uC5C6\uC5B4\uC694"),
               confirmLabel: "내보내기",
               danger: true
             });
@@ -1041,7 +1041,7 @@ function PaymentModal(_ref11) {
           price: AC_PRICE
         }
       }));
-      if (window.showToast) window.showToast("결제수단이 등록되었습니다.");
+      if (window.showToast) window.showToast("결제수단을 등록했어요");
       onDone && onDone();
     }, 600);
   };
@@ -1421,7 +1421,7 @@ window.addEventListener("keydown", function (e) {
   if (e.key === "F2" || e.key === "F9" || saveOpen || e.key === "Delete" && !inField) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (window.showToast) window.showToast("조회 권한입니다. 입력·수정은 관리자에게 요청하세요.");
+    if (window.showToast) window.showToast("조회 전용이라 입력·수정할 수 없어요");
   }
 }, true);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", acApplyPerm);else acApplyPerm();

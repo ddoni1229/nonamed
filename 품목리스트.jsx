@@ -543,7 +543,7 @@ function UnitLinkModal({ open, items, onClose }) {
                   <div className="tc"><span className="tc-val">{r.kunit || "—"}</span></div>
                   <div className="tc ck-price"><span className="tc-val num">{r.kq}</span></div>
                 </div>
-              )) : <div className="t-empty">연결이 없습니다.</div>}
+              )) : <div className="t-empty">연결이 없어요</div>}
             </div>
           </div>
         </div>
@@ -1199,7 +1199,7 @@ function App() {
   const listCfgSnap = useRef(null);
   const enterListCfg = () => { listCfgSnap.current = cc.snapshot(); cc.setCfg(true); };
   const finishListCfg = () => {
-    if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) { cc.setCfg(false); showToast("변경사항이 없어 설정을 종료했어요", "info"); }
+    if (listCfgSnap.current && JSON.stringify(cc.snapshot()) === JSON.stringify(listCfgSnap.current)) { cc.setCfg(false); showToast("바뀐 내용이 없어요", "info"); }
     else setListDonePrompt(true);
   };
   const cancelListCfg = () => { setListDonePrompt(false); if (listCfgSnap.current) cc.restore(listCfgSnap.current); cc.setCfg(false); };
@@ -1212,7 +1212,7 @@ function App() {
       return v == null ? "" : String(v);
     }));
     nmExcel(`품목목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
-    showToast(`품목 ${filtered.length}건을 내려받았습니다.`);
+    showToast(`품목 ${filtered.length}건을 내려받았어요`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });
   useEffect(() => {
@@ -1229,7 +1229,7 @@ function App() {
     setEditing(copy);
     setTimeout(() => setEditing({ ...copy, id: undefined }), 0);
     setModalOpen(true);
-    showToast(`「${p.name}」을(를) 복사하여 새 품목으로 등록합니다.`);
+    showToast(`「${p.name}」을(를) 복사해 새 품목으로 등록해요`);
   };
 
   const today = () => new Date().toISOString().slice(0, 10);
@@ -1249,20 +1249,20 @@ function App() {
   const itemDocCount = (p) => { let n = nmCodeUsed("item", String(p.code || p.id)); try { (JSON.parse(localStorage.getItem("nonamed.docs.adjust.v1")) || []).forEach(d => { if (d.itemId === p.id || (!d.itemId && d.item === p.name)) n++; }); } catch (e) {} return n; };
   const handleDelete = async (p) => {
     const used = itemDocCount(p);
-    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 품목은 전표 ${used}건에 사용 중입니다. 전표를 먼저 삭제한 뒤 삭제해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ item: p.name, itemCode: String(p.code || p.id) }) }); return; }
+    if (used) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `「${p.name}」 품목은 전표 ${used}건에 사용 중이라 삭제할 수 없어요. 전표를 먼저 삭제해 주세요`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: `「${p.name}」 사용 전표`, docs: nmUsedDocs({ item: p.name, itemCode: String(p.code || p.id) }) }); return; }
     if (!(await nmConfirm({ title: "품목 삭제", message: `「${p.name}」 품목을 삭제할까요?`, confirmLabel: "삭제", danger: true }))) return;
     setItems(prev => prev.filter(x => x.id !== p.id));
     setModalOpen(false);
-    showToast(`「${p.name}」 품목이 삭제되었습니다.`);
+    showToast(`「${p.name}」 품목을 삭제했어요`);
   };
 
   const handleBulkDelete = async () => {
     if (checked.size === 0) return;
     const blocked = items.filter(p => checked.has(p.id) && itemDocCount(p) > 0);
     if (blocked.length) { const r = await nmConfirm({ title: "삭제할 수 없음", message: `${blocked.map(p => "「" + p.name + "」").join(", ")} — 전표에 사용 중인 품목이 포함되어 있습니다. 해당 품목을 선택 해제한 뒤 다시 시도해 주세요.`, confirmLabel: "확인", extraLabel: "내역 보기" }); if (r === "extra") await nmDocList({ title: "사용 중인 전표", docs: blocked.flatMap(p => nmUsedDocs({ item: p.name, itemCode: String(p.code || p.id) })) }); return; }
-    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}개 품목을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.`, confirmLabel: "삭제", danger: true }))) return;
+    if (!(await nmConfirm({ title: "선택 삭제", message: `선택한 ${checked.size}개 품목을 삭제할까요? 되돌릴 수 없어요`, confirmLabel: "삭제", danger: true }))) return;
     setItems(prev => prev.filter(p => !checked.has(p.id)));
-    showToast(`${checked.size}개 품목이 삭제되었습니다.`);
+    showToast(`${checked.size}개 품목을 삭제했어요`);
     setChecked(new Set());
   };
 
@@ -1276,7 +1276,7 @@ function App() {
       if (next < 0) next = 0;
       return { ...it, [target]: next, updated: today() };
     }));
-    showToast(`${checked.size}개 품목의 ${target === "price" ? "판매단가" : "매입단가"}가 ${mode === "percent" ? value + "%" : (value > 0 ? "+" : "") + formatMoney(Math.abs(value)) + "원"} 조정되었습니다.`);
+    showToast(`${checked.size}개 품목의 ${target === "price" ? "판매단가" : "매입단가"}가 ${mode === "percent" ? value + "%" : (value > 0 ? "+" : "") + formatMoney(Math.abs(value)) + "원"} 조정됐어요`);
     setBulkOpen(false);
   };
 
@@ -1343,7 +1343,7 @@ function App() {
 
           {/* toolbar */}
           <div className="period-bar">
-            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
+            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없어요" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
             <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
           </div>
 
@@ -1412,7 +1412,7 @@ function App() {
 
             {filtered.length === 0 ? (
               <div className="t-empty">
-                조건에 맞는 품목이 없습니다.
+                조건에 맞는 품목이 없어요
                 <button type="button" className="btn-link" onClick={() => { setQuery(""); setCond({}); }}>
                   필터 초기화
                 </button>
@@ -1487,14 +1487,14 @@ function App() {
       />
 
       <ColPickModal open={addColOpen} scope="품목" baseKeys={ITEM_BASE_KEYS} srcGroups={ITEM_SRC_GROUPS} activeSlots={itemActiveSlots()} existing={(cc.allCols || []).map(c => ({ label: c.label }))} onApply={(cols) => cc.addCustomMany(cols)} onClose={() => setAddColOpen(false)} />
-      <ConfirmModal open={listResetAsk} title="화면 초기화" message="목록 화면을 기본 구성으로 되돌릴까요? 추가한 열·순서·너비·이름 설정이 사라집니다." confirmLabel="초기화" danger onConfirm={() => { cc.resetCols(); setTmpW({}); setListResetAsk(false); showToast("기본 구성으로 되돌렸습니다."); }} onClose={() => setListResetAsk(false)} />
+      <ConfirmModal open={listResetAsk} title="화면 초기화" message="목록 화면을 기본 구성으로 되돌릴까요? 추가한 열·순서·너비·이름 설정이 사라져요" confirmLabel="초기화" danger onConfirm={() => { cc.resetCols(); setTmpW({}); setListResetAsk(false); showToast("기본 구성으로 되돌렸어요"); }} onClose={() => setListResetAsk(false)} />
       {listDonePrompt ? (() => { const av = cc.views.find(v => v.code === cc.activeView); return (
         <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 95 }}>
           <div className="modal-scrim" onClick={cancelListCfg} />
           <div className="modal modal-confirm confirm-modal">
             <div className="confirm-body">
               <h2 className="confirm-title">화면 설정 저장</h2>
-              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없습니다.<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
+              <p className="confirm-msg">{av ? <React.Fragment>현재 적용된 양식: <b>{av.code} "{av.name}"</b><br/></React.Fragment> : <React.Fragment>현재 적용된 저장 양식이 없어요<br/></React.Fragment>}변경한 화면 설정을 어떻게 저장할까요?</p>
             </div>
             <footer className="modal-foot">
               <div className="ff-left" />
@@ -1521,7 +1521,7 @@ function App() {
         message={(() => { const v = cc.views.find(x => x.code === owCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓸까요?` : ""; })()}
         confirmLabel="덮어쓰기" onConfirm={() => { cc.overwriteView(owCode); setOwCode(null); }} onClose={() => setOwCode(null)} />
       <ConfirmModal open={!!delCode} title="화면 삭제" danger confirmLabel="삭제"
-        message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없습니다.` : ""; })()}
+        message={(() => { const v = cc.views.find(x => x.code === delCode); return v ? `${v.code} "${v.name}" 화면을 삭제할까요? 이 작업은 되돌릴 수 없어요` : ""; })()}
         onConfirm={() => { cc.deleteView(delCode); setDelCode(null); }} onClose={() => setDelCode(null)} />
 
       <BulkPriceModal
@@ -1754,7 +1754,7 @@ const css = `
   display: grid;
   grid-template-columns: var(--cols-template);
   align-items: center; gap: 12px;
-  padding: 13px 18px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--line-soft);
   font: 500 14px Inter,"Noto Sans KR",sans-serif;
   transition: background .12s; outline: 0;
@@ -2155,7 +2155,7 @@ function ItemEntryModal({ initialName, onSaved, onClose }) {
     // 팝업이 곧 닫히므로 공유 품목 저장소에 즉시 기록 (품목 화면 목록에 그대로 보관)
     try { const k = NM_LIST_KEY.품목; const cur = JSON.parse(localStorage.getItem(k)) || []; const next = [rec, ...cur.filter(x => x.id !== rec.id)]; localStorage.setItem(k, JSON.stringify(next)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setItems(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);
-    showToast(`「${rec.name}」 품목이 등록되었습니다.`);
+    showToast(`「${rec.name}」 품목을 등록했어요`);
     if (onSaved) onSaved({ code: rec.code, name: rec.name, spec: rec.spec || "", unit: rec.unit || "", price: Number(rec.price) || 0, cost: Number(rec.cost) || 0, tax: rec.tax || "과세", stock: Number(rec.stock) || 0, safety: Number(rec.safety) || 0 });
   };
   return (

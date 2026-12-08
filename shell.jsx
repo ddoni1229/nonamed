@@ -22,12 +22,12 @@
     "body table,body .num,body .kpi-n{font-variant-numeric:tabular-nums;}" +
     "body code,body kbd,body pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}" +
     /* 표 (시안 D): 선 = 가로줄만 · 열 머리 = 흰 바탕 굵은 글씨 + 오른쪽 끝 열 설정 · 줄 선택 = 회색 줄 + 검정 선택 바 */
-    "body .t-row{border-bottom:1px solid #F0F0F0;min-height:44px;transition:background .1s;}" +
+    "body .t-row{border-bottom:1px solid #F0F0F0;min-height:40px;transition:background .1s;}" +
     "body .t-row:hover{background:#F6F6F6;}" +
     "body .table-card .t-row > *:not(:last-child){border-right:0;}" +
     "body .table-card:has(.cfg-hint) .t-row > *:not(:last-child){border-right:1px dashed #E2E2E2;}" +
     "body .t-row.is-checked,body .t-row.is-checked:hover{background:#F3F3F3;}" +
-    "body .t-row.t-head{position:relative;background:#fff;border-bottom:1px solid #E6E6E6;min-height:44px;padding-top:0;padding-bottom:0;padding-right:48px;" +
+    "body .t-row.t-head{position:relative;background:#fff;border-bottom:1px solid #E6E6E6;min-height:40px;padding-top:0;padding-bottom:0;padding-right:48px;" +
       "font-size:13px;font-weight:600;color:#444;text-transform:none;letter-spacing:0;}" +
     "body .t-row.t-head .tc,body .t-row.t-head .tc-val{font-size:13px!important;font-weight:600;color:#444;text-transform:none;}" +
     "body .t-row.t-head:hover{background:#fff;}" +

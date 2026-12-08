@@ -445,7 +445,7 @@ function DbSearchPop(_ref2) {
     }));
   }) : React.createElement("div", {
     className: "dbp-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."))), React.createElement("footer", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC5B4\uC694"))), React.createElement("footer", {
     className: "dbp-foot"
   }, React.createElement("span", null, rows.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD \xB7 F2 \uC2E0\uADDC"), React.createElement("button", {
     type: "button",
