@@ -5,6 +5,10 @@
 (function () {
   var cfg = window.NM_SUPABASE || {};
   var LS_SESSION = "nonamed.session.v1", LS_COMP = "nonamed.companies.v1", ALIVE = "nonamed.sessionAlive.v1";
+  /* 로그인 표시 = 세션 쿠키(만료 없음): 같은 브라우저의 모든 탭에서 보이고, 브라우저를 닫으면 사라짐 → 다시 로그인. '로그인 유지' 없음(보안) */
+  var setAlive = function () { try { document.cookie = "nm_alive=1; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); } catch (e) {} };
+  var clearAlive = function () { try { document.cookie = "nm_alive=; path=/; max-age=0"; sessionStorage.removeItem(ALIVE); } catch (e) {} };
+  var isAlive = function () { try { return /(?:^|;\s*)nm_alive=1/.test(document.cookie); } catch (e) { return false; } };
   var page = decodeURIComponent(location.pathname.split("/").pop() || "");
   var isAuthPage = /^(login|signup)\.html$/.test(page);
   var base = cfg.siteUrl || location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
@@ -116,8 +120,8 @@
       pWr(LS_SESSION, s); pEmit(); return s;
     };
     var pLogin = function (u, keep) {
-      pWr(LS_SESSION, { id: u.id, email: u.email, username: u.username, ceo: u.name || u.username || u.email.split("@")[0], phone: u.phone || "", at: Date.now(), keep: !!keep, exp: keep ? Date.now() + 30 * 864e5 : null });
-      try { if (keep) sessionStorage.removeItem(ALIVE); else sessionStorage.setItem(ALIVE, "1"); } catch (e) {}
+      pWr(LS_SESSION, { id: u.id, email: u.email, username: u.username, ceo: u.name || u.username || u.email.split("@")[0], phone: u.phone || "", at: Date.now(), keep: false, exp: null });
+      setAlive();
     };
     var pJoin = function (code) {
       var s = pRd(LS_SESSION, {}), comps = pRd(LS_COMP, []);
@@ -166,7 +170,7 @@
       resend: async function () { await pWait(); },
       verify: function (email) { var em = String(email || "").trim().toLowerCase(); pWr(P_USERS, pRd(P_USERS, []).map(function (u) { return u.email === em ? Object.assign({}, u, { verified: true }) : u; })); },
       updatePw: async function () { await pWait(); },
-      signOut: async function () { try { localStorage.removeItem(LS_SESSION); sessionStorage.removeItem(ALIVE); } catch (e) {} location.href = "login.html"; },
+      signOut: async function () { try { localStorage.removeItem(LS_SESSION); } catch (e) {} clearAlive(); location.href = "login.html"; },
       createCompany: async function (f) {
         await pWait();
         var s = pRd(LS_SESSION, {}), comps = pRd(LS_COMP, []);
@@ -207,7 +211,7 @@
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function emit() { window.dispatchEvent(new CustomEvent("nonamed:account")); }
   function clearLocal() {
-    try { localStorage.removeItem(LS_SESSION); localStorage.removeItem(LS_COMP); sessionStorage.removeItem(ALIVE); } catch (e) {}
+    try { localStorage.removeItem(LS_SESSION); localStorage.removeItem(LS_COMP); } catch (e) {} clearAlive();
   }
 
   /* Supabase 오류 → 한국어 문구 */
@@ -346,8 +350,8 @@
   }
 
   function markLogin(keep) {
-    wr(LS_SESSION, { at: Date.now(), keep: !!keep, exp: keep ? Date.now() + 30 * 864e5 : null });
-    try { if (keep) sessionStorage.removeItem(ALIVE); else sessionStorage.setItem(ALIVE, "1"); } catch (e) {}
+    wr(LS_SESSION, { at: Date.now(), keep: false, exp: null });
+    setAlive();
   }
 
   /* 첫 로그인 설정: 사장님 가입(회사 정보 있음) → 회사 생성 / 직원 가입(초대코드 있음) → 자동 합류.
@@ -372,7 +376,7 @@
     if (!ss) return null;
     var cur = rd(LS_SESSION, null);
     if (!(cur && cur.id === ss.user.id)) markLogin(false);
-    else { try { if (!cur.keep) sessionStorage.setItem(ALIVE, "1"); } catch (e) {} }
+    else setAlive();
     var s = await sync();
     if (s && !s.companyId && await createCompanyFromMeta(ss.user.user_metadata)) s = await sync();
     return s;
@@ -479,9 +483,7 @@
   /* 앱 화면 보호: 로그인 안 했으면 로그인 화면으로, 했으면 회사·권한 캐시 갱신 */
   if (sb && !isAuthPage) {
     var ls = rd(LS_SESSION, null);
-    var alive = false; try { alive = !!sessionStorage.getItem(ALIVE); } catch (e) {}
-    if (ls && !ls.keep && !alive) { signOut(); return; }           // "로그인 유지" 안 하고 브라우저를 닫았다 연 경우
-    if (ls && ls.keep && ls.exp && ls.exp < Date.now()) { signOut(); return; } // 30일 지남
+    if (ls && ls.id !== "tpl" && !isAlive()) { signOut(); return; }  // 브라우저를 닫았다 연 경우 → 다시 로그인 (예전 '로그인 유지' 세션 포함)
     sb.auth.getSession().then(function (r) {
       if (!r.data || !r.data.session) { clearLocal(); location.replace("login.html"); return; }
       sync().then(function () {

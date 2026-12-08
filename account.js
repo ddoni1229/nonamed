@@ -174,6 +174,7 @@ function acLogout() {
   try {
     localStorage.removeItem(AC_SESSION);
     sessionStorage.removeItem("nonamed.sessionAlive.v1");
+    document.cookie = "nm_alive=; path=/; max-age=0";
   } catch (e) {}
   window.location.href = "login.html";
 }

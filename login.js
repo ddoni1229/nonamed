@@ -721,7 +721,7 @@ function SocialModal(_ref7) {
         exp: keep ? Date.now() + 30 * 864e5 : null,
         needsProfile: !u.company
       }));
-      if (!keep) sessionStorage.setItem("nonamed.sessionAlive.v1", "1");
+      document.cookie = "nm_alive=1; path=/; SameSite=Lax";
     } catch (e) {}
     setTimeout(function () {
       window.location.href = "dashboard.html";
@@ -2285,33 +2285,30 @@ function LoginCard() {
     _useState76 = _slicedToArray(_useState75, 2),
     remember = _useState76[0],
     setRemember = _useState76[1];
-  var _useState77 = useState(false),
+  var keep = false;
+  var _useState77 = useState(null),
     _useState78 = _slicedToArray(_useState77, 2),
-    keep = _useState78[0],
-    setKeep = _useState78[1];
-  var _useState79 = useState(null),
-    _useState80 = _slicedToArray(_useState79, 2),
-    help = _useState80[0],
-    setHelp = _useState80[1];
+    help = _useState78[0],
+    setHelp = _useState78[1];
   var hashMode = function hashMode() {
     return location.hash === "#signup" ? "signup" : location.hash === "#company" ? "company" : "login";
   };
-  var _useState81 = useState(function () {
+  var _useState79 = useState(function () {
       return (location.hash === "#login" || !location.hash) && /[?&]invite=/.test(location.search) ? "signup" : hashMode();
     }),
-    _useState82 = _slicedToArray(_useState81, 2),
-    mode = _useState82[0],
-    setMode = _useState82[1];
-  var _useState83 = useState(function () {
+    _useState80 = _slicedToArray(_useState79, 2),
+    mode = _useState80[0],
+    setMode = _useState80[1];
+  var _useState81 = useState(function () {
       return location.hash === "#privacy";
     }),
+    _useState82 = _slicedToArray(_useState81, 2),
+    privacyOpen = _useState82[0],
+    setPrivacyOpen = _useState82[1];
+  var _useState83 = useState(null),
     _useState84 = _slicedToArray(_useState83, 2),
-    privacyOpen = _useState84[0],
-    setPrivacyOpen = _useState84[1];
-  var _useState85 = useState(null),
-    _useState86 = _slicedToArray(_useState85, 2),
-    who = _useState86[0],
-    setWho = _useState86[1];
+    who = _useState84[0],
+    setWho = _useState84[1];
   var goCompany = function goCompany(s) {
     setWho(s || null);
     setStatus(null);
@@ -2338,10 +2335,10 @@ function LoginCard() {
       setMode("login");
     });
   }, [mode]);
-  var _useState87 = useState(mode === "signup"),
-    _useState88 = _slicedToArray(_useState87, 2),
-    signupSeen = _useState88[0],
-    setSignupSeen = _useState88[1];
+  var _useState85 = useState(mode === "signup"),
+    _useState86 = _slicedToArray(_useState85, 2),
+    signupSeen = _useState86[0],
+    setSignupSeen = _useState86[1];
   useEffect(function () {
     if (mode === "signup") setSignupSeen(true);
   }, [mode]);
@@ -2376,20 +2373,20 @@ function LoginCard() {
       return idRef.current && idRef.current.focus();
     }, 60);
   };
+  var _useState87 = useState(false),
+    _useState88 = _slicedToArray(_useState87, 2),
+    findOpen = _useState88[0],
+    setFindOpen = _useState88[1];
   var _useState89 = useState(false),
     _useState90 = _slicedToArray(_useState89, 2),
-    findOpen = _useState90[0],
-    setFindOpen = _useState90[1];
-  var _useState91 = useState(false),
-    _useState92 = _slicedToArray(_useState91, 2),
-    resetOpen = _useState92[0],
-    setResetOpen = _useState92[1];
-  var _useState93 = useState(function () {
+    resetOpen = _useState90[0],
+    setResetOpen = _useState90[1];
+  var _useState91 = useState(function () {
       return lgQ.get("verified") === "1" ? "이메일 인증이 완료되었습니다. 로그인해 주세요." : "";
     }),
-    _useState94 = _slicedToArray(_useState93, 2),
-    notice = _useState94[0],
-    setNotice = _useState94[1];
+    _useState92 = _slicedToArray(_useState91, 2),
+    notice = _useState92[0],
+    setNotice = _useState92[1];
   var afterVerify = function afterVerify(s) {
     if (s.companyId) window.location.replace("dashboard.html");else goCompany(s);
   };
@@ -2407,21 +2404,21 @@ function LoginCard() {
       if (s && s.id) afterVerify(s);
     })["catch"](function () {});
   }, []);
-  var _useState95 = useState(function () {
+  var _useState93 = useState(function () {
       var k = new URLSearchParams(window.location.search).get("social");
       return LG_SOCIAL.find(function (s) {
         return s.key === k;
       }) || null;
     }),
-    _useState96 = _slicedToArray(_useState95, 2),
-    social = _useState96[0],
-    setSocial = _useState96[1];
-  var _useState97 = useState(function () {
+    _useState94 = _slicedToArray(_useState93, 2),
+    social = _useState94[0],
+    setSocial = _useState94[1];
+  var _useState95 = useState(function () {
       return !!(window.nmAuth && window.nmAuth.recovery);
     }),
-    _useState98 = _slicedToArray(_useState97, 2),
-    newPwOpen = _useState98[0],
-    setNewPwOpen = _useState98[1];
+    _useState96 = _slicedToArray(_useState95, 2),
+    newPwOpen = _useState96[0],
+    setNewPwOpen = _useState96[1];
   useEffect(function () {
     var fn = function fn() {
       return setNewPwOpen(true);
@@ -2437,7 +2434,7 @@ function LoginCard() {
     try {
       s = JSON.parse(localStorage.getItem(LG_SESSION));
     } catch (e) {}
-    if (!(s && s.keep && (!s.exp || s.exp > Date.now()))) return;
+    if (!(s && s.id && /(?:^|;\s*)nm_alive=1/.test(document.cookie))) return;
     if (!window.nmAuth || !window.nmAuth.on) return;
     window.nmAuth.getSession().then(function (ss) {
       return ss ? window.nmAuth.sync() : null;
@@ -2446,38 +2443,38 @@ function LoginCard() {
       if (s2.companyId) window.location.replace("dashboard.html");else goCompany(s2);
     })["catch"](function () {});
   }, []);
+  var _useState97 = useState(false),
+    _useState98 = _slicedToArray(_useState97, 2),
+    showPw = _useState98[0],
+    setShowPw = _useState98[1];
   var _useState99 = useState(false),
     _useState100 = _slicedToArray(_useState99, 2),
-    showPw = _useState100[0],
-    setShowPw = _useState100[1];
+    capsLock = _useState100[0],
+    setCapsLock = _useState100[1];
   var _useState101 = useState(false),
     _useState102 = _slicedToArray(_useState101, 2),
-    capsLock = _useState102[0],
-    setCapsLock = _useState102[1];
-  var _useState103 = useState(false),
+    submitting = _useState102[0],
+    setSubmitting = _useState102[1];
+  var _useState103 = useState(null),
     _useState104 = _slicedToArray(_useState103, 2),
-    submitting = _useState104[0],
-    setSubmitting = _useState104[1];
-  var _useState105 = useState(null),
+    status = _useState104[0],
+    setStatus = _useState104[1];
+  var _useState105 = useState(""),
     _useState106 = _slicedToArray(_useState105, 2),
-    status = _useState106[0],
-    setStatus = _useState106[1];
-  var _useState107 = useState(""),
+    errMsg = _useState106[0],
+    setErrMsg = _useState106[1];
+  var _useState107 = useState(null),
     _useState108 = _slicedToArray(_useState107, 2),
-    errMsg = _useState108[0],
-    setErrMsg = _useState108[1];
-  var _useState109 = useState(null),
-    _useState110 = _slicedToArray(_useState109, 2),
-    focused = _useState110[0],
-    setFocused = _useState110[1];
+    focused = _useState108[0],
+    setFocused = _useState108[1];
   var idRef = useRef(null);
   useEffect(function () {
     var _idRef$current;
     (_idRef$current = idRef.current) === null || _idRef$current === void 0 || _idRef$current.focus();
   }, []);
-  var _useState111 = useState(0),
-    _useState112 = _slicedToArray(_useState111, 2),
-    tick = _useState112[1];
+  var _useState109 = useState(0),
+    _useState110 = _slicedToArray(_useState109, 2),
+    tick = _useState110[1];
   var lockInfo = function () {
     var f = lgFails()[id.trim()];
     return f && f.until && f.until > Date.now() ? f : null;
@@ -2497,12 +2494,12 @@ function LoginCard() {
   var accent = ((_t$palette = t.palette) === null || _t$palette === void 0 ? void 0 : _t$palette[0]) || "#D97757";
   var ink = ((_t$palette2 = t.palette) === null || _t$palette2 === void 0 ? void 0 : _t$palette2[1]) || "#1F1A14";
   var card = ((_t$palette3 = t.palette) === null || _t$palette3 === void 0 ? void 0 : _t$palette3[2]) || "#FBF8F2";
-  var _useState113 = useState(function () {
+  var _useState111 = useState(function () {
       return new Date();
     }),
-    _useState114 = _slicedToArray(_useState113, 2),
-    now = _useState114[0],
-    setNow = _useState114[1];
+    _useState112 = _slicedToArray(_useState111, 2),
+    now = _useState112[0],
+    setNow = _useState112[1];
   useEffect(function () {
     var i = setInterval(function () {
       return setNow(new Date());
@@ -2748,18 +2745,7 @@ function LoginCard() {
         return !r;
       });
     }
-  }), "\uC774\uBA54\uC77C \uC800\uC7A5"), React.createElement("label", {
-    className: "mn-chk",
-    title: "\uC774 \uAE30\uAE30\uC5D0\uC11C 30\uC77C\uAC04 \uB85C\uADF8\uC778 \uC720\uC9C0"
-  }, React.createElement("input", {
-    type: "checkbox",
-    checked: keep,
-    onChange: function onChange() {
-      return setKeep(function (k) {
-        return !k;
-      });
-    }
-  }), "\uB85C\uADF8\uC778 \uC720\uC9C0")), React.createElement("button", {
+  }), "\uC774\uBA54\uC77C \uC800\uC7A5")), React.createElement("button", {
     type: "submit",
     className: "mn-btn" + (status === 'success' ? " is-ok" : ""),
     disabled: submitting || status === 'success'

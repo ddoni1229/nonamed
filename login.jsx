@@ -269,7 +269,7 @@ function SocialModal({ provider, keep, onClose }) {
     if (!u) { u = { id: provider.key + "_" + em.split("@")[0], provider: provider.key, ceo: name.trim(), email: em, company: "", biz: "", phone: "", at: new Date().toISOString() }; lgSaveUsers([...users, u]); }
     try {
       localStorage.setItem(LG_SESSION, JSON.stringify({ id: u.id, provider: provider.key, company: u.company || "", ceo: u.ceo, at: Date.now(), keep, exp: keep ? Date.now() + 30 * 864e5 : null, needsProfile: !u.company }));
-      if (!keep) sessionStorage.setItem("nonamed.sessionAlive.v1", "1");
+      document.cookie = "nm_alive=1; path=/; SameSite=Lax";
     } catch (e) {}
     setTimeout(() => { window.location.href = "dashboard.html"; }, 500);
   };
@@ -792,7 +792,7 @@ function LoginCard() {
   const [id, setId] = useState(() => { const q = lgQ.get("email"); if (q) return q; try { return localStorage.getItem(LG_SAVED_ID) || ""; } catch (e) { return ""; } });
   const [pw, setPw] = useState("");
   const [remember, setRemember] = useState(() => { try { return localStorage.getItem(LG_SAVED_ID) != null; } catch (e) { return true; } });
-  const [keep, setKeep] = useState(false);
+  const keep = false; // 로그인 유지 없음(보안): 브라우저를 닫으면 다시 로그인
   const [help, setHelp] = useState(null);
   /* 로그인 ↔ 회원가입: 같은 화면에서 카드만 바꿈. 주소 #signup (뒤로가기 지원), 초대 링크(?invite=)는 바로 회원가입 */
   const hashMode = () => location.hash === "#signup" ? "signup" : location.hash === "#company" ? "company" : "login";
@@ -830,13 +830,13 @@ function LoginCard() {
     window.nmAuth.adopt().then(s => { if (s && s.id) afterVerify(s); }).catch(() => {});
   }, []);
   const [social, setSocial] = useState(() => { const k = new URLSearchParams(window.location.search).get("social"); return LG_SOCIAL.find(s => s.key === k) || null; });
-  // 자동 로그인: "로그인 유지"로 저장된 세션이 있으면 바로 대시보드로
+  // 자동 로그인: 이 브라우저에서 이미 로그인한 상태(nm_alive 쿠키)면 바로 대시보드로
   const [newPwOpen, setNewPwOpen] = useState(() => !!(window.nmAuth && window.nmAuth.recovery));
   useEffect(() => { const fn = () => setNewPwOpen(true); window.addEventListener("nonamed:recovery", fn); return () => window.removeEventListener("nonamed:recovery", fn); }, []);
   useEffect(() => {
     if (window.nmAuth && window.nmAuth.recovery) return;
     let s = null; try { s = JSON.parse(localStorage.getItem(LG_SESSION)); } catch (e) {}
-    if (!(s && s.keep && (!s.exp || s.exp > Date.now()))) return;
+    if (!(s && s.id && /(?:^|;\s*)nm_alive=1/.test(document.cookie))) return;
     if (!window.nmAuth || !window.nmAuth.on) return;
     window.nmAuth.getSession().then(ss => ss ? window.nmAuth.sync() : null).then(s2 => { if (!s2 || !s2.id) return; if (s2.companyId) window.location.replace("dashboard.html"); else goCompany(s2); }).catch(() => {});
   }, []);
@@ -935,7 +935,6 @@ function LoginCard() {
 
           <div className="mn-opts">
             <label className="mn-chk"><input type="checkbox" checked={remember} onChange={() => setRemember(r => !r)} />이메일 저장</label>
-            <label className="mn-chk" title="이 기기에서 30일간 로그인 유지"><input type="checkbox" checked={keep} onChange={() => setKeep(k => !k)} />로그인 유지</label>
           </div>
 
           <button type="submit" className={"mn-btn" + (status === 'success' ? " is-ok" : "")} disabled={submitting || status === 'success'}>

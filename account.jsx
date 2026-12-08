@@ -47,7 +47,7 @@ function acPermsOf(c) { const p = (c && c.perms) || {}; return { "일반": { ...
 function acLevel(menu) { const s = acSession(); if (!s || !s.role || s.role === "관리자") return "입력"; const c = acMyCompany(); if (!c) return "입력"; return (acPermsOf(c)[s.role] || {})[menu] || "입력"; }
 /* Supabase 연동 여부 (nm-auth.js) */
 const acServer = () => !!(window.nmAuth && window.nmAuth.on);
-function acLogout() { if (acServer()) { window.nmAuth.signOut(); return; } try { localStorage.removeItem(AC_SESSION); sessionStorage.removeItem("nonamed.sessionAlive.v1"); } catch (e) {} window.location.href = "login.html"; }
+function acLogout() { if (acServer()) { window.nmAuth.signOut(); return; } try { localStorage.removeItem(AC_SESSION); sessionStorage.removeItem("nonamed.sessionAlive.v1"); document.cookie = "nm_alive=; path=/; max-age=0"; } catch (e) {} window.location.href = "login.html"; }
 window.acLogout = acLogout;
 function acSaveCompany(c) {
   const list = acCompanies(); const prev = list.find(x => x.id === c.id);
