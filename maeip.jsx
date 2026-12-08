@@ -2511,10 +2511,10 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const [entryRenameCode, setEntryRenameCode] = useState(null);
   const [entryOverwriteCode, setEntryOverwriteCode] = useState(null);
   const [entryDeleteCode, setEntryDeleteCode] = useState(null);
-  const captureEntryConfig = () => ({ colOrder: colOrder ? [...colOrder] : null, hiddenCols: [...hiddenCols], baseLabels: { ...baseLabels }, colWidths: { ...colWidths }, hdrFields: hdrFields.map(f => ({ ...f })), gridOrder: gridOrder ? [...gridOrder] : null, enterSeq: [...enterSeq], customCols: customCols.map(c => ({ ...c })) });
+  const captureEntryConfig = () => ({ colOrder: colOrder ? [...colOrder] : null, hiddenCols: [...hiddenCols], baseLabels: { ...baseLabels }, colWidths: { ...colWidths }, hdrFields: hdrFields.map(f => ({ ...f })), gridOrder: gridOrder ? [...gridOrder] : null, enterSeq: [...enterSeq], enterSkip: [...enterSkip], customCols: customCols.map(c => ({ ...c })) });
   const saveNewEntryView = () => setEntrySaveOpen(true);
   const confirmSaveNewEntry = (name) => { const code = nextViewCode(entryViews); setEntryViews(prev => [...prev, { code, name, config: captureEntryConfig() }]); setActiveEntryView(code); setEntrySaveOpen(false); showToast(code + " \"" + name + "\" \ud654\uba74\uc744 \uc800\uc7a5\ud588\uc5b4\uc694"); };
-  const applyEntryView = (code) => { const v = entryViews.find(x => x.code === code); if (!v) return; const c = v.config || {}; setColOrder(c.colOrder || null); setHiddenCols(c.hiddenCols || []); setBaseLabels(c.baseLabels || {}); setColWidths(c.colWidths || {}); setHdrFields(c.hdrFields || []); if (c.gridOrder !== undefined) setGridOrder(c.gridOrder); if (c.enterSeq) setEnterSeq(c.enterSeq); if (onRevertEntryCols) onRevertEntryCols(c.customCols || []); setActiveEntryView(code); showToast(code + " \"" + v.name + "\" \ud654\uba74\uc744 \uc801\uc6a9\ud588\uc5b4\uc694", "info"); };
+  const applyEntryView = (code) => { const v = entryViews.find(x => x.code === code); if (!v) return; const c = v.config || {}; setColOrder(c.colOrder || null); setHiddenCols(c.hiddenCols || []); setBaseLabels(c.baseLabels || {}); setColWidths(c.colWidths || {}); setHdrFields(c.hdrFields || []); if (c.gridOrder !== undefined) setGridOrder(c.gridOrder); if (c.enterSeq) setEnterSeq(c.enterSeq); setEnterSkip(c.enterSkip || []); if (onRevertEntryCols) onRevertEntryCols(c.customCols || []); setActiveEntryView(code); showToast(code + " \"" + v.name + "\" \ud654\uba74\uc744 \uc801\uc6a9\ud588\uc5b4\uc694", "info"); };
   const overwriteEntryView = (code) => setEntryOverwriteCode(code);
   const confirmOverwriteEntry = () => { const code = entryOverwriteCode; const v = entryViews.find(x => x.code === code); setEntryViews(prev => prev.map(x => x.code === code ? { ...x, config: captureEntryConfig() } : x)); setActiveEntryView(code); setEntryOverwriteCode(null); showToast(code + (v ? " \"" + v.name + "\"" : "") + " \ud654\uba74\uc744 \ud604\uc7ac \uc0c1\ud0dc\ub85c \uac31\uc2e0\ud588\uc5b4\uc694"); };
   const renameEntryView = (code) => setEntryRenameCode(code);
@@ -2598,6 +2598,9 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const ENTER_KEY = WIN_BASE + ".enterSeq";
   const readEnter = () => { try { const v = JSON.parse(localStorage.getItem(ENTER_KEY)); if (Array.isArray(v) && v.length) return v; } catch (e) {} return ["name", "spec", "qty", "price", "memo"]; };
   const [enterSeq, setEnterSeq] = useState(readEnter);
+  const SKIP_KEY = WIN_BASE + ".enterSkip";
+  const [enterSkip, setEnterSkip] = useState(() => { try { const v = JSON.parse(localStorage.getItem(SKIP_KEY)); if (Array.isArray(v)) return v; } catch (e) {} return []; });
+  useEffect(() => { try { localStorage.setItem(SKIP_KEY, JSON.stringify(enterSkip)); } catch (e) {} }, [enterSkip]);
   const enterDrag = useRef(null);
   useEffect(() => { try { localStorage.setItem(ENTER_KEY, JSON.stringify(enterSeq)); } catch (e) {} }, [enterSeq]);
   // 헤더 드래그 = 이동 (고정 상태면 저장)
@@ -2668,7 +2671,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       setBaseLabels(s.baseLabels);
       setHdrFields(s.hdrFields);
       if (s.gridOrder !== undefined) setGridOrder(s.gridOrder);
-      if (s.enterSeq) setEnterSeq(s.enterSeq);
+      if (s.enterSeq) setEnterSeq(s.enterSeq); if (s.enterSkip) setEnterSkip(s.enterSkip);
       if (onRevertEntryCols) onRevertEntryCols(s.customCols);
     }
     setCfgOpen(false);
@@ -2696,7 +2699,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
         baseLabels: { ...baseLabels },
         hdrFields: hdrFields.map(f => ({ ...f })),
         gridOrder: gridOrder ? [...gridOrder] : null,
-        enterSeq: [...enterSeq],
+        enterSeq: [...enterSeq], enterSkip: [...enterSkip],
         customCols: customCols.map(c => ({ ...c })),
       };
       // 품목만 붙여넣고 매입처가 비어있으면 매입처 칸으로 먼저 포커스
@@ -2918,9 +2921,13 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const navByKey = Object.fromEntries(NAV_FIELDS.map(f => [f.key, f]));
   // enterSeq에 없는(새로 추가된) 항목은 뒤에 자동 편입
   const fullSeq = [...enterSeq.filter(k => navByKey[k]), ...NAV_FIELDS.map(f => f.key).filter(k => !enterSeq.includes(k))];
-  const seqCols = fullSeq.map(k => (navByKey[k] && navByKey[k].editable) ? navByKey[k].c : null).filter(c => c != null);
-  const nextCol = (c) => { const i = seqCols.indexOf(c); return i >= 0 && i + 1 < seqCols.length ? seqCols[i + 1] : null; };
-  const prevCol = (c) => { const i = seqCols.indexOf(c); return i > 0 ? seqCols[i - 1] : null; };
+  // 건너뛰기(enterSkip) 항목은 엔터 이동에서 빠짐 (직접 클릭하면 입력 가능)
+  const allSeqCols = fullSeq.map(k => (navByKey[k] && navByKey[k].editable) ? navByKey[k].c : null).filter(c => c != null);
+  const skipCols = fullSeq.filter(k => enterSkip.includes(k) && navByKey[k] && navByKey[k].editable).map(k => navByKey[k].c);
+  const seqCols0 = allSeqCols.filter(c => !skipCols.includes(c));
+  const seqCols = seqCols0.length ? seqCols0 : allSeqCols;
+  const nextCol = (c) => { const i = allSeqCols.indexOf(c); for (let j = i + 1; j < allSeqCols.length; j++) if (seqCols.includes(allSeqCols[j])) return allSeqCols[j]; return null; };
+  const prevCol = (c) => { const i = allSeqCols.indexOf(c); for (let j = i - 1; j >= 0; j--) if (seqCols.includes(allSeqCols[j])) return allSeqCols[j]; return null; };
   const lastCol = seqCols.length ? seqCols[seqCols.length - 1] : 0;
   const firstCol = seqCols.length ? seqCols[0] : 0;
   const focusCell = (r, c) => {
@@ -3139,15 +3146,16 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
               <div className="enter-cfg">
                 <span className="enter-cfg-lbl">⏎ 품목 열 엔터 순서</span>
                 <div className="enter-chips">
-                  {fullSeq.map((k, idx) => (
-                    <span key={k} className="enter-chip" draggable
+                  {(() => { let n = 0; return fullSeq.map((k) => { const sk = enterSkip.includes(k) && k !== "name"; if (!sk) n++; return (
+                    <span key={k} className={"enter-chip" + (sk ? " is-skip" : "")} draggable
                       onDragStart={() => { enterDrag.current = k; }}
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={(e) => { e.preventDefault(); moveEnter(enterDrag.current, k); enterDrag.current = null; }}
-                      title="드래그하여 순서 변경">
-                      <span className="enter-num">{idx + 1}</span>{(navByKey[k] || {}).label || k}
+                      onClick={() => { if (k === "name") return; setEnterSkip(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k]); }}
+                      title={k === "name" ? "드래그하여 순서 변경" : "누르면 건너뛰기 켜기·끄기 · 드래그하여 순서 변경"}>
+                      <span className="enter-num">{sk ? "–" : n}</span>{(navByKey[k] || {}).label || k}
                     </span>
-                  ))}
+                  ); }); })()}
                 </div>
               </div>
             ) : null}
@@ -3462,7 +3470,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             <footer className="modal-foot">
               <div className="ff-left" />
               <div className="ff-right">
-                <button type="button" className="btn-ghost" onClick={() => { setEntryDonePrompt(false); setColPop(null); const s = draftSnap.current; if (s) { setColWidths(s.colWidths); setColOrder(s.colOrder); setHiddenCols(s.hiddenCols); setBaseLabels(s.baseLabels); setHdrFields(s.hdrFields); if (s.gridOrder !== undefined) setGridOrder(s.gridOrder); if (s.enterSeq) setEnterSeq(s.enterSeq); if (onRevertEntryCols) onRevertEntryCols(s.customCols); } setCfgOpen(false); }}>취소</button>
+                <button type="button" className="btn-ghost" onClick={() => { setEntryDonePrompt(false); setColPop(null); const s = draftSnap.current; if (s) { setColWidths(s.colWidths); setColOrder(s.colOrder); setHiddenCols(s.hiddenCols); setBaseLabels(s.baseLabels); setHdrFields(s.hdrFields); if (s.gridOrder !== undefined) setGridOrder(s.gridOrder); if (s.enterSeq) setEnterSeq(s.enterSeq); if (s.enterSkip) setEnterSkip(s.enterSkip); if (onRevertEntryCols) onRevertEntryCols(s.customCols); } setCfgOpen(false); }}>취소</button>
                 <button type="button" className="btn-ghost" onClick={() => { setEntryDonePrompt(false); setCfgOpen(false); setColPop(null); if (av) { setEntryViews(prev => prev.map(x => x.code === av.code ? { ...x, config: captureEntryConfig() } : x)); showToast("현재 양식에 적용했습니다"); } }}>현재 양식에 적용</button>
                 <button type="button" className="btn-primary" onClick={() => { setEntryDonePrompt(false); setEntrySaveOpen(true); }}>신규 저장</button>
               </div>
@@ -5716,6 +5724,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .enter-cfg-lbl{ font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); }
 .enter-chips{ display:flex; flex-wrap:wrap; gap:6px; }
 .enter-chip{ display:inline-flex; align-items:center; gap:6px; cursor:grab; user-select:none; background:var(--card); border:1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:999px; padding:4px 11px 4px 5px; font:600 12px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
+.enter-chip.is-skip{ opacity:.45; text-decoration:line-through; border-style:dashed; }
 .enter-chip:active{ cursor:grabbing; }
 .enter-chip .enter-num{ display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font:700 10.5px Inter,"Noto Sans KR",sans-serif; }
 .enter-cfg-hint{ font-size:11px; color:var(--ink-3); }
