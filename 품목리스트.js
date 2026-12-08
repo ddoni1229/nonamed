@@ -1887,11 +1887,11 @@ function UnitLinkModal(_ref0) {
       className: "tc"
     }, React.createElement("span", {
       className: "ln-text"
-    }, r.bname || "—")), React.createElement("div", {
+    }, r.bname || "")), React.createElement("div", {
       className: "tc"
     }, React.createElement("span", {
       className: "tc-val"
-    }, r.bunit || "—")), React.createElement("div", {
+    }, r.bunit || "")), React.createElement("div", {
       className: "tc ck-price"
     }, React.createElement("span", {
       className: "tc-val num"
@@ -1903,11 +1903,11 @@ function UnitLinkModal(_ref0) {
       className: "tc"
     }, React.createElement("span", {
       className: "ln-text"
-    }, r.kname || "—")), React.createElement("div", {
+    }, r.kname || "")), React.createElement("div", {
       className: "tc"
     }, React.createElement("span", {
       className: "tc-val"
-    }, r.kunit || "—")), React.createElement("div", {
+    }, r.kunit || "")), React.createElement("div", {
       className: "tc ck-price"
     }, React.createElement("span", {
       className: "tc-val num"
@@ -4202,7 +4202,7 @@ function App() {
         className: "tc tc-".concat(c.key, " ck-").concat(c.kind, " ").concat(cc.cfg && c.hidden ? "is-colhidden" : "")
       }, c.isCustom ? React.createElement("span", {
         className: "tc-val"
-      }, calcFlatCol(c.def, p, ALL_COLUMNS) || "—") : c.kind === "name" ? React.createElement("span", {
+      }, calcFlatCol(c.def, p, ALL_COLUMNS) || "") : c.kind === "name" ? React.createElement("span", {
         className: "ln-text"
       }, p.name, nmItemStopped(p) ? React.createElement("span", {
         className: "stop-chip"
@@ -4218,7 +4218,7 @@ function App() {
         className: "tc-val"
       }, formatMoney(p[c.key])) : React.createElement("span", {
         className: "tc-val"
-      }, p[c.key] || "—"));
+      }, (p[c.key] === "—" ? "" : p[c.key]) || ""));
     }), React.createElement("div", {
       className: "tc tc-act",
       onClick: function onClick(e) {

@@ -802,17 +802,17 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
   const outSum = rows.filter(r => r.kind === "출금").reduce((s, r) => s + r.amount, 0);
 
   const cellVal = (c, r) => {
-    if (c.isCustom) return <span className="tc-val">{(r[c.key] != null && r[c.key] !== "" ? r[c.key] : calcFlatCol(c.def, r, RBASE)) || "—"}</span>;
+    if (c.isCustom) return <span className="tc-val">{(r[c.key] != null && r[c.key] !== "" ? r[c.key] : calcFlatCol(c.def, r, RBASE)) || ""}</span>;
     switch (c.key) {
       case "id": return <span className="ln-text is-mono">{r.id}{isRecent(r) ? <span className="new-flag" style={{ marginLeft: 6 }} title="오늘 작성·수정한 전표">최근작성</span> : null}</span>;
       case "date": return <span className="tc-val is-mono">{r.date}</span>;
       case "kind": return <span className={`status-chip ${r.kind === "입금" ? "s-완료" : r.kind === "출금" ? "s-미수금" : "s-대체"}`}>{r.kind}</span>;
       case "partner": return <span className="ln-text">{r.partner}</span>;
       case "amount": return <span className="tc-val is-mono" style={{ color: r.kind === "출금" ? "var(--bad)" : r.kind === "대체" ? "var(--ink)" : "oklch(0.42 0.12 150)", fontWeight: 600 }}>{r.kind === "출금" ? "−" : r.kind === "대체" ? "" : "+"}{fmt(r.amount)}</span>;
-      case "memo": return <span className="tc-val">{r.memo || "—"}</span>;
+      case "memo": return <span className="tc-val">{r.memo || ""}</span>;
       case "journal": return <button type="button" className={`jr-btn ${expanded.has(r.id) ? "is-open" : ""}`} title={expanded.has(r.id) ? "분개 닫기" : "분개 보기"} onClick={() => toggleJournal(r.id)}>{expanded.has(r.id) ? "닫기 ▴" : "보기 ▾"}</button>;
       case "source": return <span className={`status-chip ${r.source === "문자" ? "s-주문" : ""}`} style={r.source === "문자" ? undefined : { background: "var(--bg-2)", color: "var(--ink-3)" }}>{r.source === "문자" ? "문자" : "직접 입력"}</span>;
-      default: return <span className="tc-val">{r[c.key] || "—"}</span>;
+      default: return <span className="tc-val">{(r[c.key] === "—" ? "" : r[c.key]) || ""}</span>;
     }
   };
 
@@ -905,7 +905,7 @@ function CashDetail({ rows, onOpen }) {
               <div className="tc"><span className={`jr-side ${j.side === "차변" ? "is-dr" : "is-cr"}`}>{j.side}</span></div>
               <div className="tc"><span className="ln-text">{j.name}</span></div>
               <div className="tc">{k === 0 ? <span className="tc-val">{r.partner}</span> : null}</div>
-              <div className="tc">{k === 0 ? <span className="tc-val">{r.memo || "—"}</span> : null}</div>
+              <div className="tc">{k === 0 ? <span className="tc-val">{r.memo || ""}</span> : null}</div>
               <div className="tc ck-price"><span className="tc-val is-mono" style={{ color: "oklch(0.42 0.12 150)" }}>{j.side === "차변" ? fmt(j.amt) : ""}</span></div>
               <div className="tc ck-price"><span className="tc-val is-mono" style={{ color: "var(--bad)" }}>{j.side === "대변" ? fmt(j.amt) : ""}</span></div>
               <div className="tc ck-price">{k === 0 ? <span className="tc-val is-mono" style={{ fontWeight: 600, color: bal < 0 ? "var(--bad)" : "var(--ink)" }}>{fmt(bal)}</span> : null}</div>

@@ -1157,7 +1157,7 @@ function App() {
                   {displayCols.map(c => (
                     <div key={c.key} className={`tc tc-${c.key} ck-${c.kind} ${cc.cfg && c.hidden ? "is-colhidden" : ""}`}>
                       {c.isCustom ? (
-                        <span className="tc-val">{calcFlatCol(c.def, p, ALL_COLUMNS) || "—"}</span>
+                        <span className="tc-val">{calcFlatCol(c.def, p, ALL_COLUMNS) || ""}</span>
                       ) : c.kind === "name" ? (
                         <span className="ln-text">{p.name}</span>
                       ) : c.kind === "chip" && c.key === "status" ? (
@@ -1169,7 +1169,7 @@ function App() {
                       ) : c.kind === "num" ? (
                         <span className="tc-val">{formatMoney(p[c.key])}</span>
                       ) : (
-                        <span className="tc-val">{p[c.key] || "—"}</span>
+                        <span className="tc-val">{(p[c.key] === "—" ? "" : p[c.key]) || ""}</span>
                       )}
                     </div>
                   ))}

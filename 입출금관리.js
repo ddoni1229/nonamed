@@ -2934,7 +2934,7 @@ function CashTable(_ref5) {
   var cellVal = function cellVal(c, r) {
     if (c.isCustom) return React.createElement("span", {
       className: "tc-val"
-    }, (r[c.key] != null && r[c.key] !== "" ? r[c.key] : calcFlatCol(c.def, r, RBASE)) || "—");
+    }, (r[c.key] != null && r[c.key] !== "" ? r[c.key] : calcFlatCol(c.def, r, RBASE)) || "");
     switch (c.key) {
       case "id":
         return React.createElement("span", {
@@ -2969,7 +2969,7 @@ function CashTable(_ref5) {
       case "memo":
         return React.createElement("span", {
           className: "tc-val"
-        }, r.memo || "—");
+        }, r.memo || "");
       case "journal":
         return React.createElement("button", {
           type: "button",
@@ -2990,7 +2990,7 @@ function CashTable(_ref5) {
       default:
         return React.createElement("span", {
           className: "tc-val"
-        }, r[c.key] || "—");
+        }, (r[c.key] === "—" ? "" : r[c.key]) || "");
     }
   };
   return React.createElement("div", {
@@ -3278,7 +3278,7 @@ function CashDetail(_ref6) {
         className: "tc"
       }, k === 0 ? React.createElement("span", {
         className: "tc-val"
-      }, r.memo || "—") : null), React.createElement("div", {
+      }, r.memo || "") : null), React.createElement("div", {
         className: "tc ck-price"
       }, React.createElement("span", {
         className: "tc-val is-mono",

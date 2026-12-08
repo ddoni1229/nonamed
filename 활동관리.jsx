@@ -241,13 +241,13 @@ function App({ embedded = false, onView } = {}) {
 
   const cell = (c, a, idx) => {
     if (c.isCustom && (c.def.source === "순번" || c.def.slot === "순번")) return <span className="tc-val is-mono">{idx + 1}</span>;
-    if (c.isCustom) return <span className="tc-val">{calcFlatCol(c.def, a, ACT_COLUMNS) || "—"}</span>;
+    if (c.isCustom) return <span className="tc-val">{calcFlatCol(c.def, a, ACT_COLUMNS) || ""}</span>;
     const v = a[c.key];
     if (c.key === "type") return <span className={"act-chip t-" + v}>{v}</span>;
     if (c.key === "result") return <span className={"act-chip r-" + v}>{v}</span>;
     if (c.key === "partner") return <button type="button" className="act-partner-link" onClick={(e) => { e.stopPropagation(); setSidePartner({ key: nmPK(a), name: v }); }}>{v}</button>;
-    if (c.kind === "mono") return <span className="tc-val is-mono">{v || "—"}</span>;
-    return <span className={"tc-val " + (c.kind === "muted" ? "is-muted" : "")}>{v || "—"}</span>;
+    if (c.kind === "mono") return <span className="tc-val is-mono">{v || ""}</span>;
+    return <span className={"tc-val " + (c.kind === "muted" ? "is-muted" : "")}>{v || ""}</span>;
   };
 
   return (

@@ -3042,7 +3042,7 @@ function App() {
         className: "tc tc-".concat(c.key, " ck-").concat(c.kind, " ").concat(cc.cfg && c.hidden ? "is-colhidden" : "")
       }, c.isCustom ? React.createElement("span", {
         className: "tc-val"
-      }, calcFlatCol(c.def, p, ALL_COLUMNS) || "—") : c.kind === "name" ? React.createElement("span", {
+      }, calcFlatCol(c.def, p, ALL_COLUMNS) || "") : c.kind === "name" ? React.createElement("span", {
         className: "ln-text"
       }, p.name) : c.kind === "chip" && c.key === "status" ? React.createElement("span", {
         className: "status-chip s-".concat(p.status)
@@ -3056,7 +3056,7 @@ function App() {
         className: "tc-val"
       }, formatMoney(p[c.key])) : React.createElement("span", {
         className: "tc-val"
-      }, p[c.key] || "—"));
+      }, (p[c.key] === "—" ? "" : p[c.key]) || ""));
     }), React.createElement("div", {
       className: "tc tc-act",
       onClick: function onClick(e) {

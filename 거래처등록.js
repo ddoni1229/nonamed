@@ -4047,7 +4047,7 @@ function App(props) {
         }
       }, "\uC778\uC1C4") : c.isCustom ? React.createElement("span", {
         className: "tc-val"
-      }, calcFlatCol(c.def, p, SRC_COLUMNS) || "—") : c.kind === "chip" && c.key === "kind" ? React.createElement("span", {
+      }, calcFlatCol(c.def, p, SRC_COLUMNS) || "") : c.kind === "chip" && c.key === "kind" ? React.createElement("span", {
         className: "kind-chip k-".concat(p.kind)
       }, p.kind) : c.kind === "name" ? React.createElement("span", {
         className: "ln-text"
@@ -4055,7 +4055,7 @@ function App(props) {
         className: "stop-chip"
       }, "\uC0AC\uC6A9\uC911\uC9C0") : null) : React.createElement("span", {
         className: "tc-val"
-      }, (c.key === "code" ? p.code || p.id : p[c.key]) || "—"));
+      }, (c.key === "code" ? p.code || p.id : p[c.key] === "—" ? "" : p[c.key]) || ""));
     }));
   }))), pagerEl("is-bot"))), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
     open: true,

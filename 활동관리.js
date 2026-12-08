@@ -1004,7 +1004,7 @@ function App() {
     }, idx + 1);
     if (c.isCustom) return React.createElement("span", {
       className: "tc-val"
-    }, calcFlatCol(c.def, a, ACT_COLUMNS) || "—");
+    }, calcFlatCol(c.def, a, ACT_COLUMNS) || "");
     var v = a[c.key];
     if (c.key === "type") return React.createElement("span", {
       className: "act-chip t-" + v
@@ -1025,10 +1025,10 @@ function App() {
     }, v);
     if (c.kind === "mono") return React.createElement("span", {
       className: "tc-val is-mono"
-    }, v || "—");
+    }, v || "");
     return React.createElement("span", {
       className: "tc-val " + (c.kind === "muted" ? "is-muted" : "")
-    }, v || "—");
+    }, v || "");
   };
   return React.createElement("div", {
     className: "layout" + (embedded ? " is-embedded" : "")

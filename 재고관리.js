@@ -3340,11 +3340,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "spec":
           return React.createElement("span", {
             className: "tc-val"
-          }, it.spec || "—");
+          }, it.spec || "");
         case "unit":
           return React.createElement("span", {
             className: "tc-val"
-          }, it.unit || "—");
+          }, it.unit || "");
         case "open":
           return React.createElement("span", {
             className: "tc-val"
@@ -3352,11 +3352,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "inQ":
           return React.createElement("span", {
             className: "tc-val sv-in"
-          }, s.inQ ? formatMoney(s.inQ) : "—");
+          }, s.inQ ? formatMoney(s.inQ) : "");
         case "outQ":
           return React.createElement("span", {
             className: "tc-val sv-out"
-          }, s.outQ ? formatMoney(s.outQ) : "—");
+          }, s.outQ ? formatMoney(s.outQ) : "");
         case "adj":
           return React.createElement("span", {
             className: "tc-val " + (s.adj < 0 ? "sv-out" : s.adj > 0 ? "sv-in" : "")
@@ -3368,7 +3368,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         default:
           return React.createElement("span", {
             className: "tc-val"
-          }, c.isCustom ? calcFlatCol(c.def, _objectSpread(_objectSpread({}, it), s), MOVE_COLS) || "—" : "—");
+          }, c.isCustom ? calcFlatCol(c.def, _objectSpread(_objectSpread({}, it), s), MOVE_COLS) || "" : "");
       }
     };
     var foot = function foot(c) {
@@ -3475,11 +3475,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "code":
           return React.createElement("span", {
             className: "tc-val"
-          }, d.code || "—");
+          }, d.code || "");
         case "item":
           return React.createElement("span", {
             className: "tc-val"
-          }, it ? it.name : d.doc && d.doc.item || "—");
+          }, it ? it.name : d.doc && d.doc.item || "");
         case "unit":
           return React.createElement("span", {
             className: "tc-val"
@@ -3491,7 +3491,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "after":
           return React.createElement("span", {
             className: "tc-val"
-          }, d.after != null ? formatMoney(d.after) : "—");
+          }, d.after != null ? formatMoney(d.after) : "");
         case "reason":
           return React.createElement("span", {
             className: "tc-val"
@@ -3499,18 +3499,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "memo":
           return React.createElement("span", {
             className: "tc-val"
-          }, d.memo || "—");
+          }, d.memo || "");
         case "by":
           return React.createElement("span", {
             className: "tc-val"
-          }, d.by || "—");
+          }, d.by || "");
         default:
           return React.createElement("span", {
             className: "tc-val"
           }, c.isCustom ? calcFlatCol(c.def, _objectSpread(_objectSpread({}, d), {}, {
             code: it ? it.code : "",
             unit: it ? it.unit : ""
-          }), ADJ_COLS) || "—" : "—");
+          }), ADJ_COLS) || "" : "");
       }
     };
     var foot = function foot(c) {
@@ -3619,7 +3619,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         case "partner":
           return React.createElement("span", {
             className: "tc-val"
-          }, m.partner || "—");
+          }, m.partner || "");
         case "inQ":
           return React.createElement("span", {
             className: "tc-val sv-in"
@@ -3639,7 +3639,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         default:
           return React.createElement("span", {
             className: "tc-val"
-          }, c.isCustom ? calcFlatCol(c.def, m, LEDGER_COLS) || "—" : "—");
+          }, c.isCustom ? calcFlatCol(c.def, m, LEDGER_COLS) || "" : "");
       }
     };
     var it = items.find(function (x) {
@@ -3727,7 +3727,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         className: "tc-val"
       }, range.from ? React.createElement(React.Fragment, null, React.createElement("span", {
         className: "sv-yr"
-      }, range.from.slice(0, 5)), range.from.slice(5)) : "—") : c.key === "type" ? React.createElement("span", {
+      }, range.from.slice(0, 5)), range.from.slice(5)) : "") : c.key === "type" ? React.createElement("span", {
         className: "sv-type is-open"
       }, "\uAE30\uCD08") : c.key === "ref" ? React.createElement("span", {
         className: "tc-val"
@@ -5115,7 +5115,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           className: "tc tc-".concat(c.key, " ck-").concat(c.kind, " ").concat(cc.cfg && c.hidden ? "is-colhidden" : "")
         }, c.isCustom ? React.createElement("span", {
           className: "tc-val"
-        }, calcFlatCol(c.def, p, ALL_COLUMNS) || "—") : c.kind === "name" ? React.createElement("span", {
+        }, calcFlatCol(c.def, p, ALL_COLUMNS) || "") : c.kind === "name" ? React.createElement("span", {
           className: "ln-text"
         }, p.name) : c.kind === "chip" && c.key === "status" ? React.createElement("span", {
           className: "status-chip s-".concat(nmItemStopped(p) ? "단종" : "판매중")
@@ -5129,7 +5129,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           className: "tc-val"
         }, formatMoney(p[c.key])) : React.createElement("span", {
           className: "tc-val"
-        }, p[c.key] || "—"));
+        }, (p[c.key] === "—" ? "" : p[c.key]) || ""));
       }), React.createElement("div", {
         className: "tc tc-act",
         onClick: function onClick(e) {

@@ -1400,13 +1400,13 @@ function App(props) {
                       ) : c.isCustom && (c.def.source === "인쇄" || c.def.slot === "인쇄") ? (
                         <button type="button" className="btn-ghost btn-sm" onClick={(e) => { e.stopPropagation(); printPartner(p); }}>인쇄</button>
                       ) : c.isCustom ? (
-                        <span className="tc-val">{calcFlatCol(c.def, p, SRC_COLUMNS) || "—"}</span>
+                        <span className="tc-val">{calcFlatCol(c.def, p, SRC_COLUMNS) || ""}</span>
                       ) : c.kind === "chip" && c.key === "kind" ? (
                         <span className={`kind-chip k-${p.kind}`}>{p.kind}</span>
                       ) : c.kind === "name" ? (
                         <span className="ln-text">{p.name}{p.stopped ? <span className="stop-chip">사용중지</span> : null}</span>
                       ) : (
-                        <span className="tc-val">{(c.key === "code" ? p.code || p.id : p[c.key]) || "—"}</span>
+                        <span className="tc-val">{(c.key === "code" ? p.code || p.id : (p[c.key] === "—" ? "" : p[c.key])) || ""}</span>
                       )}
                     </div>
                   ))}

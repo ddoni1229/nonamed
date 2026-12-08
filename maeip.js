@@ -3791,9 +3791,9 @@ function SummaryView(_ref12) {
         }, {
           itemName: it.name,
           itemSpec: it.spec
-        }) || calcFlatCol(c.def, it, IBASE) || "—") : c.key === "name" ? React.createElement("span", {
+        }) || calcFlatCol(c.def, it, IBASE) || "") : c.key === "name" ? React.createElement("span", {
           className: "ln-text"
-        }, it.name) : c.key === "spec" ? it.spec || "—" : c.key === "qty" ? _fmt(it.qty) : _fmt(it.partners));
+        }, it.name) : c.key === "spec" ? it.spec || "" : c.key === "qty" ? _fmt(it.qty) : _fmt(it.partners));
       }));
     }), React.createElement("div", {
       className: "t-row t-foot",
@@ -3938,22 +3938,22 @@ function MonthlyView(_ref13) {
       className: "tc ck-price"
     }, React.createElement("span", {
       className: "tc-val"
-    }, m.count ? _fmt(m.supply) : "—")), React.createElement("div", {
+    }, m.count ? _fmt(m.supply) : "")), React.createElement("div", {
       className: "tc ck-price"
     }, React.createElement("span", {
       className: "tc-val"
-    }, m.count ? _fmt(m.vat) : "—")), React.createElement("div", {
+    }, m.count ? _fmt(m.vat) : "")), React.createElement("div", {
       className: "tc ck-total"
     }, React.createElement("span", {
       className: "tc-val total-val"
-    }, m.count ? _fmt(m.total) : "—")), React.createElement("div", {
+    }, m.count ? _fmt(m.total) : "")), React.createElement("div", {
       className: "tc ck-price"
     }, React.createElement("span", {
       className: "tc-val",
       style: {
         color: m.overdue ? "var(--warn)" : "var(--ink-3)"
       }
-    }, m.overdue ? _fmt(m.overdue) : "—")));
+    }, m.overdue ? _fmt(m.overdue) : "")));
   }), React.createElement("div", {
     className: "t-row t-foot",
     style: {
@@ -4366,7 +4366,7 @@ function DetailView(_ref14) {
       }) || calcFlatCol(c.def, er, DETAIL_BASE_FIELDS);
       return React.createElement("span", {
         className: "tc-val"
-      }, v || "—");
+      }, v || "");
     }
     switch (c.key) {
       case "date":
@@ -11429,7 +11429,7 @@ function ReceivableView(_ref33) {
         금액: g.bal
       }, {
         partner: g.partner
-      }) || calcFlatCol(c.def, g, RBASE) || "—") : c.key === "paid" ? React.createElement("span", {
+      }) || calcFlatCol(c.def, g, RBASE) || "") : c.key === "paid" ? React.createElement("span", {
         className: "tc-val",
         style: {
           color: "oklch(0.42 0.12 150)"
@@ -11438,7 +11438,7 @@ function ReceivableView(_ref33) {
         className: "tc-val total-val"
       }, _fmt(g.bal)) : c.key === "adj" ? React.createElement("span", {
         className: "tc-val"
-      }, g.adj ? (g.adj > 0 ? "+" : "") + _fmt(g.adj) : "—") : React.createElement("span", {
+      }, g.adj ? (g.adj > 0 ? "+" : "") + _fmt(g.adj) : "") : React.createElement("span", {
         className: "tc-val"
       }, _fmt(g[c.key])));
     }));

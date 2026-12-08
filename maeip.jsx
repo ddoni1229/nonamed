@@ -1877,9 +1877,9 @@ function SummaryView({ rows, period, range, cfg }) {
                 <div className="tc ck-mono">{i + 1}</div>
                 {iCols.map(c => (
                   <div key={c.key} className={`tc ${cfg && c.hidden ? "is-colhidden" : ""} ${c.key === "spec" ? "ck-muted" : c.key === "qty" || c.key === "partners" ? "ck-mono" : ""}`} style={c.key === "qty" ? { textAlign: "right", fontWeight: 600, color: "var(--ink)" } : c.key === "partners" ? { textAlign: "right" } : undefined}>
-                    {c.isCustom ? <span className="tc-val">{calcUnifiedCustom(c.def, { 수량: it.qty }, { itemName: it.name, itemSpec: it.spec }) || calcFlatCol(c.def, it, IBASE) || "—"}</span>
+                    {c.isCustom ? <span className="tc-val">{calcUnifiedCustom(c.def, { 수량: it.qty }, { itemName: it.name, itemSpec: it.spec }) || calcFlatCol(c.def, it, IBASE) || ""}</span>
                     : c.key === "name" ? <span className="ln-text">{it.name}</span>
-                    : c.key === "spec" ? (it.spec || "—")
+                    : c.key === "spec" ? (it.spec || "")
                     : c.key === "qty" ? fmt(it.qty)
                     : fmt(it.partners)}
                   </div>
@@ -1949,10 +1949,10 @@ function MonthlyView({ rows }) {
             </span>
           </div>
           <div className="tc ck-mono" style={{ textAlign: "right" }}>{m.count ? fmt(m.count) : "—"}</div>
-          <div className="tc ck-price"><span className="tc-val">{m.count ? fmt(m.supply) : "—"}</span></div>
-          <div className="tc ck-price"><span className="tc-val">{m.count ? fmt(m.vat) : "—"}</span></div>
-          <div className="tc ck-total"><span className="tc-val total-val">{m.count ? fmt(m.total) : "—"}</span></div>
-          <div className="tc ck-price"><span className="tc-val" style={{ color: m.overdue ? "var(--warn)" : "var(--ink-3)" }}>{m.overdue ? fmt(m.overdue) : "—"}</span></div>
+          <div className="tc ck-price"><span className="tc-val">{m.count ? fmt(m.supply) : ""}</span></div>
+          <div className="tc ck-price"><span className="tc-val">{m.count ? fmt(m.vat) : ""}</span></div>
+          <div className="tc ck-total"><span className="tc-val total-val">{m.count ? fmt(m.total) : ""}</span></div>
+          <div className="tc ck-price"><span className="tc-val" style={{ color: m.overdue ? "var(--warn)" : "var(--ink-3)" }}>{m.overdue ? fmt(m.overdue) : ""}</span></div>
         </div>
       ))}
 
@@ -2063,7 +2063,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
   const toggleHide = (k) => setHiddenCols(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k]);
   const tmpl = "44px " + displayCols.map(cw).join(" ") + " 28px";
   const cellFor = (c, r, on) => {
-    if (c.isCustom) { const er = enrichRow(r); const v = calcUnifiedCustom(c.def, { 수량: er.qty, 단가: er.price, 금액: er.amount, 공급가액: er.supply, 부가세: er.vat }, { partner: r.partner, itemName: r.name, itemCode: r.code, itemSpec: r.spec }) || calcFlatCol(c.def, er, DETAIL_BASE_FIELDS); return <span className="tc-val">{v || "—"}</span>; }
+    if (c.isCustom) { const er = enrichRow(r); const v = calcUnifiedCustom(c.def, { 수량: er.qty, 단가: er.price, 금액: er.amount, 공급가액: er.supply, 부가세: er.vat }, { partner: r.partner, itemName: r.name, itemCode: r.code, itemSpec: r.spec }) || calcFlatCol(c.def, er, DETAIL_BASE_FIELDS); return <span className="tc-val">{v || ""}</span>; }
     switch (c.key) {
       case "date": return r.date;
       case "id": return r.id;
@@ -4228,10 +4228,10 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
               {displayCols.map((c, i) => (
                 <div key={c.key} className={`tc ${c.key === "bal" ? "ck-total" : i > 0 ? "ck-price" : ""} ${cfg && c.hidden ? "is-colhidden" : ""}`}>
                   {c.key === "partner" ? <span className="ln-text ln-link">{g.partner}</span>
-                  : c.isCustom ? <span className="tc-val">{calcUnifiedCustom(c.def, { 전일잔액: g.prev, 매입액: g.sale, 매출액: g.sale, 수금액: g.paid, 잔액: g.bal, 금액: g.bal }, { partner: g.partner }) || calcFlatCol(c.def, g, RBASE) || "—"}</span>
+                  : c.isCustom ? <span className="tc-val">{calcUnifiedCustom(c.def, { 전일잔액: g.prev, 매입액: g.sale, 매출액: g.sale, 수금액: g.paid, 잔액: g.bal, 금액: g.bal }, { partner: g.partner }) || calcFlatCol(c.def, g, RBASE) || ""}</span>
                   : c.key === "paid" ? <span className="tc-val" style={{ color: "oklch(0.42 0.12 150)" }}>{fmt(g.paid)}</span>
                   : c.key === "bal" ? <span className="tc-val total-val">{fmt(g.bal)}</span>
-                  : c.key === "adj" ? <span className="tc-val">{g.adj ? (g.adj > 0 ? "+" : "") + fmt(g.adj) : "—"}</span>
+                  : c.key === "adj" ? <span className="tc-val">{g.adj ? (g.adj > 0 ? "+" : "") + fmt(g.adj) : ""}</span>
                   : <span className="tc-val">{fmt(g[c.key])}</span>}
                 </div>
               ))}

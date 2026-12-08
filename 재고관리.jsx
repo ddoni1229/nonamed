@@ -1125,14 +1125,14 @@ function StockMoveView({ items, moves, onOpen, cols, cfg, head, extra }) {
     switch (c.key) {
       case "code": return <span className="tc-val">{it.code}</span>;
       case "name": return <span className="ln-text">{it.name}</span>;
-      case "spec": return <span className="tc-val">{it.spec || "—"}</span>;
-      case "unit": return <span className="tc-val">{it.unit || "—"}</span>;
+      case "spec": return <span className="tc-val">{it.spec || ""}</span>;
+      case "unit": return <span className="tc-val">{it.unit || ""}</span>;
       case "open": return <span className="tc-val">{formatMoney(s.open)}</span>;
-      case "inQ": return <span className="tc-val sv-in">{s.inQ ? formatMoney(s.inQ) : "—"}</span>;
-      case "outQ": return <span className="tc-val sv-out">{s.outQ ? formatMoney(s.outQ) : "—"}</span>;
+      case "inQ": return <span className="tc-val sv-in">{s.inQ ? formatMoney(s.inQ) : ""}</span>;
+      case "outQ": return <span className="tc-val sv-out">{s.outQ ? formatMoney(s.outQ) : ""}</span>;
       case "adj": return <span className={"tc-val " + (s.adj < 0 ? "sv-out" : s.adj > 0 ? "sv-in" : "")}>{sgn(s.adj)}</span>;
       case "end": return <span className={"tc-val stock-num " + (low ? "is-low" : "")}>{formatMoney(s.end)}</span>;
-      default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, { ...it, ...s }, MOVE_COLS) || "—") : "—"}</span>;
+      default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, { ...it, ...s }, MOVE_COLS) || "") : ""}</span>;
     }
   };
   const foot = (c) => ({ code: "합계", name: rows.length + "품목", open: formatMoney(tot.open), inQ: <span className="sv-in">{formatMoney(tot.inQ)}</span>, outQ: <span className="sv-out">{formatMoney(tot.outQ)}</span>, adj: sgn(tot.adj), end: formatMoney(tot.end) })[c.key] || "";
@@ -1161,15 +1161,15 @@ function StockAdjustView({ docs, items, range, onDelete, onEdit, onNew, cols, cf
     switch (c.key) {
       case "id": return <span className="tc-val">{d.id}</span>;
       case "date": return <span className="tc-val is-mono">{d.date}</span>;
-      case "code": return <span className="tc-val">{d.code || "—"}</span>;
-      case "item": return <span className="tc-val">{it ? it.name : ((d.doc && d.doc.item) || "—")}</span>;
+      case "code": return <span className="tc-val">{d.code || ""}</span>;
+      case "item": return <span className="tc-val">{it ? it.name : ((d.doc && d.doc.item) || "")}</span>;
       case "unit": return <span className="tc-val">{it ? it.unit : ""}</span>;
       case "qty": return <span className={"tc-val " + (d.qty > 0 ? "sv-in" : d.qty < 0 ? "sv-out" : "")}>{d.qty > 0 ? "+" : d.qty < 0 ? "−" : ""}{formatMoney(Math.abs(d.qty))}</span>;
-      case "after": return <span className="tc-val">{d.after != null ? formatMoney(d.after) : "—"}</span>;
+      case "after": return <span className="tc-val">{d.after != null ? formatMoney(d.after) : ""}</span>;
       case "reason": return <span className="tc-val">{d.reason}</span>;
-      case "memo": return <span className="tc-val">{d.memo || "—"}</span>;
-      case "by": return <span className="tc-val">{d.by || "—"}</span>;
-      default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, { ...d, code: it ? it.code : "", unit: it ? it.unit : "" }, ADJ_COLS) || "—") : "—"}</span>;
+      case "memo": return <span className="tc-val">{d.memo || ""}</span>;
+      case "by": return <span className="tc-val">{d.by || ""}</span>;
+      default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, { ...d, code: it ? it.code : "", unit: it ? it.unit : "" }, ADJ_COLS) || "") : ""}</span>;
     }
   };
   const foot = (c) => ({ id: "합계", item: rows.length + "건", qty: <><span className="sv-in">+{formatMoney(tot.plus)}</span> / <span className="sv-out">−{formatMoney(tot.minus)}</span></> })[c.key] || "";
@@ -1201,12 +1201,12 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
       case "date": return <span className="tc-val">{/^\d{4}-/.test(m.date || "") ? <React.Fragment><span className="sv-yr">{m.date.slice(0, 5)}</span>{m.date.slice(5)}</React.Fragment> : m.date}</span>;
       case "type": return <span className={"sv-type is-" + m.type}>{m.type}</span>;
       case "ref": return <span className="tc-val">{m.ref}</span>;
-      case "partner": return <span className="tc-val">{m.partner || "—"}</span>;
+      case "partner": return <span className="tc-val">{m.partner || ""}</span>;
       case "inQ": return <span className="tc-val sv-in">{m.type === "입고" ? formatMoney(m.qty) : m.type === "조정" && m.qty > 0 ? formatMoney(m.qty) : ""}</span>;
       case "outQ": return <span className="tc-val sv-out">{m.type === "출고" ? formatMoney(m.qty) : m.type === "조정" && m.qty < 0 ? formatMoney(-m.qty) : ""}</span>;
       case "bal": return <span className="tc-val">{formatMoney(m.bal)}</span>;
       case "by": return <span className="tc-val">{m.by}</span>;
-      default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, m, LEDGER_COLS) || "—") : "—"}</span>;
+      default: return <span className="tc-val">{c.isCustom ? (calcFlatCol(c.def, m, LEDGER_COLS) || "") : ""}</span>;
     }
   };
   const it = items.find(x => x.id === selId) || items[0] || null;
@@ -1251,7 +1251,7 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
               {extra}
               <div className="t-row t-head">{head}</div>
               <div className="t-row sl-open">
-                {cols.map(c => <div key={c.key} className={cls(c)}>{c.key === "date" ? <span className="tc-val">{range.from ? <React.Fragment><span className="sv-yr">{range.from.slice(0, 5)}</span>{range.from.slice(5)}</React.Fragment> : "—"}</span> : c.key === "type" ? <span className="sv-type is-open">기초</span> : c.key === "ref" ? <span className="tc-val">전기 이월 재고</span> : c.key === "bal" ? <span className="tc-val">{formatMoney(s.open)}</span> : null}</div>)}
+                {cols.map(c => <div key={c.key} className={cls(c)}>{c.key === "date" ? <span className="tc-val">{range.from ? <React.Fragment><span className="sv-yr">{range.from.slice(0, 5)}</span>{range.from.slice(5)}</React.Fragment> : ""}</span> : c.key === "type" ? <span className="sv-type is-open">기초</span> : c.key === "ref" ? <span className="tc-val">전기 이월 재고</span> : c.key === "bal" ? <span className="tc-val">{formatMoney(s.open)}</span> : null}</div>)}
               </div>
               {rows.map(m => (
                 <div key={m.id} className="t-row">{cols.map(c => <div key={c.key} className={cls(c)}>{cell(c, m)}</div>)}</div>
@@ -1729,7 +1729,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                   {displayCols.map(c => (
                     <div key={c.key} className={`tc tc-${c.key} ck-${c.kind} ${cc.cfg && c.hidden ? "is-colhidden" : ""}`}>
                       {c.isCustom ? (
-                        <span className="tc-val">{calcFlatCol(c.def, p, ALL_COLUMNS) || "—"}</span>
+                        <span className="tc-val">{calcFlatCol(c.def, p, ALL_COLUMNS) || ""}</span>
                       ) : c.kind === "name" ? (
                         <span className="ln-text">{p.name}</span>
                       ) : c.kind === "chip" && c.key === "status" ? (
@@ -1741,7 +1741,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                       ) : c.kind === "num" ? (
                         <span className="tc-val">{formatMoney(p[c.key])}</span>
                       ) : (
-                        <span className="tc-val">{p[c.key] || "—"}</span>
+                        <span className="tc-val">{(p[c.key] === "—" ? "" : p[c.key]) || ""}</span>
                       )}
                     </div>
                   ))}
