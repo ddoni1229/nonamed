@@ -825,6 +825,7 @@ function LoginCard() {
   useEffect(() => {
     const h = location.hash, q = lgQ;
     if (/error_code=otp_expired|error=access_denied/.test(h)) { history.replaceState(null, "", location.pathname); setNotice("인증 링크가 만료됐거나 이미 사용됐습니다. 로그인이 안 되면 회원가입 화면에서 인증 메일을 다시 받아 주세요."); return; }
+    if (q.get("reset") === "1" || /type=recovery/.test(h) || (window.nmAuth && window.nmAuth.recovery)) return; // 비밀번호 재설정 링크: 로그인으로 이어받지 않음
     if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;
     if (!window.nmAuth || !window.nmAuth.adopt) return;
     window.nmAuth.adopt().then(s => { if (s && s.id) afterVerify(s); }).catch(() => {});
@@ -962,7 +963,7 @@ function LoginCard() {
       {privacyOpen ? <PrivacyCard onBack={closePrivacy} /> : null}
       {help ? <HelpModal kind={help} email={id.trim()} onClose={() => setHelp(null)} /> : null}
       {resetOpen ? <ResetPwModal initialId={id.trim()} onClose={() => setResetOpen(false)} /> : null}
-      {newPwOpen ? <NewPwModal onClose={() => { setNewPwOpen(false); history.replaceState(null, "", location.pathname); }} onDone={() => { setNewPwOpen(false); history.replaceState(null, "", location.pathname); setPw(""); setStatus(null); setNotice("비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요."); if (window.nmAuth && window.nmAuth.sb) window.nmAuth.sb.auth.signOut({ scope: "local" }).catch(() => {}); }} /> : null}
+      {newPwOpen ? <NewPwModal onClose={() => { setNewPwOpen(false); history.replaceState(null, "", location.pathname); window.nmAuth && window.nmAuth.endRecovery && window.nmAuth.endRecovery(); }} onDone={() => { setNewPwOpen(false); window.nmAuth && window.nmAuth.endRecovery && window.nmAuth.endRecovery(); history.replaceState(null, "", location.pathname); setPw(""); setStatus(null); setNotice("비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요."); if (window.nmAuth && window.nmAuth.sb) window.nmAuth.sb.auth.signOut({ scope: "local" }).catch(() => {}); }} /> : null}
       {status === 'success' ? <div className="mn-done" role="status"><div className="mn-ring" />대시보드로 이동합니다…</div> : null}
     </div>
   );

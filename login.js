@@ -2398,6 +2398,7 @@ function LoginCard() {
       setNotice("인증 링크가 만료됐거나 이미 사용됐습니다. 로그인이 안 되면 회원가입 화면에서 인증 메일을 다시 받아 주세요.");
       return;
     }
+    if (q.get("reset") === "1" || /type=recovery/.test(h) || window.nmAuth && window.nmAuth.recovery) return;
     if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;
     if (!window.nmAuth || !window.nmAuth.adopt) return;
     window.nmAuth.adopt().then(function (s) {
@@ -2802,9 +2803,11 @@ function LoginCard() {
     onClose: function onClose() {
       setNewPwOpen(false);
       history.replaceState(null, "", location.pathname);
+      window.nmAuth && window.nmAuth.endRecovery && window.nmAuth.endRecovery();
     },
     onDone: function onDone() {
       setNewPwOpen(false);
+      window.nmAuth && window.nmAuth.endRecovery && window.nmAuth.endRecovery();
       history.replaceState(null, "", location.pathname);
       setPw("");
       setStatus(null);

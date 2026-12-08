@@ -432,6 +432,12 @@
     location.href = "login.html";
   }
 
+  /* 비밀번호 재설정 링크로 생긴 임시 로그인을 끝냄(이동 없음) — 새 비밀번호로 다시 로그인하게 */
+  async function endRecovery() {
+    try { if (sb) await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+    clearLocal(); recovery = false; if (window.nmAuth) window.nmAuth.recovery = false;
+  }
+
   async function createCompany(f) {
     need();
     var c = chk(await sb.rpc("nm_create_company", { p_name: String(f.name || "").trim(), p_ceo: f.ceo || null, p_biz: f.biz || null, p_phone: f.phone || null, p_kind: f.kind || null }));
@@ -475,7 +481,7 @@
 
   window.nmAuth = {
     sb: sb, on: !!sb, recovery: recovery, errMsg: errMsg,
-    sync: sync, adopt: adopt, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut,
+    sync: sync, adopt: adopt, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut, endRecovery: endRecovery,
     createCompany: createCompany, joinCompany: joinCompany, saveCompany: saveCompany,
     getSession: async function () { if (!sb) return null; return chk(await sb.auth.getSession()).session; }
   };
