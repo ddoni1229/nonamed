@@ -79,7 +79,7 @@
     return null;
   };
   /* 휴대폰 목록형: 표 머리 글자를 각 칸에 이름표(data-label)로 달고, 역할(제목·금액·상태·숨김)을 정함 */
-  var TITLE_RE = /^(거래처명|거래처|상호|품목명|품목|이름|계좌명|제목|계정과목|적요)$/, AMT_RE = /(합계|금액|공급가|잔액|입금액|출금액|차변|대변|판매가)/;
+  var TITLE_RE = /^(거래처명|거래처|상호|품목명|품목|이름|계좌명|사원명|제목|계정과목|적요)$/, AMT_RE = /(합계|금액|공급가|잔액|입금액|출금액|차변|대변|판매가)/;
   var labelRows = function () {
     var cards = document.querySelectorAll(".table-card");
     for (var c = 0; c < cards.length; c++) {

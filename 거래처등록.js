@@ -870,7 +870,6 @@ var PM_ORIG = {
   SRC_COLUMNS: SRC_COLUMNS,
   LIST_SRC_GROUPS: LIST_SRC_GROUPS
 };
-var PM_DROP = ["ceo", "biz", "industry", "category"];
 var PMODES = {
   거래처: {
     mode: "거래처",
@@ -890,24 +889,15 @@ var PMODES = {
     noun: "계좌",
     obj: "계좌를",
     sbj: "계좌가",
-    codeLabel: "코드",
+    codeLabel: "계좌코드",
     nameLabel: "계좌명",
     add: [{
-      key: "bank",
-      label: "은행",
+      key: "acctType",
+      label: "계정",
       width: "110px",
-      kind: "text"
-    }, {
-      key: "acctNo",
-      label: "계좌번호",
-      width: "160px",
-      kind: "mono",
-      mono: true
-    }, {
-      key: "holder",
-      label: "예금주",
-      width: "110px",
-      kind: "text"
+      kind: "text",
+      required: true,
+      dflt: "보통예금"
     }]
   },
   사원: {
@@ -917,8 +907,8 @@ var PMODES = {
     noun: "사원",
     obj: "사원을",
     sbj: "사원이",
-    codeLabel: "사번",
-    nameLabel: "이름",
+    codeLabel: "사원코드",
+    nameLabel: "사원명",
     add: [{
       key: "dept",
       label: "부서",
@@ -960,15 +950,16 @@ function applyPMode(mode) {
     });
     return out;
   };
+  var KEEP = ["code", "name"];
   ALL_COLUMNS = ins(O.ALL_COLUMNS.filter(function (x) {
-    return !PM_DROP.includes(x.key);
+    return KEEP.includes(x.key);
   }).map(relabel), m.add);
   DEFAULT_VISIBLE_COLS = ["code", "name"].concat(_toConsumableArray(m.add.map(function (x) {
     return x.key;
-  })), ["mobile", "phone", "note"]);
+  })));
   INITIAL_PARTNERS = [];
   PARTNER_IMPORT_BASE = ins(O.PARTNER_IMPORT_BASE.filter(function (x) {
-    return !PM_DROP.includes(x.key) && x.key !== "kind" && x.key !== "payment";
+    return KEEP.includes(x.key);
   }).map(function (x) {
     return x.key === "code" ? _objectSpread(_objectSpread({}, x), {}, {
       label: m.codeLabel,
@@ -982,25 +973,22 @@ function applyPMode(mode) {
     return {
       key: e.key,
       label: e.label,
+      required: !!e.required,
       aliases: []
     };
   }));
   BASE_FIELDS = ins(O.BASE_FIELDS.filter(function (x) {
-    return !PM_DROP.includes(x.key);
+    return KEEP.includes(x.key);
   }).map(relabel), m.add.map(function (e) {
     return {
       key: e.key,
       label: e.label,
-      mono: !!e.mono
+      mono: !!e.mono,
+      required: !!e.required,
+      dflt: e.dflt
     };
   }));
-  SRC_COLUMNS = [].concat(_toConsumableArray(ALL_COLUMNS), [{
-    key: "zip",
-    label: "우편번호"
-  }, {
-    key: "addrDetail",
-    label: "상세주소"
-  }]);
+  SRC_COLUMNS = _toConsumableArray(ALL_COLUMNS);
   LIST_SRC_GROUPS = _objectSpread(_objectSpread({}, O.LIST_SRC_GROUPS), {}, {
     "입력 기술키": BASE_FIELDS.map(function (x) {
       return x.label;
@@ -1458,6 +1446,9 @@ function PartnerModal(_ref1) {
     grp1: "",
     grp2: ""
   };
+  BASE_FIELDS.forEach(function (f) {
+    if (f.dflt) blank[f.key] = f.dflt;
+  });
   var _useState5 = useState(blank),
     _useState6 = _slicedToArray(_useState5, 2),
     form = _useState6[0],
@@ -2089,6 +2080,9 @@ function PartnerModal(_ref1) {
       return c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id);
     })) next.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
     if (!form.name.trim()) next.name = PM.nameLabel + " 칸을 입력해 주세요";
+    BASE_FIELDS.forEach(function (f) {
+      if (f.required && f.key !== "code" && f.key !== "name" && !String(form[f.key] || "").trim()) next[f.key] = f.label + " 칸을 입력해 주세요";
+    });
     xf.forEach(function (f) {
       if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다.";
     });

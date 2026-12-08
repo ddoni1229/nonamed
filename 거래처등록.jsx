@@ -158,12 +158,11 @@ const EXTRA_SLOTS = [
 /* ★ 거래처 메뉴 모드 — 거래처 / 계좌 / 사원 은 같은 화면(옵션·항목)을 쓰고 저장소·설정만 따로.
    계좌·사원은 회사정보 항목(대표·사업자·업태·종목) 빼고, 고유 항목만 더함. 코드는 셋이 함께 씀(nmSharedCodes) */
 const PM_ORIG = { ALL_COLUMNS, DEFAULT_VISIBLE_COLS, INITIAL_PARTNERS, PARTNER_IMPORT_BASE, BASE_FIELDS, SRC_COLUMNS, LIST_SRC_GROUPS };
-const PM_DROP = ["ceo", "biz", "industry", "category"];
 const PMODES = {
   거래처: { mode: "거래처", ns: "nonamed.partner", lns: "nonamed.partners", noun: "거래처", obj: "거래처를", sbj: "거래처가", codeLabel: "거래처코드", nameLabel: "거래처명", add: [] },
-  계좌: { mode: "계좌", ns: "nonamed.account", lns: "nonamed.accounts", noun: "계좌", obj: "계좌를", sbj: "계좌가", codeLabel: "코드", nameLabel: "계좌명",
-    add: [{ key: "bank", label: "은행", width: "110px", kind: "text" }, { key: "acctNo", label: "계좌번호", width: "160px", kind: "mono", mono: true }, { key: "holder", label: "예금주", width: "110px", kind: "text" }] },
-  사원: { mode: "사원", ns: "nonamed.employee", lns: "nonamed.employees", noun: "사원", obj: "사원을", sbj: "사원이", codeLabel: "사번", nameLabel: "이름",
+  계좌: { mode: "계좌", ns: "nonamed.account", lns: "nonamed.accounts", noun: "계좌", obj: "계좌를", sbj: "계좌가", codeLabel: "계좌코드", nameLabel: "계좌명",
+    add: [{ key: "acctType", label: "계정", width: "110px", kind: "text", required: true, dflt: "보통예금" }] },
+  사원: { mode: "사원", ns: "nonamed.employee", lns: "nonamed.employees", noun: "사원", obj: "사원을", sbj: "사원이", codeLabel: "사원코드", nameLabel: "사원명",
     add: [{ key: "dept", label: "부서", width: "110px", kind: "text" }] },
 };
 let PM = PMODES.거래처;
@@ -173,12 +172,13 @@ function applyPMode(mode) {
   if (m.mode === "거래처") { ALL_COLUMNS = O.ALL_COLUMNS; DEFAULT_VISIBLE_COLS = O.DEFAULT_VISIBLE_COLS; INITIAL_PARTNERS = O.INITIAL_PARTNERS; PARTNER_IMPORT_BASE = O.PARTNER_IMPORT_BASE; BASE_FIELDS = O.BASE_FIELDS; SRC_COLUMNS = O.SRC_COLUMNS; LIST_SRC_GROUPS = O.LIST_SRC_GROUPS; return; }
   const relabel = (x) => x.key === "code" ? { ...x, label: m.codeLabel } : x.key === "name" ? { ...x, label: m.nameLabel } : x;
   const ins = (arr, extra) => { const out = []; arr.forEach(x => { out.push(x); if (x.key === "name") extra.forEach(e => out.push(e)); }); return out; };
-  ALL_COLUMNS = ins(O.ALL_COLUMNS.filter(x => !PM_DROP.includes(x.key)).map(relabel), m.add);
-  DEFAULT_VISIBLE_COLS = ["code", "name", ...m.add.map(x => x.key), "mobile", "phone", "note"];
+  const KEEP = ["code", "name"];
+  ALL_COLUMNS = ins(O.ALL_COLUMNS.filter(x => KEEP.includes(x.key)).map(relabel), m.add);
+  DEFAULT_VISIBLE_COLS = ["code", "name", ...m.add.map(x => x.key)];
   INITIAL_PARTNERS = [];
-  PARTNER_IMPORT_BASE = ins(O.PARTNER_IMPORT_BASE.filter(x => !PM_DROP.includes(x.key) && x.key !== "kind" && x.key !== "payment").map(x => x.key === "code" ? { ...x, label: m.codeLabel, aliases: ["코드", m.codeLabel] } : x.key === "name" ? { ...x, label: m.nameLabel, aliases: [m.nameLabel, "이름", "명칭"], example: "" } : x), m.add.map(e => ({ key: e.key, label: e.label, aliases: [] })));
-  BASE_FIELDS = ins(O.BASE_FIELDS.filter(x => !PM_DROP.includes(x.key)).map(relabel), m.add.map(e => ({ key: e.key, label: e.label, mono: !!e.mono })));
-  SRC_COLUMNS = [...ALL_COLUMNS, { key: "zip", label: "우편번호" }, { key: "addrDetail", label: "상세주소" }];
+  PARTNER_IMPORT_BASE = ins(O.PARTNER_IMPORT_BASE.filter(x => KEEP.includes(x.key)).map(x => x.key === "code" ? { ...x, label: m.codeLabel, aliases: ["코드", m.codeLabel] } : x.key === "name" ? { ...x, label: m.nameLabel, aliases: [m.nameLabel, "이름", "명칭"], example: "" } : x), m.add.map(e => ({ key: e.key, label: e.label, required: !!e.required, aliases: [] })));
+  BASE_FIELDS = ins(O.BASE_FIELDS.filter(x => KEEP.includes(x.key)).map(relabel), m.add.map(e => ({ key: e.key, label: e.label, mono: !!e.mono, required: !!e.required, dflt: e.dflt })));
+  SRC_COLUMNS = [...ALL_COLUMNS];
   LIST_SRC_GROUPS = { ...O.LIST_SRC_GROUPS, "입력 기술키": BASE_FIELDS.map(x => x.label) };
 }
 
@@ -469,6 +469,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     mgrName: "", mgrRole: "",
     note: "", grp1: "", grp2: "",
   };
+  BASE_FIELDS.forEach(f => { if (f.dflt) blank[f.key] = f.dflt; });
 
   const [form, setForm] = useState(blank);
   const [pcfg, setPcfg] = useState(false);
@@ -684,6 +685,7 @@ function PartnerModal({ open, initial, existingCodes, formLayout, afterSave, set
     else if ((existingCodes || []).some(c => c.toLowerCase() === form.code.trim().toLowerCase() && c !== (initial && initial.id))) next.code = "이미 쓰는 코드입니다 (거래처·계좌·사원 공통)";
     else if (isEdit && form.code.trim() !== String(initial.code || initial.id) && nmCodeUsed("partner", String(initial.code || initial.id))) next.code = "전표에 쓰인 코드라 바꿀 수 없습니다.";
     if (!form.name.trim())  next.name  = PM.nameLabel + " 칸을 입력해 주세요";
+    BASE_FIELDS.forEach(f => { if (f.required && f.key !== "code" && f.key !== "name" && !String(form[f.key] || "").trim()) next[f.key] = f.label + " 칸을 입력해 주세요"; });
     xf.forEach(f => { if ((fldMeta[f.key] || {}).required && !(form[f.key] || "").trim()) next[f.key] = "필수 값입니다."; });
     setErrors(next);
     if (Object.keys(next).length) return;

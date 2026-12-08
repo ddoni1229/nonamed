@@ -67,7 +67,7 @@ var TWEAK_DEFAULTS = {
   "layout": "circle",
   "showOrbit": true,
   "size": 560,
-  "tagline": "오늘의 매출을 가장 단순하게."
+  "tagline": "매입·매출·재고 관리"
 };
 function Orbit(_ref) {
   var size = _ref.size,
@@ -1117,7 +1117,7 @@ function NewPwModal(_ref1) {
   }, err) : null);
 }
 var LG_VARIANT = window.__LOGIN_VARIANT || null;
-var LG_FEATURES = [["매입·매출", "전표 입력부터 거래명세서 인쇄까지"], ["재고", "입·출고가 전표에서 자동으로 반영"], ["입출금", "미수금·미지급을 한 화면에서"]];
+var LG_FEATURES = [["매입·매출", "전표 입력부터 거래명세서 인쇄까지"], ["재고", "입·출고가 전표에서 자동으로 반영"], ["입출금", "미수금·미지급 현황"]];
 function LgMark(_ref11) {
   var className = _ref11.className;
   var ref = useRef(null);
@@ -1146,13 +1146,13 @@ function ArtPanel(_ref12) {
     className: "lart-mid"
   }, React.createElement("h1", {
     className: "lart-h"
-  }, "\uC624\uB298 \uC7A5\uBD80,", React.createElement("br", null), "\uC5EC\uAE30\uC11C \uC2DC\uC791\uD569\uB2C8\uB2E4."), React.createElement("p", {
+  }, "\uB9E4\uC785\xB7\uB9E4\uCD9C\xB7\uC7AC\uACE0\xB7\uC785\uCD9C\uAE08"), React.createElement("p", {
     className: "lart-p"
   }, "\uC791\uC740 \uC0AC\uC5C5\uC7A5\uC744 \uC704\uD55C \uD310\uB9E4\xB7\uC7AC\uACE0 \uAD00\uB9AC")) : React.createElement("div", {
     className: "lart-mid"
   }, React.createElement("h1", {
     className: "lart-h"
-  }, "\uC7A5\uBD80\uB294 \uAC00\uBCCD\uAC8C,", React.createElement("br", null), "\uAC70\uB798\uB294 \uC815\uD655\uD558\uAC8C."), React.createElement("ul", {
+  }, "\uB9E4\uC785\xB7\uB9E4\uCD9C\xB7\uC7AC\uACE0\xB7\uC785\uCD9C\uAE08"), React.createElement("ul", {
     className: "lart-list"
   }, LG_FEATURES.map(function (_ref13) {
     var _ref14 = _slicedToArray(_ref13, 2),
@@ -1940,7 +1940,7 @@ function CompanyCard(_ref18) {
     onClick: function onClick() {
       return window.nmAuth.signOut();
     },
-    "aria-label": "\uC774\uC804 \u2014 \uB85C\uADF8\uC778 \uD654\uBA74\uC73C\uB85C"
+    "aria-label": "\uB85C\uADF8\uC778 \uD654\uBA74\uC73C\uB85C"
   }, React.createElement("svg", {
     width: "16",
     height: "16",
@@ -1957,13 +1957,13 @@ function CompanyCard(_ref18) {
     className: "hb-eyebrow"
   }, "\uD68C\uC0AC \uC5F0\uACB0"), React.createElement("h1", {
     className: "hb-h"
-  }, me ? me + "님, 처음 오셨네요." : "처음 오셨네요.", React.createElement("br", null), "\uC7A5\uBD80\uB294 \uD68C\uC0AC \uB2E8\uC704\uB85C \uAD00\uB9AC\uB429\uB2C8\uB2E4."), React.createElement("div", {
+  }, "\uD68C\uC0AC\uB97C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694", React.createElement("br", null), "\uC7A5\uBD80\uB294 \uD68C\uC0AC \uB2E8\uC704\uB85C \uAD00\uB9AC\uB429\uB2C8\uB2E4."), React.createElement("div", {
     className: "hb-meta"
   }, React.createElement("span", null, React.createElement("b", null, who && who.email || ""), who && who.email ? " 로 로그인됨" : ""), React.createElement("span", null, "\uC2DC\uC791 \uBC29\uBC95\uC744 \uC120\uD0DD\uD558\uC138\uC694")), React.createElement("div", {
     className: "hb-tiles",
     role: "radiogroup",
     "aria-label": "\uC2DC\uC791 \uBC29\uBC95"
-  }, tile("join", "01", "회사 코드 입력", "관리자에게 받은 코드로 합류", "CODE", "6", "M8 7h8M8 12h8M8 17h5M5 3h14v18H5z"), tile("new", "02", "새 회사 만들기", "내가 관리자가 돼요", "ROLE", "관리자", "M12 5v14M5 12h14"), tile("help", "03", "전화 상담 요청", "가입·연결이 어려우면", "CALL", "상담", "M6.5 3.5l3 .8.8 3.7-1.8 1c.7 2.2 2.4 3.9 4.6 4.6l1-1.8 3.7.8.8 3c-7.2 1-13.1-4.9-12.1-12.1z", function () {
+  }, tile("join", "01", "회사 코드 입력", "관리자에게 받은 코드로 합류", "CODE", "6", "M8 7h8M8 12h8M8 17h5M5 3h14v18H5z"), tile("new", "02", "새 회사 만들기", "만든 사람이 관리자가 됩니다", "ROLE", "관리자", "M12 5v14M5 12h14"), tile("help", "03", "전화 상담 요청", "가입·합류를 전화로 도와드립니다", "CALL", "상담", "M6.5 3.5l3 .8.8 3.7-1.8 1c.7 2.2 2.4 3.9 4.6 4.6l1-1.8 3.7.8.8 3c-7.2 1-13.1-4.9-12.1-12.1z", function () {
     return onHelp && onHelp();
   })), pick === "join" ? React.createElement("div", {
     className: "hb-grid",
@@ -2105,7 +2105,7 @@ function CompanyCard(_ref18) {
   }, React.createElement("span", {
     className: "hb-note" + (err ? " is-err" : ""),
     role: err ? "alert" : undefined
-  }, err || (pick === "join" ? "합류하면 「일반」 권한으로 시작합니다." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있습니다." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")), pick === "new" && step === "kind" ? null : React.createElement("button", {
+  }, err || (pick === "join" ? "합류하면 「일반」 권한으로 시작합니다." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있습니다." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 입력할 수 있습니다.")), pick === "new" && step === "kind" ? null : React.createElement("button", {
     type: "submit",
     className: "hb-go",
     disabled: busy
@@ -2398,7 +2398,7 @@ function LoginCard() {
       q = lgQ;
     if (/error_code=otp_expired|error=access_denied/.test(h)) {
       history.replaceState(null, "", location.pathname);
-      setNotice("인증 링크가 만료됐거나 이미 사용되었습니다. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요.");
+      setNotice("인증 링크가 만료됐거나 이미 사용됐습니다. 로그인이 안 되면 회원가입 화면에서 인증 메일을 다시 받아 주세요.");
       return;
     }
     if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;

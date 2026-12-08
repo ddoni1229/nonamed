@@ -30,7 +30,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     }
     return null;
   };
-  var TITLE_RE = /^(거래처명|거래처|상호|품목명|품목|이름|계좌명|제목|계정과목|적요)$/,
+  var TITLE_RE = /^(거래처명|거래처|상호|품목명|품목|이름|계좌명|사원명|제목|계정과목|적요)$/,
     AMT_RE = /(합계|금액|공급가|잔액|입금액|출금액|차변|대변|판매가)/;
   var labelRows = function labelRows() {
     var cards = document.querySelectorAll(".table-card");

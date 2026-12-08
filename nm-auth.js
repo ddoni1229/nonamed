@@ -186,7 +186,7 @@
     var badge = function () {
       if (document.getElementById("nm-preview-badge")) return;
       var b = document.createElement("div"); b.id = "nm-preview-badge";
-      b.textContent = "화면 보기 모드 · 서버에 저장되지 않아요";
+      b.textContent = "화면 보기 모드 · 서버에 저장되지 않습니다";
       b.setAttribute("style", "position:fixed;right:12px;top:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:#1F1A14;color:#FBF8F2;font:500 12px 'IBM Plex Sans KR',system-ui,sans-serif;opacity:.88;pointer-events:none");
       document.body.appendChild(b);
     };

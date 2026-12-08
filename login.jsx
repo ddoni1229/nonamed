@@ -30,7 +30,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "layout": "circle",
   "showOrbit": true,
   "size": 560,
-  "tagline": "오늘의 매출을 가장 단순하게."
+  "tagline": "매입·매출·재고 관리"
 }/*EDITMODE-END*/;
 
 /* ───── circular login card ───── */
@@ -378,7 +378,7 @@ function NewPwModal({ onClose, onDone }) {
 
 /* 분할 레이아웃 좌측 브랜드 패널 — window.__LOGIN_VARIANT: "a"(잉크) | "b"(종이) | "c"(테라코타) */
 const LG_VARIANT = window.__LOGIN_VARIANT || null;
-const LG_FEATURES = [["매입·매출", "전표 입력부터 거래명세서 인쇄까지"], ["재고", "입·출고가 전표에서 자동으로 반영"], ["입출금", "미수금·미지급을 한 화면에서"]];
+const LG_FEATURES = [["매입·매출", "전표 입력부터 거래명세서 인쇄까지"], ["재고", "입·출고가 전표에서 자동으로 반영"], ["입출금", "미수금·미지급 현황"]];
 function LgMark({ className }) {
   const ref = useRef(null);
   useEffect(() => { const src = document.querySelector(".brandbar-mark"); if (src && ref.current) ref.current.innerHTML = src.innerHTML; }, []);
@@ -392,12 +392,12 @@ function ArtPanel({ v }) {
       <div className="lart-top"><LgMark className="lart-mark" /><b>nonamed</b></div>
       {v === "c" ? (
         <div className="lart-mid">
-          <h1 className="lart-h">오늘 장부,<br />여기서 시작합니다.</h1>
+          <h1 className="lart-h">매입·매출·재고·입출금</h1>
           <p className="lart-p">작은 사업장을 위한 판매·재고 관리</p>
         </div>
       ) : (
         <div className="lart-mid">
-          <h1 className="lart-h">장부는 가볍게,<br />거래는 정확하게.</h1>
+          <h1 className="lart-h">매입·매출·재고·입출금</h1>
           <ul className="lart-list">{LG_FEATURES.map(([k, d]) => <li key={k}><b>{k}</b><span>{d}</span></li>)}</ul>
         </div>
       )}
@@ -600,11 +600,11 @@ function CompanyCard({ who, onDone, onHelp }) {
   );
   return (
     <form className="hb mn-swap" onSubmit={submit} noValidate>
-      <button type="button" className="mn-back hb-back" onClick={() => window.nmAuth.signOut()} aria-label="이전 — 로그인 화면으로">
+      <button type="button" className="mn-back hb-back" onClick={() => window.nmAuth.signOut()} aria-label="로그인 화면으로">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>이전
       </button>
       <p className="hb-eyebrow">회사 연결</p>
-      <h1 className="hb-h">{me ? me + "님, 처음 오셨네요." : "처음 오셨네요."}<br />장부는 회사 단위로 관리됩니다.</h1>
+      <h1 className="hb-h">회사를 선택해 주세요<br />장부는 회사 단위로 관리됩니다.</h1>
 
       <div className="hb-meta">
         <span><b>{(who && who.email) || ""}</b>{who && who.email ? " 로 로그인됨" : ""}</span>
@@ -613,8 +613,8 @@ function CompanyCard({ who, onDone, onHelp }) {
 
       <div className="hb-tiles" role="radiogroup" aria-label="시작 방법">
         {tile("join", "01", "회사 코드 입력", "관리자에게 받은 코드로 합류", "CODE", "6", "M8 7h8M8 12h8M8 17h5M5 3h14v18H5z")}
-        {tile("new", "02", "새 회사 만들기", "내가 관리자가 돼요", "ROLE", "관리자", "M12 5v14M5 12h14")}
-        {tile("help", "03", "전화 상담 요청", "가입·연결이 어려우면", "CALL", "상담", "M6.5 3.5l3 .8.8 3.7-1.8 1c.7 2.2 2.4 3.9 4.6 4.6l1-1.8 3.7.8.8 3c-7.2 1-13.1-4.9-12.1-12.1z", () => onHelp && onHelp())}
+        {tile("new", "02", "새 회사 만들기", "만든 사람이 관리자가 됩니다", "ROLE", "관리자", "M12 5v14M5 12h14")}
+        {tile("help", "03", "전화 상담 요청", "가입·합류를 전화로 도와드립니다", "CALL", "상담", "M6.5 3.5l3 .8.8 3.7-1.8 1c.7 2.2 2.4 3.9 4.6 4.6l1-1.8 3.7.8.8 3c-7.2 1-13.1-4.9-12.1-12.1z", () => onHelp && onHelp())}
       </div>
 
       {pick === "join" ? (
@@ -664,7 +664,7 @@ function CompanyCard({ who, onDone, onHelp }) {
 
       <div className="hb-bar">
         <span className={"hb-note" + (err ? " is-err" : "")} role={err ? "alert" : undefined}>
-          {err || (pick === "join" ? "합류하면 「일반」 권한으로 시작합니다." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있습니다." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 채워도 돼요.")}
+          {err || (pick === "join" ? "합류하면 「일반」 권한으로 시작합니다." : step === "kind" ? "업종은 나중에 [회사 정보]에서 바꿀 수 있습니다." : "신청자 " + (me || "-") + (who && who.email ? " · " + who.email : "") + " · 선택 항목은 나중에 입력할 수 있습니다.")}
         </span>
         {pick === "new" && step === "kind" ? null : <button type="submit" className="hb-go" disabled={busy}>{busy ? "처리 중…" : pick === "join" ? "합류하고 시작" : "회사 만들고 시작"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
       </div>
@@ -824,7 +824,7 @@ function LoginCard() {
   const afterVerify = (s) => { if (s.companyId) window.location.replace("dashboard.html"); else goCompany(s); };
   useEffect(() => {
     const h = location.hash, q = lgQ;
-    if (/error_code=otp_expired|error=access_denied/.test(h)) { history.replaceState(null, "", location.pathname); setNotice("인증 링크가 만료됐거나 이미 사용되었습니다. 로그인해 보시고, 안 되면 회원가입에서 메일을 다시 받아 주세요."); return; }
+    if (/error_code=otp_expired|error=access_denied/.test(h)) { history.replaceState(null, "", location.pathname); setNotice("인증 링크가 만료됐거나 이미 사용됐습니다. 로그인이 안 되면 회원가입 화면에서 인증 메일을 다시 받아 주세요."); return; }
     if (!(q.get("verified") === "1" || /access_token=|type=signup/.test(h) || q.get("code"))) return;
     if (!window.nmAuth || !window.nmAuth.adopt) return;
     window.nmAuth.adopt().then(s => { if (s && s.id) afterVerify(s); }).catch(() => {});

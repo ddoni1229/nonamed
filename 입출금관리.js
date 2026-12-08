@@ -946,7 +946,7 @@ function CashModal(_ref3) {
     return {
       code: a.code,
       name: a.name,
-      bank: a.bank || ""
+      bank: a.acctType || a.bank || ""
     };
   }) : ACCT_SAMPLE;
   var emptyLine = function emptyLine() {

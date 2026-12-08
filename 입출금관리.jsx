@@ -246,7 +246,7 @@ function CashModal({ open, onSave, onClose, initial }) {
     { code: "A04", name: "현금", bank: "-" },
   ];
   const ACCT_REG = nmBankAccounts();
-  const ACCT_MASTER = ACCT_REG ? ACCT_REG.map(a => ({ code: a.code, name: a.name, bank: a.bank || "" })) : ACCT_SAMPLE;
+  const ACCT_MASTER = ACCT_REG ? ACCT_REG.map(a => ({ code: a.code, name: a.name, bank: a.acctType || a.bank || "" })) : ACCT_SAMPLE;
   const emptyLine = () => ({ kind: "입금", gubun: "", acct: "", account: "", partner: "", amount: "", memo: "" });
   const ecRef = useRef([]);
   const lineActive = (l) => !!(String(l.gubun || "").trim() || String(l.partner || "").trim() || String(l.amount || "").trim());
