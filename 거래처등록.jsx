@@ -1148,6 +1148,13 @@ function App(props) {
     w.document.close(); w.focus(); w.print();
   };
   const PAGE_SIZE = 100;
+  const pagerEl = (pos) => (pageCount > 1 ? (
+            <div className={"pager " + pos}>
+              <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>이전</button>
+              <span className="pager-info">{Math.min(page, pageCount)} / {pageCount} · 총 {filtered.length}건</span>
+              <button type="button" className="btn-ghost btn-sm" disabled={page >= pageCount} onClick={() => setPage(p => Math.min(pageCount, p + 1))}>다음</button>
+            </div>
+          ) : null);
   const [page, setPage] = useState(1);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((Math.min(page, pageCount) - 1) * PAGE_SIZE, Math.min(page, pageCount) * PAGE_SIZE);
@@ -1317,6 +1324,7 @@ function App(props) {
             </div>
           </div>
 
+          {pagerEl("is-top")}
           {/* table */}
           <div
             className="table-card"
@@ -1407,13 +1415,7 @@ function App(props) {
             })}
             </div>
           </div>
-          {pageCount > 1 ? (
-            <div className="pager">
-              <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>이전</button>
-              <span className="pager-info">{Math.min(page, pageCount)} / {pageCount} · 총 {filtered.length}건</span>
-              <button type="button" className="btn-ghost btn-sm" disabled={page >= pageCount} onClick={() => setPage(p => Math.min(pageCount, p + 1))}>다음</button>
-            </div>
-          ) : null}
+          {pagerEl("is-bot")}
         </div>
         )}
       </div>
@@ -1707,6 +1709,7 @@ const css = `
 .t-scroll{ overflow: visible; padding-right: 1px; }
 .table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; }
 .pager{ display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 0 4px; }
+.pager.is-top{ padding:0 0 8px; justify-content:flex-end; }
 .pager-info{ font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); }
 .t-scroll .t-row{ min-width: 100%; width: var(--row-min, auto); }
 .t-scroll::-webkit-scrollbar{ height: 10px; }
