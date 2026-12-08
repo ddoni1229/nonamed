@@ -616,65 +616,93 @@ window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
   document.head.appendChild(s);
 })();
 
-/* ══ 검색 팝업 공통 창 도구 (전 화면): 전체화면 ⛶ · 설정 ⋯ · 닫기 ✕ + 모서리 끌어 크기 조절 + 머리 끌어 이동
-   대상: .pick-box(거래처·항목 검색) · .nmsp(품목 검색) · .dbp(통합 검색). 크기는 창 제목별로 기억(nonamed.popwin.v1) ══ */
+/* ══ 검색 팝업 = 매출 입력 창과 같은 독립 창 (전 화면 공통)
+   ⛶ : 누른 채 끌면 창 이동 · 클릭하면 지금 위치·크기 고정(저장, 켜짐 표시) — 다시 누르면 해제
+   ⋯ : 화면 설정 — 켜면 머리글 칸을 눌러 칸 숨김/표시, [설정 완료]로 저장
+   ✕ : 닫기. 제목줄 끌어 이동, 오른쪽 아래 모서리 끌어 크기 조절(고정 상태면 저장)
+   대상: .pick-box(거래처·항목 검색) · .nmsp(품목 검색) · .dbp(통합 검색). 저장: nonamed.popwin.v1 {창제목: {lock, x, y, w, h, hide:[칸번호]}} ══ */
 (function nmPopWin() {
   if (window.__nmPopWin) return; window.__nmPopWin = true;
   const SK = "nonamed.popwin.v1";
   const readAll = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } };
-  const writeOne = (k, v) => { try { const a = readAll(); if (v) a[k] = v; else delete a[k]; localStorage.setItem(SK, JSON.stringify(a)); } catch (e) {} };
-  const PANELS = [[".pick-box", ".pick-head", ".modal-close"], [".nmsp", ".nmsp-head", ".nmsp-x"], [".dbp", ".dbp-head", ".dbp-x"]];
-  const keyOf = (box, head) => { const h = head.querySelector("h3, h2, [role=tablist]"); return ((h && h.textContent) || "검색").replace(/\d+/g, "").trim().slice(0, 40); };
-  const closeMenus = () => document.querySelectorAll(".nm-pmenu").forEach(m => m.remove());
-  function enhance(box, head, closeSel) {
-    if (box.__nmPW) return; box.__nmPW = true;
-    const key = keyOf(box, head);
+  const read = (k) => readAll()[k] || {};
+  const write = (k, v) => { try { const a = readAll(); if (v && Object.keys(v).length) a[k] = v; else delete a[k]; localStorage.setItem(SK, JSON.stringify(a)); } catch (e) {} };
+  const PANELS = [[".pick-box", ".pick-head", ".modal-close", ".pick-thead", ".pick-trow"], [".nmsp", ".nmsp-head", ".nmsp-x", ".nmsp-hd", ".nmsp-row"], [".dbp", ".dbp-head", ".dbp-x", ".dbp-hd", ".dbp-row"]];
+  const NMSP_TPL = "100px minmax(120px,1.4fr) 110px 70px";
+  const isPhone = () => window.matchMedia && window.matchMedia("(max-width:760px)").matches;
+  const keyOf = (head) => { const h = head.querySelector("h3, h2, [role=tablist]"); return ((h && h.textContent) || "검색").replace(/\d+/g, "").trim().slice(0, 40); };
+  const splitTpl = (t) => { const out = []; let d = 0, cur = ""; for (const ch of String(t || "")) { if (ch === "(") d++; if (ch === ")") d--; if (ch === " " && d === 0) { if (cur) out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
+  function applyCols(box) {
+    const P = box.__nmPW; if (!P) return;
+    const hide = new Set((read(P.key).hide || []).map(Number)), cfg = box.classList.contains("is-cfg");
+    box.querySelectorAll(P.rowSel).forEach(row => {
+      if (row.dataset.nmTpl == null) row.dataset.nmTpl = row.style.gridTemplateColumns || (row.matches(".nmsp-row") && !isPhone() ? NMSP_TPL : "");
+      const tracks = splitTpl(row.dataset.nmTpl);
+      const kids = Array.from(row.children);
+      kids.forEach((c, i) => { const h = hide.has(i); c.style.display = h && !cfg ? "none" : ""; c.classList.toggle("nm-colhid", h && cfg); });
+      if (tracks.length === kids.length && tracks.length) row.style.gridTemplateColumns = (cfg ? tracks : tracks.filter((_, i) => !hide.has(i))).join(" ");
+    });
+  }
+  function enhance(box, head, closeSel, headSel, rowSel) {
+    if (box.__nmPW) return;
+    const key = keyOf(head);
+    box.__nmPW = { key, headSel, rowSel };
     box.classList.add("nm-pwin");
-    const saved = readAll()[key];
-    if (saved && saved.w) { box.style.width = saved.w + "px"; box.style.maxWidth = "calc(100vw - 24px)"; }
-    if (saved && saved.h) { box.style.height = saved.h + "px"; box.style.maxHeight = "calc(100vh - 24px)"; }
-    if (saved && saved.full) box.classList.add("is-full");
+    const st = read(key);
+    let pos = { x: 0, y: 0 };
+    const place = () => { box.style.transform = (pos.x || pos.y) ? "translate(" + pos.x + "px," + pos.y + "px)" : ""; };
+    if (st.lock && !isPhone()) { pos = { x: st.x || 0, y: st.y || 0 }; place(); if (st.w) box.style.width = st.w + "px"; if (st.h) box.style.height = st.h + "px"; box.style.maxWidth = "calc(100vw - 24px)"; box.style.maxHeight = "calc(100vh - 24px)"; }
     const tools = document.createElement("div"); tools.className = "nm-ptools";
-    const bFull = document.createElement("button"); bFull.type = "button"; bFull.className = "win-tool nm-pfull"; bFull.title = "전체화면"; bFull.textContent = "⛶";
-    const bCfg = document.createElement("button"); bCfg.type = "button"; bCfg.className = "nm-pcfg"; bCfg.title = "설정"; bCfg.setAttribute("aria-label", "설정"); bCfg.innerHTML = "<span></span><span></span><span></span>";
-    tools.appendChild(bFull); tools.appendChild(bCfg);
+    const bWin = document.createElement("button"); bWin.type = "button"; bWin.className = "win-tool" + (st.lock ? " is-on" : ""); bWin.textContent = "⛶";
+    bWin.title = "드래그로 창 이동 / 모서리로 크기 조절 · 클릭하면 현재 위치·크기 고정(저장)";
+    const bCfg = document.createElement("button"); bCfg.type = "button"; bCfg.className = "nm-pcfg"; bCfg.title = "화면 설정";
+    const dots = '<span class="nm-pdots"><i></i><i></i><i></i></span><span class="nm-sr">화면 설정</span>';
+    bCfg.innerHTML = dots;
+    tools.appendChild(bWin); tools.appendChild(bCfg);
     const x = head.querySelector(closeSel);
     if (x && x.parentNode === head) head.insertBefore(tools, x); else head.appendChild(tools);
-    const setFull = (on) => { box.classList.toggle("is-full", on); bFull.classList.toggle("is-on", on); const cur = readAll()[key] || {}; writeOne(key, { ...cur, full: on || undefined }); };
-    bFull.classList.toggle("is-on", box.classList.contains("is-full"));
-    bFull.addEventListener("click", (e) => { e.stopPropagation(); setFull(!box.classList.contains("is-full")); });
-    bCfg.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (box.querySelector(".nm-pmenu")) { closeMenus(); return; }
-      closeMenus();
-      const m = document.createElement("div"); m.className = "nm-pmenu"; m.setAttribute("role", "menu");
-      const item = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = label; b.addEventListener("click", (ev) => { ev.stopPropagation(); closeMenus(); fn(); }); m.appendChild(b); };
-      item(box.classList.contains("is-full") ? "전체화면 끄기" : "전체화면", () => setFull(!box.classList.contains("is-full")));
-      item("기본 크기로", () => { box.style.width = ""; box.style.height = ""; box.style.transform = ""; box.classList.remove("is-full"); bFull.classList.remove("is-on"); writeOne(key, null); });
-      tools.appendChild(m);
-    });
+    const saveWin = () => { const r = box.getBoundingClientRect(); write(key, { ...read(key), lock: true, x: pos.x, y: pos.y, w: Math.round(r.width), h: Math.round(r.height) }); };
+    const isLocked = () => bWin.classList.contains("is-on");
+    const dragMove = (e, onClickNoMove) => {
+      const sx = e.clientX, sy = e.clientY, o = { ...pos }; let moved = false;
+      const mv = (ev) => { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 4) moved = true; pos = { x: o.x + ev.clientX - sx, y: o.y + ev.clientY - sy }; place(); };
+      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); if (!moved && onClickNoMove) onClickNoMove(); else if (moved && isLocked()) saveWin(); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    };
+    bWin.addEventListener("pointerdown", (e) => { if (e.button > 0 || isPhone()) return; e.preventDefault(); e.stopPropagation(); dragMove(e, () => {
+      if (isLocked()) { bWin.classList.remove("is-on"); const c = read(key); write(key, c.hide ? { hide: c.hide } : null); }
+      else { bWin.classList.add("is-on"); saveWin(); }
+    }); });
+    head.addEventListener("pointerdown", (e) => { if (e.button > 0 || isPhone() || e.target.closest("button, input, select, a")) return; dragMove(e); });
+    /* 화면 설정: 머리글 칸을 눌러 숨김/표시 */
+    const setCfg = (on) => { box.classList.toggle("is-cfg", on); bCfg.classList.toggle("is-on", on); bCfg.innerHTML = on ? "설정 완료" : dots; applyCols(box); };
+    bCfg.addEventListener("click", (e) => { e.stopPropagation(); setCfg(!box.classList.contains("is-cfg")); });
+    box.addEventListener("click", (e) => {
+      if (!box.classList.contains("is-cfg")) return;
+      const hd = e.target.closest(headSel); if (!hd || !box.contains(hd)) return;
+      const cell = Array.from(hd.children).find(c => c.contains(e.target)); if (!cell) return;
+      e.preventDefault(); e.stopPropagation();
+      const i = Array.from(hd.children).indexOf(cell), cur = read(key), h = new Set(cur.hide || []);
+      if (h.has(i)) h.delete(i); else if (hd.children.length - h.size > 1) h.add(i);
+      write(key, { ...cur, hide: Array.from(h).sort((a, b) => a - b) }); applyCols(box);
+    }, true);
     /* 크기 조절 손잡이 */
     const grip = document.createElement("span"); grip.className = "nm-pgrip"; grip.title = "끌어서 크기 조절"; box.appendChild(grip);
     grip.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); e.stopPropagation(); if (box.classList.contains("is-full")) return;
-      const r = box.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; let w = r.width, h = r.height;
+      e.preventDefault(); e.stopPropagation();
+      const r = box.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
       box.style.maxWidth = "calc(100vw - 24px)"; box.style.maxHeight = "calc(100vh - 24px)";
-      const mv = (ev) => { w = Math.max(360, r.width + ev.clientX - sx); h = Math.max(240, r.height + ev.clientY - sy); box.style.width = w + "px"; box.style.height = h + "px"; };
-      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); const cur = readAll()[key] || {}; writeOne(key, { ...cur, w: Math.round(w), h: Math.round(h) }); };
+      const mv = (ev) => { box.style.width = Math.max(360, r.width + ev.clientX - sx) + "px"; box.style.height = Math.max(240, r.height + ev.clientY - sy) + "px"; };
+      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); if (isLocked()) saveWin(); };
       window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
     });
-    /* 제목줄 끌어 이동 */
-    let pos = { x: 0, y: 0 };
-    head.addEventListener("pointerdown", (e) => {
-      if (e.button > 0 || e.target.closest("button, input, select, a, .nm-pmenu") || box.classList.contains("is-full")) return;
-      const sx = e.clientX, sy = e.clientY, o = { ...pos };
-      const mv = (ev) => { pos = { x: o.x + ev.clientX - sx, y: o.y + ev.clientY - sy }; box.style.transform = "translate(" + pos.x + "px," + pos.y + "px)"; };
-      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
-      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
-    });
+    applyCols(box);
   }
-  const scan = () => PANELS.forEach(([b, h, x]) => document.querySelectorAll(b).forEach(box => { const head = box.querySelector(":scope > " + h); if (head) enhance(box, head, x); }));
-  const start = () => { scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".nm-pmenu, .nm-pcfg")) closeMenus(); }, true); };
+  const scan = () => PANELS.forEach(([b, h, x, hd, row]) => document.querySelectorAll(b).forEach(box => {
+    if (box.__nmPW) { applyCols(box); return; }
+    const head = box.querySelector(":scope > " + h); if (head) enhance(box, head, x, hd, row);
+  }));
+  const start = () => { scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   const s = document.createElement("style"); s.id = "nm-popwin-css";
   s.textContent = `
@@ -682,24 +710,22 @@ window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
 .nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:move; user-select:none; gap:8px; }
 .nm-pwin > .pick-head h3, .nm-pwin > .nmsp-head h3{ margin-right:auto; }
 .nm-pwin > .dbp-head .dbp-tabs{ margin-right:auto; }
-.nm-ptools{ position:relative; display:flex; align-items:center; gap:6px; cursor:default; }
+.nm-ptools{ display:flex; align-items:center; gap:6px; cursor:default; }
 .nm-ptools .win-tool{ appearance:none; cursor:pointer; border:1px solid var(--line,#E2E2E2); background:var(--card,#fff); color:var(--ink-2,#444); width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:14px; line-height:1; padding:0; }
 .nm-ptools .win-tool:hover{ background:var(--card-2,#F5F5F5); color:var(--ink,#111); }
 .nm-ptools .win-tool.is-on{ background:var(--accent,#111); color:#fff; border-color:transparent; }
-.nm-pcfg{ appearance:none; cursor:pointer; height:30px; padding:0 10px; border:1px solid var(--line,#E2E2E2); border-radius:999px; background:var(--card,#fff); display:inline-flex; align-items:center; gap:3px; }
-.nm-pcfg span{ width:4px; height:4px; border-radius:50%; background:var(--ink-2,#444); }
+.nm-pcfg{ appearance:none; cursor:pointer; height:30px; padding:0 10px; border:1px solid var(--line,#E2E2E2); border-radius:999px; background:var(--card,#fff); color:var(--ink-2,#444); display:inline-flex; align-items:center; font:500 12.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
 .nm-pcfg:hover{ background:var(--card-2,#F5F5F5); }
-.nm-pmenu{ position:absolute; top:36px; right:0; z-index:20; min-width:200px; background:#fff; border:1px solid var(--line,#E2E2E2); border-radius:12px; box-shadow:0 16px 40px -12px rgba(0,0,0,.25); padding:6px; display:flex; flex-direction:column; cursor:default; }
-.nm-pmenu button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:8px; font:500 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink,#111); cursor:pointer; }
-.nm-pmenu button:hover{ background:var(--card-2,#F3F3F3); }
-.nm-pmenu-h{ padding:8px 12px 6px; font:400 11.5px "Noto Sans KR",Inter,sans-serif; color:var(--ink-3,#6B6B6B); border-top:1px solid var(--line-soft,#EEE); margin-top:4px; line-height:1.5; }
+.nm-pcfg.is-on{ background:var(--accent,#111); color:#fff; border-color:transparent; }
+.nm-pdots{ display:inline-flex; gap:3px; } .nm-pdots i{ width:4px; height:4px; border-radius:50%; background:currentColor; }
+.nm-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.nm-pwin.is-cfg .pick-thead > *, .nm-pwin.is-cfg .nmsp-hd > *, .nm-pwin.is-cfg .dbp-hd > *{ cursor:pointer; border-radius:6px; outline:1px dashed var(--line,#CFCFCF); outline-offset:-2px; }
+.nm-pwin.is-cfg .nm-colhid{ opacity:.35; text-decoration:line-through; }
 .nm-pgrip{ position:absolute; right:3px; bottom:3px; width:16px; height:16px; cursor:nwse-resize; z-index:3; touch-action:none;
   background:linear-gradient(135deg,transparent 0 45%,#A6A6A6 45% 52%,transparent 52% 64%,#A6A6A6 64% 71%,transparent 71%); opacity:.7; }
 .nm-pgrip:hover{ opacity:1; }
-.nm-pwin.is-full{ position:fixed !important; inset:12px !important; width:auto !important; height:auto !important; max-width:none !important; max-height:none !important; transform:none !important; z-index:5; }
-.nm-pwin.is-full .nm-pgrip{ display:none; }
 .dbp.nm-pwin .dbp-list{ flex:1; }
-@media (max-width:760px){ .nm-pgrip, .nm-pfull{ display:none; } .nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:default; } }
+@media (max-width:760px){ .nm-pgrip, .nm-ptools .win-tool{ display:none; } .nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:default; } }
 `;
   document.head.appendChild(s);
 })();
