@@ -7663,11 +7663,10 @@ function SalesEntryModal(_ref19) {
       className: "el-vat-inp el-inp is-mono is-right",
       "data-r": i,
       "data-c": 90,
-      value: l.vat != null && l.vat !== "" ? l.vat : "",
-      placeholder: sup ? _fmt(effVat(l)) : "",
+      value: l.vat != null && l.vat !== "" ? _fmt(Number(l.vat) || 0) : sup ? _fmt(effVat(l)) : "",
       inputMode: "numeric",
       onFocus: function onFocus(e) {
-        if (!l.vat) e.target.select();
+        return e.target.select();
       },
       onChange: function onChange(e) {
         return setLine(i, {

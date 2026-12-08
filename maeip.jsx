@@ -3275,8 +3275,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                   </div>
                   <div className="el-supply el-cell" style={cs("supply")}>{sup ? fmt(sup) : ""}</div>
                   <div className="el-vat-wrap" style={cs("vat")}>
-                    <input className="el-vat-inp el-inp is-mono is-right" data-r={i} data-c={90} value={l.vat != null && l.vat !== "" ? l.vat : ""} placeholder={sup ? fmt(effVat(l)) : ""} inputMode="numeric"
-                      onFocus={(e) => { if (!l.vat) e.target.select(); }}
+                    <input className="el-vat-inp el-inp is-mono is-right" data-r={i} data-c={90} value={l.vat != null && l.vat !== "" ? fmt(Number(l.vat) || 0) : (sup ? fmt(effVat(l)) : "")} inputMode="numeric"
+                      onFocus={(e) => e.target.select()}
                       onChange={(e) => setLine(i, { vat: e.target.value.replace(/[^\d]/g, "") })}
                       onKeyDown={(e) => onCellKey(e, i, 90)} />
                   </div>
