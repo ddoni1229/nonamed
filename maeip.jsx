@@ -64,7 +64,7 @@ const BAL_KIND = "매입"; // 잔액 조정 저장소 구분
 function buildPayments(list) { return []; }
 // 거래처 원장/잔액: 전기이월 + Σ매입 − Σ수금, 시간순 entries 포함
 function partnerLedger(key, list, payments) {
-  const sales = list.filter(s => !s.deleted && nmPK(s) === key);
+  const sales = list.filter(s => !s.deleted && s.status !== "주문" && nmPK(s) === key);
   const pays = (payments || []).filter(p => nmPK(p) === key);
   const adjs = readBalAdj(BAL_KIND).filter(a => String(a.partnerCode) === String(key));
   const adjIn = adjs.reduce((t, a) => t + (a.amount > 0 ? a.amount : 0), 0), adjOut = adjs.reduce((t, a) => t + (a.amount < 0 ? -a.amount : 0), 0);
@@ -1994,7 +1994,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
     { key: "qty", label: "수량", w: "64px", cls: "ck-mono r" },
     { key: "price", label: "단가", w: "100px", cls: "ck-price" },
     { key: "tax", label: "부가세", w: "90px", cls: "ck-price" },
-    { key: "amount", label: "금액", w: "110px", cls: "ck-price" },
+    { key: "amount", label: "공급가액", w: "110px", cls: "ck-price" },
   ];
   const [widths, setWidths] = useState(() => {
     try { return JSON.parse(localStorage.getItem("nonamed.purchase.detailWidths.v1")) || {}; } catch (e) { return {}; }
@@ -2169,7 +2169,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
         <div className="t-row t-foot" style={{ gridTemplateColumns: tmpl }}>
           <div className="tc-check"></div>
           {displayCols.map((c, i) => (
-            <div key={c.key} className={`tc ${c.cls || ""}`} style={c.cls && c.cls.includes("r") ? { textAlign: "right" } : null}>{i === 0 ? <span className="foot-label">합계 ({lineRows.length}품목)</span> : footFor(c)}</div>
+            <div key={c.key} className={`tc ${c.cls || ""}`} style={c.cls && c.cls.includes("r") ? { textAlign: "right" } : null}>{i === 0 ? <span className="foot-label">합계 ({lineRows.length}줄)</span> : footFor(c)}</div>
           ))}
           <div className="tc"></div>
         </div>
@@ -2545,7 +2545,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     onDrop: (e) => { e.preventDefault(); if (dragCol.current) reorderCol(dragCol.current, key); dragCol.current = null; },
     onDragEnd: () => { dragCol.current = null; },
   });
-  const widthFr = (k) => { const w = widthOf(k); const m = String(w).match(/(\d+(?:\.\d+)?)/); const n = m ? parseFloat(m[1]) : 100; return "minmax(0, " + (n / 10) + "fr)"; };
+  const widthFr = (k) => { const w = widthOf(k); const m = String(w).match(/(\d+(?:\.\d+)?)/); const n = m ? parseFloat(m[1]) : 100; return "minmax(" + Math.min(n, 52) + "px, " + (n / 10) + "fr)"; };
   const gridTmpl = "36px " + effKeys.map(widthFr).join(" ");
   const calcCustom = (col, l) => {
     if (col.type === "formula") {
@@ -3271,7 +3271,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                   </div>
                   <div className="el-supply el-cell" style={cs("supply")}>{sup ? fmt(sup) : ""}</div>
                   <div className="el-vat-wrap" style={cs("vat")}>
-                    <input className="el-vat-inp el-inp is-mono is-right" data-r={i} data-c={90} value={l.vat != null && l.vat !== "" ? l.vat : "0"} inputMode="numeric"
+                    <input className="el-vat-inp el-inp is-mono is-right" data-r={i} data-c={90} value={l.vat != null && l.vat !== "" ? l.vat : ""} placeholder={sup ? fmt(effVat(l)) : ""} inputMode="numeric"
                       onFocus={(e) => { if (!l.vat) e.target.select(); }}
                       onChange={(e) => setLine(i, { vat: e.target.value.replace(/[^\d]/g, "") })}
                       onKeyDown={(e) => onCellKey(e, i, 90)} />
@@ -3314,7 +3314,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
               <div className="el-price" style={cs("price")}></div>
               <div className="el-supply is-right" style={cs("supply")}>{fmt(supply)}</div>
               <div className="el-vat is-right" style={cs("vat")}>{fmt(vat)}</div>
-              <div className="el-memo is-right" style={cs("memo")}>{fmt(supply + vat)}</div>
+              <div className="el-memo" style={cs("memo")}></div>
               {customCols.map(col => <div key={col.key} style={cs(col.key)}></div>)}
             </div>
           </div>
@@ -4169,7 +4169,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
     { key: "bal",     label: "잔액",     w: "130px" },
   ];
   const RBASE = RCOLS.map(c => ({ key: c.key, label: c.label, width: c.w, locked: c.key === "partner" }));
-  const cc = useColConfig({ allColumns: RBASE, defaultVisible: RBASE.map(c => c.key), prefix: "nonamed.purchase.recv" });
+  const cc = useColConfig({ allColumns: RBASE, defaultVisible: RBASE.map(c => c.key).filter(k => k !== "adj"), prefix: "nonamed.purchase.recv" });
   useEffect(() => { cc.setCfg(!!cfg); }, [cfg]);
   const [colPop, setColPop] = useState(null);
   const [addColOpen, setAddColOpen] = useState(false);
@@ -4185,7 +4185,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
   }, []);
   const displayCols = cfg ? cc.allCols : cc.visibleCols;
   const byPartner = useMemo(() => {
-    const names = [...new Set([...rows.filter(s => !s.deleted).map(s => nmPK(s)), ...readBalAdj(BAL_KIND).map(a => String(a.partnerCode))])].filter(Boolean);
+    const names = [...new Set([...rows.filter(s => !s.deleted && s.status !== "주문").map(s => nmPK(s)), ...readBalAdj(BAL_KIND).map(a => String(a.partnerCode))])].filter(Boolean);
     return names.map(p => partnerLedger(p, rows, payments)).sort((a, b) => b.bal - a.bal);
   }, [rows, payments, adjVer]);
   const sum = byPartner.reduce((a, g) => ({
@@ -4202,7 +4202,7 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
         </div>
       </div>
       {byPartner.length === 0 ? (
-        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금(주문 대기) 전표가 없습니다</div>
+        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금이 없습니다</div>
       ) : (
         <div className="table-card" style={{ "--cols-template": tmpl, position: "relative" }}>
           <div className="t-row t-head">
@@ -4806,7 +4806,7 @@ function App() {
               <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
               <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>
               <button type="button" className="btn-ghost" onClick={() => setKpiOpen(o => !o)}>
-                {kpiOpen ? "패널 접기" : "패널 펼치기"}
+                {kpiOpen ? "요약 접기" : "요약 펼치기"}
               </button>
             </div>
           </header>
@@ -5417,7 +5417,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   border-radius: 14px; overflow: hidden;
 }
 .t-scroll{ overflow-x: auto; overflow-y: visible; }
-.t-scroll .t-row{ min-width: var(--row-min, 0); }
+.t-scroll .t-row{ min-width: max(100%, var(--row-min, 0px)); }
 .t-row{
   cursor:pointer; text-align:left;
   display: grid; grid-template-columns: var(--cols-template);
@@ -5950,7 +5950,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   font-family:Inter,"Noto Sans KR",sans-serif; font-size: 11px;
   letter-spacing: .03em; color: var(--ink-3);
 }
-.eltab-head > div:not(.el-cust-h){ padding: 9px 10px; display:flex; align-items:center; border-right: 1px solid var(--line-soft); }
+.eltab-head > div:not(.el-cust-h){ padding: 9px 8px; display:flex; align-items:center; border-right: 1px solid var(--line-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .eltab-head > div:last-child{ border-right: 0; }
 .eltab-head .el-no{ justify-content: center; }
 .eltab-head .el-qty, .eltab-head .el-price, .eltab-head .el-supply, .eltab-head .el-vat{ justify-content: flex-end; }
