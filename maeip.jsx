@@ -1935,7 +1935,7 @@ function MonthlyView({ rows }) {
         <div className="tc ck-price">공급가액</div>
         <div className="tc ck-price">부가세</div>
         <div className="tc ck-total">합계 금액</div>
-        <div className="tc ck-price">미수금</div>
+        <div className="tc ck-price">미지급</div>
       </div>
 
       {months.map(m => (
@@ -4198,11 +4198,11 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
     <div className="recv">
       <div className="summary-bar">
         <div className="sm-info">
-          <span className="sm-period">미수금 현황</span>
+          <span className="sm-period">미지급 현황</span>
         </div>
       </div>
       {byPartner.length === 0 ? (
-        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미수금이 없습니다</div>
+        <div className="t-empty" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14 }}>미지급이 없습니다</div>
       ) : (
         <div className="table-card" style={{ "--cols-template": tmpl, position: "relative" }}>
           <div className="t-row t-head">
@@ -4656,7 +4656,7 @@ function App() {
       const src = salesList.filter(s => inPeriod(s.date, period, appliedRange));
       const names = [...new Set([...src.filter(s => !s.deleted).map(s => nmPK(s)), ...readBalAdj(BAL_KIND).map(a => String(a.partnerCode))])].filter(Boolean);
       const m = names.map(p => partnerLedger(p, src, payments)).sort((a, b) => b.bal - a.bal).map(g => [g.key && g.key[0] !== "~" ? g.key : "", g.partner, g.prev, g.sale, g.paid, g.adj, g.bal]);
-      downloadCSV(`매입_미수금_${stamp}`, ["거래처코드", "매입처명", "전일잔액", "매입액", "지급액", "조정액", "잔액"], m);
+      downloadCSV(`매입_미지급_${stamp}`, ["거래처코드", "매입처명", "전일잔액", "매입액", "지급액", "조정액", "잔액"], m);
     } else {
       const m = filtered.map(s => [s.date, s.id, s.partner, summaryText(s.lines), s.supply, s.vat, s.total, s.mgr, s.status]);
       downloadCSV(`매입_조회_${stamp}`, ["일자", "전표번호", "매입처", "요약", "공급가액", "부가세", "합계", "담당자", "상태"], m);
@@ -4825,7 +4825,7 @@ function App() {
                   disabled={listCfg}
                   onClick={() => { if (!listCfg) setView(v); }}
                 >
-                  {v === "기간요약" ? "패널" : v}
+                  {v === "기간요약" ? "패널" : v === "미수금" ? "미지급" : v}
                 </button>
               ))}
             </div>

@@ -3902,7 +3902,7 @@ function MonthlyView(_ref13) {
     className: "tc ck-total"
   }, "\uD569\uACC4 \uAE08\uC561"), React.createElement("div", {
     className: "tc ck-price"
-  }, "\uBBF8\uC218\uAE08")), months.map(function (m) {
+  }, "\uBBF8\uC9C0\uAE09")), months.map(function (m) {
     return React.createElement("div", {
       key: m.month,
       className: "t-row ".concat(m.count === 0 ? "is-muted" : ""),
@@ -11305,14 +11305,14 @@ function ReceivableView(_ref33) {
     className: "sm-info"
   }, React.createElement("span", {
     className: "sm-period"
-  }, "\uBBF8\uC218\uAE08 \uD604\uD669"))), byPartner.length === 0 ? React.createElement("div", {
+  }, "\uBBF8\uC9C0\uAE09 \uD604\uD669"))), byPartner.length === 0 ? React.createElement("div", {
     className: "t-empty",
     style: {
       background: "var(--card)",
       border: "1px solid var(--line)",
       borderRadius: 14
     }
-  }, "\uBBF8\uC218\uAE08\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("div", {
+  }, "\uBBF8\uC9C0\uAE09\uC774 \uC5C6\uC2B5\uB2C8\uB2E4") : React.createElement("div", {
     className: "table-card",
     style: {
       "--cols-template": tmpl,
@@ -12775,7 +12775,7 @@ function App() {
       }).map(function (g) {
         return [g.key && g.key[0] !== "~" ? g.key : "", g.partner, g.prev, g.sale, g.paid, g.adj, g.bal];
       });
-      downloadCSV("\uB9E4\uC785_\uBBF8\uC218\uAE08_".concat(stamp), ["거래처코드", "매입처명", "전일잔액", "매입액", "지급액", "조정액", "잔액"], _m);
+      downloadCSV("\uB9E4\uC785_\uBBF8\uC9C0\uAE09_".concat(stamp), ["거래처코드", "매입처명", "전일잔액", "매입액", "지급액", "조정액", "잔액"], _m);
     } else {
       var _m2 = filtered.map(function (s) {
         return [s.date, s.id, s.partner, summaryText(s.lines), s.supply, s.vat, s.total, s.mgr, s.status];
@@ -13151,7 +13151,7 @@ function App() {
       onClick: function onClick() {
         if (!listCfg) setView(v);
       }
-    }, v === "기간요약" ? "패널" : v);
+    }, v === "기간요약" ? "패널" : v === "미수금" ? "미지급" : v);
   })), React.createElement("div", {
     className: "hist-strip"
   }, React.createElement("span", {

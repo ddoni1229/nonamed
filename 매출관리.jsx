@@ -1,4 +1,3 @@
-function clampDateStr(v){ if(!v) return v; const p = v.split("-"); if(p[0] && p[0].length > 4) p[0] = p[0].slice(0, 4); return p.join("-"); }
 // 매출관리.jsx — maeip.jsx(매입관리) 기준 자동 생성. 구조 동일, 용어만 매출용으로 치환.
 // 매출관리.jsx — nonamed ERP 매출 관리 (KPI + 기간필터 + 테이블 + 전표 상세 모달 + 화면설정)
 
