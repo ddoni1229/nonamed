@@ -12474,16 +12474,175 @@ function App() {
     _useState304 = _slicedToArray(_useState303, 2),
     mapOpen = _useState304[0],
     setMapOpen = _useState304[1];
-  var _useState305 = useState(function () {
+  var _useState305 = useState(false),
+    _useState306 = _slicedToArray(_useState305, 2),
+    importOpen = _useState306[0],
+    setImportOpen = _useState306[1];
+  var importAdapter = useMemo(function () {
+    return !importOpen ? null : function () {
+      var rd = function rd(k) {
+        try {
+          return JSON.parse(localStorage.getItem(k)) || [];
+        } catch (e) {
+          return [];
+        }
+      };
+      var key = function key(c) {
+        return String(c == null ? "" : c).trim().toLowerCase();
+      };
+      var P = {};
+      rd(NM_LIST_KEY.거래처).forEach(function (p) {
+        P[key(p.code || p.id)] = p;
+      });
+      var IT = {};
+      rd(NM_LIST_KEY.품목).forEach(function (it) {
+        IT[key(it.code || it.id)] = it;
+      });
+      var fp = function fp(c) {
+          return P[key(c)];
+        },
+        fi = function fi(c) {
+          return IT[key(c)];
+        };
+      var p0 = Object.values(P)[0] || {},
+        i0 = Object.values(IT)[0] || {};
+      return {
+        id: "purchase",
+        title: "매입 엑셀 일괄 등록",
+        noun: "매입",
+        match: [],
+        noCode: true,
+        fields: [{
+          key: "date",
+          label: "일자",
+          type: "date",
+          required: true,
+          example: TODAY,
+          aliases: ["거래일자", "날짜", "매입일", "매입일자"]
+        }, {
+          key: "grp",
+          label: "전표묶음",
+          example: "1",
+          aliases: ["전표번호", "전표", "묶음", "전표No"]
+        }, {
+          key: "pcode",
+          label: "매입처코드",
+          required: true,
+          example: p0.code || p0.id || "",
+          aliases: ["거래처코드", "매입처코드", "거래처 코드", "업체코드"]
+        }, {
+          key: "pname",
+          label: "매입처명",
+          example: p0.name || "",
+          aliases: ["거래처", "거래처명", "매입처", "매입처명", "상호"]
+        }, {
+          key: "icode",
+          label: "품목코드",
+          required: true,
+          example: i0.code || i0.id || "",
+          aliases: ["품목 코드", "품번", "상품코드"]
+        }, {
+          key: "iname",
+          label: "품명",
+          example: i0.name || "",
+          aliases: ["품목명", "품목", "상품명"]
+        }, {
+          key: "qty",
+          label: "수량",
+          type: "num",
+          required: true,
+          example: 10
+        }, {
+          key: "price",
+          label: "단가",
+          type: "num",
+          example: "",
+          aliases: ["매입단가", "입고단가", "원가", "단가"]
+        }, {
+          key: "vat",
+          label: "부가세",
+          type: "num",
+          aliases: ["세액", "VAT"]
+        }, {
+          key: "status",
+          label: "상태",
+          type: "select",
+          options: ["완료", "주문"],
+          dflt: "완료"
+        }, {
+          key: "mgr",
+          label: "담당자",
+          aliases: ["담당", "사원"]
+        }, {
+          key: "memo",
+          label: "적요",
+          aliases: ["메모", "비고"]
+        }],
+        rules: [["매입처코드·품목코드", "등록된 코드만 — 없는 코드는 오류"], ["전표", "같은 일자·매입처·전표묶음 줄은 전표 하나로 묶음"], ["단가", "비우면 품목에 등록된 단가"], ["부가세", "비우면 공급가액 × 세율(면세 0)"], ["상태", "비우면 완료"]],
+        validate: function validate(v) {
+          var e = {};
+          if (v.pcode && !fp(v.pcode)) e.pcode = "없는 매입처코드";
+          if (v.icode && !fi(v.icode)) e.icode = "없는 품목코드";
+          return Object.keys(e).length ? e : null;
+        },
+        makeCode: function makeCode() {
+          return "";
+        },
+        toRecords: function toRecords(rows, list) {
+          var n = (list || []).reduce(function (m, x) {
+            return Math.max(m, Number(String(x.id || "").replace(/^.*-/, "")) || 0);
+          }, 0);
+          var groups = [],
+            byK = {};
+          rows.forEach(function (r) {
+            var p = fp(r.pcode) || {};
+            var k = r.date + "|" + key(p.code || p.id || r.pcode) + "|" + key(r.grp);
+            if (!byK[k]) {
+              byK[k] = {
+                date: r.date,
+                p: p,
+                status: r.status || "완료",
+                mgr: r.mgr || "",
+                lines: []
+              };
+              groups.push(byK[k]);
+            }
+            byK[k].lines.push(r);
+          });
+          return groups.map(function (g) {
+            var lines = g.lines.map(function (r) {
+              var it = fi(r.icode) || {};
+              var ln = {
+                code: String(it.code || it.id || r.icode),
+                name: r.iname || it.name || "",
+                spec: it.spec || "",
+                unit: it.unit || "",
+                qty: Number(r.qty) || 0,
+                price: r.price !== undefined && r.price !== "" ? Number(r.price) || 0 : Number(it.cost != null ? it.cost : it.price) || 0,
+                tax: it.tax || "과세",
+                memo: r.memo || ""
+              };
+              if (r.vat !== undefined && r.vat !== "") ln.vat = Number(r.vat) || 0;
+              return ln;
+            });
+            return stampSaved(_objectSpread(_objectSpread({}, mk("P-26-" + String(++n).padStart(4, "0"), g.date, g.p.name || "", g.mgr, g.status, lines, String(g.p.code || g.p.id || ""))), {}, {
+              src: "엑셀"
+            }));
+          });
+        }
+      };
+    }();
+  }, [importOpen]);
+  var _useState307 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.purchase.itemMap.v1")) || [];
       } catch (e) {
         return [];
       }
     }),
-    _useState306 = _slicedToArray(_useState305, 2),
-    mappings = _useState306[0],
-    setMappings = _useState306[1];
+    _useState308 = _slicedToArray(_useState307, 2),
+    mappings = _useState308[0],
+    setMappings = _useState308[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.purchase.itemMap.v1", JSON.stringify(mappings));
@@ -12567,10 +12726,10 @@ function App() {
       setQuery("");
     }
   };
-  var _useState307 = useState(false),
-    _useState308 = _slicedToArray(_useState307, 2),
-    ocrBusy = _useState308[0],
-    setOcrBusy = _useState308[1];
+  var _useState309 = useState(false),
+    _useState310 = _slicedToArray(_useState309, 2),
+    ocrBusy = _useState310[0],
+    setOcrBusy = _useState310[1];
   var ocrImage = function () {
     var _ref39 = _asyncToGenerator(_regenerator().m(function _callee(file) {
       var _window$claude;
@@ -12695,33 +12854,33 @@ function App() {
       if (listCfg) finishListCfg();else enterListCfg();
     }
   });
-  var _useState309 = useState({
-      partner: "",
-      item: "",
-      mgr: ""
-    }),
-    _useState310 = _slicedToArray(_useState309, 2),
-    cond = _useState310[0],
-    setCond = _useState310[1];
   var _useState311 = useState({
       partner: "",
       item: "",
       mgr: ""
     }),
     _useState312 = _slicedToArray(_useState311, 2),
-    dcond = _useState312[0],
-    setDcond = _useState312[1];
-  var _useState313 = useState("전체"),
+    cond = _useState312[0],
+    setCond = _useState312[1];
+  var _useState313 = useState({
+      partner: "",
+      item: "",
+      mgr: ""
+    }),
     _useState314 = _slicedToArray(_useState313, 2),
-    dstatus = _useState314[0],
-    setDstatus = _useState314[1];
-  var _useState315 = useState({
+    dcond = _useState314[0],
+    setDcond = _useState314[1];
+  var _useState315 = useState("전체"),
+    _useState316 = _slicedToArray(_useState315, 2),
+    dstatus = _useState316[0],
+    setDstatus = _useState316[1];
+  var _useState317 = useState({
       from: "",
       to: ""
     }),
-    _useState316 = _slicedToArray(_useState315, 2),
-    drange = _useState316[0],
-    setDrange = _useState316[1];
+    _useState318 = _slicedToArray(_useState317, 2),
+    drange = _useState318[0],
+    setDrange = _useState318[1];
   useEffect(function () {
     if (searchOpen) {
       setDcond(cond);
@@ -12853,10 +13012,10 @@ function App() {
       return _ref40.apply(this, arguments);
     };
   }();
-  var _useState317 = useState(null),
-    _useState318 = _slicedToArray(_useState317, 2),
-    restoreSale = _useState318[0],
-    setRestoreSale = _useState318[1];
+  var _useState319 = useState(null),
+    _useState320 = _slicedToArray(_useState319, 2),
+    restoreSale = _useState320[0],
+    setRestoreSale = _useState320[1];
   var undoDelete = function undoDelete() {
     if (!restoreSale) return;
     setSalesList(function (prev) {
@@ -13135,7 +13294,24 @@ function App() {
     type: "button",
     className: "btn-ghost",
     onClick: exportExcel
-  }, I.download, " excel"))), React.createElement("div", {
+  }, I.download, " excel"), React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    onClick: function onClick() {
+      return setImportOpen(true);
+    }
+  }, React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    width: "16",
+    height: "16"
+  }, React.createElement("path", {
+    d: "M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  })), " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"))), React.createElement("div", {
     className: "view-row"
   }, React.createElement("div", {
     className: "view-tabs"
@@ -13627,7 +13803,15 @@ function App() {
       setEntryOpen(false);
       setEntryInitial(null);
     }
-  }), React.createElement(MappingModal, {
+  }), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
+    open: true,
+    adapter: importAdapter,
+    list: salesList,
+    setList: setSalesList,
+    onClose: function onClose() {
+      return setImportOpen(false);
+    }
+  }) : null, React.createElement(MappingModal, {
     open: mapOpen,
     mappings: mappings,
     onRemove: function onRemove(key) {

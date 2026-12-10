@@ -4523,6 +4523,45 @@ function App() {
   const updateEntryCol = (key, patch) => setEntryCols(prev => prev.map(c => c.key === key ? { ...c, ...patch } : c));
   useEffect(() => { const fix = () => document.querySelectorAll("input:not([autocomplete])").forEach(el => el.setAttribute("autocomplete", "off")); fix(); const mo = new MutationObserver(fix); mo.observe(document.body, { childList: true, subtree: true }); return () => mo.disconnect(); }, []);
   const [mapOpen, setMapOpen] = useState(false);
+  /* 엑셀 일괄 등록 — 같은 일자·거래처(·전표묶음) 줄은 전표 하나로 묶음. 거래처·품목은 코드로만 찾음 */
+  const [importOpen, setImportOpen] = useState(false);
+  const importAdapter = useMemo(() => !importOpen ? null : (() => {
+    const rd = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+    const key = (c) => String(c == null ? "" : c).trim().toLowerCase();
+    const P = {}; rd(NM_LIST_KEY.거래처).forEach(p => { P[key(p.code || p.id)] = p; });
+    const IT = {}; rd(NM_LIST_KEY.품목).forEach(it => { IT[key(it.code || it.id)] = it; });
+    const fp = (c) => P[key(c)], fi = (c) => IT[key(c)];
+    const p0 = Object.values(P)[0] || {}, i0 = Object.values(IT)[0] || {};
+    return {
+      id: "purchase", title: "매입 엑셀 일괄 등록", noun: "매입", match: [], noCode: true,
+      fields: [
+        { key: "date", label: "일자", type: "date", required: true, example: TODAY, aliases: ["거래일자", "날짜", "매입일", "매입일자"] },
+        { key: "grp", label: "전표묶음", example: "1", aliases: ["전표번호", "전표", "묶음", "전표No"] },
+        { key: "pcode", label: "매입처코드", required: true, example: p0.code || p0.id || "", aliases: ["거래처코드", "매입처코드", "거래처 코드", "업체코드"] },
+        { key: "pname", label: "매입처명", example: p0.name || "", aliases: ["거래처", "거래처명", "매입처", "매입처명", "상호"] },
+        { key: "icode", label: "품목코드", required: true, example: i0.code || i0.id || "", aliases: ["품목 코드", "품번", "상품코드"] },
+        { key: "iname", label: "품명", example: i0.name || "", aliases: ["품목명", "품목", "상품명"] },
+        { key: "qty", label: "수량", type: "num", required: true, example: 10 },
+        { key: "price", label: "단가", type: "num", example: "", aliases: ["매입단가","입고단가","원가","단가"] },
+        { key: "vat", label: "부가세", type: "num", aliases: ["세액", "VAT"] },
+        { key: "status", label: "상태", type: "select", options: ["완료", "주문"], dflt: "완료" },
+        { key: "mgr", label: "담당자", aliases: ["담당", "사원"] },
+        { key: "memo", label: "적요", aliases: ["메모", "비고"] },
+      ],
+      rules: [["매입처코드·품목코드", "등록된 코드만 — 없는 코드는 오류"], ["전표", "같은 일자·매입처·전표묶음 줄은 전표 하나로 묶음"], ["단가", "비우면 품목에 등록된 단가"], ["부가세", "비우면 공급가액 × 세율(면세 0)"], ["상태", "비우면 완료"]],
+      validate: (v) => { const e = {}; if (v.pcode && !fp(v.pcode)) e.pcode = "없는 매입처코드"; if (v.icode && !fi(v.icode)) e.icode = "없는 품목코드"; return Object.keys(e).length ? e : null; },
+      makeCode: () => "",
+      toRecords: (rows, list) => {
+        let n = (list || []).reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/^.*-/, "")) || 0), 0);
+        const groups = [], byK = {};
+        rows.forEach(r => { const p = fp(r.pcode) || {}; const k = r.date + "|" + key(p.code || p.id || r.pcode) + "|" + key(r.grp); if (!byK[k]) { byK[k] = { date: r.date, p, status: r.status || "완료", mgr: r.mgr || "", lines: [] }; groups.push(byK[k]); } byK[k].lines.push(r); });
+        return groups.map(g => {
+          const lines = g.lines.map(r => { const it = fi(r.icode) || {}; const ln = { code: String(it.code || it.id || r.icode), name: r.iname || it.name || "", spec: it.spec || "", unit: it.unit || "", qty: Number(r.qty) || 0, price: r.price !== undefined && r.price !== "" ? Number(r.price) || 0 : Number(it.cost != null ? it.cost : it.price) || 0, tax: it.tax || "과세", memo: r.memo || "" }; if (r.vat !== undefined && r.vat !== "") ln.vat = Number(r.vat) || 0; return ln; });
+          return stampSaved({ ...mk("P-26-" + String(++n).padStart(4, "0"), g.date, g.p.name || "", g.mgr, g.status, lines, String(g.p.code || g.p.id || "")), src: "엑셀" });
+        });
+      },
+    };
+  })(), [importOpen]);
   const [mappings, setMappings] = useState(() => {
     try { return JSON.parse(localStorage.getItem("nonamed.purchase.itemMap.v1")) || []; } catch (e) { return []; }
   });
@@ -4807,6 +4846,7 @@ function App() {
               ) : null}
               <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
               <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>
+              <button type="button" className="btn-ghost" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
             </div>
           </header>
 
@@ -4976,6 +5016,7 @@ function App() {
       {entryOpen && narrow ? <MobileEntry ns="purchase" kind="매입" partners={PARTNER_MASTER} items={ITEM_MASTER} mgrs={MGR_MASTER} records={salesList} customCols={entryCols} calcCustom={calcUnifiedCustom} initial={entryInitial} onSave={handleEntrySave} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} /> : null}
       <SalesEntryModal open={entryOpen && !narrow} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했습니다 · 최근 전표에서 되돌릴 수 있습니다`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
 
+      {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={salesList} setList={setSalesList} onClose={() => setImportOpen(false)} /> : null}
       <MappingModal open={mapOpen} mappings={mappings} onRemove={(key) => setMappings(prev => prev.filter(m => m.key !== key))} onClose={() => setMapOpen(false)} />
 
       {listAddColOpen ? (

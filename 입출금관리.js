@@ -3458,10 +3458,204 @@ function App() {
     _useState80 = _slicedToArray(_useState79, 2),
     smsOpen = _useState80[0],
     setSmsOpen = _useState80[1];
-  var _useState81 = useState(""),
+  var _useState81 = useState(false),
     _useState82 = _slicedToArray(_useState81, 2),
-    smsInitial = _useState82[0],
-    setSmsInitial = _useState82[1];
+    importOpen = _useState82[0],
+    setImportOpen = _useState82[1];
+  var setRecordsSaved = function setRecordsSaved(fn) {
+    return setRecords(function (prev) {
+      var next = typeof fn === "function" ? fn(prev) : fn;
+      persistCash(next);
+      return next;
+    });
+  };
+  var importAdapter = useMemo(function () {
+    return !importOpen ? null : function () {
+      var rd = function rd(k) {
+        try {
+          return JSON.parse(localStorage.getItem(k)) || [];
+        } catch (e) {
+          return [];
+        }
+      };
+      var key = function key(c) {
+        return String(c == null ? "" : c).trim().toLowerCase();
+      };
+      var P = {};
+      rd(NM_LIST_KEY.거래처).forEach(function (p) {
+        P[key(p.code || p.id)] = p;
+      });
+      var A = {};
+      rd(NM_LIST_KEY.계좌).forEach(function (a) {
+        A[key(a.code || a.id)] = a;
+      });
+      var AC = {};
+      ACCOUNT_MASTER.forEach(function (a) {
+        AC[key(a.code)] = a;
+        AC[key(a.name)] = a;
+      });
+      var fp = function fp(c) {
+          return P[key(c)];
+        },
+        fa = function fa(c) {
+          return A[key(c)];
+        },
+        fac = function fac(c) {
+          return AC[key(c)];
+        };
+      var p0 = Object.values(P)[0] || {},
+        a0 = Object.values(A)[0] || {};
+      return {
+        id: "cash",
+        title: "입출금 엑셀 일괄 등록",
+        noun: "입출금",
+        match: [],
+        noCode: true,
+        fields: [{
+          key: "date",
+          label: "일자",
+          type: "date",
+          required: true,
+          example: TODAY,
+          aliases: ["거래일자", "날짜", "입금일", "지급일"]
+        }, {
+          key: "grp",
+          label: "전표묶음",
+          example: "",
+          aliases: ["전표번호", "전표", "묶음"]
+        }, {
+          key: "gubun",
+          label: "구분",
+          type: "select",
+          options: ["입금", "지급", "차변", "대변"],
+          synonyms: {
+            "출금": "지급",
+            "수금": "입금"
+          },
+          required: true,
+          example: "입금"
+        }, {
+          key: "acode",
+          label: "계좌코드",
+          example: a0.code || a0.id || "",
+          aliases: ["계좌", "계좌 코드", "통장코드"]
+        }, {
+          key: "pcode",
+          label: "거래처코드",
+          required: true,
+          example: p0.code || p0.id || "",
+          aliases: ["거래처 코드", "업체코드"]
+        }, {
+          key: "pname",
+          label: "거래처명",
+          example: p0.name || "",
+          aliases: ["거래처", "상호"]
+        }, {
+          key: "account",
+          label: "계정과목",
+          aliases: ["계정", "계정과목코드"]
+        }, {
+          key: "amount",
+          label: "금액",
+          type: "num",
+          required: true,
+          example: 100000,
+          aliases: ["입금액", "출금액", "지급액"]
+        }, {
+          key: "memo",
+          label: "적요",
+          aliases: ["메모", "비고", "내용"]
+        }],
+        rules: [["거래처코드·계좌코드", "등록된 코드만 — 없는 코드는 오류"], ["계좌", "입금·지급은 계좌코드 필수"], ["구분", "입금 / 지급 / 차변 / 대변 (출금 → 지급)"], ["전표", "전표묶음이 같은 같은 일자 줄은 전표 하나, 비우면 한 줄 = 전표 하나"]],
+        validate: function validate(v) {
+          var e = {};
+          if (v.pcode && !fp(v.pcode)) e.pcode = "없는 거래처코드";
+          if ((v.gubun === "입금" || v.gubun === "지급") && !v.acode) e.acode = "입금·지급은 필수";else if (v.acode && !fa(v.acode)) e.acode = "없는 계좌코드";
+          if (v.account && !fac(v.account)) e.account = "없는 계정과목";
+          if (v.amount !== undefined && !(Number(v.amount) > 0)) e.amount = "0보다 커야 함";
+          return Object.keys(e).length ? e : null;
+        },
+        makeCode: function makeCode() {
+          return "";
+        },
+        toRecords: function toRecords(rows, list) {
+          var cur = list || [];
+          var groups = [],
+            byK = {};
+          rows.forEach(function (r, i) {
+            var k = r.grp ? r.date + "|" + key(r.grp) : "row" + i;
+            if (!byK[k]) {
+              byK[k] = {
+                date: r.date,
+                rows: []
+              };
+              groups.push(byK[k]);
+            }
+            byK[k].rows.push(r);
+          });
+          var out = [];
+          groups.forEach(function (g) {
+            var vl = g.rows.map(function (r) {
+              var p = fp(r.pcode) || {},
+                a = fa(r.acode) || {},
+                ac = r.account ? fac(r.account) : null;
+              var kind = r.gubun === "입금" || r.gubun === "차변" ? "입금" : "출금";
+              var o = {
+                kind: kind,
+                gubun: r.gubun,
+                acct: a.name || "",
+                account: ac ? ac.name : "",
+                partner: p.name || r.pname || "",
+                partnerCode: String(p.code || p.id || r.pcode),
+                amount: Number(r.amount) || 0,
+                memo: r.memo || ""
+              };
+              if (ac) o.accountCode = ac.code;
+              return o;
+            });
+            var gset = new Set(vl.map(function (l) {
+              return l.gubun === "차변" || l.gubun === "대변" ? "대체" : l.gubun === "입금" ? "입금" : "출금";
+            }));
+            var kind = gset.size === 1 ? _toConsumableArray(gset)[0] : "대체";
+            var inAmt = vl.filter(function (l) {
+              return l.gubun === "입금";
+            }).reduce(function (s, l) {
+              return s + l.amount;
+            }, 0);
+            var outAmt = vl.filter(function (l) {
+              return l.gubun === "지급";
+            }).reduce(function (s, l) {
+              return s + l.amount;
+            }, 0);
+            var drAmt = vl.filter(function (l) {
+              return l.gubun !== "대변";
+            }).reduce(function (s, l) {
+              return s + l.amount;
+            }, 0);
+            var amount = kind === "입금" ? inAmt : kind === "출금" ? outAmt : drAmt;
+            var rec = stampSaved(_objectSpread(_objectSpread({}, vl[0]), {}, {
+              date: g.date,
+              kind: kind,
+              amount: amount,
+              inAmt: inAmt,
+              outAmt: outAmt,
+              partner: vl[0].partner + (vl.length > 1 ? " \uC678 ".concat(vl.length - 1) : ""),
+              source: "엑셀",
+              lines: vl,
+              id: nextCashId([].concat(out, _toConsumableArray(cur))),
+              manual: true
+            }));
+            out.push(rec);
+          });
+          return out;
+        }
+      };
+    }();
+  }, [importOpen]);
+  var _useState83 = useState(""),
+    _useState84 = _slicedToArray(_useState83, 2),
+    smsInitial = _useState84[0],
+    setSmsInitial = _useState84[1];
   useEffect(function () {
     var fn = function fn(e) {
       if (e.key === "F2" && !addOpen && !smsOpen) {
@@ -3474,49 +3668,49 @@ function App() {
       return window.removeEventListener("keydown", fn);
     };
   }, [addOpen, smsOpen]);
-  var _useState83 = useState(false),
-    _useState84 = _slicedToArray(_useState83, 2),
-    cfg = _useState84[0],
-    setCfg = _useState84[1];
   var _useState85 = useState(false),
     _useState86 = _slicedToArray(_useState85, 2),
-    saveOpen = _useState86[0],
-    setSaveOpen = _useState86[1];
+    cfg = _useState86[0],
+    setCfg = _useState86[1];
   var _useState87 = useState(false),
     _useState88 = _slicedToArray(_useState87, 2),
-    donePrompt = _useState88[0],
-    setDonePrompt = _useState88[1];
-  var _useState89 = useState(null),
+    saveOpen = _useState88[0],
+    setSaveOpen = _useState88[1];
+  var _useState89 = useState(false),
     _useState90 = _slicedToArray(_useState89, 2),
-    owCode = _useState90[0],
-    setOwCode = _useState90[1];
-  var _useState91 = useState(false),
+    donePrompt = _useState90[0],
+    setDonePrompt = _useState90[1];
+  var _useState91 = useState(null),
     _useState92 = _slicedToArray(_useState91, 2),
-    viewPickOpen = _useState92[0],
-    setViewPickOpen = _useState92[1];
-  var _useState93 = useState("조회"),
+    owCode = _useState92[0],
+    setOwCode = _useState92[1];
+  var _useState93 = useState(false),
     _useState94 = _slicedToArray(_useState93, 2),
-    view = _useState94[0],
-    setView = _useState94[1];
-  var _useState95 = useState("기본"),
+    viewPickOpen = _useState94[0],
+    setViewPickOpen = _useState94[1];
+  var _useState95 = useState("조회"),
     _useState96 = _slicedToArray(_useState95, 2),
-    period = _useState96[0],
-    setPeriod = _useState96[1];
-  var _useState97 = useState(function () {
+    view = _useState96[0],
+    setView = _useState96[1];
+  var _useState97 = useState("기본"),
+    _useState98 = _slicedToArray(_useState97, 2),
+    period = _useState98[0],
+    setPeriod = _useState98[1];
+  var _useState99 = useState(function () {
       return new URLSearchParams(window.location.search).get("q") ? {
         from: "",
         to: ""
       } : CASH_DFLT_RANGE;
     }),
-    _useState98 = _slicedToArray(_useState97, 2),
-    appliedRange = _useState98[0],
-    setAppliedRange = _useState98[1];
-  var _useState99 = useState(function () {
+    _useState100 = _slicedToArray(_useState99, 2),
+    appliedRange = _useState100[0],
+    setAppliedRange = _useState100[1];
+  var _useState101 = useState(function () {
       return new Set();
     }),
-    _useState100 = _slicedToArray(_useState99, 2),
-    checked = _useState100[0],
-    setChecked = _useState100[1];
+    _useState102 = _slicedToArray(_useState101, 2),
+    checked = _useState102[0],
+    setChecked = _useState102[1];
   var CASH_RBASE = CASH_COLUMNS.map(function (c) {
     return {
       key: c.key,
@@ -3747,7 +3941,24 @@ function App() {
     }
   }, React.createElement(CfgLabel, {
     on: cfg
-  }))) : null)), React.createElement("div", {
+  }))) : null, React.createElement("button", {
+    type: "button",
+    className: "btn-ghost btn-sm",
+    onClick: function onClick() {
+      return setImportOpen(true);
+    }
+  }, React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    width: "16",
+    height: "16"
+  }, React.createElement("path", {
+    d: "M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  })), " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"))), React.createElement("div", {
     className: "view-row"
   }, React.createElement("div", {
     className: "view-tabs"
@@ -4056,7 +4267,15 @@ function App() {
       setAddOpen(false);
       setEditRec(null);
     }
-  }), React.createElement(SmsModal, {
+  }), importOpen && window.ImportWizard ? React.createElement(window.ImportWizard, {
+    open: true,
+    adapter: importAdapter,
+    list: records,
+    setList: setRecordsSaved,
+    onClose: function onClose() {
+      return setImportOpen(false);
+    }
+  }) : null, React.createElement(SmsModal, {
     open: smsOpen,
     initial: smsInitial,
     onSave: function onSave(items) {

@@ -967,6 +967,63 @@ function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [editRec, setEditRec] = useState(null);
   const [smsOpen, setSmsOpen] = useState(false);
+  /* 엑셀 일괄 등록 — 한 줄 = 전표 하나(전표묶음이 같은 같은 일자 줄은 한 전표). 거래처·계좌는 코드로만 찾음 */
+  const [importOpen, setImportOpen] = useState(false);
+  const setRecordsSaved = (fn) => setRecords(prev => { const next = typeof fn === "function" ? fn(prev) : fn; persistCash(next); return next; });
+  const importAdapter = useMemo(() => !importOpen ? null : (() => {
+    const rd = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+    const key = (c) => String(c == null ? "" : c).trim().toLowerCase();
+    const P = {}; rd(NM_LIST_KEY.거래처).forEach(p => { P[key(p.code || p.id)] = p; });
+    const A = {}; rd(NM_LIST_KEY.계좌).forEach(a => { A[key(a.code || a.id)] = a; });
+    const AC = {}; ACCOUNT_MASTER.forEach(a => { AC[key(a.code)] = a; AC[key(a.name)] = a; });
+    const fp = (c) => P[key(c)], fa = (c) => A[key(c)], fac = (c) => AC[key(c)];
+    const p0 = Object.values(P)[0] || {}, a0 = Object.values(A)[0] || {};
+    return {
+      id: "cash", title: "입출금 엑셀 일괄 등록", noun: "입출금", match: [], noCode: true,
+      fields: [
+        { key: "date", label: "일자", type: "date", required: true, example: TODAY, aliases: ["거래일자", "날짜", "입금일", "지급일"] },
+        { key: "grp", label: "전표묶음", example: "", aliases: ["전표번호", "전표", "묶음"] },
+        { key: "gubun", label: "구분", type: "select", options: ["입금", "지급", "차변", "대변"], synonyms: { "출금": "지급", "수금": "입금" }, required: true, example: "입금" },
+        { key: "acode", label: "계좌코드", example: a0.code || a0.id || "", aliases: ["계좌", "계좌 코드", "통장코드"] },
+        { key: "pcode", label: "거래처코드", required: true, example: p0.code || p0.id || "", aliases: ["거래처 코드", "업체코드"] },
+        { key: "pname", label: "거래처명", example: p0.name || "", aliases: ["거래처", "상호"] },
+        { key: "account", label: "계정과목", aliases: ["계정", "계정과목코드"] },
+        { key: "amount", label: "금액", type: "num", required: true, example: 100000, aliases: ["입금액", "출금액", "지급액"] },
+        { key: "memo", label: "적요", aliases: ["메모", "비고", "내용"] },
+      ],
+      rules: [["거래처코드·계좌코드", "등록된 코드만 — 없는 코드는 오류"], ["계좌", "입금·지급은 계좌코드 필수"], ["구분", "입금 / 지급 / 차변 / 대변 (출금 → 지급)"], ["전표", "전표묶음이 같은 같은 일자 줄은 전표 하나, 비우면 한 줄 = 전표 하나"]],
+      validate: (v) => { const e = {};
+        if (v.pcode && !fp(v.pcode)) e.pcode = "없는 거래처코드";
+        if ((v.gubun === "입금" || v.gubun === "지급") && !v.acode) e.acode = "입금·지급은 필수";
+        else if (v.acode && !fa(v.acode)) e.acode = "없는 계좌코드";
+        if (v.account && !fac(v.account)) e.account = "없는 계정과목";
+        if (v.amount !== undefined && !(Number(v.amount) > 0)) e.amount = "0보다 커야 함";
+        return Object.keys(e).length ? e : null; },
+      makeCode: () => "",
+      toRecords: (rows, list) => {
+        let cur = list || [];
+        const groups = [], byK = {};
+        rows.forEach((r, i) => { const k = r.grp ? r.date + "|" + key(r.grp) : "row" + i; if (!byK[k]) { byK[k] = { date: r.date, rows: [] }; groups.push(byK[k]); } byK[k].rows.push(r); });
+        const out = [];
+        groups.forEach(g => {
+          const vl = g.rows.map(r => { const p = fp(r.pcode) || {}, a = fa(r.acode) || {}, ac = r.account ? fac(r.account) : null;
+            const kind = (r.gubun === "입금" || r.gubun === "차변") ? "입금" : "출금";
+            const o = { kind, gubun: r.gubun, acct: a.name || "", account: ac ? ac.name : "", partner: p.name || r.pname || "", partnerCode: String(p.code || p.id || r.pcode), amount: Number(r.amount) || 0, memo: r.memo || "" };
+            if (ac) o.accountCode = ac.code;
+            return o; });
+          const gset = new Set(vl.map(l => (l.gubun === "차변" || l.gubun === "대변") ? "대체" : (l.gubun === "입금" ? "입금" : "출금")));
+          const kind = gset.size === 1 ? [...gset][0] : "대체";
+          const inAmt = vl.filter(l => l.gubun === "입금").reduce((s, l) => s + l.amount, 0);
+          const outAmt = vl.filter(l => l.gubun === "지급").reduce((s, l) => s + l.amount, 0);
+          const drAmt = vl.filter(l => l.gubun !== "대변").reduce((s, l) => s + l.amount, 0);
+          const amount = kind === "입금" ? inAmt : kind === "출금" ? outAmt : drAmt;
+          const rec = stampSaved({ ...vl[0], date: g.date, kind, amount, inAmt, outAmt, partner: vl[0].partner + (vl.length > 1 ? ` 외 ${vl.length - 1}` : ""), source: "엑셀", lines: vl, id: nextCashId([...out, ...cur]), manual: true });
+          out.push(rec);
+        });
+        return out;
+      },
+    };
+  })(), [importOpen]);
   const [smsInitial, setSmsInitial] = useState("");
   useEffect(() => { const fn = (e) => { if (e.key === "F2" && !addOpen && !smsOpen) { e.preventDefault(); setAddOpen(true); } }; window.addEventListener("keydown", fn); return () => window.removeEventListener("keydown", fn); }, [addOpen, smsOpen]);
   const [cfg, setCfg] = useState(false);
@@ -1068,6 +1125,7 @@ function App() {
               {cfg ? <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={cc.renameView} onDelete={cc.deleteView} /> : null}
               <button type="button" className={`btn-ghost btn-sm ${cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cfg) setDonePrompt(true); else setCfg(true); }}><CfgLabel on={cfg} /></button>
               </React.Fragment> : null}
+              <button type="button" className="btn-ghost btn-sm" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
             </div>
           </header>
 
@@ -1181,6 +1239,7 @@ function App() {
       ); })() : null}
 
       <CashModal open={addOpen || !!editRec} initial={editRec} onSave={(items) => { if (editRec) { updateRecord(editRec, items); setEditRec(null); showToast(editRec.id + " 전표를 수정했습니다"); } else { addRecords(items); setAddOpen(false); showToast(items.length + "건을 등록했습니다"); } }} onClose={() => { setAddOpen(false); setEditRec(null); }} />
+      {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={records} setList={setRecordsSaved} onClose={() => setImportOpen(false)} /> : null}
       <SmsModal open={smsOpen} initial={smsInitial} onSave={(items) => { addRecords(items); setSmsOpen(false); setSmsInitial(""); showToast(items.length + "건이 문자에서 등록되었습니다"); }} onClose={() => { setSmsOpen(false); setSmsInitial(""); }} />
     </div>
   );
