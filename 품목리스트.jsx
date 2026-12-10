@@ -1348,12 +1348,8 @@ function App() {
           ) : null}
 
           {/* toolbar */}
-          <div className="period-bar">
-            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
-            <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
-          </div>
 
-          <div className="toolbar">
+          <div className="toolbar tb-one">
             <div className="list-search">
               <span className="ls-icon">{I.search}</span>
               <input
@@ -1385,6 +1381,9 @@ function App() {
                 </div>
               )}
             </div>
+            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
+            <div className="tb-break" />
+            <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
           </div>
 
           {/* table */}
@@ -1714,6 +1713,11 @@ const css = `
 }
 
 /* Period bar */
+.tb-one{ flex-wrap:wrap; }
+.tb-one .list-search{ flex:1; min-width:200px; }
+.tb-one .period-search{ margin-left:0; }
+.tb-break{ flex-basis:100%; height:0; margin:-5px 0; }
+.tb-one .sc-chips{ font-size:12px; }
 .period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
 .period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,"Noto Sans KR",sans-serif; cursor:pointer; }
 .period-search:hover{ background:var(--accent-ink); }

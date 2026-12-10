@@ -193,6 +193,7 @@ function App({ embedded = false, onView } = {}) {
   const [period, setPeriod] = useState("이번 달");
   const PERIODS = ["기본", "금일", "이번주", "이번 달", "최근 3개월"];
   const [range, setRange] = useState(() => ({ from: ACT_TODAY.slice(0, 8) + "01", to: ACT_TODAY }));
+  const [pdOpen, setPdOpen] = useState(false); // 기간 드롭다운
   const [draft, setDraft] = useState(() => ({ from: ACT_TODAY.slice(0, 8) + "01", to: ACT_TODAY }));
   const pickPeriod = (p) => {
     setPeriod(p); if (p === "기본") return;
@@ -294,26 +295,29 @@ function App({ embedded = false, onView } = {}) {
             </div>
           ) : null}
 
-          <div className="sp-bar act-sp">
+          <div className="toolbar tb-one">
+<div className="pd-wrap">
+<button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} onClick={() => setPdOpen(o => !o)}><svg viewBox="0 0 24 24" fill="none" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg><span className="pd-name">{period === "기본" ? "기간" : period}</span><span className="pd-range">{(() => { const f2 = (v) => v ? v.slice(5).replace("-", "/") : "…"; return f2(range.from) + " ~ " + f2(range.to); })()}</span><svg viewBox="0 0 24 24" fill="none" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+{pdOpen ? (<React.Fragment><div className="cfg-scrim" onClick={() => setPdOpen(false)} /><div className="pd-pop">
+
             <div className="seg">{PERIODS.map(p => <button key={p} type="button" className={`seg-item ${period === p ? "is-on" : ""}`} onClick={() => pickPeriod(p)}>{p}</button>)}</div>
             <div className="sp-range">
               <NmDate className="fld-input is-mono sp-date" value={draft.from} onChange={(e) => setDraft(r => ({ ...r, from: e.target.value }))} />
               <span className="sp-tilde">~</span>
               <NmDate className="fld-input is-mono sp-date" value={draft.to} onChange={(e) => setDraft(r => ({ ...r, to: e.target.value }))} />
-              <button type="button" className="btn-primary sp-apply" onClick={() => { setPeriod("기본"); setRange(draft); }}>조회 <kbd className="btn-kbd">F8</kbd></button>
+              <button type="button" className="btn-primary sp-apply" onClick={() => { setPeriod("기본"); setRange(draft); setPdOpen(false); }}>조회 <kbd className="btn-kbd">F8</kbd></button>
             </div>
-          </div>
+          
+</div></React.Fragment>) : null}
+</div>
 
-          <div className="period-bar">
-            <button type="button" className="period-search" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setSearchOpen(true); }}>{AI.search} 조건 검색</button>
-            <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
-          </div>
-
-          <div className="toolbar">
             <div className="list-search"><span className="ls-icon">{AI.search}</span><input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={nmSearchHint(cc.visibleCols)} /></div>
             <div className="tb-meta">
               {checked.size > 0 ? <><span className="tb-sel">{checked.size}개 선택됨</span><button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{AI.trash} 선택 삭제</button></> : null}
             </div>
+            <button type="button" className="period-search" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setSearchOpen(true); }}>{AI.search} 조건 검색</button>
+            <div className="tb-break" />
+            <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
           </div>
 
           <div className={"act-split " + (sidePartner ? "has-side" : "")}>
@@ -381,6 +385,20 @@ function App({ embedded = false, onView } = {}) {
 
 const ACT_CSS = `
 .act-sp{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+.tb-one{ flex-wrap:wrap; }
+.tb-one .list-search{ flex:1; min-width:200px; }
+.tb-one .period-search{ margin-left:0; }
+.tb-break{ flex-basis:100%; height:0; margin:-5px 0; }
+.tb-one .sc-chips{ font-size:12px; }
+.pd-wrap{ position:relative; }
+.pd-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
+.pd-btn:hover, .pd-btn.is-on{ border-color:var(--ink-3); }
+.pd-name{ font-weight:600; }
+.pd-range{ color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.pd-pop{ position:absolute; top:42px; left:0; z-index:41; width:max-content; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 44px -16px rgba(0,0,0,.28); padding:12px; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+.pd-pop .sp-range{ flex-wrap:nowrap; }
+.pd-pop .sp-apply{ white-space:nowrap; }
+@media (max-width:760px){ .pd-pop{ width:auto; max-width:calc(100vw - 48px); } .pd-pop .sp-range{ flex-wrap:wrap; } .pd-pop .seg{ max-width:100%; overflow-x:auto; } .pd-pop .seg-item{ white-space:nowrap; flex:none; } .pd-pop .sp-date{ width:140px; } }
 .sp-range{ display:flex; align-items:center; gap:8px; } .sp-date{ width:150px; padding:7px 10px; } .sp-tilde{ color:var(--ink-3); } .sp-apply{ height:34px; padding:0 14px; }
 .sp-meta{ margin-left:auto; font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-3); } .sp-meta b{ color:var(--ink); }
 .seg{ display:inline-flex; gap:2px; background:var(--bg-2); border-radius:10px; padding:3px; }

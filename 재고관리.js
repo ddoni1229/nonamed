@@ -3840,10 +3840,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       _useState76 = _slicedToArray(_useState75, 2),
       asOf = _useState76[0],
       setAsOf = _useState76[1];
-    var _useState77 = useState(STOCK_TODAY),
+    var _useState77 = useState(false),
       _useState78 = _slicedToArray(_useState77, 2),
-      draftAsOf = _useState78[0],
-      setDraftAsOf = _useState78[1];
+      pdOpen = _useState78[0],
+      setPdOpen = _useState78[1];
+    var _useState79 = useState(STOCK_TODAY),
+      _useState80 = _slicedToArray(_useState79, 2),
+      draftAsOf = _useState80[0],
+      setDraftAsOf = _useState80[1];
     var ccStatus = useColConfig({
       allColumns: ALL_COLUMNS,
       defaultVisible: DEFAULT_VISIBLE_COLS,
@@ -3885,38 +3889,38 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var visibleColumns = cc.visibleCols;
     var displayCols = cc.cfg ? cc.allCols : cc.visibleCols;
     var dragKey = useRef(null);
-    var _useState79 = useState(null),
-      _useState80 = _slicedToArray(_useState79, 2),
-      colPop = _useState80[0],
-      setColPop = _useState80[1];
-    var _useState81 = useState(false),
+    var _useState81 = useState(null),
       _useState82 = _slicedToArray(_useState81, 2),
-      addColOpen = _useState82[0],
-      setAddColOpen = _useState82[1];
-    var _useState83 = useState(null),
+      colPop = _useState82[0],
+      setColPop = _useState82[1];
+    var _useState83 = useState(false),
       _useState84 = _slicedToArray(_useState83, 2),
-      editCol = _useState84[0],
-      setEditCol = _useState84[1];
-    var _useState85 = useState(false),
+      addColOpen = _useState84[0],
+      setAddColOpen = _useState84[1];
+    var _useState85 = useState(null),
       _useState86 = _slicedToArray(_useState85, 2),
-      saveOpen = _useState86[0],
-      setSaveOpen = _useState86[1];
+      editCol = _useState86[0],
+      setEditCol = _useState86[1];
     var _useState87 = useState(false),
       _useState88 = _slicedToArray(_useState87, 2),
-      viewPickOpen = _useState88[0],
-      setViewPickOpen = _useState88[1];
-    var _useState89 = useState(null),
+      saveOpen = _useState88[0],
+      setSaveOpen = _useState88[1];
+    var _useState89 = useState(false),
       _useState90 = _slicedToArray(_useState89, 2),
-      renameCode = _useState90[0],
-      setRenameCode = _useState90[1];
+      viewPickOpen = _useState90[0],
+      setViewPickOpen = _useState90[1];
     var _useState91 = useState(null),
       _useState92 = _slicedToArray(_useState91, 2),
-      owCode = _useState92[0],
-      setOwCode = _useState92[1];
+      renameCode = _useState92[0],
+      setRenameCode = _useState92[1];
     var _useState93 = useState(null),
       _useState94 = _slicedToArray(_useState93, 2),
-      delCode = _useState94[0],
-      setDelCode = _useState94[1];
+      owCode = _useState94[0],
+      setOwCode = _useState94[1];
+    var _useState95 = useState(null),
+      _useState96 = _slicedToArray(_useState95, 2),
+      delCode = _useState96[0],
+      setDelCode = _useState96[1];
     var openColPop = function openColPop(e, col) {
       var cell = e.currentTarget;
       var card = cell.closest(".table-card");
@@ -4017,10 +4021,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       itemsRaw = _usePersistedList2[0],
       setItems = _usePersistedList2[1];
     var shared0 = useSharedDocs();
-    var _useState95 = useState(readAdjDocs),
-      _useState96 = _slicedToArray(_useState95, 2),
-      adjDocs = _useState96[0],
-      setAdjDocs = _useState96[1];
+    var _useState97 = useState(readAdjDocs),
+      _useState98 = _slicedToArray(_useState97, 2),
+      adjDocs = _useState98[0],
+      setAdjDocs = _useState98[1];
     useEffect(function () {
       var fn = function fn() {
         return setAdjDocs(readAdjDocs());
@@ -4037,10 +4041,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         조정: adjDocs
       });
     }, [shared0, adjDocs]);
-    var _useState97 = useState(0),
-      _useState98 = _slicedToArray(_useState97, 2),
-      linkVer = _useState98[0],
-      setLinkVer = _useState98[1];
+    var _useState99 = useState(0),
+      _useState100 = _slicedToArray(_useState99, 2),
+      linkVer = _useState100[0],
+      setLinkVer = _useState100[1];
     useEffect(function () {
       var h = function h(e) {
         if (e && e.detail && e.detail.key === NM_ITEM_LINK_KEY) setLinkVer(function (v) {
@@ -4083,14 +4087,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         });
       });
     }, [itemsRaw, shared, sampleMode, linkVer]);
-    var _useState99 = useState(false),
-      _useState100 = _slicedToArray(_useState99, 2),
-      adjOpen = _useState100[0],
-      setAdjOpen = _useState100[1];
-    var _useState101 = useState(null),
+    var _useState101 = useState(false),
       _useState102 = _slicedToArray(_useState101, 2),
-      adjEdit = _useState102[0],
-      setAdjEdit = _useState102[1];
+      adjOpen = _useState102[0],
+      setAdjOpen = _useState102[1];
+    var _useState103 = useState(null),
+      _useState104 = _slicedToArray(_useState103, 2),
+      adjEdit = _useState104[0],
+      setAdjEdit = _useState104[1];
     var handleAdjust = function handleAdjust(d) {
       if (d.id) {
         var _next = adjDocs.map(function (x) {
@@ -4120,10 +4124,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setAdjEdit(null);
       showToast("\uC870\uC815 \uC804\uD45C ".concat(id, " \uC800\uC7A5"));
     };
-    var _useState103 = useState(false),
-      _useState104 = _slicedToArray(_useState103, 2),
-      adjImportOpen = _useState104[0],
-      setAdjImportOpen = _useState104[1];
+    var _useState105 = useState(false),
+      _useState106 = _slicedToArray(_useState105, 2),
+      adjImportOpen = _useState106[0],
+      setAdjImportOpen = _useState106[1];
     var setAdjDocsSaved = function setAdjDocsSaved(fnOrList) {
       var next = typeof fnOrList === "function" ? fnOrList(readAdjDocs()) : fnOrList;
       setAdjDocs(next);
@@ -4320,28 +4324,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       return s;
     };
-    var _useState105 = useState(""),
-      _useState106 = _slicedToArray(_useState105, 2),
-      query = _useState106[0],
-      setQuery = _useState106[1];
-    var _useState107 = useState("전체"),
+    var _useState107 = useState(""),
       _useState108 = _slicedToArray(_useState107, 2),
-      statusFilter = _useState108[0],
-      setStatusFilter = _useState108[1];
-    var _useState109 = useState(false),
+      query = _useState108[0],
+      setQuery = _useState108[1];
+    var _useState109 = useState("전체"),
       _useState110 = _slicedToArray(_useState109, 2),
-      searchOpen = _useState110[0],
-      setSearchOpen = _useState110[1];
-    var _useState111 = useState({
-        code: "",
-        name: "",
-        spec: "",
-        unit: "",
-        tax: "전체"
-      }),
+      statusFilter = _useState110[0],
+      setStatusFilter = _useState110[1];
+    var _useState111 = useState(false),
       _useState112 = _slicedToArray(_useState111, 2),
-      cond = _useState112[0],
-      setCond = _useState112[1];
+      searchOpen = _useState112[0],
+      setSearchOpen = _useState112[1];
     var _useState113 = useState({
         code: "",
         name: "",
@@ -4350,37 +4344,47 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         tax: "전체"
       }),
       _useState114 = _slicedToArray(_useState113, 2),
-      dcond = _useState114[0],
-      setDcond = _useState114[1];
+      cond = _useState114[0],
+      setCond = _useState114[1];
+    var _useState115 = useState({
+        code: "",
+        name: "",
+        spec: "",
+        unit: "",
+        tax: "전체"
+      }),
+      _useState116 = _slicedToArray(_useState115, 2),
+      dcond = _useState116[0],
+      setDcond = _useState116[1];
     useEffect(function () {
       if (searchOpen) setDcond(cond);
     }, [searchOpen]);
-    var _useState115 = useState(function () {
+    var _useState117 = useState(function () {
         return new Set();
       }),
-      _useState116 = _slicedToArray(_useState115, 2),
-      checked = _useState116[0],
-      setChecked = _useState116[1];
-    var _useState117 = useState(false),
       _useState118 = _slicedToArray(_useState117, 2),
-      modalOpen = _useState118[0],
-      setModalOpen = _useState118[1];
-    var _useState119 = useState(null),
+      checked = _useState118[0],
+      setChecked = _useState118[1];
+    var _useState119 = useState(false),
       _useState120 = _slicedToArray(_useState119, 2),
-      editing = _useState120[0],
-      setEditing = _useState120[1];
-    var _useState121 = useState(false),
+      modalOpen = _useState120[0],
+      setModalOpen = _useState120[1];
+    var _useState121 = useState(null),
       _useState122 = _slicedToArray(_useState121, 2),
-      bulkOpen = _useState122[0],
-      setBulkOpen = _useState122[1];
-    var _useState123 = useState(null),
+      editing = _useState122[0],
+      setEditing = _useState122[1];
+    var _useState123 = useState(false),
       _useState124 = _slicedToArray(_useState123, 2),
-      histItem = _useState124[0],
-      setHistItem = _useState124[1];
+      bulkOpen = _useState124[0],
+      setBulkOpen = _useState124[1];
     var _useState125 = useState(null),
       _useState126 = _slicedToArray(_useState125, 2),
-      toast = _useState126[0],
-      setToast = _useState126[1];
+      histItem = _useState126[0],
+      setHistItem = _useState126[1];
+    var _useState127 = useState(null),
+      _useState128 = _slicedToArray(_useState127, 2),
+      toast = _useState128[0],
+      setToast = _useState128[1];
     var toastTimerRef = useRef(null);
     var showToast = function showToast(msg) {
       setToast(msg);
@@ -4458,18 +4462,18 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setEditing(p);
       setModalOpen(true);
     };
-    var _useState127 = useState(false),
-      _useState128 = _slicedToArray(_useState127, 2),
-      listResetAsk = _useState128[0],
-      setListResetAsk = _useState128[1];
     var _useState129 = useState(false),
       _useState130 = _slicedToArray(_useState129, 2),
-      listDonePrompt = _useState130[0],
-      setListDonePrompt = _useState130[1];
-    var _useState131 = useState({}),
+      listResetAsk = _useState130[0],
+      setListResetAsk = _useState130[1];
+    var _useState131 = useState(false),
       _useState132 = _slicedToArray(_useState131, 2),
-      tmpW = _useState132[0],
-      setTmpW = _useState132[1];
+      listDonePrompt = _useState132[0],
+      setListDonePrompt = _useState132[1];
+    var _useState133 = useState({}),
+      _useState134 = _slicedToArray(_useState133, 2),
+      tmpW = _useState134[0],
+      setTmpW = _useState134[1];
     var rowDrag = useRef(null);
     useEffect(function () {
       var up = function up() {
@@ -4834,11 +4838,66 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }, "\uC870\uC815 \uC804\uD45C ", adjDocs.length, "\uAC74") : null, view !== "현황" && view !== "조정" ? React.createElement("span", {
       className: "sv-src " + (linked ? "is-on" : ""),
       title: linked ? "매입·매출 화면에서 입력한 전표를 집계합니다" : "매입·매출 화면을 한 번 열면 실제 전표로 연결됩니다"
-    }, linked ? "매입·매출 전표 연동" : "예시 이력") : null), view === "현황" ? React.createElement("div", {
-      className: "sp-bar"
-    }, React.createElement("span", {
-      className: "sp-label"
-    }, "\uAE30\uC900\uC77C"), React.createElement("div", {
+    }, linked ? "매입·매출 전표 연동" : "예시 이력") : null), React.createElement("div", {
+      className: "toolbar tb-one"
+    }, view === "현황" ? React.createElement("div", {
+      className: "pd-wrap"
+    }, React.createElement("button", {
+      type: "button",
+      className: "pd-btn" + (pdOpen ? " is-on" : ""),
+      onClick: function onClick() {
+        return setPdOpen(function (o) {
+          return !o;
+        });
+      }
+    }, React.createElement("svg", {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      width: "15",
+      height: "15",
+      "aria-hidden": "true"
+    }, React.createElement("rect", {
+      x: "3.5",
+      y: "5",
+      width: "17",
+      height: "15",
+      rx: "2.5",
+      stroke: "currentColor",
+      strokeWidth: "1.6"
+    }), React.createElement("path", {
+      d: "M3.5 10h17M8 3v4M16 3v4",
+      stroke: "currentColor",
+      strokeWidth: "1.6",
+      strokeLinecap: "round"
+    })), React.createElement("span", {
+      className: "pd-name"
+    }, "\uAE30\uC900\uC77C"), React.createElement("span", {
+      className: "pd-range"
+    }, function () {
+      var f2 = function f2(v) {
+        return v ? v.slice(5).replace("-", "/") : "…";
+      };
+      return f2(asOf);
+    }()), React.createElement("svg", {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      width: "13",
+      height: "13",
+      "aria-hidden": "true"
+    }, React.createElement("path", {
+      d: "M6 9l6 6 6-6",
+      stroke: "currentColor",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }))), pdOpen ? React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "cfg-scrim",
+      onClick: function onClick() {
+        return setPdOpen(false);
+      }
+    }), React.createElement("div", {
+      className: "pd-pop"
+    }, React.createElement("div", {
       className: "sp-range"
     }, React.createElement(NmDate, {
       className: "fld-input is-mono sp-date",
@@ -4850,12 +4909,68 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       type: "button",
       className: "btn-primary sp-apply",
       onClick: function onClick() {
-        return setAsOf(draftAsOf);
+        setAsOf(draftAsOf);
+        setPdOpen(false);
       }
     }, "\uC870\uD68C ", React.createElement("kbd", {
       className: "btn-kbd"
-    }, "F8")))) : React.createElement("div", {
-      className: "sp-bar"
+    }, "F8"))))) : null) : React.createElement("div", {
+      className: "pd-wrap"
+    }, React.createElement("button", {
+      type: "button",
+      className: "pd-btn" + (pdOpen ? " is-on" : ""),
+      onClick: function onClick() {
+        return setPdOpen(function (o) {
+          return !o;
+        });
+      }
+    }, React.createElement("svg", {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      width: "15",
+      height: "15",
+      "aria-hidden": "true"
+    }, React.createElement("rect", {
+      x: "3.5",
+      y: "5",
+      width: "17",
+      height: "15",
+      rx: "2.5",
+      stroke: "currentColor",
+      strokeWidth: "1.6"
+    }), React.createElement("path", {
+      d: "M3.5 10h17M8 3v4M16 3v4",
+      stroke: "currentColor",
+      strokeWidth: "1.6",
+      strokeLinecap: "round"
+    })), React.createElement("span", {
+      className: "pd-name"
+    }, period === "기본" ? "기간" : period), React.createElement("span", {
+      className: "pd-range"
+    }, function () {
+      var f2 = function f2(v) {
+        return v ? v.slice(5).replace("-", "/") : "…";
+      };
+      return f2(range.from) + " ~ " + f2(range.to);
+    }()), React.createElement("svg", {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      width: "13",
+      height: "13",
+      "aria-hidden": "true"
+    }, React.createElement("path", {
+      d: "M6 9l6 6 6-6",
+      stroke: "currentColor",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }))), pdOpen ? React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "cfg-scrim",
+      onClick: function onClick() {
+        return setPdOpen(false);
+      }
+    }), React.createElement("div", {
+      className: "pd-pop"
     }, React.createElement("div", {
       className: "seg"
     }, STOCK_PERIODS.map(function (p) {
@@ -4902,12 +5017,26 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       onClick: function onClick() {
         setPeriod("기본");
         setCustomRange(draftRange);
+        setPdOpen(false);
       }
     }, "\uC870\uD68C ", React.createElement("kbd", {
       className: "btn-kbd"
-    }, "F8")))), React.createElement("div", {
-      className: "period-bar"
-    }, React.createElement("button", {
+    }, "F8"))))) : null), React.createElement("div", {
+      className: "list-search"
+    }, React.createElement("span", {
+      className: "ls-icon"
+    }, I.search), React.createElement("input", {
+      type: "text",
+      value: query,
+      onChange: function onChange(e) {
+        return setQuery(e.target.value);
+      },
+      placeholder: nmSearchHint(cc.visibleCols)
+    })), React.createElement("div", {
+      className: "tb-meta"
+    }, view === "현황" && checked.size > 0 ? React.createElement("span", {
+      className: "tb-sel"
+    }, checked.size, "\uAC1C \uC120\uD0DD\uB428") : null), React.createElement("button", {
       type: "button",
       className: "period-search",
       disabled: cc.cfg,
@@ -4916,7 +5045,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         if (cc.cfg) return;
         setSearchOpen(true);
       }
-    }, I.search, " \uC870\uAC74 \uAC80\uC0C9"), React.createElement(SearchCondChips, {
+    }, I.search, " \uC870\uAC74 \uAC80\uC0C9"), React.createElement("div", {
+      className: "tb-break"
+    }), React.createElement(SearchCondChips, {
       items: [{
         key: "code",
         label: "품목코드",
@@ -4949,24 +5080,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         setCond(z);
         setDcond(z);
       }
-    })), React.createElement("div", {
-      className: "toolbar"
-    }, React.createElement("div", {
-      className: "list-search"
-    }, React.createElement("span", {
-      className: "ls-icon"
-    }, I.search), React.createElement("input", {
-      type: "text",
-      value: query,
-      onChange: function onChange(e) {
-        return setQuery(e.target.value);
-      },
-      placeholder: nmSearchHint(cc.visibleCols)
-    })), React.createElement("div", {
-      className: "tb-meta"
-    }, view === "현황" && checked.size > 0 ? React.createElement("span", {
-      className: "tb-sel"
-    }, checked.size, "\uAC1C \uC120\uD0DD\uB428") : null)), view === "조정" ? React.createElement(StockAdjustView, {
+    })), view === "조정" ? React.createElement(StockAdjustView, {
       docs: adjDocs,
       items: itemsRaw,
       onEdit: openAdjEdit,
@@ -5511,7 +5625,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     })));
   }
-  var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.view-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }\n.view-row .title-add{ margin-left:0; }\n.view-row .sv-src{ margin-left:0; }\n.adj-body{ padding:6px 24px 18px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; flex:1 1 auto; min-height:0; }\n.adj-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }\n.adj-seg .seg-item{ flex:1; }\n.adj-pick{ display:flex; flex-direction:column; gap:6px; }\n.adj-list{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }\n.adj-opt{ display:grid; grid-template-columns:96px 1fr auto auto; gap:12px; align-items:center; text-align:left; padding:9px 12px; border:0; border-bottom:1px solid var(--line-soft); background:transparent; cursor:pointer; font:500 13.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.adj-opt:last-child{ border-bottom:0; } .adj-opt:hover{ background:var(--card-2); }\n.adj-code{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size:12px; color:var(--ink-3); }\n.adj-spec{ font-size:12px; color:var(--ink-3); } .adj-stock{ font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }\n.adj-empty{ padding:14px; font-size:13px; color:var(--ink-3); text-align:center; }\n.adj-picked{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card-2); font-size:14px; }\n.adj-picked .btn-sm{ margin-left:auto; }\n.adj-preview{ padding:10px 14px; border-radius:10px; background:var(--card-2); font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; }\n.adj-preview b{ color:var(--ink); font-size:16px; }\n.view-tabs{ display:inline-flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px; align-self:flex-start; }\n.view-tab{ appearance:none; cursor:pointer; border:0; background:transparent; font:600 14px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); padding:9px 22px; border-radius:9px; transition:background .12s,color .12s; white-space:nowrap; }\n.view-tab:hover{ color:var(--ink); }\n.view-tab.is-on{ background:var(--ink); color:var(--card); }\n.view-tab.is-disabled{ opacity:.4; cursor:not-allowed; }\n.sp-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }\n.sp-bar .seg{ flex:none; }\n.sp-bar .seg-item{ white-space:nowrap; }\n.sp-range{ display:flex; align-items:center; gap:6px; }\n.sp-date{ width:140px; padding:7px 10px; }\n.sp-tilde{ color:var(--ink-3); font-size:13px; }\n.sp-apply{ padding:7px 12px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; }\n.sp-meta{ margin-left:auto; display:flex; align-items:center; gap:12px; font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums; }\n.sp-label{ font-size:12.5px; font-weight:600; color:var(--ink-2); white-space:nowrap; }\n.sp-only{ display:inline-flex; align-items:center; gap:6px; color:var(--ink-2); cursor:pointer; padding-right:12px; border-right:1px solid var(--line); }\n.sp-only input{ accent-color:var(--accent); }\n.sp-meta b{ color:var(--ink); }\n.sv-ym-wrap{ display:flex; align-items:center; gap:12px; }\n.sv-src{ padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-3); }\n.sv-src.is-on{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-ym{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-3); }\n.sv-ym .fld-input{ width:150px; padding:7px 10px; }\n.sv-in{ color:var(--good); font-weight:600; }\n.sv-out{ color:var(--bad); font-weight:600; }\n.sv-card .t-row:not(.t-head):not(.sv-foot){ cursor:default; }\n.sv-card{ position:relative; }\n.sv-card .tc.is-colhidden{ opacity:.45; }\n.sv-card .t-row.sv-foot{ background:var(--card-2); font-weight:600; cursor:default; border-top:2px solid var(--line); }\n.sv-card .t-row.sv-foot:hover{ background:var(--card-2); }\n.sv-type{ display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-2); white-space:nowrap; }\n.sv-type.is-\uC785\uACE0{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-type.is-\uCD9C\uACE0{ background:color-mix(in oklab, var(--bad) 14%, transparent); color:var(--bad); }\n.sv-type.is-\uC870\uC815{ background:color-mix(in oklab, var(--warn) 22%, transparent); color:oklch(0.5 0.12 75); }\n.sv-type.is-open{ background:var(--accent-soft); color:var(--accent-ink); }\n.sl-open{ background:color-mix(in oklab, var(--card-2) 60%, var(--card)); }\n.sl-wrap{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:14px; align-items:start; }\n@media (max-width:1100px){ .sl-wrap{ grid-template-columns:minmax(0,1fr); } .sl-side{ position:static; } .sl-list{ max-height:220px; } }\n.sl-side{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; position:sticky; top:12px; }\n.sl-side-h{ display:flex; justify-content:space-between; align-items:center; padding:12px 14px; font:600 12px Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); background:var(--card-2); border-bottom:1px solid var(--line); white-space:nowrap; }\n.sl-side-h span{ color:var(--ink-2); }\n.sl-list{ max-height:calc(100vh - 300px); overflow-y:auto; display:flex; flex-direction:column; }\n.sl-item{ appearance:none; border:0; background:transparent; cursor:pointer; text-align:left; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line-soft); }\n.sl-item:hover{ background:var(--card-2); }\n.sl-item.is-on{ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }\n.sl-code{ font:500 11px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.sl-name{ font-size:13px; font-weight:600; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.sl-name em{ font-style:normal; font-weight:400; color:var(--ink-3); margin-left:6px; font-size:11.5px; }\n.sl-bal{ font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.sl-bal i{ font-style:normal; font-size:10.5px; color:var(--ink-3); margin-left:3px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.sl-main{ display:flex; flex-direction:column; gap:12px; min-width:0; }\n.sl-main .table-card{ width:100%; overflow-x:auto; }\n@media (max-width: 760px){\n  .table-card.nm-tbl{ width:100% !important; min-width:0 !important; max-width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; border:1px solid #EAEAEA; border-radius:10px; background:#fff; }\n  .table-card.nm-tbl .t-row{ min-width:max-content; min-height:40px !important; height:auto; }\n  .table-card.nm-tbl .t-row{ padding:0 !important; }\n  .table-card.nm-tbl .t-row > *{ padding:9px 10px !important; min-height:0 !important; white-space:nowrap; }\n  .table-card.nm-tbl .t-row > * .tc-val{ white-space:nowrap; }\n  .table-card.nm-tbl .sv-yr{ display:none; }\n  .table-card.nm-tbl .t-row > *{ font-size:12.5px; padding-left:8px; padding-right:8px; }\n  .table-card.nm-tbl .t-row > :first-child{ position:sticky; left:0; z-index:1; background:#fff; }\n  .table-card.nm-tbl .t-row.t-head > :first-child{ background:#FAFAFA; }\n  .table-card.nm-tbl .t-row.t-head{ padding-right:40px !important; }\n}\n.sl-main .table-card .t-row{ min-width:max-content; }\n.sv-foot .tc-val{ white-space:nowrap; }\n.sl-head{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; }\n.sl-title{ font:700 18px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.sl-spec{ font:400 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); margin-left:6px; }\n.sl-sub{ font-size:12px; color:var(--ink-3); margin-top:3px; }\n.sl-kpis{ display:flex; gap:6px; }\n.sl-kpi{ display:flex; flex-direction:column; gap:2px; min-width:82px; padding:8px 12px; border-radius:10px; background:var(--card-2); }\n.sl-kpi span{ font-size:10.5px; color:var(--ink-3); letter-spacing:0; }\n.sl-kpi b{ font:600 15px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 7px 16px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.content{ overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n.tc-val{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; max-width:100%; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.adj-entry{ display:flex; flex-direction:column; }\n.ae-body{ padding:18px 24px; display:flex; flex-direction:column; gap:10px; }\n.ae-head{ display:grid; grid-template-columns:200px 240px; gap:12px; }\n.ae-tools{ display:flex; gap:6px; }\n@media (max-width: 760px){\n  .adj-entry .ae-body{ padding:14px 16px; overflow-y:auto; }\n  .ae-head{ grid-template-columns:1fr 1fr; gap:10px; }\n  .ae-head .fld{ min-width:0; }\n  .ae-head .nmd{ width:100%; }\n}\n\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
+  var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height: 100vh; background: var(--bg); }\n\n/* Sidebar */\n.sidebar{\n  position: sticky; top: 0; align-self: start; height: 100vh;\n  background: var(--card); border-right: 1px solid var(--line);\n  display: flex; flex-direction: column; align-items: center;\n  padding: 22px 0 24px; gap: 14px;\n}\n.sb-logo{ width:44px; height:44px; display:grid; place-items:center; text-decoration:none; }\n.sb-nav{ flex:1; margin-top:22px; display:flex; flex-direction:column; gap:6px; width:100%; padding:0 14px; }\n.sb-item{\n  appearance:none; cursor:pointer; background:transparent; border:0;\n  display:flex; flex-direction:column; align-items:center; gap:4px;\n  width:100%; padding:11px 6px; border-radius:14px;\n  color: var(--ink-3);\n  transition: background .15s, color .15s;\n  position:relative;\n}\n.sb-item:hover{ background: var(--card-2); color: var(--ink); }\n.sb-item.is-active{ background: var(--ink); color: var(--card); }\n.sb-item.is-active::before{\n  content:\"\"; position:absolute; left:-14px; top:50%; transform:translateY(-50%);\n  width:4px; height:22px; border-radius:0 4px 4px 0; background: var(--accent);\n}\n.sb-icon{ width:24px; height:24px; display:grid; place-items:center; }\n.sb-icon svg{ width:22px; height:22px; }\n.sb-label{ font-size:11px; font-weight:500; }\n.sb-plus{\n  appearance:none; cursor:pointer; border:0;\n  width:48px; height:48px; border-radius:50%;\n  background: var(--accent); color:#fff;\n  display:grid; place-items:center;\n  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent),\n              0 12px 26px -10px color-mix(in oklab, var(--accent) 50%, transparent);\n}\n.sb-plus svg{ width:22px; height:22px; }\n\n/* Top bar */\n.main{ display:flex; flex-direction:column; min-width:0; }\n.topbar{\n  position:sticky; top:0; z-index:5;\n  background: rgba(248,248,248,.85);\n  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line-soft);\n  padding: 18px clamp(20px, 3vw, 40px);\n  display:flex; align-items:center; gap:18px;\n}\n.bread{ display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--ink-3); }\n.bd-item{ text-decoration:none; color: var(--ink-2); }\n.bd-item:hover{ color: var(--ink); }\n.bd-item.is-current{ color: var(--ink); font-weight:600; }\n.bd-sep{ color: var(--ink-3); }\n.topbar-right{ margin-left:auto; }\n.user-pill{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:10px;\n  background: var(--card); border:1px solid var(--line);\n  border-radius:999px; padding: 5px 14px 5px 5px; height:44px;\n}\n.user-av{ width:34px; height:34px; border-radius:50%; background: var(--ink); color:#fff;\n         display:grid; place-items:center; font-weight:700; font-size:13px; }\n.user-name{ font-size:14px; font-weight:500; }\n.user-chev{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.user-chev svg{ width:16px; height:16px; }\n\n/* Content */\n.content{\n  padding: 24px clamp(20px, 3vw, 40px) 60px;\n  max-width: 1640px; width:100%;\n  display:flex; flex-direction:column; gap:16px;\n}\n.page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }\n.page-head-l{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }\n.title-add{ height:38px; }\n.active-view{ display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px 0 12px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in oklab, var(--accent) 30%, transparent); cursor:pointer; }\n.active-view:hover{ background:color-mix(in oklab, var(--accent) 18%, var(--accent-soft)); }\n.active-view.is-none{ background:var(--card); color:var(--ink-3); border-style:dashed; }\n.active-view-code{ font:600 11px Inter,\"Noto Sans KR\",sans-serif; }\n.active-view-name{ font:600 13px Inter,\"Noto Sans KR\",sans-serif; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.active-view-caret{ display:grid; place-items:center; color:currentColor; opacity:.7; }\n.active-view-caret svg{ width:14px; height:14px; }\n.active-view-wrap{ position:relative; display:inline-block; }\n.active-view-menu{ left:0; right:auto; }\n.active-view-menu .vpm-pick{ width:100%; }\n.page-title{\n  font-family:\"Noto Sans KR\",Inter,\"Noto Sans KR\",sans-serif;\n  font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0;\n}\n.page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }\n.page-sub b{ color: var(--ink); font-weight:600; }\n.page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n\n/* Buttons */\n.btn-primary{\n  appearance:none; cursor:pointer; border:0;\n  display:inline-flex; align-items:center; gap:8px;\n  background: var(--ink); color: var(--card);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 16px; height: 40px;\n  border-radius: 10px;\n  transition: background .15s, transform .12s;\n}\n.btn-primary:hover{ background: #2A2A2A; transform: translateY(-1px); }\n.btn-primary:disabled{ opacity:.5; cursor: default; transform: none; }\n.btn-primary svg{ width:16px; height:16px; }\n\n.btn-ghost{\n  appearance:none; cursor:pointer;\n  background: var(--card); color: var(--ink-2);\n  border: 1px solid var(--line);\n  font: 500 13.5px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 0 14px; height: 40px;\n  border-radius: 10px;\n  display:inline-flex; align-items:center; gap:7px;\n  transition: background .15s, color .15s, border-color .15s;\n}\n.btn-ghost:hover{ background: var(--card-2); color: var(--ink); border-color: rgba(17,17,17,.22); }\n.btn-ghost svg{ width:16px; height:16px; }\n.btn-sm{ height: 32px; padding: 0 10px; font-size: 12.5px; }\n.btn-danger{ color: var(--bad); }\n.btn-danger:hover{\n  background: color-mix(in oklab, var(--bad) 10%, var(--card));\n  color: var(--bad);\n  border-color: color-mix(in oklab, var(--bad) 30%, var(--line));\n}\n.btn-link{\n  appearance:none; cursor:pointer; border:0; background:transparent;\n  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  margin-left: 8px;\n}\n\n/* Period bar */\n.tb-one{ flex-wrap:wrap; }\n.tb-one .list-search{ flex:1; min-width:200px; }\n.tb-one .period-search{ margin-left:0; }\n.tb-break{ flex-basis:100%; height:0; margin:-5px 0; }\n.tb-one .sc-chips{ font-size:12px; }\n.pd-wrap{ position:relative; }\n.pd-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:500 13px Inter,\"Noto Sans KR\",sans-serif; white-space:nowrap; }\n.pd-btn:hover, .pd-btn.is-on{ border-color:var(--ink-3); }\n.pd-name{ font-weight:600; }\n.pd-range{ color:var(--ink-2); font-variant-numeric:tabular-nums; }\n.pd-pop{ position:absolute; top:42px; left:0; z-index:41; width:max-content; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 44px -16px rgba(0,0,0,.28); padding:12px; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }\n.pd-pop .sp-range{ flex-wrap:nowrap; }\n.pd-pop .sp-apply{ white-space:nowrap; }\n@media (max-width:760px){ .pd-pop{ width:auto; max-width:calc(100vw - 48px); } .pd-pop .sp-range{ flex-wrap:wrap; } .pd-pop .seg{ max-width:100%; overflow-x:auto; } .pd-pop .seg-item{ white-space:nowrap; flex:none; } .pd-pop .sp-date{ width:140px; } }\n.period-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }\n.period-search{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; }\n.period-search:hover{ background:var(--accent-ink); }\n.period-search svg{ width:15px; height:15px; }\n.modal-newitem{ width:min(560px,100%); }\n.ni-body{ padding:20px 26px 8px; }\n.ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }\n\n/* Toolbar */\n.toolbar{\n  display:flex; align-items:center; gap:12px; flex-wrap: wrap;\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; padding: 10px 14px;\n}\n.list-search{\n  flex: 1; min-width: 260px;\n  display:flex; align-items:center; gap:10px;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n}\n.list-search:focus-within{ background: #fff; border-color: var(--ink); }\n.ls-icon{ width:18px; height:18px; color: var(--ink-3); display:grid; place-items:center; }\n.ls-icon svg{ width:18px; height:18px; }\n.list-search input{\n  flex:1; appearance:none; border:0; outline:0; background:transparent;\n  height:100%; font: 500 14px Inter,\"Noto Sans KR\",sans-serif; color: var(--ink);\n}\n.list-search input::placeholder{ color: rgba(17,17,17,.32); font-weight:400; }\n.tb-meta{\n  margin-left: auto;\n  display:flex; align-items:center; gap:8px;\n  font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap;\n}\n.tb-meta b{ color: var(--ink); font-weight: 600; }\n.tb-sel{ color: var(--ink); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line); }\n\n/* Table */\n.view-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }\n.view-row .title-add{ margin-left:0; }\n.view-row .sv-src{ margin-left:0; }\n.adj-body{ padding:6px 24px 18px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; flex:1 1 auto; min-height:0; }\n.adj-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }\n.adj-seg .seg-item{ flex:1; }\n.adj-pick{ display:flex; flex-direction:column; gap:6px; }\n.adj-list{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }\n.adj-opt{ display:grid; grid-template-columns:96px 1fr auto auto; gap:12px; align-items:center; text-align:left; padding:9px 12px; border:0; border-bottom:1px solid var(--line-soft); background:transparent; cursor:pointer; font:500 13.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.adj-opt:last-child{ border-bottom:0; } .adj-opt:hover{ background:var(--card-2); }\n.adj-code{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size:12px; color:var(--ink-3); }\n.adj-spec{ font-size:12px; color:var(--ink-3); } .adj-stock{ font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }\n.adj-empty{ padding:14px; font-size:13px; color:var(--ink-3); text-align:center; }\n.adj-picked{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card-2); font-size:14px; }\n.adj-picked .btn-sm{ margin-left:auto; }\n.adj-preview{ padding:10px 14px; border-radius:10px; background:var(--card-2); font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; }\n.adj-preview b{ color:var(--ink); font-size:16px; }\n.view-tabs{ display:inline-flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px; align-self:flex-start; }\n.view-tab{ appearance:none; cursor:pointer; border:0; background:transparent; font:600 14px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); padding:9px 22px; border-radius:9px; transition:background .12s,color .12s; white-space:nowrap; }\n.view-tab:hover{ color:var(--ink); }\n.view-tab.is-on{ background:var(--ink); color:var(--card); }\n.view-tab.is-disabled{ opacity:.4; cursor:not-allowed; }\n.sp-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }\n.sp-bar .seg{ flex:none; }\n.sp-bar .seg-item{ white-space:nowrap; }\n.sp-range{ display:flex; align-items:center; gap:6px; }\n.sp-date{ width:140px; padding:7px 10px; }\n.sp-tilde{ color:var(--ink-3); font-size:13px; }\n.sp-apply{ padding:7px 12px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; }\n.sp-meta{ margin-left:auto; display:flex; align-items:center; gap:12px; font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums; }\n.sp-label{ font-size:12.5px; font-weight:600; color:var(--ink-2); white-space:nowrap; }\n.sp-only{ display:inline-flex; align-items:center; gap:6px; color:var(--ink-2); cursor:pointer; padding-right:12px; border-right:1px solid var(--line); }\n.sp-only input{ accent-color:var(--accent); }\n.sp-meta b{ color:var(--ink); }\n.sv-ym-wrap{ display:flex; align-items:center; gap:12px; }\n.sv-src{ padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-3); }\n.sv-src.is-on{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-ym{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-3); }\n.sv-ym .fld-input{ width:150px; padding:7px 10px; }\n.sv-in{ color:var(--good); font-weight:600; }\n.sv-out{ color:var(--bad); font-weight:600; }\n.sv-card .t-row:not(.t-head):not(.sv-foot){ cursor:default; }\n.sv-card{ position:relative; }\n.sv-card .tc.is-colhidden{ opacity:.45; }\n.sv-card .t-row.sv-foot{ background:var(--card-2); font-weight:600; cursor:default; border-top:2px solid var(--line); }\n.sv-card .t-row.sv-foot:hover{ background:var(--card-2); }\n.sv-type{ display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:600; background:var(--bg-2); color:var(--ink-2); white-space:nowrap; }\n.sv-type.is-\uC785\uACE0{ background:color-mix(in oklab, var(--good) 16%, transparent); color:var(--good); }\n.sv-type.is-\uCD9C\uACE0{ background:color-mix(in oklab, var(--bad) 14%, transparent); color:var(--bad); }\n.sv-type.is-\uC870\uC815{ background:color-mix(in oklab, var(--warn) 22%, transparent); color:oklch(0.5 0.12 75); }\n.sv-type.is-open{ background:var(--accent-soft); color:var(--accent-ink); }\n.sl-open{ background:color-mix(in oklab, var(--card-2) 60%, var(--card)); }\n.sl-wrap{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:14px; align-items:start; }\n@media (max-width:1100px){ .sl-wrap{ grid-template-columns:minmax(0,1fr); } .sl-side{ position:static; } .sl-list{ max-height:220px; } }\n.sl-side{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; position:sticky; top:12px; }\n.sl-side-h{ display:flex; justify-content:space-between; align-items:center; padding:12px 14px; font:600 12px Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform:uppercase; color:var(--ink-3); background:var(--card-2); border-bottom:1px solid var(--line); white-space:nowrap; }\n.sl-side-h span{ color:var(--ink-2); }\n.sl-list{ max-height:calc(100vh - 300px); overflow-y:auto; display:flex; flex-direction:column; }\n.sl-item{ appearance:none; border:0; background:transparent; cursor:pointer; text-align:left; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line-soft); }\n.sl-item:hover{ background:var(--card-2); }\n.sl-item.is-on{ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }\n.sl-code{ font:500 11px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.sl-name{ font-size:13px; font-weight:600; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.sl-name em{ font-style:normal; font-weight:400; color:var(--ink-3); margin-left:6px; font-size:11.5px; }\n.sl-bal{ font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.sl-bal i{ font-style:normal; font-size:10.5px; color:var(--ink-3); margin-left:3px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.sl-main{ display:flex; flex-direction:column; gap:12px; min-width:0; }\n.sl-main .table-card{ width:100%; overflow-x:auto; }\n@media (max-width: 760px){\n  .table-card.nm-tbl{ width:100% !important; min-width:0 !important; max-width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; border:1px solid #EAEAEA; border-radius:10px; background:#fff; }\n  .table-card.nm-tbl .t-row{ min-width:max-content; min-height:40px !important; height:auto; }\n  .table-card.nm-tbl .t-row{ padding:0 !important; }\n  .table-card.nm-tbl .t-row > *{ padding:9px 10px !important; min-height:0 !important; white-space:nowrap; }\n  .table-card.nm-tbl .t-row > * .tc-val{ white-space:nowrap; }\n  .table-card.nm-tbl .sv-yr{ display:none; }\n  .table-card.nm-tbl .t-row > *{ font-size:12.5px; padding-left:8px; padding-right:8px; }\n  .table-card.nm-tbl .t-row > :first-child{ position:sticky; left:0; z-index:1; background:#fff; }\n  .table-card.nm-tbl .t-row.t-head > :first-child{ background:#FAFAFA; }\n  .table-card.nm-tbl .t-row.t-head{ padding-right:40px !important; }\n}\n.sl-main .table-card .t-row{ min-width:max-content; }\n.sv-foot .tc-val{ white-space:nowrap; }\n.sl-head{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; }\n.sl-title{ font:700 18px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.sl-spec{ font:400 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); margin-left:6px; }\n.sl-sub{ font-size:12px; color:var(--ink-3); margin-top:3px; }\n.sl-kpis{ display:flex; gap:6px; }\n.sl-kpi{ display:flex; flex-direction:column; gap:2px; min-width:82px; padding:8px 12px; border-radius:10px; background:var(--card-2); }\n.sl-kpi span{ font-size:10.5px; color:var(--ink-3); letter-spacing:0; }\n.sl-kpi b{ font:600 15px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.table-card{\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 14px; overflow-x: auto; overflow-y: hidden;\n}\n.t-row{\n  cursor:pointer; text-align:left;\n  display: grid;\n  grid-template-columns: var(--cols-template);\n  align-items: center; gap: 12px;\n  padding: 7px 16px;\n  border-bottom: 1px solid var(--line-soft);\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  transition: background .12s; outline: 0;\n}\n.t-row:last-child{ border-bottom: 0; }\n.t-row:hover{ background: var(--card-2); }\n.t-row:focus-visible{ background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }\n.t-row.is-checked{ background: color-mix(in oklab, var(--accent-soft) 28%, var(--card)); }\n.t-row.t-head{\n  background: var(--card-2);\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size:10.5px; letter-spacing:0; text-transform:uppercase;\n  color: var(--ink-3); cursor: default;\n  padding: 11px 18px;\n}\n.t-row.t-head:hover{ background: var(--card-2); }\n\n.tc-check{ display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; }\n.tc-check .cbx{ flex:none; }\n.tc{ min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }\n.t-row.t-head .tc{ white-space: nowrap; position: relative; }\n.table-card{ width: max-content; min-width: 100%; flex: none; max-width: none; overflow: visible; }\n.content{ overflow: visible; }\n.table-card .t-row{ align-items: stretch; }\n.table-card .t-row > *{ align-self: stretch; display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }\n.table-card .t-row > *:not(:last-child){ border-right: 1px solid var(--line-soft); }\n.t-row.row-new{ box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in oklab, var(--accent-soft) 14%, var(--card)); }\n.new-flag{ display:inline-block; white-space: nowrap; font: 700 9.5px Inter,\"Noto Sans KR\",sans-serif; letter-spacing: .2px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 5px; padding: 1px 4px; }\n.cbx.cbx-new{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-soft) 60%, transparent); }\n.btn-ghost:disabled, .btn-primary:disabled, .period-search:disabled{ opacity:.45; cursor:not-allowed; }\n.tc-val{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; max-width:100%; }\n\n/* column kind styles */\n.ck-name .ln-text{ font-weight: 600; color: var(--ink); }\n.ck-text{ color: var(--ink-2); }\n.ck-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }\n.ck-muted{ color: var(--ink-3); font-size: 13px; }\n.ck-price{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink); font-weight: 500;\n}\n.ck-price.t-head{ font-weight: inherit; }\n.t-head.ck-price, .t-row.t-head .ck-price{ text-align: right; }\n.price-won{ color: var(--ink-3); font-size: 11px; margin-left: 3px; font-weight: 400; }\n.ck-stock, .ck-num{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--ink-2);\n}\n.stock-num.is-low{ color: var(--bad); font-weight: 600; }\n.adj-entry{ display:flex; flex-direction:column; }\n.ae-body{ padding:18px 24px; display:flex; flex-direction:column; gap:10px; }\n.ae-head{ display:grid; grid-template-columns:200px 240px; gap:12px; }\n.ae-tools{ display:flex; gap:6px; }\n@media (max-width: 760px){\n  .adj-entry .ae-body{ padding:14px 16px; overflow-y:auto; }\n  .ae-head{ grid-template-columns:1fr 1fr; gap:10px; }\n  .ae-head .fld{ min-width:0; }\n  .ae-head .nmd{ width:100%; }\n}\n\n.ck-chip .status-chip{ display: inline-grid; }\n\n.cbx{\n  appearance:none; cursor:pointer;\n  width: 20px; height: 20px; border-radius: 6px;\n  border: 1.5px solid rgba(17,17,17,.28);\n  background: var(--card);\n  display:grid; place-items:center; color: var(--card);\n  transition: background .15s, border-color .15s;\n}\n.cbx.is-on{ background: var(--ink); border-color: var(--ink); }\n.cbx svg{ width:12px; height:12px; }\n\n.status-chip{\n  display: inline-grid; place-items:center;\n  padding: 3px 9px; border-radius: 999px;\n  font-size: 10.5px; letter-spacing:0; font-weight: 600;\n}\n.status-chip.s-\uD310\uB9E4\uC911{ background: color-mix(in oklab, var(--good) 18%, transparent); color: oklch(0.42 0.12 150); }\n.status-chip.s-\uB2E8\uC885  { background: rgba(17,17,17,.08); color: var(--ink-2); }\n.status-chip.s-\uD488\uC808  { background: color-mix(in oklab, var(--bad) 15%, transparent); color: var(--bad); }\n\n.tc-act{ display:flex; align-items:center; justify-content:flex-end; gap: 2px; }\n\n.iconbtn{\n  appearance:none; cursor:pointer; border:0;\n  width: 32px; height: 32px; border-radius: 8px;\n  background: transparent; color: var(--ink-3);\n  display:grid; place-items:center;\n  transition: background .15s, color .15s;\n}\n.iconbtn:hover{ background: var(--bg-2); color: var(--ink); }\n.iconbtn:disabled{ opacity: .35; cursor: default; }\n.iconbtn:disabled:hover{ background: transparent; color: var(--ink-3); }\n.iconbtn svg{ width: 18px; height: 18px; }\n.iconbtn-sm{ width: 26px; height: 26px; border-radius: 6px; }\n.iconbtn-sm svg{ width: 16px; height: 16px; }\n\n.t-empty{\n  padding: 60px 24px; text-align: center;\n  color: var(--ink-3); font-size: 14px;\n}\n\n/* Modal */\n.modal-root{\n  position: fixed; inset: 0; z-index: 50;\n  display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 40px);\n}\n.modal-scrim{\n  position: absolute; inset: 0;\n  background: rgba(17,17,17,.42);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n  animation: scrimIn .18s ease-out;\n}\n@keyframes scrimIn{ from { opacity: 0; } }\n.modal{\n  position: relative;\n  width: min(960px, 100%);\n  max-height: calc(100vh - 80px);\n  background: var(--card); border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: 0 40px 80px -20px rgba(17,17,17,.28);\n  display: flex; flex-direction: column;\n  overflow: hidden;\n  animation: modalIn .22s cubic-bezier(.2,.7,.3,1);\n}\n.modal-sm{ width: min(540px, 100%); }\n@keyframes modalIn{ from { opacity: 0; transform: translateY(10px) scale(.985); } }\n\n.modal-head{\n  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;\n  padding: 22px 26px 18px;\n  border-bottom: 1px solid var(--line-soft);\n}\n.modal-title{\n  font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:700;\n  font-size: 22px; letter-spacing:-.015em; margin: 0;\n}\n.modal-sub{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }\n.modal-sub b{ color: var(--ink); font-weight: 600; }\n.req{ color: var(--accent); font-weight: 700; margin-left: 2px; }\n.modal-head-actions{ display:flex; align-items:center; gap: 6px; flex-shrink: 0; }\n.modal-close{\n  appearance:none; cursor:pointer; border:0;\n  width: 36px; height: 36px; border-radius: 10px;\n  background: transparent; color: var(--ink-2);\n  display: grid; place-items: center;\n  transition: background .15s, color .15s;\n}\n.modal-close:hover{ background: var(--bg-2); color: var(--ink); }\n.modal-close svg{ width: 20px; height: 20px; }\n\n.modal-body{\n  padding: 20px 26px 8px;\n  display: grid; gap: 22px;\n  overflow-y: auto; flex: 1;\n}\n.modal-body.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.modal-body.cols-1{ grid-template-columns: 1fr; }\n.fset-wide{ grid-column: 1 / -1; }\n\n.fset{ display:flex; flex-direction:column; gap:10px; }\n.fset-h{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11px; letter-spacing:0; text-transform: uppercase;\n  color: var(--ink-3); margin: 0 0 2px;\n}\n.fset-grid{\n  display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px;\n}\n.fset-grid .fld{ position:relative; }\n.fset-grid .fld.is-drag{ cursor:pointer; }\n.fset-grid .fld.is-drag:hover > .fld-label{ color:var(--accent-ink); }\n.fld-rz{ position:absolute; top:0; right:-9px; width:12px; height:100%; cursor:col-resize; z-index:5; }\n.fld-rz::after{ content:\"\"; position:absolute; top:4px; bottom:4px; left:5px; width:2px; border-radius:2px; background:color-mix(in oklab, var(--accent) 55%, transparent); opacity:.55; }\n.fld-rz:hover::after{ opacity:1; }\n.fld-menu-wrap{ position:static; }\n.fld-menu{ position:absolute; top:100%; left:0; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 26px rgba(15,23,42,.14); padding:4px; display:flex; flex-direction:column; min-width:130px; }\n.fld-menu-h{ display:flex; align-items:center; gap:6px; padding:6px 10px 4px; font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.fld-menu-dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); }\n.fld-menu button{ appearance:none; background:transparent; border:0; text-align:left; padding:7px 10px; border-radius:7px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }\n.fld-menu button:hover{ background:color-mix(in oklab, var(--accent) 12%, transparent); }\n.fld-menu button.is-danger{ color:var(--bad); }\n.xf-slots{ margin-top:12px; }\n.xf-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }\n.xf-row-h{ font:600 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); }\n.xf-slot{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12px Inter,\"Noto Sans KR\",sans-serif; border-radius:999px; padding:3px 10px; }\n.xf-slot:hover{ border-color:var(--accent); color:var(--accent-ink); }\n.xf-tag{ margin-left:6px; font:600 10.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:1px 6px; }\n.modal-body.cols-1 .fset-grid .fld{ grid-column: span 12 !important; }\n.fset-err{ font-size: 12px; color: var(--bad); }\n\n.fld{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.fld-label{\n  font-size: 12.5px; color: var(--ink-2); font-weight: 500;\n  display: inline-flex; align-items: baseline; gap: 6px;\n}\n.fld-hint{ color: var(--ink-3); font-weight: 400; font-size: 11.5px; }\n\n.fld-wrap{ position: relative; display: flex; align-items: stretch; }\n.fld-wrap.has-suffix .fld-input{ padding-right: 36px; }\n.fld-suffix{\n  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);\n  color: var(--ink-3); font-size: 12.5px; pointer-events: none;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n}\n.fld-select select{ appearance: none; padding-right: 36px; cursor: pointer; }\n.fld-chev{\n  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);\n  width: 18px; height: 18px; color: var(--ink-3); pointer-events: none;\n  display: grid; place-items: center;\n}\n.fld-chev svg{ width: 16px; height: 16px; }\n\n.fld-input, .fld-area{\n  appearance:none; outline:0; width:100%;\n  background: var(--bg-2); border: 1px solid transparent;\n  border-radius: 10px; padding: 0 14px; height: 42px;\n  font: 500 14px Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink);\n  transition: border-color .15s, background .15s, box-shadow .15s;\n}\n.fld-area{ padding: 12px 14px; height: auto; resize: vertical; line-height:1.5; }\n.fld-input::placeholder, .fld-area::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }\n.fld-input:focus, .fld-area:focus{\n  background:#fff; border-color: var(--ink);\n  box-shadow: 0 0 0 3px rgba(17,17,17,.06);\n}\n.fld-input:disabled{ background: rgba(17,17,17,.04); color: var(--ink-2); cursor: not-allowed; }\n.fld-input.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .01em; }\n.fld-input.is-right{ text-align: right; padding-right: 36px; }\n\n.margin-display{\n  height: 42px; padding: 0 14px;\n  background: var(--bg-2); border-radius: 10px;\n  display: flex; align-items: center;\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  color: var(--ink); font-size: 13.5px; font-weight: 500;\n}\n.margin-display.is-warn{ color: var(--bad); }\n\n.seg{\n  display:inline-flex; gap: 2px;\n  background: var(--bg-2); border-radius: 10px; padding: 3px;\n}\n.seg-sm{ padding: 2px; }\n.seg-item{\n  appearance:none; cursor:pointer; border:0;\n  background: transparent; color: var(--ink-2);\n  font: 500 13px Inter,\"Noto Sans KR\",sans-serif;\n  padding: 7px 14px; border-radius: 7px;\n  transition: background .12s, color .12s;\n}\n.seg-sm .seg-item{ font-size: 12px; padding: 5px 10px; }\n.seg-item:hover{ color: var(--ink); }\n.seg-item.is-on{ background: var(--card); color: var(--ink); box-shadow: 0 1px 0 rgba(17,17,17,.04); }\n\n.modal-foot{\n  padding: 16px 26px;\n  border-top: 1px solid var(--line-soft);\n  background: var(--card-2);\n  display:flex; align-items:center; gap:16px; flex-wrap: wrap;\n}\n.ff-left{ display:flex; align-items:center; gap:10px; }\n.ff-k{ font-size: 12px; color: var(--ink-3); font-family:Inter,\"Noto Sans KR\",sans-serif; letter-spacing:0; text-transform: uppercase; }\n.ff-v{ color: var(--ink); font-weight: 500; font-size: 13px; }\n.ff-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }\n\n/* Column settings */\n.col-list{\n  padding: 8px 26px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.col-row{\n  display: grid;\n  grid-template-columns: 22px 1fr auto auto;\n  align-items: center; gap: 12px;\n  padding: 12px 4px;\n  border-bottom: 1px dashed var(--line-soft);\n  color: var(--ink-2);\n}\n.col-row:last-child{ border-bottom: 0; }\n.col-handle{\n  width: 22px; height: 22px; color: var(--ink-3);\n  display: grid; place-items: center; opacity: .6;\n}\n.col-handle svg{ width: 18px; height: 18px; }\n.col-name{\n  font-size: 14.5px; color: var(--ink);\n  display: inline-flex; align-items: center; gap: 8px;\n}\n.col-row:not(.is-on) .col-name{ color: var(--ink-3); }\n.col-lock{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 10px; letter-spacing:0;\n  background: rgba(17,17,17,.06); color: var(--ink-3);\n  padding: 2px 7px; border-radius: 999px; text-transform: uppercase;\n}\n.col-order{ display:flex; gap: 2px; }\n\n.switch{\n  appearance:none; cursor:pointer; border:0;\n  width: 38px; height: 22px; border-radius: 999px;\n  background: rgba(17,17,17,.18);\n  position: relative; transition: background .15s; padding: 0;\n}\n.switch:hover{ background: rgba(17,17,17,.28); }\n.switch.is-on{ background: var(--ink); }\n.switch:disabled{ opacity: .4; cursor: default; }\n.switch-knob{\n  position: absolute; top: 2px; left: 2px;\n  width: 18px; height: 18px; border-radius: 50%;\n  background: var(--card);\n  box-shadow: 0 1px 2px rgba(17,17,17,.18);\n  transition: transform .18s cubic-bezier(.2,.7,.3,1);\n}\n.switch.is-on .switch-knob{ transform: translateX(16px); }\n\n/* Bulk price */\n.bulk-hint{\n  font-size: 12.5px; color: var(--ink-3);\n  padding: 8px 12px; background: var(--bg-2);\n  border-radius: 8px; line-height: 1.4;\n}\n\n/* History */\n.hist-list{\n  padding: 14px 26px 16px;\n  overflow-y: auto; flex: 1;\n  display: flex; flex-direction: column;\n}\n.hist-row{\n  display: grid;\n  grid-template-columns: 80px 24px 1fr;\n  gap: 12px; padding: 4px 0;\n}\n.hist-date{\n  font-family:Inter,\"Noto Sans KR\",sans-serif;\n  font-size: 11.5px; color: var(--ink-3);\n  padding-top: 10px;\n}\n.hist-rail{ position: relative; align-self: stretch; display: flex; justify-content: center; }\n.hist-dot{\n  width: 10px; height: 10px; border-radius: 50%;\n  background: var(--accent); margin-top: 14px;\n  box-shadow: 0 0 0 3px var(--card); z-index: 1;\n}\n.hist-line{\n  position: absolute; left: 50%; top: 26px; bottom: -8px;\n  transform: translateX(-50%);\n  width: 1px; background: var(--line);\n}\n.hist-body{ padding: 8px 0 14px; }\n.hist-action{ font-size: 14px; font-weight: 600; color: var(--ink); }\n.hist-detail{ font-size: 13px; color: var(--ink-2); margin-top: 2px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.hist-who{ font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }\n\n/* Toast */\n.page-toast{\n  position:fixed; left:50%; bottom: 36px; transform: translateX(-50%);\n  z-index: 60;\n  background: var(--ink); color: var(--card);\n  padding: 12px 22px; border-radius: 999px;\n  font-size: 14px;\n  box-shadow: 0 24px 60px -20px rgba(17,17,17,.4);\n  animation: toastIn .2s ease-out;\n}\n@keyframes toastIn{ from { opacity:0; transform: translate(-50%, 8px); } }\n\n/* responsive */\n@media (max-width: 1280px){\n  .content{ max-width: none; }\n}\n@media (max-width: 880px){\n  .modal-body.cols-2{ grid-template-columns: 1fr; }\n  .fset-grid .fld{ grid-column: span 12 !important; }\n  .layout{ grid-template-columns: 72px 1fr; }\n}\n";
   (function injectCss() {
     if (document.getElementById('stock-css')) return;
     var s = document.createElement('style');
