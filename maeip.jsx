@@ -4523,6 +4523,7 @@ function App() {
   const updateEntryCol = (key, patch) => setEntryCols(prev => prev.map(c => c.key === key ? { ...c, ...patch } : c));
   useEffect(() => { const fix = () => document.querySelectorAll("input:not([autocomplete])").forEach(el => el.setAttribute("autocomplete", "off")); fix(); const mo = new MutationObserver(fix); mo.observe(document.body, { childList: true, subtree: true }); return () => mo.disconnect(); }, []);
   const [mapOpen, setMapOpen] = useState(false);
+  const [pdOpen, setPdOpen] = useState(false); // 기간 드롭다운
   /* 엑셀 일괄 등록 — 같은 일자·거래처(·전표묶음) 줄은 전표 하나로 묶음. 거래처·품목은 코드로만 찾음 */
   const [importOpen, setImportOpen] = useState(false);
   const importAdapter = useMemo(() => !importOpen ? null : (() => {
@@ -4891,6 +4892,17 @@ function App() {
           {/* period filter (기간별/상세) */}
           {showFilters ? (
             <div className="period-bar">
+              <div className="pd-wrap">
+                <button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} onClick={() => setPdOpen(o => !o)}>
+                  <svg viewBox="0 0 24 24" fill="none" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+                  <span className="pd-name">{period === "기본" ? "기간" : period}</span>
+                  <span className="pd-range">{(() => { const pr = period === "기본" ? [appliedRange.from, appliedRange.to] : (periodRange(period) || ["", ""]); const f2 = (v) => v ? v.slice(5).replace("-", "/") : "…"; return (pr[0] || pr[1]) ? f2(pr[0]) + " ~ " + f2(pr[1]) : "전체 기간"; })()}</span>
+                  <svg viewBox="0 0 24 24" fill="none" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </button>
+                {pdOpen ? (
+                  <React.Fragment>
+                    <div className="cfg-scrim" onClick={() => setPdOpen(false)} />
+                    <div className="pd-pop">
               <div className="seg seg-sm period-seg">
                 {PERIOD_OPTIONS.map(p => (
                   <button key={p} type="button" className={`seg-item ${period === p ? "is-on" : ""}`} onClick={() => setPeriod(p)}>{p}</button>
@@ -4917,16 +4929,11 @@ function App() {
                   </div>
                 ) : null; })()
               )}
-              <button type="button" className="period-search" onClick={() => setSearchOpen(true)}>{I.search} 조건 검색</button>
-              <SearchCondChips items={[{ key: "from", label: "시작일", value: appliedRange.from }, { key: "to", label: "종료일", value: appliedRange.to }, { key: "partner", label: "매입처", value: cond.partner }, { key: "mgr", label: "담당자", value: cond.mgr }, { key: "item", label: "품목", value: cond.item }, { key: "status", label: "상태", value: statusFilter }]}
-                onClear={() => { const z = { partner: "", item: "", mgr: "" }; setCond(z); setDcond(z); setRange({ from: "", to: "" }); setDrange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); setStatusFilter("전체"); setDstatus("전체"); }} />
-            </div>
-          ) : null}
-
-          {/* toolbar */}
-          {showFilters ? (
-            <div className="toolbar">
-              <div className="list-search">
+                    </div>
+                  </React.Fragment>
+                ) : null}
+              </div>
+              <div className="list-search pb-search">
                 <span className="ls-icon">{I.search}</span>
                 <input
                   type="text"
@@ -4938,7 +4945,7 @@ function App() {
                   placeholder={ocrBusy ? "이미지 인식 중…" : "전표번호, 매입처, 품목, 담당자 검색"}
                 />
               </div>
-              <div className="seg seg-sm">
+              <div className="seg seg-sm period-status">
                 {["전체", ...STATUS_OPTIONS].map(k => (
                   segEdit === k && listCfg ? (
                     <input key={k} className="seg-item seg-edit" autoFocus defaultValue={stLabel(k)} size={6}
@@ -4950,6 +4957,16 @@ function App() {
                   )
                 ))}
               </div>
+              <button type="button" className="period-search" onClick={() => setSearchOpen(true)}>{I.search} 조건 검색</button>
+              <div className="period-break" />
+              <SearchCondChips items={[{ key: "partner", label: "매입처", value: cond.partner }, { key: "mgr", label: "담당자", value: cond.mgr }, { key: "item", label: "품목", value: cond.item }]}
+                onClear={() => { const z = { partner: "", item: "", mgr: "" }; setCond(z); setDcond(z); setRange({ from: "", to: "" }); setDrange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); setStatusFilter("전체"); setDstatus("전체"); }} />
+            </div>
+          ) : null}
+
+          {/* toolbar — 선택했을 때만 (검색창은 기간 줄로 합침) */}
+          {showFilters && (checked.size > 0 || (view === "상세" && detailSel > 0)) ? (
+            <div className="toolbar">
               <div className="tb-meta">
                 {view === "상세" && detailSel > 0 ? (
                   <span className="tb-selcnt">단가 변경 중 · {detailSel}건</span>
@@ -5287,6 +5304,23 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   background: var(--card); border: 1px solid var(--line);  border-radius: 14px; padding: 10px 14px;
 }
 .period-seg{ flex-wrap: wrap; }
+.period-status{ margin-left:0; }
+.period-bar .pb-search{ flex:1; min-width:200px; height:36px; }
+.period-break{ flex-basis:100%; height:0; margin:-7px 0; }
+.period-bar .sc-chips{ font-size:12px; }
+.period-bar .sc-chips{ min-width:0; }
+.period-bar .period-search{ margin-left:0; }
+.pd-wrap{ position:relative; }
+.pd-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
+.pd-btn:hover, .pd-btn.is-on{ border-color:var(--ink-3); }
+.pd-name{ font-weight:600; }
+.pd-range{ color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.pd-pop{ position:absolute; top:42px; left:0; z-index:41; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 44px -16px rgba(0,0,0,.28); padding:12px; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+.pd-pop{ width:max-content; }
+.pd-pop .daterange{ flex-wrap:nowrap; }
+.pd-pop .dr-apply, .pd-pop .dr-savedef{ white-space:nowrap; }
+.pd-search{ appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px Inter,"Noto Sans KR",sans-serif; height:36px; padding:0 14px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
+.pd-search svg{ width:15px; height:15px; }
 
 /* 기간요약 — 칸반 */
 .summary{ display:flex; flex-direction:column; gap: 10px; }
