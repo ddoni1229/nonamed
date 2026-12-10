@@ -66,5 +66,6 @@
 - 배포 전 `.jsx` → `.js` 변환, html 스크립트 주소에 `?v=` 버전 갱신.
 
 ## 디자인 캔버스와 동기화
+- ★ 화면 변경 요청은 **디자인 캔버스에만 먼저 반영**한다. 실제 사이트 배포(저장소 build·push)는 사용자가 디자인에서 확인하고 "배포"라고 할 때만.
 - claude.ai 디자인 "하나프로젝트"(https://claude.ai/artifact/H1LfVMEodhdHqGD5TSTkgU)의 `project/` = 이 저장소의 `.jsx`·html 원본 (2026-12-10 동기화). 캔버스 html은 React/Babel CDN + `text/babel` 로 `.jsx`를 직접 읽음.
 - 캔버스에서 고친 뒤 "배포" 요청 → 캔버스의 바뀐 `.jsx`·`.js` 를 읽어 저장소에 반영 → build.js 로 `.js` 변환 → changelog → stamp → push. 저장소에서 먼저 고친 경우엔 캔버스에도 같은 파일을 올려 맞춤(html은 `.js?v=` → `text/babel .jsx` 로 바꿔서).
