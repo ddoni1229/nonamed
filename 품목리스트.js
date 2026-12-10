@@ -1538,11 +1538,11 @@ function UnitLinkForm(_ref9) {
   }, "\uAE30\uC900\uD488\uBAA9"), React.createElement("div", {
     className: "nm-lt",
     style: {
-      "--lt-cols": "140px minmax(160px,1fr) 90px"
+      "--lt-cols": "140px minmax(160px,1fr) 120px 90px"
     }
   }, React.createElement("div", {
     className: "nm-lt-row nm-lt-hd"
-  }, React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBAA9\uBA85"), React.createElement("span", null, "\uB2E8\uC704")), React.createElement("div", {
+  }, React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBA85"), React.createElement("span", null, "\uADDC\uACA9"), React.createElement("span", null, "\uB2E8\uC704")), React.createElement("div", {
     className: "nm-lt-row"
   }, React.createElement("span", {
     className: "nm-lt-c",
@@ -1562,8 +1562,11 @@ function UnitLinkForm(_ref9) {
     }
   })), React.createElement("span", {
     className: "nm-lt-c nm-lt-ro is-t",
-    "data-l": "\uD488\uBAA9\uBA85"
+    "data-l": "\uD488\uBA85"
   }, base ? base.name : ""), React.createElement("span", {
+    className: "nm-lt-c nm-lt-ro",
+    "data-l": "\uADDC\uACA9"
+  }, base ? base.spec || "" : ""), React.createElement("span", {
     className: "nm-lt-c nm-lt-ro",
     "data-l": "\uB2E8\uC704"
   }, base ? base.unit || "" : ""))), React.createElement("div", {
@@ -1571,11 +1574,11 @@ function UnitLinkForm(_ref9) {
   }, "\uC5F0\uACB0 \uD488\uBAA9"), React.createElement("div", {
     className: "nm-lt",
     style: {
-      "--lt-cols": "44px 130px minmax(140px,1fr) 70px 90px 90px 32px"
+      "--lt-cols": "40px 110px minmax(100px,1fr) 90px 56px 80px 80px 28px"
     }
   }, React.createElement("div", {
     className: "nm-lt-row nm-lt-hd"
-  }, React.createElement("span", null, "No"), React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBAA9\uBA85"), React.createElement("span", null, "\uB2E8\uC704"), React.createElement("span", {
+  }, React.createElement("span", null, "No"), React.createElement("span", null, "\uD488\uBAA9\uCF54\uB4DC"), React.createElement("span", null, "\uD488\uBA85"), React.createElement("span", null, "\uADDC\uACA9"), React.createElement("span", null, "\uB2E8\uC704"), React.createElement("span", {
     className: "r"
   }, "\uC5F0\uACB0\uC218\uB7C9"), React.createElement("span", {
     className: "r"
@@ -1602,8 +1605,11 @@ function UnitLinkForm(_ref9) {
       }
     })), React.createElement("span", {
       className: "nm-lt-c nm-lt-ro is-w is-t",
-      "data-l": "\uD488\uBAA9\uBA85"
+      "data-l": "\uD488\uBA85"
     }, it ? it.name : ""), React.createElement("span", {
+      className: "nm-lt-c nm-lt-ro",
+      "data-l": "\uADDC\uACA9"
+    }, it ? it.spec || "" : ""), React.createElement("span", {
       className: "nm-lt-c nm-lt-ro",
       "data-l": "\uB2E8\uC704"
     }, it ? it.unit || "" : ""), React.createElement("span", {
@@ -1787,16 +1793,18 @@ function UnitLinkModal(_ref0) {
         no: ++no,
         bcode: L.baseCode,
         bname: b ? b.name : "",
+        bspec: b ? b.spec || "" : "",
         bunit: b ? b.unit || "" : "",
         bq: k.bq,
         kcode: k.code,
         kname: it ? it.name : "",
+        kspec: it ? it.spec || "" : "",
         kunit: it ? it.unit || "" : "",
         kq: k.kq
       });
     });
   });
-  var cols = "56px 110px minmax(120px,1.2fr) 70px 80px 110px minmax(120px,1.2fr) 70px 80px";
+  var cols = "56px 110px minmax(120px,1.2fr) 90px 70px 80px 110px minmax(120px,1.2fr) 90px 70px 80px";
   return React.createElement("div", {
     className: "modal-root",
     role: "dialog",
@@ -1850,7 +1858,9 @@ function UnitLinkModal(_ref0) {
     className: "tc"
   }, "\uAE30\uC900\uD488\uBAA9\uCF54\uB4DC"), React.createElement("div", {
     className: "tc"
-  }, "\uAE30\uC900\uD488\uBAA9\uBA85"), React.createElement("div", {
+  }, "\uAE30\uC900\uD488\uBA85"), React.createElement("div", {
+    className: "tc"
+  }, "\uAE30\uC900\uADDC\uACA9"), React.createElement("div", {
     className: "tc"
   }, "\uAE30\uC900\uB2E8\uC704"), React.createElement("div", {
     className: "tc ck-price"
@@ -1858,7 +1868,9 @@ function UnitLinkModal(_ref0) {
     className: "tc"
   }, "\uC5F0\uACB0\uD488\uBAA9\uCF54\uB4DC"), React.createElement("div", {
     className: "tc"
-  }, "\uC5F0\uACB0\uD488\uBAA9\uBA85"), React.createElement("div", {
+  }, "\uC5F0\uACB0\uD488\uBA85"), React.createElement("div", {
+    className: "tc"
+  }, "\uC5F0\uACB0\uADDC\uACA9"), React.createElement("div", {
     className: "tc"
   }, "\uC5F0\uACB0\uB2E8\uC704"), React.createElement("div", {
     className: "tc ck-price"
@@ -1891,6 +1903,10 @@ function UnitLinkModal(_ref0) {
       className: "tc"
     }, React.createElement("span", {
       className: "tc-val"
+    }, r.bspec || "")), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val"
     }, r.bunit || "")), React.createElement("div", {
       className: "tc ck-price"
     }, React.createElement("span", {
@@ -1904,6 +1920,10 @@ function UnitLinkModal(_ref0) {
     }, React.createElement("span", {
       className: "ln-text"
     }, r.kname || "")), React.createElement("div", {
+      className: "tc"
+    }, React.createElement("span", {
+      className: "tc-val"
+    }, r.kspec || "")), React.createElement("div", {
       className: "tc"
     }, React.createElement("span", {
       className: "tc-val"

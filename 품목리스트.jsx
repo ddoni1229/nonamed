@@ -451,22 +451,24 @@ function UnitLinkForm({ open, initial, items, links, onSave, onDelete, onClose }
         </header>
         <div className="ul-form">
           <div className="ul-sec">기준품목</div>
-          <div className="nm-lt" style={{ "--lt-cols": "140px minmax(160px,1fr) 90px" }}>
-            <div className="nm-lt-row nm-lt-hd"><span>품목코드</span><span>품목명</span><span>단위</span></div>
+          <div className="nm-lt" style={{ "--lt-cols": "140px minmax(160px,1fr) 120px 90px" }}>
+            <div className="nm-lt-row nm-lt-hd"><span>품목코드</span><span>품명</span><span>규격</span><span>단위</span></div>
             <div className="nm-lt-row">
               <span className="nm-lt-c" data-l="품목코드"><NmItemCell items={items} value={f.baseCode} exclude={exclude.filter(c => c !== f.baseCode)} onChange={(c) => setF(p => ({ ...p, baseCode: c }))} /></span>
-              <span className="nm-lt-c nm-lt-ro is-t" data-l="품목명">{base ? base.name : ""}</span>
+              <span className="nm-lt-c nm-lt-ro is-t" data-l="품명">{base ? base.name : ""}</span>
+              <span className="nm-lt-c nm-lt-ro" data-l="규격">{base ? base.spec || "" : ""}</span>
               <span className="nm-lt-c nm-lt-ro" data-l="단위">{base ? base.unit || "" : ""}</span>
             </div>
           </div>
           <div className="ul-sec">연결 품목</div>
-          <div className="nm-lt" style={{ "--lt-cols": "44px 130px minmax(140px,1fr) 70px 90px 90px 32px" }}>
-            <div className="nm-lt-row nm-lt-hd"><span>No</span><span>품목코드</span><span>품목명</span><span>단위</span><span className="r">연결수량</span><span className="r">기준수량</span><span /></div>
+          <div className="nm-lt" style={{ "--lt-cols": "40px 110px minmax(100px,1fr) 90px 56px 80px 80px 28px" }}>
+            <div className="nm-lt-row nm-lt-hd"><span>No</span><span>품목코드</span><span>품명</span><span>규격</span><span>단위</span><span className="r">연결수량</span><span className="r">기준수량</span><span /></div>
             {f.kids.map((k, i) => { const it = ulItem(items, k.code); return (
               <div className="nm-lt-row" key={i}>
                 <span className="nm-lt-no">{i + 1}</span>
                 <span className="nm-lt-c" data-l="품목코드"><NmItemCell items={items} value={k.code} exclude={exclude.filter(c => c !== k.code)} onChange={(c) => setKid(i, { code: c })} /></span>
-                <span className="nm-lt-c nm-lt-ro is-w is-t" data-l="품목명">{it ? it.name : ""}</span>
+                <span className="nm-lt-c nm-lt-ro is-w is-t" data-l="품명">{it ? it.name : ""}</span>
+                <span className="nm-lt-c nm-lt-ro" data-l="규격">{it ? it.spec || "" : ""}</span>
                 <span className="nm-lt-c nm-lt-ro" data-l="단위">{it ? it.unit || "" : ""}</span>
                 <span className="nm-lt-c" data-l={"연결수량" + (it && it.unit ? " (" + it.unit + ")" : "")}><input className="nm-lt-in is-mono r" inputMode="decimal" value={k.kq} onChange={(e) => setKid(i, { kq: e.target.value.replace(/[^\d.]/g, "") })} /></span>
                 <span className="nm-lt-c" data-l={"기준수량" + (base && base.unit ? " (" + base.unit + ")" : "")}><input className="nm-lt-in is-mono r" inputMode="decimal" value={k.bq} onChange={(e) => setKid(i, { bq: e.target.value.replace(/[^\d.]/g, "") })} /></span>
@@ -510,8 +512,8 @@ function UnitLinkModal({ open, items, onClose }) {
   const save = (L) => { const next = links.some(x => x.id === L.id) ? links.map(x => x.id === L.id ? L : x) : [...links, L]; setLinks(next); writeItemLinks(next); setForm(null); showToast("단위 연결 저장"); };
   const del = async (L) => { if (!(await nmConfirm({ title: "단위 연결 삭제", message: "이 연결을 삭제하시겠습니까?", confirmLabel: "삭제", danger: true }))) return; const next = links.filter(x => x.id !== L.id); setLinks(next); writeItemLinks(next); setForm(null); showToast("단위 연결 삭제"); };
   const rows = []; let no = 0;
-  links.forEach(L => { const b = ulItem(items, L.baseCode); (L.kids || []).forEach(k => { const it = ulItem(items, k.code); rows.push({ L, no: ++no, bcode: L.baseCode, bname: b ? b.name : "", bunit: b ? b.unit || "" : "", bq: k.bq, kcode: k.code, kname: it ? it.name : "", kunit: it ? it.unit || "" : "", kq: k.kq }); }); });
-  const cols = "56px 110px minmax(120px,1.2fr) 70px 80px 110px minmax(120px,1.2fr) 70px 80px";
+  links.forEach(L => { const b = ulItem(items, L.baseCode); (L.kids || []).forEach(k => { const it = ulItem(items, k.code); rows.push({ L, no: ++no, bcode: L.baseCode, bname: b ? b.name : "", bspec: b ? b.spec || "" : "", bunit: b ? b.unit || "" : "", bq: k.bq, kcode: k.code, kname: it ? it.name : "", kspec: it ? it.spec || "" : "", kunit: it ? it.unit || "" : "", kq: k.kq }); }); });
+  const cols = "56px 110px minmax(120px,1.2fr) 90px 70px 80px 110px minmax(120px,1.2fr) 90px 70px 80px";
   return (
     <div className="modal-root" role="dialog" aria-modal="true">
       <div className="modal-scrim" onClick={onClose} />
@@ -528,18 +530,20 @@ function UnitLinkModal({ open, items, onClose }) {
           <div className="table-card" style={{ "--cols-template": cols }}>
             <div className="t-scroll">
               <div className="t-row t-head" style={{ gridTemplateColumns: cols }}>
-                <div className="tc">순번</div><div className="tc">기준품목코드</div><div className="tc">기준품목명</div><div className="tc">기준단위</div><div className="tc ck-price">기준수량</div>
-                <div className="tc">연결품목코드</div><div className="tc">연결품목명</div><div className="tc">연결단위</div><div className="tc ck-price">연결수량</div>
+                <div className="tc">순번</div><div className="tc">기준품목코드</div><div className="tc">기준품명</div><div className="tc">기준규격</div><div className="tc">기준단위</div><div className="tc ck-price">기준수량</div>
+                <div className="tc">연결품목코드</div><div className="tc">연결품명</div><div className="tc">연결규격</div><div className="tc">연결단위</div><div className="tc ck-price">연결수량</div>
               </div>
               {rows.length ? rows.map(r => (
                 <div key={r.no} className="t-row" style={{ gridTemplateColumns: cols, cursor: "pointer" }} onClick={() => setForm({ initial: r.L })}>
                   <div className="tc"><span className="tc-val num">{r.no}</span></div>
                   <div className="tc"><span className="tc-val num">{r.bcode}</span></div>
                   <div className="tc"><span className="ln-text">{r.bname || ""}</span></div>
+                  <div className="tc"><span className="tc-val">{r.bspec || ""}</span></div>
                   <div className="tc"><span className="tc-val">{r.bunit || ""}</span></div>
                   <div className="tc ck-price"><span className="tc-val num">{r.bq}</span></div>
                   <div className="tc"><span className="tc-val num">{r.kcode}</span></div>
                   <div className="tc"><span className="ln-text">{r.kname || ""}</span></div>
+                  <div className="tc"><span className="tc-val">{r.kspec || ""}</span></div>
                   <div className="tc"><span className="tc-val">{r.kunit || ""}</span></div>
                   <div className="tc ck-price"><span className="tc-val num">{r.kq}</span></div>
                 </div>
