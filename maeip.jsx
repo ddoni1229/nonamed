@@ -4918,21 +4918,8 @@ function App() {
                 ) : null; })()
               )}
               <button type="button" className="period-search" onClick={() => setSearchOpen(true)}>{I.search} 조건 검색</button>
-              <div className="period-break" />
               <SearchCondChips items={[{ key: "from", label: "시작일", value: appliedRange.from }, { key: "to", label: "종료일", value: appliedRange.to }, { key: "partner", label: "매입처", value: cond.partner }, { key: "mgr", label: "담당자", value: cond.mgr }, { key: "item", label: "품목", value: cond.item }, { key: "status", label: "상태", value: statusFilter }]}
                 onClear={() => { const z = { partner: "", item: "", mgr: "" }; setCond(z); setDcond(z); setRange({ from: "", to: "" }); setDrange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); setStatusFilter("전체"); setDstatus("전체"); }} />
-              <div className="seg seg-sm period-status">
-                {["전체", ...STATUS_OPTIONS].map(k => (
-                  segEdit === k && listCfg ? (
-                    <input key={k} className="seg-item seg-edit" autoFocus defaultValue={stLabel(k)} size={6}
-                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveStLabel(k, e.target.value); } else if (e.key === "Escape") { e.stopPropagation(); setSegEdit(null); } }}
-                      onBlur={(e) => saveStLabel(k, e.target.value)} />
-                  ) : (
-                  <button key={k} type="button" className={`seg-item ${statusFilter === k ? "is-on" : ""} ${listCfg ? "seg-renamable" : ""}`} title={listCfg ? "클릭하여 이름 변경" : undefined}
-                    onClick={() => { if (listCfg) setSegEdit(k); else setStatusFilter(k); }}>{stLabel(k)}</button>
-                  )
-                ))}
-              </div>
             </div>
           ) : null}
 
@@ -4950,6 +4937,18 @@ function App() {
                   onDrop={(e) => { const f = e.dataTransfer?.files?.[0]; if (f && f.type.startsWith("image/")) { e.preventDefault(); ocrImage(f); } }}
                   placeholder={ocrBusy ? "이미지 인식 중…" : "전표번호, 매입처, 품목, 담당자 검색"}
                 />
+              </div>
+              <div className="seg seg-sm">
+                {["전체", ...STATUS_OPTIONS].map(k => (
+                  segEdit === k && listCfg ? (
+                    <input key={k} className="seg-item seg-edit" autoFocus defaultValue={stLabel(k)} size={6}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveStLabel(k, e.target.value); } else if (e.key === "Escape") { e.stopPropagation(); setSegEdit(null); } }}
+                      onBlur={(e) => saveStLabel(k, e.target.value)} />
+                  ) : (
+                  <button key={k} type="button" className={`seg-item ${statusFilter === k ? "is-on" : ""} ${listCfg ? "seg-renamable" : ""}`} title={listCfg ? "클릭하여 이름 변경" : undefined}
+                    onClick={() => { if (listCfg) setSegEdit(k); else setStatusFilter(k); }}>{stLabel(k)}</button>
+                  )
+                ))}
               </div>
               <div className="tb-meta">
                 {view === "상세" && detailSel > 0 ? (
@@ -5288,8 +5287,6 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
   background: var(--card); border: 1px solid var(--line);  border-radius: 14px; padding: 10px 14px;
 }
 .period-seg{ flex-wrap: wrap; }
-.period-break{ flex-basis:100%; height:0; margin:-7px 0; }
-.period-status{ margin-left:auto; }
 
 /* 기간요약 — 칸반 */
 .summary{ display:flex; flex-direction:column; gap: 10px; }
