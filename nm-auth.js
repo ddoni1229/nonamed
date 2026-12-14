@@ -245,10 +245,17 @@
     if (/^nonamed\.sb\.auth|^nonamed\.admin\.auth/.test(k)) return null;
     if (/^nonamed\.(activity\.docs|activity\.seedPurged|sales\.inbox|purchase\.inbox)\b/.test(k)) return null;
     if (/\.(winW|winPos|winLock|entryW|entryPos)$/.test(k)) return null;                            // 창 크기·위치
+    if (/^nonamed\.popwin\./.test(k)) return null;                                                 // 검색창 위치·크기(이 기기만)
     if (/^nonamed\.dash\./.test(k) || /^nonamed\.nav\.(open|collapsed|pos)\./.test(k) || /\.(activeViewByView|kpiOpen)\.v1$/.test(k) || /\.enterSeq$/.test(k)) return "user";
     return "company";
   }
   function setEnc(raw) { try { var v = JSON.parse(raw); if (JSON.stringify(v) === raw) return v; } catch (e) {} return { $raw: raw }; }
+  /* 서버(jsonb)는 객체 키 순서를 바꿔 저장함 → 키 정렬 후 비교해야 '바뀜'으로 잘못 보지 않음(매번 새로고침 방지) */
+  function setCanon(raw) {
+    if (raw == null) return raw;
+    var srt = function (v) { if (Array.isArray(v)) return v.map(srt); if (v && typeof v === "object") { var o = {}; Object.keys(v).sort().forEach(function (k) { o[k] = srt(v[k]); }); return o; } return v; };
+    try { return JSON.stringify(srt(JSON.parse(raw))); } catch (e) { return raw; }
+  }
   function setDec(v) { return (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v.$raw === "string") ? v.$raw : JSON.stringify(v); }
 
   var rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
@@ -291,7 +298,7 @@
     var changed = 0, seed = { company: {}, user: {} };
     var apply = function (rows, kind) {
       var have = {};
-      rows.forEach(function (r) { if (setKind(r.key) !== kind) return; have[r.key] = 1; var raw = setDec(r.value); if (localStorage.getItem(r.key) !== raw) { setLocal(r.key, raw); changed++; } });
+      rows.forEach(function (r) { if (setKind(r.key) !== kind) return; have[r.key] = 1; var raw = setDec(r.value), cur = localStorage.getItem(r.key); if (cur !== raw && setCanon(cur) !== setCanon(raw)) { setLocal(r.key, raw); changed++; } });
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i); if (setKind(k) !== kind || have[k]) continue;
         if (same || (first && !rows.length)) seed[kind][k] = localStorage.getItem(k);   // 서버에 없는 내 설정 → 올림
