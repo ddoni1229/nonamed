@@ -215,6 +215,7 @@ function App({ embedded = false, onView } = {}) {
       return nmSearchRow(a, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, ACT_COLUMNS) : r[c.key]);
     });
   }, [acts, query, cond, range, cc.visibleCols]);
+  const pg = useNmPage(filtered, JSON.stringify([query, cond, range, period]));
   const dueSoon = useMemo(() => acts.filter(a => a.nextDate && a.result !== "완료" && a.nextDate >= ACT_TODAY).sort((a, b) => a.nextDate.localeCompare(b.nextDate)).slice(0, 5), [acts]);
 
   const toggle = (id) => setChecked(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -320,6 +321,7 @@ function App({ embedded = false, onView } = {}) {
             <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
           </div>
 
+          <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
           <div className={"act-split " + (sidePartner ? "has-side" : "")}>
           <div className="table-card" style={{ "--cols-template": "84px " + displayCols.map(c => (cc.cfg && c.hidden) ? "110px" : (tmpW[c.key] ? tmpW[c.key] + "px" : String(c.width).replace(/minmax\(\s*([\d.]+px)\s*,[^)]*\)/, "$1"))).join(" "), "--row-min": "max-content" }}>
             {cc.cfg ? <div className="cfg-hint">⚙ 설정 모드<button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button></div> : null}
@@ -334,7 +336,7 @@ function App({ embedded = false, onView } = {}) {
                 ))}
               </div>
               {filtered.length === 0 ? <div className="t-empty">조건에 맞는 활동이 없습니다 <button type="button" className="btn-link" onClick={() => { setQuery(""); setCond({}); pickPeriod("최근 3개월"); }}>필터 초기화</button></div> : null}
-              {filtered.map((a, idx) => {
+              {pg.paged.map((a, idx0) => { const idx = pg.offset + idx0;
                 const on = checked.has(a.id);
                 return (
                   <div key={a.id} role="button" tabIndex={0} className={`t-row ${on ? "is-checked" : ""} ${isRecent(a) ? "row-new" : ""}`} onClick={() => openEdit(a)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); openEdit(a); } }}>
@@ -347,6 +349,7 @@ function App({ embedded = false, onView } = {}) {
           </div>
           {sidePartner ? <ActivityTimeline partner={sidePartner} acts={acts} onOpen={openEdit} onClose={() => setSidePartner(null)} /> : null}
           </div>
+          <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
         </div>
       </div>
 

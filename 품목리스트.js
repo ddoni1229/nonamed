@@ -2,29 +2,27 @@
 
 var _excluded = ["label", "value", "onChange", "placeholder", "required", "hint", "monospace", "suffix"],
   _excluded2 = ["stock"];
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _createForOfIteratorHelper(e, t) { var _n = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n) { if (Array.isArray(e) || (_n = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n && (e = _n); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n = _n.call(e); }, n: function n() { u = !0; var r = _n.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u && null != _n.return) { var r = _n.return(); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
+function _callSpread(a, e, l) { return a.apply(e, l); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
+function _objectWithoutProperties(t, r) { if (null == t) return {}; var o, n, i = _objectWithoutPropertiesLoose(t, r); if (Object.getOwnPropertySymbols) { var l = Object.getOwnPropertySymbols(t); for (n = 0; n < l.length; n++) o = l[n], -1 === r.indexOf(o) && {}.propertyIsEnumerable.call(t, o) && (i[o] = t[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
+function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == _typeof(o) ? o : o + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var _React = React,
   useState = _React.useState,
@@ -1244,7 +1242,7 @@ function TextField(_ref4) {
     hint: hint
   }, label), React.createElement("div", {
     className: "fld-wrap ".concat(suffix ? "has-suffix" : "")
-  }, React.createElement("input", _extends({
+  }, React.createElement("input", _objectSpread({
     type: "text",
     className: "fld-input ".concat(monospace ? "is-mono" : ""),
     value: value || "",
@@ -1747,7 +1745,7 @@ function UnitLinkModal(_ref0) {
     showToast("단위 연결 저장");
   };
   var del = function () {
-    var _ref1 = _asyncToGenerator(_regenerator().m(function _callee(L) {
+    var _del = _asyncToGenerator(_regenerator().m(function _callee(L) {
       var next;
       return _regenerator().w(function (_context) {
         while (1) switch (_context.n) {
@@ -1778,9 +1776,10 @@ function UnitLinkModal(_ref0) {
         }
       }, _callee);
     }));
-    return function del(_x) {
-      return _ref1.apply(this, arguments);
-    };
+    function del(_x) {
+      return _del.apply(this, arguments);
+    }
+    return del;
   }();
   var rows = [];
   var no = 0;
@@ -1946,19 +1945,19 @@ function UnitLinkModal(_ref0) {
     }
   }));
 }
-function ItemModal(_ref10) {
-  var open = _ref10.open,
-    initial = _ref10.initial,
-    items = _ref10.items,
-    formLayout = _ref10.formLayout,
-    afterSave = _ref10.afterSave,
-    setAfterSave = _ref10.setAfterSave,
-    showHelper = _ref10.showHelper,
-    onSave = _ref10.onSave,
-    onDelete = _ref10.onDelete,
-    onClose = _ref10.onClose,
-    setToast = _ref10.setToast,
-    openHistory = _ref10.openHistory;
+function ItemModal(_ref1) {
+  var open = _ref1.open,
+    initial = _ref1.initial,
+    items = _ref1.items,
+    formLayout = _ref1.formLayout,
+    afterSave = _ref1.afterSave,
+    setAfterSave = _ref1.setAfterSave,
+    showHelper = _ref1.showHelper,
+    onSave = _ref1.onSave,
+    onDelete = _ref1.onDelete,
+    onClose = _ref1.onClose,
+    setToast = _ref1.setToast,
+    openHistory = _ref1.openHistory;
   var wf = useWinFrame("nonamed.item.entry", 860, open);
   var _useState1 = useState(false),
     _useState10 = _slicedToArray(_useState1, 2),
@@ -2178,8 +2177,8 @@ function ItemModal(_ref10) {
     window.addEventListener("mousemove", mv);
     window.addEventListener("mouseup", _up);
   };
-  var RzBtn = function RzBtn(_ref11) {
-    var k = _ref11.k;
+  var RzBtn = function RzBtn(_ref10) {
+    var k = _ref10.k;
     return pcfg ? React.createElement("span", {
       className: "fld-rz",
       title: "\uB4DC\uB798\uADF8\uD574\uC11C \uB108\uBE44 \uC870\uC808",
@@ -2191,9 +2190,9 @@ function ItemModal(_ref10) {
       }
     }) : null;
   };
-  var CfgBtn = function CfgBtn(_ref12) {
-    var k = _ref12.k,
-      label = _ref12.label;
+  var CfgBtn = function CfgBtn(_ref11) {
+    var k = _ref11.k,
+      label = _ref11.label;
     return pcfg ? React.createElement("span", {
       className: "fld-menu-wrap"
     }, fldMenu && fldMenu.key === k ? React.createElement("div", {
@@ -2269,7 +2268,7 @@ function ItemModal(_ref10) {
     });
     return s2 ? s2.label : k;
   };
-  var hiddenKeys = [].concat(ITEM_FIELDS, _toConsumableArray(ITEM_EXTRA_SLOTS)).map(function (x) {
+  var hiddenKeys = [].concat(_toConsumableArray(ITEM_FIELDS), _toConsumableArray(ITEM_EXTRA_SLOTS)).map(function (x) {
     return x.key;
   }).filter(function (k) {
     return fldMeta[k] && fldMeta[k].hide;
@@ -2572,7 +2571,7 @@ function ItemModal(_ref10) {
       });
       var list = [];
       cells.forEach(function (c) {
-        return list.push.apply(list, _toConsumableArray(c.querySelectorAll("input:not([disabled])")));
+        return _callSpread(list.push, list, _toConsumableArray(c.querySelectorAll("input:not([disabled])")));
       });
       var i = list.indexOf(e.target);
       if (i >= 0 && i + 1 < list.length) {
@@ -2588,11 +2587,11 @@ function ItemModal(_ref10) {
       order: orderOf(k)
     };
     var drag = pcfg ? fldDrag(k) : {};
-    if (x) return React.createElement("div", _extends({
+    if (x) return React.createElement("div", _objectSpread(_objectSpread({
       className: "fld" + (pcfg ? " is-drag" : ""),
       key: k,
       style: _objectSpread(_objectSpread({}, style), spanStyle(k))
-    }, drag, cellCfg(k, labelOf(k, x.label))), React.createElement(RzBtn, {
+    }, drag), cellCfg(k, labelOf(k, x.label))), React.createElement(RzBtn, {
       k: k
     }), React.createElement("span", {
       className: "fld-label"
@@ -2641,11 +2640,11 @@ function ItemModal(_ref10) {
       k: k,
       label: labelOf(k, d.label)
     }));
-    return React.createElement("div", _extends({
+    return React.createElement("div", _objectSpread(_objectSpread({
       className: "fld" + (pcfg ? " is-drag" : ""),
       key: k,
       style: _objectSpread(_objectSpread({}, style), spanStyle(k))
-    }, drag, cellCfg(k, labelOf(k, d.label))), React.createElement(RzBtn, {
+    }, drag), cellCfg(k, labelOf(k, d.label))), React.createElement(RzBtn, {
       k: k
     }), d.kind === "lookup" ? React.createElement(React.Fragment, null, React.createElement("span", {
       className: "fld-label"
@@ -3000,11 +2999,11 @@ function useMemoMargin(cost, price) {
     };
   }, [cost, price]);
 }
-function BulkPriceModal(_ref13) {
-  var open = _ref13.open,
-    count = _ref13.count,
-    onApply = _ref13.onApply,
-    onClose = _ref13.onClose;
+function BulkPriceModal(_ref12) {
+  var open = _ref12.open,
+    count = _ref12.count,
+    onApply = _ref12.onApply,
+    onClose = _ref12.onClose;
   var _useState43 = useState("percent"),
     _useState44 = _slicedToArray(_useState43, 2),
     mode = _useState44[0],
@@ -3144,10 +3143,10 @@ function BulkPriceModal(_ref13) {
     disabled: value === ""
   }, "\uC801\uC6A9\uD558\uAE30")))));
 }
-function HistoryModal(_ref14) {
-  var open = _ref14.open,
-    item = _ref14.item,
-    onClose = _ref14.onClose;
+function HistoryModal(_ref13) {
+  var open = _ref13.open,
+    item = _ref13.item,
+    onClose = _ref13.onClose;
   useEffect(function () {
     if (!open) return;
     var fn = function fn(e) {
@@ -3473,6 +3472,17 @@ function App() {
       });
     });
   }, [items, query, cond, searchFields, cc.visibleCols, useView]);
+  var PAGE_SIZE = NM_PAGE_SIZE;
+  var _useState93 = useState(1),
+    _useState94 = _slicedToArray(_useState93, 2),
+    page = _useState94[0],
+    setPage = _useState94[1];
+  var pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  var curPage = Math.min(page, pageCount);
+  var paged = filtered.length > PAGE_SIZE ? filtered.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE) : filtered;
+  useEffect(function () {
+    setPage(1);
+  }, [query, cond, useView]);
   var stopCnt = items.filter(nmItemStopped).length;
   var setStopped = function setStopped(on) {
     var ids = new Set(checked);
@@ -3494,7 +3504,7 @@ function App() {
   var toggle = function toggle(id) {
     setChecked(function (prev) {
       var next = new Set(prev);
-      if (next.has(id)) next["delete"](id);else next.add(id);
+      if (next.has(id)) next.delete(id);else next.add(id);
       return next;
     });
   };
@@ -3521,13 +3531,13 @@ function App() {
       return window.removeEventListener("mouseup", up);
     };
   }, []);
-  var _useState93 = useState(function () {
+  var _useState95 = useState(function () {
       var v = new URLSearchParams(window.location.search).get("tab");
       return ["현황", "변동표", "수불부", "조정"].includes(v) ? v : "품목";
     }),
-    _useState94 = _slicedToArray(_useState93, 2),
-    tab = _useState94[0],
-    setTab = _useState94[1];
+    _useState96 = _slicedToArray(_useState95, 2),
+    tab = _useState96[0],
+    setTab = _useState96[1];
   useNavTab("items", tab, setTab);
   var tabRef = useRef(tab);
   tabRef.current = tab;
@@ -3571,18 +3581,18 @@ function App() {
     setEditing(p);
     setModalOpen(true);
   };
-  var _useState95 = useState(false),
-    _useState96 = _slicedToArray(_useState95, 2),
-    listResetAsk = _useState96[0],
-    setListResetAsk = _useState96[1];
   var _useState97 = useState(false),
     _useState98 = _slicedToArray(_useState97, 2),
-    listDonePrompt = _useState98[0],
-    setListDonePrompt = _useState98[1];
-  var _useState99 = useState({}),
+    listResetAsk = _useState98[0],
+    setListResetAsk = _useState98[1];
+  var _useState99 = useState(false),
     _useState100 = _slicedToArray(_useState99, 2),
-    tmpW = _useState100[0],
-    setTmpW = _useState100[1];
+    listDonePrompt = _useState100[0],
+    setListDonePrompt = _useState100[1];
+  var _useState101 = useState({}),
+    _useState102 = _slicedToArray(_useState101, 2),
+    tmpW = _useState102[0],
+    setTmpW = _useState102[1];
   var listCfgSnap = useRef(null);
   var enterListCfg = function enterListCfg() {
     listCfgSnap.current = cc.snapshot();
@@ -3695,7 +3705,7 @@ function App() {
     return n;
   };
   var handleDelete = function () {
-    var _ref15 = _asyncToGenerator(_regenerator().m(function _callee2(p) {
+    var _handleDelete = _asyncToGenerator(_regenerator().m(function _callee2(p) {
       var used, r;
       return _regenerator().w(function (_context2) {
         while (1) switch (_context2.n) {
@@ -3755,12 +3765,13 @@ function App() {
         }
       }, _callee2);
     }));
-    return function handleDelete(_x2) {
-      return _ref15.apply(this, arguments);
-    };
+    function handleDelete(_x2) {
+      return _handleDelete.apply(this, arguments);
+    }
+    return handleDelete;
   }();
   var handleBulkDelete = function () {
-    var _ref16 = _asyncToGenerator(_regenerator().m(function _callee3() {
+    var _handleBulkDelete = _asyncToGenerator(_regenerator().m(function _callee3() {
       var blocked, r;
       return _regenerator().w(function (_context3) {
         while (1) switch (_context3.n) {
@@ -3832,14 +3843,15 @@ function App() {
         }
       }, _callee3);
     }));
-    return function handleBulkDelete() {
-      return _ref16.apply(this, arguments);
-    };
+    function handleBulkDelete() {
+      return _handleBulkDelete.apply(this, arguments);
+    }
+    return handleBulkDelete;
   }();
-  var handleBulkPrice = function handleBulkPrice(_ref17) {
-    var mode = _ref17.mode,
-      target = _ref17.target,
-      value = _ref17.value;
+  var handleBulkPrice = function handleBulkPrice(_ref14) {
+    var mode = _ref14.mode,
+      target = _ref14.target,
+      value = _ref14.value;
     setItems(function (prev) {
       return prev.map(function (it) {
         if (!checked.has(it.id)) return it;
@@ -4064,10 +4076,10 @@ function App() {
     className: "use-seg",
     role: "group",
     "aria-label": "\uC0AC\uC6A9 \uC5EC\uBD80"
-  }, [["사용중", items.length - stopCnt], ["사용중지", stopCnt], ["전체", items.length]].map(function (_ref18) {
-    var _ref19 = _slicedToArray(_ref18, 2),
-      k = _ref19[0],
-      n = _ref19[1];
+  }, [["사용중", items.length - stopCnt], ["사용중지", stopCnt], ["전체", items.length]].map(function (_ref15) {
+    var _ref16 = _slicedToArray(_ref15, 2),
+      k = _ref16[0],
+      n = _ref16[1];
     return React.createElement("button", {
       key: k,
       type: "button",
@@ -4103,7 +4115,12 @@ function App() {
       setCond({});
       setDcond({});
     }
-  })), React.createElement("div", {
+  })), React.createElement(NmPager, {
+    page: curPage,
+    count: pageCount,
+    onPage: setPage,
+    pos: "is-top"
+  }), React.createElement("div", {
     className: "table-card",
     style: {
       "--cols-template": "84px " + displayCols.map(function (c) {
@@ -4188,7 +4205,7 @@ function App() {
       setQuery("");
       setCond({});
     }
-  }, "\uD544\uD130 \uCD08\uAE30\uD654")) : null, filtered.map(function (p) {
+  }, "\uD544\uD130 \uCD08\uAE30\uD654")) : null, paged.map(function (p) {
     var on = checked.has(p.id);
     var lowStock = p.stock !== "" && p.safety !== "" && Number(p.stock) <= Number(p.safety);
     return React.createElement("div", {
@@ -4242,9 +4259,7 @@ function App() {
         className: "status-chip s-".concat(p.status)
       }, p.status) : c.kind === "price" ? React.createElement("span", {
         className: "tc-val"
-      }, formatMoney(p[c.key]), React.createElement("span", {
-        className: "price-won"
-      }, "\uC6D0")) : c.kind === "stock" ? React.createElement("span", {
+      }, formatMoney(p[c.key])) : c.kind === "stock" ? React.createElement("span", {
         className: "tc-val stock-num ".concat(lowStock && c.key === "stock" ? "is-low" : "")
       }, formatMoney(p[c.key])) : c.kind === "num" ? React.createElement("span", {
         className: "tc-val"
@@ -4257,7 +4272,12 @@ function App() {
         return e.stopPropagation();
       }
     }));
-  })))), React.createElement(UnitLinkModal, {
+  })), React.createElement(NmPager, {
+    page: curPage,
+    count: pageCount,
+    onPage: setPage,
+    pos: "is-bot"
+  }))), React.createElement(UnitLinkModal, {
     open: linkOpen,
     items: items,
     onClose: function onClose() {
@@ -4533,10 +4553,10 @@ var css = "\n.layout{ display: grid; grid-template-columns: 88px 1fr; min-height
   s.textContent = css;
   document.head.appendChild(s);
 })();
-function ItemEntryModal(_ref20) {
-  var initialName = _ref20.initialName,
-    onSaved = _ref20.onSaved,
-    onClose = _ref20.onClose;
+function ItemEntryModal(_ref17) {
+  var initialName = _ref17.initialName,
+    onSaved = _ref17.onSaved,
+    onClose = _ref17.onClose;
   var _usePersistedList3 = usePersistedList(NM_LIST_KEY.품목, INITIAL_ITEMS),
     _usePersistedList4 = _slicedToArray(_usePersistedList3, 2),
     items = _usePersistedList4[0],

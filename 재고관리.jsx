@@ -1118,6 +1118,7 @@ function HistoryModal({ open, item, onClose }) {
 /* 변동표 — 품목별 기초 / 입고 / 출고 / 조정 / 기말 */
 function StockMoveView({ items, moves, onOpen, cols, cfg, head, extra }) {
   const rows = items.map(it => ({ it, s: stockMoveSummary(it, moves) }));
+  const pg = useNmPage(rows, items.length);
   const tot = rows.reduce((a, r) => ({ open: a.open + r.s.open, inQ: a.inQ + r.s.inQ, outQ: a.outQ + r.s.outQ, adj: a.adj + r.s.adj, end: a.end + r.s.end }), { open: 0, inQ: 0, outQ: 0, adj: 0, end: 0 });
   const sgn = (n) => n === 0 ? "—" : (n > 0 ? "+" : "−") + formatMoney(Math.abs(n));
   const cell = (c, it, s) => {
@@ -1138,17 +1139,21 @@ function StockMoveView({ items, moves, onOpen, cols, cfg, head, extra }) {
   const foot = (c) => ({ code: "합계", name: rows.length + "품목", open: formatMoney(tot.open), inQ: <span className="sv-in">{formatMoney(tot.inQ)}</span>, outQ: <span className="sv-out">{formatMoney(tot.outQ)}</span>, adj: sgn(tot.adj), end: formatMoney(tot.end) })[c.key] || "";
   const cls = (c) => `tc ck-${c.kind} ${cfg && c.hidden ? "is-colhidden" : ""}`;
   return (
+    <React.Fragment>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
     <div className="table-card sv-card nm-tbl" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") }}>
       {extra}
       <div className="t-row t-head">{head}</div>
       {rows.length === 0 ? <div className="t-empty">조건에 맞는 품목이 없습니다</div> : null}
-      {rows.map(({ it, s }) => (
+      {pg.paged.map(({ it, s }) => (
         <div key={it.id} role="button" tabIndex={0} className="t-row" onClick={() => onOpen(it)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onOpen(it); } }}>
           {cols.map(c => <div key={c.key} className={cls(c)}>{cell(c, it, s)}</div>)}
         </div>
       ))}
       {rows.length ? <div className="t-row sv-foot">{cols.map(c => <div key={c.key} className={cls(c)}><span className="tc-val">{foot(c)}</span></div>)}</div> : null}
     </div>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
+    </React.Fragment>
   );
 }
 
@@ -1156,6 +1161,7 @@ function StockMoveView({ items, moves, onOpen, cols, cfg, head, extra }) {
 function StockAdjustView({ docs, items, range, onDelete, onEdit, onNew, cols, cfg, head, extra }) {
   const inRange = (dt) => (!range.from || dt >= range.from) && (!range.to || dt <= range.to);
   const rows = nmResolveAdj(docs).filter(d => inRange(d.date)).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1);
+  const pg = useNmPage(rows, (range.from || "") + "~" + (range.to || ""));
   const tot = rows.reduce((a, d) => ({ plus: a.plus + (d.qty > 0 ? d.qty : 0), minus: a.minus + (d.qty < 0 ? -d.qty : 0) }), { plus: 0, minus: 0 });
   const cell = (c, d, it) => {
     switch (c.key) {
@@ -1175,11 +1181,13 @@ function StockAdjustView({ docs, items, range, onDelete, onEdit, onNew, cols, cf
   const foot = (c) => ({ id: "합계", item: rows.length + "건", qty: <><span className="sv-in">+{formatMoney(tot.plus)}</span> / <span className="sv-out">−{formatMoney(tot.minus)}</span></> })[c.key] || "";
   const cls = (c) => `tc ck-${c.kind} ${cfg && c.hidden ? "is-colhidden" : ""}`;
   return (
+    <React.Fragment>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
     <div className="table-card sv-card" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") + " 56px" }}>
       {extra}
       <div className="t-row t-head">{head}<div className="tc"></div></div>
       {rows.length === 0 ? <div className="t-empty">기간 내 조정 전표가 없습니다 <button type="button" className="btn-ghost btn-sm" onClick={onNew}>재고 조정</button></div> : null}
-      {rows.map(d => {
+      {pg.paged.map(d => {
         const it = items.find(x => String(x.code || x.id) === String(d.code));
         return (
           <div key={d.id} className="t-row" style={{ cursor: d.doc && Array.isArray(d.doc.lines) && !cfg ? "pointer" : undefined }} onClick={() => { if (!cfg && onEdit) onEdit(d.docId); }}>
@@ -1190,6 +1198,8 @@ function StockAdjustView({ docs, items, range, onDelete, onEdit, onNew, cols, cf
       })}
       {rows.length ? <div className="t-row sv-foot">{cols.map(c => <div key={c.key} className={cls(c)}><span className="tc-val">{foot(c)}</span></div>)}<div className="tc"></div></div> : null}
     </div>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
+    </React.Fragment>
   );
 }
 
@@ -1214,6 +1224,7 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
   const s = it ? stockMoveSummary(it, moves) : null;
   let bal = s ? s.open : 0;
   const rows = list.map(m => { bal += m.type === "입고" ? m.qty : m.type === "출고" ? -m.qty : m.qty; return { ...m, bal }; });
+  const pg = useNmPage(rows, it ? it.id : "");
   return (
     <div className="sl-wrap">
       <aside className="sl-side">
@@ -1247,19 +1258,21 @@ function StockLedgerView({ items, moves, selId, onSelect, range, cols, cfg, head
                 <div className="sl-kpi"><span>기말</span><b>{formatMoney(s.end)}</b></div>
               </div>
             </header>
+            <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
             <div className="table-card sv-card nm-tbl" style={{ "--cols-template": cols.map(c => colW(c, cfg)).join(" ") }}>
               {extra}
               <div className="t-row t-head">{head}</div>
               <div className="t-row sl-open">
                 {cols.map(c => <div key={c.key} className={cls(c)}>{c.key === "date" ? <span className="tc-val">{range.from ? <React.Fragment><span className="sv-yr">{range.from.slice(0, 5)}</span>{range.from.slice(5)}</React.Fragment> : ""}</span> : c.key === "type" ? <span className="sv-type is-open">기초</span> : c.key === "ref" ? <span className="tc-val">전기 이월 재고</span> : c.key === "bal" ? <span className="tc-val">{formatMoney(s.open)}</span> : null}</div>)}
               </div>
-              {rows.map(m => (
+              {pg.paged.map(m => (
                 <div key={m.id} className="t-row">{cols.map(c => <div key={c.key} className={cls(c)}>{cell(c, m)}</div>)}</div>
               ))}
               <div className="t-row sv-foot">
                 {cols.map(c => <div key={c.key} className={cls(c)}><span className="tc-val">{c.key === "date" ? "합계" : c.key === "ref" ? rows.length + "건" : c.key === "inQ" ? <span className="sv-in">{formatMoney(s.inQ + Math.max(0, s.adj))}</span> : c.key === "outQ" ? <span className="sv-out">{formatMoney(s.outQ + Math.max(0, -s.adj))}</span> : c.key === "bal" ? formatMoney(s.end) : ""}</span></div>)}
               </div>
             </div>
+            <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
           </React.Fragment>
         ) : <div className="t-empty">좌측에서 품목을 선택하세요.</div>}
       </section>
@@ -1446,6 +1459,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
       return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, ALL_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
   }, [items, query, statusFilter, cond, asOf, afterMoves, cc.visibleCols]);
+  const pg = useNmPage(filtered, JSON.stringify([query, cond, view]));
 
   const toggle = (id) => {
     setChecked(prev => {
@@ -1679,6 +1693,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
               onClear={() => { const z = { code: "", name: "", spec: "", unit: "", tax: "전체" }; setCond(z); setDcond(z); }} />
           </div>
 
+          {view === "현황" ? <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" /> : null}
           {/* table */}
           {view === "조정" ? <StockAdjustView docs={adjDocs} items={itemsRaw} onEdit={openAdjEdit} range={range} onDelete={handleAdjustDelete} onNew={openNew} cols={displayCols} cfg={cc.cfg} head={renderHead(displayCols)} extra={renderExtra()} /> : null}
           {view === "변동표" ? <StockMoveView items={filtered} moves={moves} onOpen={openEdit} cols={displayCols} cfg={cc.cfg} head={renderHead(displayCols)} extra={renderExtra()} /> : null}
@@ -1720,7 +1735,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
               </div>
             ) : null}
 
-            {filtered.map(p => {
+            {pg.paged.map(p => {
               const on = checked.has(p.id);
               const lowStock = p.stock !== "" && p.safety !== "" && Number(p.stock) <= Number(p.safety);
               return (
@@ -1746,7 +1761,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
                       ) : c.kind === "chip" && c.key === "status" ? (
                         <span className={`status-chip s-${nmItemStopped(p) ? "단종" : "판매중"}`}>{nmItemStopped(p) ? "사용중지" : "사용중"}</span>
                       ) : c.kind === "price" ? (
-                        <span className="tc-val">{formatMoney(p[c.key])}<span className="price-won">원</span></span>
+                        <span className="tc-val">{formatMoney(p[c.key])}</span>
                       ) : c.kind === "stock" ? (
                         <span className={`tc-val stock-num ${lowStock && c.key === "stock" ? "is-low" : ""}`}>{formatMoney(p[c.key])}</span>
                       ) : c.kind === "num" ? (
@@ -1762,6 +1777,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
               );
             })}
           </div> : null}
+          {view === "현황" ? <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" /> : null}
         </div>
       </div>
 

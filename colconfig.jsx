@@ -1263,8 +1263,8 @@ const PANEL_FIELD_DEFS = [
   { key: "i_name",   cat: "품목",   label: "품목명",     get: (c) => c.item && c.item.name },
   { key: "i_spec",   cat: "품목",   label: "규격",      get: (c) => c.item && c.item.spec },
   { key: "i_unit",   cat: "품목",   label: "단위",      get: (c) => c.item && c.item.unit },
-  { key: "i_price",  cat: "품목",   label: "매입가",     get: (c) => c.item && c.item.price != null ? c.item.price.toLocaleString("ko-KR") + "원" : "" },
-  { key: "i_sell",   cat: "품목",   label: "판매가",     get: (c) => c.item && c.item.sell != null ? c.item.sell.toLocaleString("ko-KR") + "원" : "" },
+  { key: "i_price",  cat: "품목",   label: "매입가",     get: (c) => c.item && c.item.price != null ? c.item.price.toLocaleString("ko-KR") : "" },
+  { key: "i_sell",   cat: "품목",   label: "판매가",     get: (c) => c.item && c.item.sell != null ? c.item.sell.toLocaleString("ko-KR") : "" },
   { key: "i_stockq", cat: "품목",   label: "재고",      get: (c) => c.item && c.item.stock != null ? c.item.stock.toLocaleString("ko-KR") : "" },
   { key: "p_name",   cat: "거래처", label: "거래처명",   get: (c) => c.partner && c.partner.name },
   { key: "p_ceo",    cat: "거래처", label: "대표자",    get: (c) => c.partner && c.partner.ceo },
@@ -3375,3 +3375,55 @@ function nmEmployees() { try { const v = JSON.parse(localStorage.getItem(NM_LIST
 window.nmBankAccounts = nmBankAccounts; window.nmEmployees = nmEmployees;
 
 
+
+/* ── 공통 페이지 이동: [«] 1 2 3 … [»] [ ] / N ── page(1부터), count(전체 페이지), onPage(n), pos "is-top"|"is-bot" */
+function NmPager({ page, count, onPage, pos }) {
+  const [jump, setJump] = React.useState("");
+  if (!count || count <= 1) return null;
+  const cur = Math.min(Math.max(1, page), count);
+  const GRP = 10, start = Math.floor((cur - 1) / GRP) * GRP + 1, end = Math.min(count, start + GRP - 1);
+  const nums = []; for (let i = start; i <= end; i++) nums.push(i);
+  const go = (n) => { const v = Math.min(count, Math.max(1, n)); onPage(v); if (pos === "is-bot") { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} } };
+  const submit = () => { const n = parseInt(jump, 10); if (n) go(n); setJump(""); };
+  return (
+    <div className={"nm-pager " + (pos || "")}>
+      {start > 1 ? <button type="button" className="nmpg-arw" title="이전 페이지 묶음" onClick={() => go(start - 1)}>«</button> : null}
+      {nums.map(n => <button key={n} type="button" className={"nmpg-num" + (n === cur ? " is-on" : "")} onClick={() => go(n)}>{n}</button>)}
+      {end < count ? <button type="button" className="nmpg-arw" title="다음 페이지 묶음" onClick={() => go(end + 1)}>»</button> : null}
+      <input className="nmpg-jump" inputMode="numeric" value={jump} onChange={(e) => setJump(e.target.value.replace(/\D/g, ""))}
+        onKeyDown={(e) => { if (e.key === "Enter") submit(); }} onBlur={() => { if (jump) submit(); }} aria-label="페이지 이동" />
+      <span className="nmpg-total">/ {count}</span>
+    </div>
+  );
+}
+window.NmPager = NmPager;
+(function injectNmPagerCss(){
+  if (document.getElementById("nmpg-css")) return;
+  const s = document.createElement("style"); s.id = "nmpg-css";
+  s.textContent = `
+.nm-pager{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font:500 13px Inter,"Noto Sans KR",sans-serif; }
+.nm-pager.is-top{ padding:0 4px 8px; justify-content:flex-start; }
+.nm-pager.is-bot{ padding:12px 4px 4px; justify-content:center; }
+.nmpg-num, .nmpg-arw{ appearance:none; border:0; background:transparent; cursor:pointer; min-width:26px; height:26px; padding:0 6px; border-radius:13px; color:var(--ink-3, #888); font:inherit; font-variant-numeric:tabular-nums; }
+.nmpg-num:hover, .nmpg-arw:hover{ color:var(--ink, #111); background:var(--bg-2, #f2f2f2); }
+.nmpg-num.is-on{ background:var(--accent, #111); color:#fff; font-weight:700; }
+.nmpg-jump{ width:44px; height:26px; margin-left:6px; border:1px solid var(--line, #ddd); border-radius:6px; background:var(--card, #fff); color:var(--ink, #111); text-align:center; font:inherit; }
+.nmpg-jump:focus{ outline:0; border-color:var(--ink, #111); }
+.nmpg-total{ color:var(--ink-3, #888); margin-left:2px; }
+`;
+  document.head.appendChild(s);
+})();
+
+/* 목록 페이지 나누기(한 페이지 최대 NM_PAGE_SIZE줄). resetKey 가 바뀌면 1페이지로. */
+const NM_PAGE_SIZE = 200;
+function useNmPage(list, resetKey) {
+  const [page, setPage] = React.useState(1);
+  const len = (list || []).length;
+  const count = Math.max(1, Math.ceil(len / NM_PAGE_SIZE));
+  const cur = Math.min(page, count);
+  React.useEffect(() => { setPage(1); }, [resetKey]);
+  const offset = (cur - 1) * NM_PAGE_SIZE;
+  const paged = len > NM_PAGE_SIZE ? list.slice(offset, offset + NM_PAGE_SIZE) : (list || []);
+  return { page: cur, count, setPage, paged, offset };
+}
+window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;

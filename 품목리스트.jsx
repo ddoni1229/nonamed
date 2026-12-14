@@ -1155,6 +1155,12 @@ function App() {
       return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, SRC_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
   }, [items, query, cond, searchFields, cc.visibleCols, useView]);
+  const PAGE_SIZE = NM_PAGE_SIZE;
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const curPage = Math.min(page, pageCount);
+  const paged = filtered.length > PAGE_SIZE ? filtered.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE) : filtered;
+  useEffect(() => { setPage(1); }, [query, cond, useView]);
   const stopCnt = items.filter(nmItemStopped).length;
   const setStopped = (on) => {
     const ids = new Set(checked);
@@ -1386,6 +1392,7 @@ function App() {
             <SearchCondChips items={searchFields.map(f => ({ key: f.key, label: f.label, value: cond[f.key] }))} onClear={() => { setCond({}); setDcond({}); }} />
           </div>
 
+          <NmPager page={curPage} count={pageCount} onPage={setPage} pos="is-top" />
           {/* table */}
           <div
             className="table-card"
@@ -1424,7 +1431,7 @@ function App() {
               </div>
             ) : null}
 
-            {filtered.map(p => {
+            {paged.map(p => {
               const on = checked.has(p.id);
               const lowStock = p.stock !== "" && p.safety !== "" && Number(p.stock) <= Number(p.safety);
               return (
@@ -1453,7 +1460,7 @@ function App() {
                       ) : c.kind === "chip" && c.key === "status" ? (
                         <span className={`status-chip s-${p.status}`}>{p.status}</span>
                       ) : c.kind === "price" ? (
-                        <span className="tc-val">{formatMoney(p[c.key])}<span className="price-won">원</span></span>
+                        <span className="tc-val">{formatMoney(p[c.key])}</span>
                       ) : c.kind === "stock" ? (
                         <span className={`tc-val stock-num ${lowStock && c.key === "stock" ? "is-low" : ""}`}>{formatMoney(p[c.key])}</span>
                       ) : c.kind === "num" ? (
@@ -1469,6 +1476,7 @@ function App() {
               );
             })}
           </div>
+          <NmPager page={curPage} count={pageCount} onPage={setPage} pos="is-bot" />
         </div>
         )}
       </div>

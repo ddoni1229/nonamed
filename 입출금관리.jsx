@@ -744,7 +744,7 @@ function SmsModal({ open, initial, onSave, onClose }) {
             preview.length === 0 ? <div style={{ color: "var(--bad)", fontSize: 12.5 }}>인식된 내역이 없습니다</div> : (
               <table className="paylist-tb">
                 <thead><tr><th>일자</th><th>구분</th><th>거래처</th><th style={{ textAlign: "right" }}>금액</th></tr></thead>
-                <tbody>{preview.map((p, i) => <tr key={i}><td>{p.date}</td><td>{p.kind}</td><td>{p.partner}</td><td style={{ textAlign: "right" }}>{fmt(p.amount)}원</td></tr>)}</tbody>
+                <tbody>{preview.map((p, i) => <tr key={i}><td>{p.date}</td><td>{p.kind}</td><td>{p.partner}</td><td style={{ textAlign: "right" }}>{fmt(p.amount)}</td></tr>)}</tbody>
               </table>
             )
           ) : null}
@@ -798,6 +798,7 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
   const tmpl = "40px " + displayCols.map(c => c.width).join(" ") + " 46px";
   const rowMinPx = 40 + 46 + displayCols.reduce((a, c) => a + cashMinPx(c.width), 0) + (displayCols.length + 1) * 12;
   const allOn = rows.length > 0 && checked.size === rows.length;
+  const pg = useNmPage(rows, rows.length);
   const inSum = rows.filter(r => r.kind === "입금").reduce((s, r) => s + r.amount, 0);
   const outSum = rows.filter(r => r.kind === "출금").reduce((s, r) => s + r.amount, 0);
 
@@ -817,6 +818,8 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
   };
 
   return (
+    <React.Fragment>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
     <div className="table-card" style={{ "--cols-template": tmpl, "--row-min": rowMinPx + "px", position: "relative" }}>
       <div className="t-scroll">
       <div className="t-row t-head">
@@ -837,7 +840,7 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
       </div>
       {rows.length === 0 ? (
         <div className="t-empty">표시할 입출금 내역이 없습니다</div>
-      ) : rows.map((r, ri) => (
+      ) : pg.paged.map((r, ri) => (
         <React.Fragment key={r.id + "-" + ri}>
         <div className={`t-row t-click ${checked.has(r.id) ? "is-checked" : ""} ${isRecent(r) ? "row-new" : ""}`} onClick={(e) => { if (e.target.closest("button")) return; if (onOpen) onOpen(r); }} title="누르면 입력화면에서 수정">
           <div className="tc-check"><button type="button" className={`cbx ${checked.has(r.id) ? "is-on" : ""} ${isRecent(r) ? "cbx-new" : ""}`} aria-label="선택" onClick={() => setChecked(prev => { const n = new Set(prev); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })}>{checked.has(r.id) ? I.check : null}</button></div>
@@ -873,6 +876,8 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
       <FlatAddColModal open={addColOpen} baseColumns={RBASE} onAdd={(c) => { cc.addCustom(c); setAddColOpen(false); }} onClose={() => setAddColOpen(false)} />
       <FlatAddColModal open={!!editCol} initial={editCol} baseColumns={RBASE} onAdd={(c) => { if (editCol._base) { cc.renameCol(editCol.key, c.label); cc.setColDefault(editCol.key, c.dflt); } else cc.updateCustom(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} />
     </div>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
+    </React.Fragment>
   );
 }
 

@@ -1356,7 +1356,10 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
     document.body.style.cursor = "col-resize";
   };
 
+  const pg = useNmPage(rows, rows.length);
   return (
+    <React.Fragment>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
     <div className="table-card" style={{ "--cols-template": tmpl, "--row-min": rowMinPx + "px", position: "relative" }}>
       {cfg ? (
         <div className="cfg-hint">
@@ -1414,7 +1417,7 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
         <div className="t-empty">해당 조건에 매출 내역이 없습니다</div>
       ) : null}
 
-      {rows.map((s, ri) => {
+      {pg.paged.map((s, ri0) => { const ri = pg.offset + ri0;
         const on = checked.has(s.id);
         return (
         <div
@@ -1486,6 +1489,8 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
       ) : null}
       </div>
     </div>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
+    </React.Fragment>
   );
 }
 
@@ -2090,7 +2095,10 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
     return null;
   };
 
+  const pg = useNmPage(lineRows, lineRows.length);
   return (
+    <React.Fragment>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
     <div className="table-card" style={{ "--cols-template": tmpl }}>
       {checked.size > 0 ? (
         <div className="detail-actionbar">
@@ -2148,7 +2156,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
         <div className="t-empty">해당 조건에 상세 내역이 없습니다</div>
       ) : null}
 
-      {lineRows.map(r => {
+      {pg.paged.map(r => {
         const on = checked.has(r.key);
         return (
         <div
@@ -2180,6 +2188,8 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
       {addColOpen ? <AddColModal nextCode={"열추가 " + String.fromCharCode(65 + customCols.length)} existing={customCols} onAdd={(c) => { addCustom(c); setAddColOpen(false); }} onClose={() => setAddColOpen(false)} /> : null}
       {editCol ? <AddColModal initial={editCol} existing={customCols} onAdd={(c) => { updateCustom(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} /> : null}
     </div>
+    <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
+    </React.Fragment>
   );
 }
 
@@ -2776,7 +2786,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                     <button key={k} type="button" className="rs-row" onMouseDown={(ev) => { ev.preventDefault(); setLine(activeRow, { price: rr.price }); }} title="이 단가로 적용">
                       <span className="rs-date">{rr.date}</span>
                       <span className="rs-partner">{rr.partner}</span>
-                      <span className="rs-price">{fmt(rr.price)}<span className="rs-won">원</span></span>
+                      <span className="rs-price">{fmt(rr.price)}</span>
                     </button>
                   ))}
                 </div>
@@ -3428,7 +3438,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             { key: "name", label: "품목명", width: "minmax(120px,1.4fr)", strong: true },
             { key: "spec", label: "규격", width: "80px" },
             { key: "unit", label: "단위", width: "60px" },
-            { key: "price", label: "단가", width: "100px", align: "right", mono: true, fmt: (v) => fmt(v) + "원" },
+            { key: "price", label: "단가", width: "100px", align: "right", mono: true, fmt: (v) => fmt(v) },
           ]}
           initialQuery={picker.q}
           onPick={(it) => { applyItem(picker.row, it); if (picker.mapName && onMap) onMap(form.partner, picker.mapName, it); setPicker(null); setTimeout(() => focusCell(picker.row, 2), 0); }}

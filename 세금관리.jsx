@@ -908,6 +908,7 @@ function App() {
       return nmSearchRow(p, cc.visibleCols, query, (r, c) => c.isCustom ? calcFlatCol(c.def, r, ALL_COLUMNS) : (r[c.key] ?? (c.key === "code" ? r.id : "")));
     });
   }, [items, query, statusFilter, cond, cc.visibleCols]);
+  const pg = useNmPage(filtered, JSON.stringify([query, cond]));
 
   const toggle = (id) => {
     setChecked(prev => {
@@ -1099,6 +1100,7 @@ function App() {
             </div>
           </div>
 
+          <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
           {/* table */}
           <div
             className="table-card"
@@ -1137,7 +1139,7 @@ function App() {
               </div>
             ) : null}
 
-            {filtered.map(p => {
+            {pg.paged.map(p => {
               const on = checked.has(p.id);
               const lowStock = p.stock !== "" && p.safety !== "" && Number(p.stock) <= Number(p.safety);
               return (
@@ -1163,7 +1165,7 @@ function App() {
                       ) : c.kind === "chip" && c.key === "status" ? (
                         <span className={`status-chip s-${p.status}`}>{p.status}</span>
                       ) : c.kind === "price" ? (
-                        <span className="tc-val">{formatMoney(p[c.key])}<span className="price-won">원</span></span>
+                        <span className="tc-val">{formatMoney(p[c.key])}</span>
                       ) : c.kind === "stock" ? (
                         <span className={`tc-val stock-num ${lowStock && c.key === "stock" ? "is-low" : ""}`}>{formatMoney(p[c.key])}</span>
                       ) : c.kind === "num" ? (
@@ -1179,6 +1181,7 @@ function App() {
               );
             })}
           </div>
+          <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-bot" />
         </div>
       </div>
 

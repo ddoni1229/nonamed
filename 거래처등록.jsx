@@ -1147,15 +1147,10 @@ function App(props) {
     w.document.write('</body></html>');
     w.document.close(); w.focus(); w.print();
   };
-  const PAGE_SIZE = 100;
-  const pagerEl = (pos) => (pageCount > 1 ? (
-            <div className={"pager " + pos}>
-              <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>이전</button>
-              <span className="pager-info">{Math.min(page, pageCount)} / {pageCount} · 총 {filtered.length}건</span>
-              <button type="button" className="btn-ghost btn-sm" disabled={page >= pageCount} onClick={() => setPage(p => Math.min(pageCount, p + 1))}>다음</button>
-            </div>
-          ) : null);
+  const PAGE_SIZE = NM_PAGE_SIZE;
+  const pagerEl = (pos) => <NmPager page={Math.min(page, pageCount)} count={pageCount} onPage={setPage} pos={pos} />;
   const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); }, [query, cond, useView]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((Math.min(page, pageCount) - 1) * PAGE_SIZE, Math.min(page, pageCount) * PAGE_SIZE);
   const toggleAll = () => {
