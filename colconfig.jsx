@@ -3393,3 +3393,634 @@ function useNmQueryInput(query, setQuery) {
   };
 }
 window.useNmQueryInput = useNmQueryInput;
+
+/* ══ 매크로 (매출·매입 입력) ══════════════════════════════════════════
+   저장: nonamed.macros.v1 = [{ id, name, scope:"매출"|"매입"|"둘다", mode:"auto"|"manual",
+     cond:{ partnerCode:""(=아무 거래처) | 코드, partnerName },
+     acts:[ { type:"items", items:[{ code, name, qty, price }] },
+            { type:"fill", target:칸키("mgr"|상단항목키), targetLabel, src:"partner"|"text"|"today", key:거래처항목키, value } ] }]
+   거래처·품목은 코드로 기억(이름이 같아도 정확히). 실행은 입력창에서만, AI 는 '말로 만들기'에만 씀. */
+const NM_MACRO_KEY = "nonamed.macros.v1";
+const NM_MACRO_PFIELDS = [["phone", "전화번호"], ["mobile", "휴대전화"], ["ceo", "대표자"], ["addr", "주소"], ["addrDetail", "상세주소"], ["zip", "우편번호"], ["biz", "사업자번호"], ["fax", "팩스"], ["email", "이메일"], ["industry", "업태"], ["category", "종목"], ["note", "메모"], ["grp1", "그룹1"], ["grp2", "그룹2"], ["name", "거래처명"], ["code", "거래처코드"]];
+function nmMacrosRead() { try { const v = JSON.parse(localStorage.getItem(NM_MACRO_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function nmMacrosWrite(list) { try { localStorage.setItem(NM_MACRO_KEY, JSON.stringify(list)); } catch (e) {} window.dispatchEvent(new CustomEvent("nm:macros")); }
+function useNmMacros() {
+  const [list, setList] = React.useState(nmMacrosRead);
+  React.useEffect(() => { const f = () => setList(nmMacrosRead()); window.addEventListener("nm:macros", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nm:macros", f); window.removeEventListener("storage", f); }; }, []);
+  return list;
+}
+function nmMacroFor(m, kind) { return !m.scope || m.scope === "둘다" || m.scope === kind; }
+function nmMacroPartner(code) { const c = String(code || ""); return c ? (readPartnerList().find(p => String(p.code || p.id) === c) || null) : null; }
+const NM_WD = ["일", "월", "화", "수", "목", "금", "토"];
+/* 조건 목록 (옛 형식 cond:{partnerCode} 도 읽음). 모두 맞아야 실행 */
+function nmMacroConds(m) {
+  if (Array.isArray(m.conds)) return m.conds;
+  const c = m.cond || {};
+  return c.partnerCode || c.ambiguous ? [{ field: "partner", code: String(c.partnerCode || ""), name: c.partnerName || "" }] : [];
+}
+function nmMacroPCond(m) { const c = nmMacroConds(m).find(x => x.field === "partner"); return c ? { code: String(c.code || ""), name: c.name || "" } : { code: "", name: "" }; }
+function nmMacroCondOk(c, form) {
+  const d = String(form.date || "");
+  const dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T00:00:00") : null;
+  const cmp = (a, b, op) => { a = String(a == null ? "" : a).trim(); b = String(b == null ? "" : b).trim(); if (!b) return op === "비어 있음" ? !a : true; if (op === "포함") return a.includes(b); if (op === "아님") return a !== b; return a === b; };
+  switch (c.field) {
+    case "partner": return !c.code || String(form.partnerCode || "") === String(c.code);
+    case "weekday": return !(c.days || []).length || (!!dt && c.days.includes(dt.getDay()));
+    case "monthday": { if (!dt) return false; if (c.day === "말일") { const nx = new Date(dt.getTime()); nx.setDate(dt.getDate() + 1); return nx.getDate() === 1; } const n = Number(c.day) || 0; return !n || dt.getDate() === n; }
+    case "date": return !c.value || d === c.value;
+    case "mgr": return cmp(form.mgr, c.value, c.op);
+    case "status": return !c.value || (form.status || "완료") === c.value;
+    default:
+      if (/^hdr:/.test(c.field)) return cmp((form.hdr || {})[c.field.slice(4)], c.value, c.op);
+      if (/^pf:/.test(c.field)) { const p = nmMacroPartner(form.partnerCode); return cmp(p && p[c.field.slice(3)], c.value, c.op); }
+      return true;
+  }
+}
+function nmMacroCondText(c) {
+  if (c.field === "partner") return "거래처 = " + (c.name || c.code || "?");
+  if (c.field === "weekday") return "요일 = " + (c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(x => NM_WD[x]).join("·");
+  if (c.field === "monthday") return "매월 " + (c.day === "말일" ? "말일" : (c.day || "?") + "일");
+  if (c.field === "date") return "거래일자 = " + (c.value || "?");
+  if (c.field === "status") return "상태 = " + (c.value || "?");
+  return (c.label || (c.field === "mgr" ? "담당자" : c.field)) + " " + (c.op || "=") + " " + (c.value || "");
+}
+function nmMacroMatch(m, form, skipPartner) {
+  if (!skipPartner && !String((form && form.partnerCode) || "")) return false;
+  return nmMacroConds(m).every(c => (skipPartner && c.field === "partner") || nmMacroCondOk(c, form));
+}
+function nmMacroToday() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+/* 매크로 실행 → 새 form. st = { fills:{칸:넣은값}, fillRank:{칸:순위}, items:Set(매크로id) } (같은 입력창에서 두 번 넣지 않도록)
+   opt.rank = 목록 순서(작을수록 먼저·우선) — 같은 칸은 위쪽 매크로 값이 이김.
+   같은 품목이 이미 있으면 m.dup: "merge"(기본, 수량 더함) | "new"(새 줄) */
+function nmMacroApply(m, form, opt) {
+  const st = opt.state || { fills: {}, items: new Set() };
+  if (!st.fillRank) st.fillRank = {};
+  const rank = opt.rank != null ? opt.rank : 999;
+  let f = { ...form, lines: (form.lines || []).slice(), hdr: { ...(form.hdr || {}) } };
+  const partner = nmMacroPartner(f.partnerCode);
+  const merge = m.dup !== "new";
+  (m.acts || []).forEach(a => {
+    if (a.type === "items") {
+      if (st.items.has(m.id)) return;
+      const its = (a.items || []).filter(x => x.code);
+      if (!its.length) return;
+      st.items.add(m.id);
+      let r = f.lines.findIndex(l => !(l.code || l.name));
+      if (r < 0) r = f.lines.length;
+      let first = true;
+      its.forEach((x) => {
+        const it = opt.itemOf(x.code) || {};
+        const q = Number(x.qty) || 1;
+        if (merge) {
+          const ex = f.lines.findIndex(l => String(l.code || "") === String(x.code));
+          if (ex >= 0) { const l = f.lines[ex]; f.lines[ex] = { ...l, qty: String((Number(l.qty) || 0) + q) }; return; }
+        }
+        if (!first) { while (r < f.lines.length && (f.lines[r].code || f.lines[r].name)) r++; }
+        first = false;
+        while (r < f.lines.length && (f.lines[r].code || f.lines[r].name)) r++;
+        while (r >= f.lines.length) f.lines.push(opt.blankLine());
+        f.lines[r] = { ...f.lines[r], code: String(x.code), name: it.name || x.name || "", spec: it.spec || "", unit: it.unit || f.lines[r].unit || "",
+          price: x.price !== "" && x.price != null ? Number(x.price) || 0 : (it.price != null ? it.price : ""), tax: it.tax || "과세", qty: String(q) };
+        r++;
+      });
+      const last = f.lines[f.lines.length - 1];
+      if (last && (last.code || last.name || last.qty || last.price)) f.lines.push(opt.blankLine());
+    } else if (a.type === "fill" && a.target) {
+      const v = a.src === "partner" ? String((partner && partner[a.key]) || "") : a.src === "today" ? nmMacroToday() : String(a.value || "");
+      const cur = a.target === "mgr" ? (f.mgr || "") : (f.hdr[a.target] || "");
+      if (cur && cur !== st.fills[a.target]) return;   /* 사람이 직접 고친 칸은 덮지 않음 */
+      if (cur && st.fillRank[a.target] != null && st.fillRank[a.target] < rank) return;   /* 위쪽 매크로가 채운 칸은 아래쪽이 덮지 않음 */
+      st.fills[a.target] = v; st.fillRank[a.target] = rank;
+      if (a.target === "mgr") f.mgr = v; else f.hdr[a.target] = v;
+    }
+  });
+  return f;
+}
+/* 실행할 매크로 고르기: 목록 순서대로, '다른 매크로 실행 안 함' 매크로가 있으면 그 하나만 */
+function nmMacroPick(ms, all) {
+  const order = (all || []).map(x => x.id);
+  const sorted = ms.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const ex = sorted.find(m => m.stop);
+  return ex ? [ex] : sorted;
+}
+/* 조건이 겹칠 수 있는지(같은 화면·같이 맞을 수 있는 조건) */
+function nmMacroOverlap(a, b) {
+  const sa = a.scope || "둘다", sb = b.scope || "둘다";
+  if (sa !== "둘다" && sb !== "둘다" && sa !== sb) return false;
+  const ca = nmMacroConds(a), cb = nmMacroConds(b);
+  for (const x of ca) for (const y of cb) {
+    if (x.field !== y.field) continue;
+    if (x.field === "partner" && x.code && y.code && x.code !== y.code) return false;
+    if (x.field === "weekday" && (x.days || []).length && (y.days || []).length && !(x.days || []).some(d => (y.days || []).includes(d))) return false;
+    if (x.field === "monthday" && x.day && y.day && x.day !== y.day) return false;
+    if ((x.field === "date" || x.field === "status") && x.value && y.value && x.value !== y.value) return false;
+    if ((x.field === "mgr" || /^(hdr|pf):/.test(x.field)) && (x.op || "=") === "=" && (y.op || "=") === "=" && x.value && y.value && x.value !== y.value) return false;
+  }
+  return true;
+}
+function nmMacroSummary(m) {
+  const cs = nmMacroConds(m);
+  const parts = [];
+  (m.acts || []).forEach(a => {
+    if (a.type === "items") { const n = (a.items || []).length; if (n) parts.push(((a.items[0] || {}).name || "품목") + (n > 1 ? " 외 " + (n - 1) : "")); }
+    else if (a.type === "fill") parts.push((a.targetLabel || a.target) + " 채우기");
+  });
+  return (cs.length ? cs.map(nmMacroCondText).join(", ") : "아무 거래처") + (parts.length ? " · " + parts.join(", ") : "");
+}
+
+/* 말로 만들기 — 화면 안 해석기(서버 AI 가 없거나 실패할 때도 동작) */
+function nmMacroParseLocal(text, ctx) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  const flat = t.replace(/\s/g, "");
+  const notes = [];
+  const ps = readPartnerList().filter(p => !p.stopped && p.name);
+  const its = (ctx.items || []).filter(x => x.name);
+  /* 조건: 거래처 · 요일 · 매월 N일 · 날짜 · 담당자 · 상태 · 상단 항목 */
+  const conds = [];
+  let pName = "";
+  /* 코드가 적혀 있으면 코드가 기준 (이름이 같은 거래처·품목이 여러 개여도 정확히) */
+  const pByCode = {}, iByCode = {};
+  ps.forEach(p => { pByCode[String(p.code || p.id)] = p; });
+  its.forEach(x => { iByCode[String(x.code)] = x; });
+  const codeToks = [];
+  { const re = /[A-Za-z0-9][A-Za-z0-9_-]*/g; let mt;
+    while ((mt = re.exec(t))) {
+      const tok = mt[0], after = t.slice(mt.index + tok.length), before = t.slice(Math.max(0, mt.index - 8), mt.index);
+      const numeric = /^\d+$/.test(tok);
+      if (numeric && /^\s*(개|박스|box|kg|g|ea|EA|봉|단|망|팩|병|캔|원|일|시|월|년|%|번|줄|장|포|통|판|롤|세트|묶음|BOX|Kg|KG)/.test(after)) continue;
+      const ctxP = /^\s*\)?\s*(거래처)?\s*(이면|면|일\s*때|일때|거래처)/.test(after) || /거래처\s*(코드)?\s*\(?\s*$/.test(before);
+      const ctxCode = /코드\s*$/.test(before);
+      const p = pByCode[tok], it = iByCode[tok];
+      const nameNext = (x) => x && after.replace(/^[\s)]*/, "").replace(/\s/g, "").startsWith(String(x.name).replace(/\s/g, ""));
+      if (p && (ctxP || (!it && (!numeric || tok.length >= 4 || /^0/.test(tok) || ctxCode || nameNext(p))))) codeToks.push({ kind: "p", tok, idx: mt.index, rec: p });
+      else if (it && (!numeric || tok.length >= 4 || /^0/.test(tok) || ctxCode || nameNext(it))) codeToks.push({ kind: "i", tok, idx: mt.index, rec: it, after });
+    }
+  }
+  const anyP = /(아무|모든|전체|어느)\s*거래처|거래처(명|를|을|가|이)?\s*(넣|입력|선택|고르|정하|정해|들어)/.test(t);
+  const pTok = codeToks.find(c => c.kind === "p");
+  if (pTok) { conds.push({ field: "partner", code: String(pTok.rec.code || pTok.rec.id), name: pTok.rec.name }); pName = pTok.rec.name; }
+  else if (!anyP) {
+    const hit = ps.filter(p => flat.includes(String(p.name).replace(/\s/g, ""))).sort((a, b) => b.name.length - a.name.length);
+    if (hit.length) {
+      const same = hit.filter(p => p.name === hit[0].name);
+      pName = hit[0].name;
+      if (same.length === 1) conds.push({ field: "partner", code: String(same[0].code || same[0].id), name: same[0].name });
+      else { conds.push({ field: "partner", code: "", name: hit[0].name, ambiguous: true }); notes.push(`'${hit[0].name}' 거래처가 ${same.length}곳입니다. 코드를 골라 주세요.`); }
+    } else {
+      const m = /거래처(?:가|는|이)?\s*['"]?([가-힣A-Za-z0-9()]+?)['"]?\s*(?:이면|면|일\s*때|일때)/.exec(t) || /([가-힣A-Za-z0-9()]{2,})\s*거래처(?:이면|면|일\s*때|일때)/.exec(t);
+      const nm = m ? m[1] : "";
+      const cand = nm ? ps.filter(p => p.name.includes(nm)) : [];
+      if (nm) {
+        pName = nm;
+        if (cand.length === 1) conds.push({ field: "partner", code: String(cand[0].code || cand[0].id), name: cand[0].name });
+        else { conds.push({ field: "partner", code: "", name: nm, ambiguous: true }); notes.push(cand.length ? `'${nm}'(으)로 찾은 거래처가 ${cand.length}곳입니다. 골라 주세요.` : `'${nm}' 거래처를 찾지 못했습니다. 골라 주세요.`); }
+      }
+    }
+  }
+  /* 요일: 매주 화요일 / 월,수,금 / 평일 / 주말 */
+  const days = [];
+  if (/평일/.test(t)) days.push(1, 2, 3, 4, 5);
+  if (/주말/.test(t)) days.push(6, 0);
+  const wdRe = /([월화수목금토일])(?:요일|욜)/g; let w;
+  while ((w = wdRe.exec(t))) days.push(NM_WD.indexOf(w[1]));
+  const wdList = /([월화수목금토일])\s*[,·\/]\s*([월화수목금토일])(?:\s*[,·\/]\s*([월화수목금토일]))?(?:\s*[,·\/]\s*([월화수목금토일]))?/.exec(t);
+  if (wdList) wdList.slice(1).filter(Boolean).forEach(x => days.push(NM_WD.indexOf(x)));
+  const uniq = Array.from(new Set(days.filter(x => x >= 0)));
+  if (uniq.length) conds.push({ field: "weekday", days: uniq });
+  /* 매월 N일 / 말일 */
+  const md = /(?:매월|매달|달마다)\s*(\d{1,2})\s*일/.exec(t);
+  if (md) conds.push({ field: "monthday", day: String(Number(md[1])) });
+  else if (/(매월|매달)?\s*말일/.test(t)) conds.push({ field: "monthday", day: "말일" });
+  /* 특정 날짜 */
+  const dd = /(\d{4})[-.\/년]\s*(\d{1,2})[-.\/월]\s*(\d{1,2})일?/.exec(t);
+  if (dd) conds.push({ field: "date", value: dd[1] + "-" + String(dd[2]).padStart(2, "0") + "-" + String(dd[3]).padStart(2, "0") });
+  /* 담당자 */
+  const mg = /담당자?(?:가|는|이)?\s*['"]?([가-힣A-Za-z0-9]+?)['"]?\s*(?:이면|면|일\s*때|일때)/.exec(t);
+  if (mg) conds.push({ field: "mgr", label: "담당자", op: "=", value: mg[1] });
+  /* 상태 */
+  if (/주문\s*(상태)?(이면|면|일\s*때)/.test(t)) conds.push({ field: "status", value: "주문" });
+  else if (/완료\s*(상태)?(이면|면|일\s*때)/.test(t)) conds.push({ field: "status", value: "완료" });
+  /* 상단 항목: "문자1이 택배면" */
+  (ctx.targets || []).forEach(tg => {
+    const lab = tg.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const r = new RegExp(lab + "\\s*(?:이|가|은|는)?\\s*['\"]?([^'\"\\s,]+?)['\"]?\\s*(?:이면|면|일\\s*때|일때)").exec(t);
+    if (r) conds.push({ field: "hdr:" + tg.key, label: tg.label, op: "=", value: r[1] });
+  });
+  const acts = [];
+  /* 품목: 이름이 들어 있고 뒤에 숫자가 있으면 수량 */
+  const pFlat = pName.replace(/\s/g, "");
+  const flatNoP = pFlat ? flat.split(pFlat).join("") : flat;
+  const items = [];
+  const codedNames = {};
+  codeToks.filter(c => c.kind === "i").forEach(c => {
+    const af = c.after.replace(/^\s*\)?\s*/, "");
+    const nmF = String(c.rec.name).replace(/\s/g, "");
+    const rest = af.replace(/\s/g, "").startsWith(nmF) ? af.replace(/\s/g, "").slice(nmF.length) : af.replace(/\s/g, "");
+    const q = /^[x×*]?(\d+(?:\.\d+)?)/.exec(rest);
+    const pr = /^[^,]{0,8}?(?:단가|에|@)(\d[\d,]*)원/.exec(rest);
+    codedNames[nmF] = (codedNames[nmF] || 0) + 1;
+    items.push({ pos: t.slice(0, c.idx).replace(/\s/g, "").length * 1000, code: String(c.rec.code), name: c.rec.name, qty: q ? q[1] : "1", price: pr ? pr[1].replace(/,/g, "") : "", ambiguous: 0, byCode: true });
+  });
+  const byName = {};
+  its.forEach(x => { const k = String(x.name).replace(/\s/g, ""); (byName[k] = byName[k] || []).push(x); });
+  const names = Object.keys(byName).filter(k => k.length >= 2 ? flatNoP.includes(k) : new RegExp("(^|[^가-힣])" + k + "($|[^가-힣])").test(t)).sort((a, b) => b.length - a.length);
+  const taken = [];
+  names.forEach(k => {
+    if (codedNames[k]) return;   /* 코드로 이미 넣은 품목 이름은 다시 찾지 않음 */
+    let i = flatNoP.indexOf(k);
+    while (i >= 0 && taken.some(([a, b]) => i < b && i + k.length > a)) i = flatNoP.indexOf(k, i + 1);
+    if (i < 0) return;
+    taken.push([i, i + k.length]);
+    const after = flatNoP.slice(i + k.length, i + k.length + 12);
+    const q = /^[x×*]?(\d+(?:\.\d+)?)/.exec(after);
+    const pr = /(?:단가|에|@)(\d[\d,]*)원/.exec(after);
+    const list = byName[k];
+    items.push({ pos: Math.max(0, t.replace(/\s/g, "").indexOf(k)) * 1000 + 1, code: list.length === 1 ? String(list[0].code) : "", name: list[0].name, qty: q ? q[1] : "1", price: pr ? pr[1].replace(/,/g, "") : "", ambiguous: list.length > 1 ? list.length : 0 });
+    if (list.length > 1) notes.push(`'${list[0].name}' 품목이 ${list.length}개입니다. 코드를 골라 주세요.`);
+  });
+  items.sort((a, b) => a.pos - b.pos);
+  if (items.length) acts.push({ type: "items", items: items.map(x => { const y = Object.assign({}, x); delete y.pos; delete y.byCode; return y; }) });
+  /* 칸 채우기: "문자1에 전화번호", "메모에 '오전 배송' 넣어" */
+  const targets = ctx.targets || [];
+  const pf = [["전화번호", "phone"], ["전화", "phone"], ["휴대전화", "mobile"], ["휴대폰", "mobile"], ["핸드폰", "mobile"], ["대표자", "ceo"], ["대표", "ceo"], ["상세주소", "addrDetail"], ["주소", "addr"], ["우편번호", "zip"], ["사업자번호", "biz"], ["사업자", "biz"], ["팩스", "fax"], ["이메일", "email"], ["업태", "industry"], ["종목", "category"], ["거래처메모", "note"], ["그룹1", "grp1"], ["그룹2", "grp2"]];
+  targets.slice().sort((a, b) => b.label.length - a.label.length).forEach(tg => {
+    const lab = tg.label.replace(/\s/g, "");
+    const i = flat.indexOf(lab + "에"); const j = i < 0 ? flat.indexOf(lab + "칸에") : i;
+    if (j < 0) return;
+    const rest = flat.slice(j + lab.length).replace(/^칸?에/, "");
+    if (/^(오늘|오늘날짜|날짜)/.test(rest)) { acts.push({ type: "fill", target: tg.key, targetLabel: tg.label, src: "today" }); return; }
+    const q = /^["'“‘]([^"'”’]+)["'”’]/.exec(rest);
+    if (q) { const qs = new RegExp(tg.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*(?:칸)?\\s*에\\s*[\"'“‘]([^\"'”’]+)[\"'”’]").exec(t); acts.push({ type: "fill", target: tg.key, targetLabel: tg.label, src: "text", value: qs ? qs[1] : q[1] }); return; }
+    const hitF = pf.find(([w]) => rest.replace(/^(거래처의?|거래처)/, "").startsWith(w));
+    if (hitF) { acts.push({ type: "fill", target: tg.key, targetLabel: tg.label, src: "partner", key: hitF[1] }); return; }
+    const v = /^(.+?)(?:을|를)?(?:넣|입력|적|채우|불러)/.exec(rest);
+    if (v) acts.push({ type: "fill", target: tg.key, targetLabel: tg.label, src: "text", value: v[1] });
+  });
+  if (!acts.length) notes.push("넣을 품목이나 칸을 찾지 못했습니다. 아래에서 직접 추가해 주세요.");
+  const mode = /버튼/.test(t) ? "manual" : "auto";
+  const nm = (pName || (conds.length ? nmMacroCondText(conds[0]).replace(" = ", " ") : "아무 거래처")) + " · " + (items.length ? items[0].name + (items.length > 1 ? " 외 " + (items.length - 1) : "") : acts.length ? (acts[0].targetLabel || "") + " 채우기" : "매크로");
+  return { macro: { id: "", name: nm.slice(0, 30), scope: ctx.kind || "둘다", mode, conds, acts }, notes };
+}
+/* 서버 AI(nm-macro-ai) 로 이름만 뽑고, 코드 찾기는 화면에서. 서버가 없으면 화면 해석기 */
+async function nmMacroParse(text, ctx) {
+  const A = window.nmAuth;
+  let sess = null; try { sess = JSON.parse(localStorage.getItem("nonamed.session.v1")); } catch (e) {}
+  if (A && A.sb && A.sb.functions && sess && sess.companyId && sess.companyId !== "tpl") {
+    try {
+      const r = await Promise.race([
+        A.sb.functions.invoke("nm-macro-ai", { body: { text: String(text).slice(0, 300), company: sess.companyId, targets: (ctx.targets || []).map(x => x.label), pfields: NM_MACRO_PFIELDS.map(x => x[1]) } }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 20000)),
+      ]);
+      const sp = r && !r.error && r.data && r.data.spec;
+      if (sp) {
+        /* AI 가 정리한 문장을 화면 해석기 형식으로 다시 써서 코드까지 찾음 */
+        const parts = [];
+        if (sp.partnerCode && !sp.anyPartner) parts.push(String(sp.partnerCode) + " 거래처면");
+        else if (sp.partner && !sp.anyPartner) parts.push(sp.partner + " 이면");
+        else parts.push("아무 거래처");
+        (sp.when || []).forEach(w => parts.push(String(w)));
+        (sp.items || []).forEach(x => parts.push((x.code ? String(x.code) + " " : "") + String(x.name || "") + " " + (Number(x.qty) || 1) + (x.price ? " 단가" + x.price + "원" : "")));
+        (sp.fills || []).forEach(x => parts.push(String(x.target || "") + "에 " + (x.src === "partner" ? "거래처" + String(x.field || "") : x.src === "today" ? "오늘" : "'" + String(x.value || "") + "'") + " 넣기"));
+        if (sp.manual) parts.push("버튼");
+        const out = nmMacroParseLocal(parts.join(" , "), ctx);
+        if (sp.reply) out.notes.unshift(sp.reply);
+        return out;
+      }
+    } catch (e) {}
+  }
+  return nmMacroParseLocal(text, ctx);
+}
+
+/* 작은 검색 칸: 거래처·품목을 이름·코드로 찾아 고름 (같은 이름이 여러 개여도 코드로 구분) */
+function NmMcPick({ kind, value, placeholder, onPick, bad }) {
+  const [q, setQ] = React.useState("");
+  const [open, setOpen] = React.useState(false);
+  const [hi, setHi] = React.useState(0);
+  const src = kind === "partner" ? readPartnerList().filter(p => !p.stopped).map(p => ({ code: String(p.code || p.id), name: p.name, sub: p.ceo || p.phone || "" }))
+    : readItemList().filter(x => !nmItemStopped(x)).map(x => ({ code: String(x.code || x.id), name: x.name, sub: [x.spec, x.unit].filter(Boolean).join(" · ") }));
+  const s = q.trim().toLowerCase();
+  const rows = open ? src.filter(r => !s || r.name.toLowerCase().includes(s) || r.code.toLowerCase().includes(s)).slice(0, 80) : [];
+  const pick = (r) => { onPick(r); setOpen(false); setQ(""); };
+  return (
+    <span className={"mc-pick" + (bad ? " is-bad" : "")}>
+      {value && value.code && !open ? <button type="button" className="mc-pick-val" onClick={() => { setOpen(true); setQ(value.name || ""); }}><em>{value.code}</em>{value.name}</button> : (
+        <input autoFocus={open} value={q} placeholder={value && value.name ? value.name : placeholder} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(rows.length - 1, h + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(0, h - 1)); } else if (e.key === "Enter") { e.preventDefault(); if (rows[hi]) pick(rows[hi]); } else if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } }} />
+      )}
+      {open && rows.length ? <span className="mc-pick-list">{rows.map((r, i) => <button key={r.code + i} type="button" className={i === hi ? "is-hi" : ""} onMouseDown={(e) => { e.preventDefault(); pick(r); }} onMouseEnter={() => setHi(i)}><em>{r.code}</em><b>{r.name}</b><i>{r.sub}</i></button>)}</span> : null}
+    </span>
+  );
+}
+
+function nmMacroNorm(m) { const d = JSON.parse(JSON.stringify(m)); d.conds = nmMacroConds(d).map(c => Object.assign({}, c)); delete d.cond; return d; }
+function nmMacroCondFields(targets) {
+  return [["partner", "거래처"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"],
+    ...(targets || []).map(t => ["hdr:" + t.key, t.label]), ...NM_MACRO_PFIELDS.filter(x => !/^(name|code)$/.test(x[0])).map(([k, l]) => ["pf:" + k, "거래처의 " + l])];
+}
+function nmMacroNewCond(field, targets) {
+  if (field === "partner") return { field, code: "", name: "" };
+  if (field === "weekday") return { field, days: [] };
+  if (field === "monthday") return { field, day: "1" };
+  if (field === "date") return { field, value: "" };
+  if (field === "status") return { field, value: "주문" };
+  const o = nmMacroCondFields(targets).find(x => x[0] === field);
+  return { field, label: o ? o[1] : field, op: "=", value: "" };
+}
+function NmMcCond({ c, targets, onChange, onDel }) {
+  const set = (p) => onChange(Object.assign({}, c, p));
+  const o = nmMacroCondFields(targets).find(x => x[0] === c.field);
+  const lab = c.field === "weekday" ? "요일" : c.field === "monthday" ? "매월" : c.field === "date" ? "거래일자" : c.field === "status" ? "상태" : (o ? o[1] : (c.label || c.field));
+  const emps = c.field === "mgr" && typeof nmEmployees === "function" ? (nmEmployees() || []) : [];
+  return (
+    <div className="mc-cond">
+      <span className="mc-chip">{lab}</span>
+      {c.field === "partner" ? <React.Fragment><span className="mc-eq">=</span><NmMcPick kind="partner" bad={!c.code} placeholder="거래처 이름·코드" value={{ code: c.code, name: c.name }} onPick={(r) => set({ code: r.code, name: r.name })} /></React.Fragment>
+      : c.field === "weekday" ? <span className="mc-days">{[1, 2, 3, 4, 5, 6, 0].map(dn => <button key={dn} type="button" className={(c.days || []).includes(dn) ? "is-on" : ""} onClick={() => set({ days: (c.days || []).includes(dn) ? c.days.filter(x => x !== dn) : [...(c.days || []), dn] })}>{NM_WD[dn]}</button>)}
+          <button type="button" className="mc-days-q" onClick={() => set({ days: [1, 2, 3, 4, 5] })}>평일</button><button type="button" className="mc-days-q" onClick={() => set({ days: [6, 0] })}>주말</button></span>
+      : c.field === "monthday" ? <select value={c.day || "1"} onChange={(e) => set({ day: e.target.value })}>{Array.from({ length: 31 }, (_, i) => String(i + 1)).map(n => <option key={n} value={n}>{n}일</option>)}<option value="말일">말일</option></select>
+      : c.field === "date" ? <React.Fragment><span className="mc-eq">=</span><NmDate className="mc-date" value={c.value || ""} onChange={(e) => set({ value: e.target.value })} /></React.Fragment>
+      : c.field === "status" ? <span className="seg seg-sm mc-seg">{["완료", "주문"].map(v => <button key={v} type="button" className={"seg-item" + (c.value === v ? " is-on" : "")} onClick={() => set({ value: v })}>{v}</button>)}</span>
+      : <React.Fragment>
+          <select className="mc-op" value={c.op || "="} onChange={(e) => set({ op: e.target.value })}>{["=", "포함", "아님", "비어 있음"].map(x => <option key={x} value={x}>{x}</option>)}</select>
+          {c.op === "비어 있음" ? null : <input className="mc-cval" value={c.value || ""} placeholder="값" list={emps.length ? "mc-emps" : undefined} onChange={(e) => set({ value: e.target.value })} />}
+          {emps.length ? <datalist id="mc-emps">{emps.map(e => <option key={e.code || e.name} value={e.name} />)}</datalist> : null}
+        </React.Fragment>}
+      <button type="button" className="mc-del" aria-label="조건 삭제" onClick={onDel}>✕</button>
+    </div>
+  );
+}
+function NmMacroModal({ kind, targets, onRun, onClose }) {
+  const list = useNmMacros();
+  const mine = list.filter(m => nmMacroFor(m, kind));
+  const [selId, setSelId] = React.useState(() => (mine[0] && mine[0].id) || null);
+  const [draft, setDraft] = React.useState(() => (mine[0] ? nmMacroNorm(mine[0]) : null));
+  const [talk, setTalk] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [notes, setNotes] = React.useState([]);
+  const [err, setErr] = React.useState("");
+  const [dragOver, setDragOver] = React.useState(null);
+  const dragId = React.useRef(null);
+  React.useEffect(() => {
+    const fn = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); onClose(); } };
+    window.addEventListener("keydown", fn, true); return () => window.removeEventListener("keydown", fn, true);
+  }, [onClose]);
+  const blank = () => ({ id: "", name: "새 매크로", scope: kind, mode: "auto", conds: [], acts: [] });
+  const select = (m) => { setSelId(m.id); setDraft(nmMacroNorm(m)); setNotes([]); setErr(""); };
+  const startNew = () => { setSelId(null); setDraft(blank()); setNotes([]); setErr(""); };
+  const ask = async () => {
+    const t = talk.trim(); if (!t || busy) return;
+    setBusy(true); setErr("");
+    const items = readItemList().filter(x => !nmItemStopped(x)).map(x => ({ code: String(x.code || x.id), name: x.name }));
+    const out = await nmMacroParse(t, { kind, targets, items });
+    setBusy(false); setSelId(null); setDraft(out.macro); setNotes(out.notes || []);
+  };
+  const upd = (fn) => setDraft(d => { const n = JSON.parse(JSON.stringify(d)); fn(n); return n; });
+  const problems = (d) => {
+    if (!d) return "";
+    for (const c of d.conds || []) {
+      if (c.field === "partner" && !c.code) return "조건의 거래처를 골라 주세요";
+      if (c.field === "weekday" && !(c.days || []).length) return "요일을 하나 이상 골라 주세요";
+      if (c.field === "monthday" && !c.day) return "며칠인지 골라 주세요";
+      if ((c.field === "date" || c.field === "status") && !c.value) return "조건 값을 넣어 주세요";
+      if ((c.field === "mgr" || /^(hdr|pf):/.test(c.field)) && !c.value && c.op !== "비어 있음") return "'" + (c.label || "조건") + "' 값을 넣어 주세요";
+    }
+    for (const a of d.acts || []) {
+      if (a.type === "items" && (a.items || []).some(x => !x.code)) return "코드가 없는 품목을 골라 주세요";
+      if (a.type === "fill" && !a.target) return "채울 칸을 골라 주세요";
+      if (a.type === "fill" && a.src === "partner" && !a.key) return "거래처 항목을 골라 주세요";
+    }
+    if (!(d.acts || []).length) return "할 일을 하나 이상 넣어 주세요";
+    return "";
+  };
+  const save = () => {
+    const p = problems(draft); if (p) { setErr(p); return; }
+    const d = { ...draft, name: String(draft.name || "").trim() || nmMacroSummary(draft).slice(0, 30) };
+    delete d.cond; (d.conds || []).forEach(c => { delete c.ambiguous; });
+    (d.acts || []).forEach(a => (a.items || []).forEach(x => { delete x.ambiguous; }));
+    let next;
+    if (d.id) next = nmMacrosRead().map(m => m.id === d.id ? d : m);
+    else { d.id = "MC-" + Date.now().toString(36); next = [...nmMacrosRead(), d]; }
+    nmMacrosWrite(next); setSelId(d.id); setDraft(nmMacroNorm(d)); setErr("");
+    const ov = next.filter(x => x.id !== d.id && x.mode !== "manual" && d.mode !== "manual" && nmMacroOverlap(d, x));
+    if (ov.length && !d.stop) {
+      const pos = next.findIndex(x => x.id === d.id);
+      setNotes(ov.map(x => { const xi = next.findIndex(y => y.id === x.id); if (x.stop) return `'${x.name}'(단독)와 조건이 겹칩니다 — 둘 다 맞으면 '${x.name}'만 실행됩니다.`; return `'${x.name}'와 조건이 겹칠 수 있습니다 — 함께 실행되고, ${xi < pos ? `'${x.name}'(${xi + 1}번)` : `이 매크로(${pos + 1}번)`}가 먼저입니다. 같은 칸은 먼저인 쪽 값, 같은 품목은 ${d.dup === "new" ? "새 줄" : "수량 합치기"}.`; }));
+      showToast("저장했습니다 · 겹치는 매크로가 있습니다", "info");
+    } else { setNotes([]); showToast("매크로를 저장했습니다"); }
+  };
+  const del = async () => {
+    if (!draft || !draft.id) { setDraft(null); return; }
+    const ok = await nmConfirm({ title: "매크로 삭제", message: `'${draft.name}' 매크로를 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true });
+    if (!ok) return;
+    nmMacrosWrite(nmMacrosRead().filter(m => m.id !== draft.id)); setSelId(null); setDraft(null);
+  };
+  const tgOpts = [{ key: "mgr", label: "담당자" }, ...(targets || [])];
+  const bad = problems(draft);
+  return ReactDOM.createPortal(
+    <div className="mc-root" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="mc" role="dialog" aria-modal="true" aria-label="매크로">
+        <header className="mc-head"><h3>매크로</h3><button type="button" className="mc-new" onClick={startNew}>+ 새 매크로</button><button type="button" className="mc-x" aria-label="닫기" onClick={onClose}>✕</button></header>
+        <div className="mc-talk">
+          <span className="mc-talk-ic">✦</span>
+          <input value={talk} onChange={(e) => setTalk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); ask(); } }}
+            placeholder="말로 만들기 — 예: 송파유통이면 고구마 10개, 감자 5개 넣고 문자1에 전화번호 넣어줘" disabled={busy} />
+          <button type="button" className="mc-talk-go" onClick={ask} disabled={busy}>{busy ? "만드는 중…" : "만들기"}</button>
+        </div>
+        <div className="mc-body">
+          <div className="mc-list">
+            {mine.length > 1 ? <div className="mc-list-h">위에 있을수록 먼저 · 끌어서 순서 바꾸기</div> : null}
+            {mine.length ? mine.map((m, mi) => (
+              <div key={m.id} className={"mc-item" + (selId === m.id ? " is-on" : "") + (dragOver === m.id ? " is-over" : "")} onClick={() => select(m)}
+                draggable onDragStart={() => { dragId.current = m.id; }} onDragOver={(e) => { e.preventDefault(); setDragOver(m.id); }} onDragLeave={() => setDragOver(null)}
+                onDrop={(e) => { e.preventDefault(); setDragOver(null); const from = dragId.current; dragId.current = null; if (!from || from === m.id) return; const all = nmMacrosRead(); const fi = all.findIndex(x => x.id === from); const ti = all.findIndex(x => x.id === m.id); if (fi < 0 || ti < 0) return; const [mv] = all.splice(fi, 1); all.splice(ti, 0, mv); nmMacrosWrite(all); }}>
+                <b><span className="mc-rank">{mi + 1}</span>{m.name}{m.stop ? <span className="mc-stop" title="이 매크로가 실행되면 다른 매크로는 실행 안 함">단독</span> : null}</b><span>{nmMacroSummary(m)}</span>
+                <em className={"mc-mode" + (m.mode === "manual" ? " is-man" : "")}>{m.mode === "manual" ? "버튼" : "자동"}</em>
+                <button type="button" className="mc-run" title="지금 입력창에 실행" onClick={(e) => { e.stopPropagation(); onRun(m); }}>실행</button>
+              </div>
+            )) : <div className="mc-empty">아직 매크로가 없습니다</div>}
+          </div>
+          <div className="mc-edit">
+            {!draft ? <div className="mc-empty mc-empty-lg">왼쪽에서 매크로를 고르거나 [+ 새 매크로] · 위 칸에 말로 적어 만들 수 있습니다</div> : (
+              <React.Fragment>
+                {notes.length ? <div className="mc-notes">{notes.map((n, i) => <div key={i}>{n}</div>)}</div> : null}
+                <label className="mc-f"><span>이름</span><input value={draft.name || ""} onChange={(e) => upd(d => { d.name = e.target.value; })} /></label>
+                <div className="mc-f"><span>조건 · 모두 맞을 때 (없으면 거래처를 고를 때마다)</span>
+                  <div className="mc-conds">
+                    {(draft.conds || []).map((c, ci) => <NmMcCond key={ci} c={c} targets={targets} onChange={(nc) => upd(d => { d.conds[ci] = nc; })} onDel={() => upd(d => { d.conds.splice(ci, 1); })} />)}
+                    <select className="mc-addcond" value="" onChange={(e) => { const v = e.target.value; if (!v) return; upd(d => { d.conds = d.conds || []; d.conds.push(nmMacroNewCond(v, targets)); }); }}>
+                      <option value="">+ 조건 추가</option>
+                      {nmMacroCondFields(targets).map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="mc-f"><span>할 일</span>
+                  <div className="mc-acts">
+                    {(draft.acts || []).map((a, ai) => (
+                      <div key={ai} className="mc-act">
+                        <div className="mc-act-h"><em className={a.type === "items" ? "is-items" : "is-fill"}>{a.type === "items" ? "품목 넣기" : "칸 채우기"}</em>{a.type === "items" ? <i>빈 줄에 차례로</i> : null}
+                          <button type="button" className="mc-del" aria-label="할 일 삭제" onClick={() => upd(d => { d.acts.splice(ai, 1); })}>✕</button></div>
+                        {a.type === "items" ? (
+                          <div className="mc-items">
+                            <div className="mc-irow mc-ihd"><span>품목</span><span>수량</span><span>단가(비우면 기본)</span><span /></div>
+                            {(a.items || []).map((x, xi) => (
+                              <div key={xi} className="mc-irow">
+                                <NmMcPick kind="item" bad={!x.code} placeholder="품목 이름·코드" value={{ code: x.code, name: x.name }} onPick={(r) => upd(d => { Object.assign(d.acts[ai].items[xi], { code: r.code, name: r.name }); })} />
+                                <input className="num" inputMode="decimal" value={x.qty} onChange={(e) => upd(d => { d.acts[ai].items[xi].qty = e.target.value.replace(/[^\d.]/g, ""); })} />
+                                <input className="num" inputMode="numeric" value={x.price || ""} placeholder="기본" onChange={(e) => upd(d => { d.acts[ai].items[xi].price = e.target.value.replace(/[^\d]/g, ""); })} />
+                                <button type="button" className="mc-del" aria-label="품목 빼기" onClick={() => upd(d => { d.acts[ai].items.splice(xi, 1); })}>✕</button>
+                              </div>
+                            ))}
+                            <button type="button" className="mc-add-sm" onClick={() => upd(d => { d.acts[ai].items.push({ code: "", name: "", qty: "1", price: "" }); })}>+ 품목</button>
+                          </div>
+                        ) : (
+                          <div className="mc-fill">
+                            <select value={a.target || ""} onChange={(e) => upd(d => { const o = tgOpts.find(x => x.key === e.target.value); d.acts[ai].target = e.target.value; d.acts[ai].targetLabel = o ? o.label : ""; })}>
+                              <option value="">채울 칸</option>{tgOpts.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+                            </select>
+                            <span className="mc-arrow">←</span>
+                            <select value={a.src || "partner"} onChange={(e) => upd(d => { d.acts[ai].src = e.target.value; })}>
+                              <option value="partner">거래처의 항목</option><option value="text">직접 쓴 값</option><option value="today">오늘 날짜</option>
+                            </select>
+                            {(a.src || "partner") === "partner" ? (
+                              <select value={a.key || ""} onChange={(e) => upd(d => { d.acts[ai].key = e.target.value; })}>
+                                <option value="">항목 고르기</option>{NM_MACRO_PFIELDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                              </select>
+                            ) : a.src === "text" ? <input value={a.value || ""} placeholder="넣을 값" onChange={(e) => upd(d => { d.acts[ai].value = e.target.value; })} /> : <span className="mc-today">{nmMacroToday()}</span>}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {!(targets || []).length ? <div className="mc-hint">입력창 위쪽에 항목(문자1 등)을 추가하면 '칸 채우기'에서 고를 수 있습니다</div> : null}
+                    <div className="mc-adds">
+                      <button type="button" onClick={() => upd(d => { d.acts.push({ type: "items", items: [{ code: "", name: "", qty: "1", price: "" }] }); })}>+ 품목 넣기</button>
+                      <button type="button" onClick={() => upd(d => { d.acts.push({ type: "fill", target: "", targetLabel: "", src: "partner", key: "" }); })}>+ 칸 채우기</button>
+                    </div>
+                  </div>
+                </div>
+                <div className="mc-f"><span>실행</span>
+                  <div className="mc-row2">
+                    <div className="seg seg-sm mc-seg">
+                      <button type="button" className={"seg-item" + (draft.mode !== "manual" ? " is-on" : "")} onClick={() => upd(d => { d.mode = "auto"; })}>조건 맞으면 자동</button>
+                      <button type="button" className={"seg-item" + (draft.mode === "manual" ? " is-on" : "")} onClick={() => upd(d => { d.mode = "manual"; })}>버튼 눌러서</button>
+                    </div>
+                    <span className="mc-sub">적용 화면</span>
+                    <div className="seg seg-sm mc-seg">
+                      {["매출", "매입", "둘다"].map(s => <button key={s} type="button" className={"seg-item" + ((draft.scope || "둘다") === s ? " is-on" : "")} onClick={() => upd(d => { d.scope = s; })}>{s === "둘다" ? "둘 다" : s}</button>)}
+                    </div>
+                  </div>
+                  <div className="mc-row2">
+                    <span className="mc-sub mc-sub0">같은 품목이 이미 있으면</span>
+                    <div className="seg seg-sm mc-seg">
+                      <button type="button" className={"seg-item" + (draft.dup !== "new" ? " is-on" : "")} onClick={() => upd(d => { d.dup = "merge"; })}>수량 합치기</button>
+                      <button type="button" className={"seg-item" + (draft.dup === "new" ? " is-on" : "")} onClick={() => upd(d => { d.dup = "new"; })}>새 줄로</button>
+                    </div>
+                    <label className="mc-chk"><input type="checkbox" checked={!!draft.stop} onChange={(e) => upd(d => { d.stop = e.target.checked || undefined; })} /> 이 매크로가 실행되면 다른 매크로는 실행 안 함</label>
+                  </div>
+                </div>
+              </React.Fragment>
+            )}
+          </div>
+        </div>
+        <footer className="mc-foot">
+          {draft ? <button type="button" className="mc-delbtn" onClick={del}>삭제</button> : null}
+          <span className="mc-err">{err || (draft && bad && (notes.length || draft.id) ? bad : "")}</span>
+          {draft && draft.id ? <button type="button" className="btn-ghost" onClick={() => onRun(draft)} disabled={!!bad}>지금 실행</button> : null}
+          <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
+          {draft ? <button type="button" className="btn-primary" onClick={save}>저장</button> : null}
+        </footer>
+      </div>
+    </div>, document.body);
+}
+Object.assign(window, { nmMacroPick, nmMacroOverlap, NM_MACRO_KEY, nmMacrosRead, nmMacrosWrite, useNmMacros, nmMacroFor, nmMacroMatch, nmMacroApply, nmMacroParse, nmMacroParseLocal, NmMacroModal });
+(function injectNmMacroCss(){
+  if (document.getElementById("nm-macro-css")) return;
+  const s = document.createElement("style"); s.id = "nm-macro-css";
+  s.textContent = `
+.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,"Noto Sans KR",sans-serif; }
+.mc-btn:hover{ border-color:var(--ink-3); }
+.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }
+.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }
+.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
+.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }
+.mc-head h3{ margin:0; font-size:17px; font-weight:700; }
+.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }
+.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }
+.mc-x:hover{ background:var(--bg-2); }
+.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }
+.mc-talk-ic{ color:var(--ink-2); }
+.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }
+.mc-talk input:focus{ outline:0; border-color:var(--ink); }
+.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }
+.mc-talk-go:disabled{ opacity:.5; }
+.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }
+.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }
+.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }
+.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }
+.mc-item b{ font-size:13.5px; font-weight:600; padding-right:44px; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }
+.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }
+.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+.mc-run{ align-self:flex-start; margin-top:6px; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }
+.mc-run:hover{ border-color:var(--ink); }
+.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }
+.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }
+.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }
+.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }
+.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }
+.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }
+.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }
+.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }
+.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,"Noto Sans KR",sans-serif; background:var(--card); color:var(--ink); }
+.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }
+.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }
+.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }
+.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); }
+.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }
+.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }
+.mc-seg{ flex:none; }
+.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }
+.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }
+.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }
+.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }
+.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }
+.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }
+.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }
+.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }
+.mc-acts{ display:flex; flex-direction:column; gap:8px; }
+.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }
+.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }
+.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }
+.mc-act-h i{ font-style:normal; color:var(--ink-3); }
+.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }
+.mc-del:hover{ background:var(--bg-2); color:var(--ink); }
+.mc-items{ display:flex; flex-direction:column; gap:6px; }
+.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }
+.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }
+.mc-ihd span{ font-size:11px; color:var(--ink-3); }
+.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }
+.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }
+.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }
+.mc-adds{ display:flex; gap:8px; }
+.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }
+.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }
+.mc-hint{ font-size:11.5px; color:var(--ink-3); }
+.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }
+.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }
+.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }
+.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }
+.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }
+.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }
+.mc-item.is-on .mc-rank{ background:var(--card); }
+.mc-stop{ margin-left:6px; font:600 10px Inter,"Noto Sans KR",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }
+.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }
+.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }
+.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }
+.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); }
+.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }
+@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }
+`;
+  document.head.appendChild(s);
+})();

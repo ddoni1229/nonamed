@@ -2745,7 +2745,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   useEffect(() => {
     if (!open) return;
     const fn = (e) => {
-      if (colModal || editCol || hdrAddOpen || panelPickFor || panelNameFor || picker) return; // 상위 팝업이 열려있으면 입력창은 반응하지 않음
+      if (colModal || editCol || hdrAddOpen || panelPickFor || panelNameFor || picker || window.__nmMacroOpen) return; // 상위 팝업이 열려있으면 입력창은 반응하지 않음
       if (e.key === "Escape") { requestClose(); return; }
       if (e.key === "F8") { e.preventDefault(); formRef.current?.requestSubmit(); return; }
       if (e.key === "F4") { e.preventDefault(); setPicker({ kind: "partner" }); return; }
@@ -2774,6 +2774,48 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     window.addEventListener("mouseup", up);
     return () => window.removeEventListener("mouseup", up);
   }, []);
+
+  /* 매크로: 거래처가 정해지면 자동 매크로 실행, [매크로] 버튼으로 관리·직접 실행 */
+  const mcKind = "매입";
+  const macros = useNmMacros();
+  const mcState = useRef({ fills: {}, items: new Set(), last: "" });
+  const [mcOpen, setMcOpen] = useState(false);
+  const [mcDone, setMcDone] = useState(null);
+  useEffect(() => { window.__nmMacroOpen = mcOpen; return () => { window.__nmMacroOpen = false; }; }, [mcOpen]);
+  useEffect(() => { mcState.current = { fills: {}, items: new Set(), last: "" }; setMcDone(null); }, [open, initial]);
+  useEffect(() => { if (!mcDone) return; const t = setTimeout(() => setMcDone(null), 10000); return () => clearTimeout(t); }, [mcDone]);
+  const mcOpts = { blankLine, itemOf: (c) => ITEM_MASTER.find(x => String(x.code) === String(c)) };
+  const runMacros = (ms, base) => {
+    const prev = base || form;
+    let f = prev;
+    ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id) }); });
+    setForm(f);
+    setMcDone({ names: ms.map(m => m.name), prev: form });
+  };
+  const runManual = (m) => {
+    const pc = nmMacroPCond(m);
+    const want = pc.code, cur = String(form.partnerCode || "");
+    if (want && cur && want !== cur) { showToast("이 매크로는 '" + (pc.name || want) + "' 거래처용입니다", "info"); return; }
+    let base = form;
+    if (want && !cur) { base = { ...form, partner: pc.name || "", partnerCode: want }; mcState.current.last = want; }
+    if (!nmMacroMatch(m, base, true)) { showToast("조건(" + nmMacroConds(m).filter(c => c.field !== "partner").map(nmMacroCondText).join(", ") + ")에 맞지 않습니다", "info"); return; }
+    mcState.current.items.delete(m.id);
+    runMacros([m], base);
+  };
+  /* 거래처·거래일자·담당자·상태·상단 항목이 바뀔 때마다 조건을 다시 보고, 새로 맞게 된 자동 매크로만 실행(같은 거래처에서 한 매크로는 한 번) */
+  useEffect(() => {
+    if (!open || form.editId) return;
+    const pc = String(form.partnerCode || "");
+    if (!pc) return;
+    const ran = mcState.current.ran || (mcState.current.ran = new Set());
+    if (mcState.current.stopped === pc) return;   /* '다른 매크로 실행 안 함' 매크로가 이미 실행됨 */
+    const ms = nmMacroPick(macros.filter(m => m.mode !== "manual" && nmMacroFor(m, mcKind) && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form)), macros);
+    if (!ms.length) return;
+    ms.forEach(m => ran.add(m.id + "|" + pc));
+    if (ms.some(m => m.stop)) mcState.current.stopped = pc;
+    mcState.current.last = pc;
+    runMacros(ms);
+  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {})]);
 
   if (!open) return null;
 
@@ -3050,6 +3092,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             <h2 className="modal-title">{form.editId ? "매입 수정" : "매입 입력"}</h2>
           </div>
           <div className="modal-head-actions">
+            <button type="button" className="mc-btn" title="매크로 — 조건에 맞으면 품목·칸을 자동으로 채움" onClick={() => setMcOpen(true)}>⚡ 매크로{macros.filter(m => nmMacroFor(m, mcKind)).length ? <span className="mc-n">{macros.filter(m => nmMacroFor(m, mcKind)).length}</span> : null}</button>
             <div className="win-tools">
               <button type="button" className={`win-tool ${winLocked ? "is-on" : ""}`} title="드래그로 창 이동 / 모서리로 크기 조절 · 클릭하면 현재 위치·크기 고정(저장)" onMouseDown={onWinBtnDown}>⛶</button>
             </div>
@@ -3063,6 +3106,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
           </div>
         </header>
+        {mcDone ? <div className="mc-done">⚡ 매크로 '{mcDone.names.join("', '")}' 실행<button type="button" onClick={() => { setForm(mcDone.prev); mcState.current = { fills: {}, items: new Set(), last: String(mcDone.prev.partnerCode || ""), ran: mcState.current.ran, stopped: mcState.current.stopped }; setMcDone(null); }}>되돌리기</button></div> : null}
+        {mcOpen ? <NmMacroModal kind={mcKind} targets={hdrFields.map(f => ({ key: f.key, label: f.label }))} onRun={(m) => { setMcOpen(false); runManual(m); }} onClose={() => setMcOpen(false)} /> : null}
 
         <div className="entry-body">
           <div className={`entry-grid ${cfgOpen ? "is-cfg" : ""}`}>

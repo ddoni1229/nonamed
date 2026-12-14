@@ -2,6 +2,7 @@
 
 function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _createForOfIteratorHelper(e, t) { var _n2 = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n2) { if (Array.isArray(e) || (_n2 = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n2 && (e = _n2); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n2 = _n2.call(e); }, n: function n() { u = !0; var r = _n2.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u && null != _n2.return) { var r = _n2.return(); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
@@ -4957,10 +4958,10 @@ function nmExcel(_x, _x2, _x3, _x4) {
   return _nmExcel.apply(this, arguments);
 }
 function _nmExcel() {
-  _nmExcel = _asyncToGenerator(_regenerator().m(function _callee(filename, headers, matrix, sheetName) {
+  _nmExcel = _asyncToGenerator(_regenerator().m(function _callee3(filename, headers, matrix, sheetName) {
     var base, rows, X, ws, wb, out, url, el, esc, blob, _url, a, _t;
-    return _regenerator().w(function (_context) {
-      while (1) switch (_context.p = _context.n) {
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.p = _context3.n) {
         case 0:
           base = String(filename || "목록").replace(/\.(csv|xlsx)$/i, "");
           rows = (matrix || []).map(function (r) {
@@ -4968,11 +4969,11 @@ function _nmExcel() {
               return nmCellOut(v, headers[i]);
             });
           });
-          _context.p = 1;
-          _context.n = 2;
+          _context3.p = 1;
+          _context3.n = 2;
           return nmLoadXlsx();
         case 2:
-          X = _context.v;
+          X = _context3.v;
           ws = X.utils.aoa_to_sheet([headers].concat(_toConsumableArray(rows)));
           headers.forEach(function (h, i) {
             for (var r = 1; r <= rows.length; r++) {
@@ -5009,11 +5010,11 @@ function _nmExcel() {
           setTimeout(function () {
             return URL.revokeObjectURL(url);
           }, 1500);
-          _context.n = 4;
+          _context3.n = 4;
           break;
         case 3:
-          _context.p = 3;
-          _t = _context.v;
+          _context3.p = 3;
+          _t = _context3.v;
           esc = function esc(v) {
             var t = v == null ? "" : String(v);
             return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
@@ -5032,9 +5033,9 @@ function _nmExcel() {
             return URL.revokeObjectURL(_url);
           }, 1000);
         case 4:
-          return _context.a(2);
+          return _context3.a(2);
       }
-    }, _callee, null, [[1, 3]]);
+    }, _callee3, null, [[1, 3]]);
   }));
   return _nmExcel.apply(this, arguments);
 }
@@ -7927,3 +7928,1683 @@ function useNmQueryInput(query, setQuery) {
   };
 }
 window.useNmQueryInput = useNmQueryInput;
+var NM_MACRO_KEY = "nonamed.macros.v1";
+var NM_MACRO_PFIELDS = [["phone", "전화번호"], ["mobile", "휴대전화"], ["ceo", "대표자"], ["addr", "주소"], ["addrDetail", "상세주소"], ["zip", "우편번호"], ["biz", "사업자번호"], ["fax", "팩스"], ["email", "이메일"], ["industry", "업태"], ["category", "종목"], ["note", "메모"], ["grp1", "그룹1"], ["grp2", "그룹2"], ["name", "거래처명"], ["code", "거래처코드"]];
+function nmMacrosRead() {
+  try {
+    var v = JSON.parse(localStorage.getItem(NM_MACRO_KEY));
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+function nmMacrosWrite(list) {
+  try {
+    localStorage.setItem(NM_MACRO_KEY, JSON.stringify(list));
+  } catch (e) {}
+  window.dispatchEvent(new CustomEvent("nm:macros"));
+}
+function useNmMacros() {
+  var _React$useState33 = React.useState(nmMacrosRead),
+    _React$useState34 = _slicedToArray(_React$useState33, 2),
+    list = _React$useState34[0],
+    setList = _React$useState34[1];
+  React.useEffect(function () {
+    var f = function f() {
+      return setList(nmMacrosRead());
+    };
+    window.addEventListener("nm:macros", f);
+    window.addEventListener("storage", f);
+    return function () {
+      window.removeEventListener("nm:macros", f);
+      window.removeEventListener("storage", f);
+    };
+  }, []);
+  return list;
+}
+function nmMacroFor(m, kind) {
+  return !m.scope || m.scope === "둘다" || m.scope === kind;
+}
+function nmMacroPartner(code) {
+  var c = String(code || "");
+  return c ? readPartnerList().find(function (p) {
+    return String(p.code || p.id) === c;
+  }) || null : null;
+}
+var NM_WD = ["일", "월", "화", "수", "목", "금", "토"];
+function nmMacroConds(m) {
+  if (Array.isArray(m.conds)) return m.conds;
+  var c = m.cond || {};
+  return c.partnerCode || c.ambiguous ? [{
+    field: "partner",
+    code: String(c.partnerCode || ""),
+    name: c.partnerName || ""
+  }] : [];
+}
+function nmMacroPCond(m) {
+  var c = nmMacroConds(m).find(function (x) {
+    return x.field === "partner";
+  });
+  return c ? {
+    code: String(c.code || ""),
+    name: c.name || ""
+  } : {
+    code: "",
+    name: ""
+  };
+}
+function nmMacroCondOk(c, form) {
+  var d = String(form.date || "");
+  var dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T00:00:00") : null;
+  var cmp = function cmp(a, b, op) {
+    a = String(a == null ? "" : a).trim();
+    b = String(b == null ? "" : b).trim();
+    if (!b) return op === "비어 있음" ? !a : true;
+    if (op === "포함") return a.includes(b);
+    if (op === "아님") return a !== b;
+    return a === b;
+  };
+  switch (c.field) {
+    case "partner":
+      return !c.code || String(form.partnerCode || "") === String(c.code);
+    case "weekday":
+      return !(c.days || []).length || !!dt && c.days.includes(dt.getDay());
+    case "monthday":
+      {
+        if (!dt) return false;
+        if (c.day === "말일") {
+          var nx = new Date(dt.getTime());
+          nx.setDate(dt.getDate() + 1);
+          return nx.getDate() === 1;
+        }
+        var n = Number(c.day) || 0;
+        return !n || dt.getDate() === n;
+      }
+    case "date":
+      return !c.value || d === c.value;
+    case "mgr":
+      return cmp(form.mgr, c.value, c.op);
+    case "status":
+      return !c.value || (form.status || "완료") === c.value;
+    default:
+      if (/^hdr:/.test(c.field)) return cmp((form.hdr || {})[c.field.slice(4)], c.value, c.op);
+      if (/^pf:/.test(c.field)) {
+        var p = nmMacroPartner(form.partnerCode);
+        return cmp(p && p[c.field.slice(3)], c.value, c.op);
+      }
+      return true;
+  }
+}
+function nmMacroCondText(c) {
+  if (c.field === "partner") return "거래처 = " + (c.name || c.code || "?");
+  if (c.field === "weekday") return "요일 = " + (c.days || []).slice().sort(function (a, b) {
+    return (a + 6) % 7 - (b + 6) % 7;
+  }).map(function (x) {
+    return NM_WD[x];
+  }).join("·");
+  if (c.field === "monthday") return "매월 " + (c.day === "말일" ? "말일" : (c.day || "?") + "일");
+  if (c.field === "date") return "거래일자 = " + (c.value || "?");
+  if (c.field === "status") return "상태 = " + (c.value || "?");
+  return (c.label || (c.field === "mgr" ? "담당자" : c.field)) + " " + (c.op || "=") + " " + (c.value || "");
+}
+function nmMacroMatch(m, form, skipPartner) {
+  if (!skipPartner && !String(form && form.partnerCode || "")) return false;
+  return nmMacroConds(m).every(function (c) {
+    return skipPartner && c.field === "partner" || nmMacroCondOk(c, form);
+  });
+}
+function nmMacroToday() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function nmMacroApply(m, form, opt) {
+  var st = opt.state || {
+    fills: {},
+    items: new Set()
+  };
+  if (!st.fillRank) st.fillRank = {};
+  var rank = opt.rank != null ? opt.rank : 999;
+  var f = _objectSpread(_objectSpread({}, form), {}, {
+    lines: (form.lines || []).slice(),
+    hdr: _objectSpread({}, form.hdr || {})
+  });
+  var partner = nmMacroPartner(f.partnerCode);
+  var merge = m.dup !== "new";
+  (m.acts || []).forEach(function (a) {
+    if (a.type === "items") {
+      if (st.items.has(m.id)) return;
+      var its = (a.items || []).filter(function (x) {
+        return x.code;
+      });
+      if (!its.length) return;
+      st.items.add(m.id);
+      var r = f.lines.findIndex(function (l) {
+        return !(l.code || l.name);
+      });
+      if (r < 0) r = f.lines.length;
+      var first = true;
+      its.forEach(function (x) {
+        var it = opt.itemOf(x.code) || {};
+        var q = Number(x.qty) || 1;
+        if (merge) {
+          var ex = f.lines.findIndex(function (l) {
+            return String(l.code || "") === String(x.code);
+          });
+          if (ex >= 0) {
+            var l = f.lines[ex];
+            f.lines[ex] = _objectSpread(_objectSpread({}, l), {}, {
+              qty: String((Number(l.qty) || 0) + q)
+            });
+            return;
+          }
+        }
+        if (!first) {
+          while (r < f.lines.length && (f.lines[r].code || f.lines[r].name)) r++;
+        }
+        first = false;
+        while (r < f.lines.length && (f.lines[r].code || f.lines[r].name)) r++;
+        while (r >= f.lines.length) f.lines.push(opt.blankLine());
+        f.lines[r] = _objectSpread(_objectSpread({}, f.lines[r]), {}, {
+          code: String(x.code),
+          name: it.name || x.name || "",
+          spec: it.spec || "",
+          unit: it.unit || f.lines[r].unit || "",
+          price: x.price !== "" && x.price != null ? Number(x.price) || 0 : it.price != null ? it.price : "",
+          tax: it.tax || "과세",
+          qty: String(q)
+        });
+        r++;
+      });
+      var last = f.lines[f.lines.length - 1];
+      if (last && (last.code || last.name || last.qty || last.price)) f.lines.push(opt.blankLine());
+    } else if (a.type === "fill" && a.target) {
+      var v = a.src === "partner" ? String(partner && partner[a.key] || "") : a.src === "today" ? nmMacroToday() : String(a.value || "");
+      var cur = a.target === "mgr" ? f.mgr || "" : f.hdr[a.target] || "";
+      if (cur && cur !== st.fills[a.target]) return;
+      if (cur && st.fillRank[a.target] != null && st.fillRank[a.target] < rank) return;
+      st.fills[a.target] = v;
+      st.fillRank[a.target] = rank;
+      if (a.target === "mgr") f.mgr = v;else f.hdr[a.target] = v;
+    }
+  });
+  return f;
+}
+function nmMacroPick(ms, all) {
+  var order = (all || []).map(function (x) {
+    return x.id;
+  });
+  var sorted = ms.slice().sort(function (a, b) {
+    return order.indexOf(a.id) - order.indexOf(b.id);
+  });
+  var ex = sorted.find(function (m) {
+    return m.stop;
+  });
+  return ex ? [ex] : sorted;
+}
+function nmMacroOverlap(a, b) {
+  var sa = a.scope || "둘다",
+    sb = b.scope || "둘다";
+  if (sa !== "둘다" && sb !== "둘다" && sa !== sb) return false;
+  var ca = nmMacroConds(a),
+    cb = nmMacroConds(b);
+  var _iterator = _createForOfIteratorHelper(ca),
+    _step;
+  try {
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var x = _step.value;
+      var _iterator2 = _createForOfIteratorHelper(cb),
+        _step2;
+      try {
+        var _loop = function _loop() {
+            var y = _step2.value;
+            if (x.field !== y.field) return 0;
+            if (x.field === "partner" && x.code && y.code && x.code !== y.code) return {
+              v: false
+            };
+            if (x.field === "weekday" && (x.days || []).length && (y.days || []).length && !(x.days || []).some(function (d) {
+              return (y.days || []).includes(d);
+            })) return {
+              v: false
+            };
+            if (x.field === "monthday" && x.day && y.day && x.day !== y.day) return {
+              v: false
+            };
+            if ((x.field === "date" || x.field === "status") && x.value && y.value && x.value !== y.value) return {
+              v: false
+            };
+            if ((x.field === "mgr" || /^(hdr|pf):/.test(x.field)) && (x.op || "=") === "=" && (y.op || "=") === "=" && x.value && y.value && x.value !== y.value) return {
+              v: false
+            };
+          },
+          _ret;
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          _ret = _loop();
+          if (_ret === 0) continue;
+          if (_ret) return _ret.v;
+        }
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
+      }
+    }
+  } catch (err) {
+    _iterator.e(err);
+  } finally {
+    _iterator.f();
+  }
+  return true;
+}
+function nmMacroSummary(m) {
+  var cs = nmMacroConds(m);
+  var parts = [];
+  (m.acts || []).forEach(function (a) {
+    if (a.type === "items") {
+      var n = (a.items || []).length;
+      if (n) parts.push(((a.items[0] || {}).name || "품목") + (n > 1 ? " 외 " + (n - 1) : ""));
+    } else if (a.type === "fill") parts.push((a.targetLabel || a.target) + " 채우기");
+  });
+  return (cs.length ? cs.map(nmMacroCondText).join(", ") : "아무 거래처") + (parts.length ? " · " + parts.join(", ") : "");
+}
+function nmMacroParseLocal(text, ctx) {
+  var t = String(text || "").replace(/\s+/g, " ").trim();
+  var flat = t.replace(/\s/g, "");
+  var notes = [];
+  var ps = readPartnerList().filter(function (p) {
+    return !p.stopped && p.name;
+  });
+  var its = (ctx.items || []).filter(function (x) {
+    return x.name;
+  });
+  var conds = [];
+  var pName = "";
+  var pByCode = {},
+    iByCode = {};
+  ps.forEach(function (p) {
+    pByCode[String(p.code || p.id)] = p;
+  });
+  its.forEach(function (x) {
+    iByCode[String(x.code)] = x;
+  });
+  var codeToks = [];
+  {
+    var re = /[A-Za-z0-9][A-Za-z0-9_-]*/g;
+    var mt;
+    var _loop2 = function _loop2() {
+      var tok = mt[0],
+        after = t.slice(mt.index + tok.length),
+        before = t.slice(Math.max(0, mt.index - 8), mt.index);
+      var numeric = /^\d+$/.test(tok);
+      if (numeric && /^\s*(개|박스|box|kg|g|ea|EA|봉|단|망|팩|병|캔|원|일|시|월|년|%|번|줄|장|포|통|판|롤|세트|묶음|BOX|Kg|KG)/.test(after)) return 1;
+      var ctxP = /^\s*\)?\s*(거래처)?\s*(이면|면|일\s*때|일때|거래처)/.test(after) || /거래처\s*(코드)?\s*\(?\s*$/.test(before);
+      var ctxCode = /코드\s*$/.test(before);
+      var p = pByCode[tok],
+        it = iByCode[tok];
+      var nameNext = function nameNext(x) {
+        return x && after.replace(/^[\s)]*/, "").replace(/\s/g, "").startsWith(String(x.name).replace(/\s/g, ""));
+      };
+      if (p && (ctxP || !it && (!numeric || tok.length >= 4 || /^0/.test(tok) || ctxCode || nameNext(p)))) codeToks.push({
+        kind: "p",
+        tok: tok,
+        idx: mt.index,
+        rec: p
+      });else if (it && (!numeric || tok.length >= 4 || /^0/.test(tok) || ctxCode || nameNext(it))) codeToks.push({
+        kind: "i",
+        tok: tok,
+        idx: mt.index,
+        rec: it,
+        after: after
+      });
+    };
+    while (mt = re.exec(t)) {
+      if (_loop2()) continue;
+    }
+  }
+  var anyP = /(아무|모든|전체|어느)\s*거래처|거래처(명|를|을|가|이)?\s*(넣|입력|선택|고르|정하|정해|들어)/.test(t);
+  var pTok = codeToks.find(function (c) {
+    return c.kind === "p";
+  });
+  if (pTok) {
+    conds.push({
+      field: "partner",
+      code: String(pTok.rec.code || pTok.rec.id),
+      name: pTok.rec.name
+    });
+    pName = pTok.rec.name;
+  } else if (!anyP) {
+    var hit = ps.filter(function (p) {
+      return flat.includes(String(p.name).replace(/\s/g, ""));
+    }).sort(function (a, b) {
+      return b.name.length - a.name.length;
+    });
+    if (hit.length) {
+      var same = hit.filter(function (p) {
+        return p.name === hit[0].name;
+      });
+      pName = hit[0].name;
+      if (same.length === 1) conds.push({
+        field: "partner",
+        code: String(same[0].code || same[0].id),
+        name: same[0].name
+      });else {
+        conds.push({
+          field: "partner",
+          code: "",
+          name: hit[0].name,
+          ambiguous: true
+        });
+        notes.push("'".concat(hit[0].name, "' \uAC70\uB798\uCC98\uAC00 ").concat(same.length, "\uACF3\uC785\uB2C8\uB2E4. \uCF54\uB4DC\uB97C \uACE8\uB77C \uC8FC\uC138\uC694."));
+      }
+    } else {
+      var m = /거래처(?:가|는|이)?\s*['"]?([가-힣A-Za-z0-9()]+?)['"]?\s*(?:이면|면|일\s*때|일때)/.exec(t) || /([가-힣A-Za-z0-9()]{2,})\s*거래처(?:이면|면|일\s*때|일때)/.exec(t);
+      var _nm = m ? m[1] : "";
+      var cand = _nm ? ps.filter(function (p) {
+        return p.name.includes(_nm);
+      }) : [];
+      if (_nm) {
+        pName = _nm;
+        if (cand.length === 1) conds.push({
+          field: "partner",
+          code: String(cand[0].code || cand[0].id),
+          name: cand[0].name
+        });else {
+          conds.push({
+            field: "partner",
+            code: "",
+            name: _nm,
+            ambiguous: true
+          });
+          notes.push(cand.length ? "'".concat(_nm, "'(\uC73C)\uB85C \uCC3E\uC740 \uAC70\uB798\uCC98\uAC00 ").concat(cand.length, "\uACF3\uC785\uB2C8\uB2E4. \uACE8\uB77C \uC8FC\uC138\uC694.") : "'".concat(_nm, "' \uAC70\uB798\uCC98\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uACE8\uB77C \uC8FC\uC138\uC694."));
+        }
+      }
+    }
+  }
+  var days = [];
+  if (/평일/.test(t)) days.push(1, 2, 3, 4, 5);
+  if (/주말/.test(t)) days.push(6, 0);
+  var wdRe = /([월화수목금토일])(?:요일|욜)/g;
+  var w;
+  while (w = wdRe.exec(t)) days.push(NM_WD.indexOf(w[1]));
+  var wdList = /([월화수목금토일])\s*[,·\/]\s*([월화수목금토일])(?:\s*[,·\/]\s*([월화수목금토일]))?(?:\s*[,·\/]\s*([월화수목금토일]))?/.exec(t);
+  if (wdList) wdList.slice(1).filter(Boolean).forEach(function (x) {
+    return days.push(NM_WD.indexOf(x));
+  });
+  var uniq = Array.from(new Set(days.filter(function (x) {
+    return x >= 0;
+  })));
+  if (uniq.length) conds.push({
+    field: "weekday",
+    days: uniq
+  });
+  var md = /(?:매월|매달|달마다)\s*(\d{1,2})\s*일/.exec(t);
+  if (md) conds.push({
+    field: "monthday",
+    day: String(Number(md[1]))
+  });else if (/(매월|매달)?\s*말일/.test(t)) conds.push({
+    field: "monthday",
+    day: "말일"
+  });
+  var dd = /(\d{4})[-.\/년]\s*(\d{1,2})[-.\/월]\s*(\d{1,2})일?/.exec(t);
+  if (dd) conds.push({
+    field: "date",
+    value: dd[1] + "-" + String(dd[2]).padStart(2, "0") + "-" + String(dd[3]).padStart(2, "0")
+  });
+  var mg = /담당자?(?:가|는|이)?\s*['"]?([가-힣A-Za-z0-9]+?)['"]?\s*(?:이면|면|일\s*때|일때)/.exec(t);
+  if (mg) conds.push({
+    field: "mgr",
+    label: "담당자",
+    op: "=",
+    value: mg[1]
+  });
+  if (/주문\s*(상태)?(이면|면|일\s*때)/.test(t)) conds.push({
+    field: "status",
+    value: "주문"
+  });else if (/완료\s*(상태)?(이면|면|일\s*때)/.test(t)) conds.push({
+    field: "status",
+    value: "완료"
+  });
+  (ctx.targets || []).forEach(function (tg) {
+    var lab = tg.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var r = new RegExp(lab + "\\s*(?:이|가|은|는)?\\s*['\"]?([^'\"\\s,]+?)['\"]?\\s*(?:이면|면|일\\s*때|일때)").exec(t);
+    if (r) conds.push({
+      field: "hdr:" + tg.key,
+      label: tg.label,
+      op: "=",
+      value: r[1]
+    });
+  });
+  var acts = [];
+  var pFlat = pName.replace(/\s/g, "");
+  var flatNoP = pFlat ? flat.split(pFlat).join("") : flat;
+  var items = [];
+  var codedNames = {};
+  codeToks.filter(function (c) {
+    return c.kind === "i";
+  }).forEach(function (c) {
+    var af = c.after.replace(/^\s*\)?\s*/, "");
+    var nmF = String(c.rec.name).replace(/\s/g, "");
+    var rest = af.replace(/\s/g, "").startsWith(nmF) ? af.replace(/\s/g, "").slice(nmF.length) : af.replace(/\s/g, "");
+    var q = /^[x×*]?(\d+(?:\.\d+)?)/.exec(rest);
+    var pr = /^[^,]{0,8}?(?:단가|에|@)(\d[\d,]*)원/.exec(rest);
+    codedNames[nmF] = (codedNames[nmF] || 0) + 1;
+    items.push({
+      pos: t.slice(0, c.idx).replace(/\s/g, "").length * 1000,
+      code: String(c.rec.code),
+      name: c.rec.name,
+      qty: q ? q[1] : "1",
+      price: pr ? pr[1].replace(/,/g, "") : "",
+      ambiguous: 0,
+      byCode: true
+    });
+  });
+  var byName = {};
+  its.forEach(function (x) {
+    var k = String(x.name).replace(/\s/g, "");
+    (byName[k] = byName[k] || []).push(x);
+  });
+  var names = Object.keys(byName).filter(function (k) {
+    return k.length >= 2 ? flatNoP.includes(k) : new RegExp("(^|[^가-힣])" + k + "($|[^가-힣])").test(t);
+  }).sort(function (a, b) {
+    return b.length - a.length;
+  });
+  var taken = [];
+  names.forEach(function (k) {
+    if (codedNames[k]) return;
+    var i = flatNoP.indexOf(k);
+    while (i >= 0 && taken.some(function (_ref28) {
+      var _ref29 = _slicedToArray(_ref28, 2),
+        a = _ref29[0],
+        b = _ref29[1];
+      return i < b && i + k.length > a;
+    })) i = flatNoP.indexOf(k, i + 1);
+    if (i < 0) return;
+    taken.push([i, i + k.length]);
+    var after = flatNoP.slice(i + k.length, i + k.length + 12);
+    var q = /^[x×*]?(\d+(?:\.\d+)?)/.exec(after);
+    var pr = /(?:단가|에|@)(\d[\d,]*)원/.exec(after);
+    var list = byName[k];
+    items.push({
+      pos: Math.max(0, t.replace(/\s/g, "").indexOf(k)) * 1000 + 1,
+      code: list.length === 1 ? String(list[0].code) : "",
+      name: list[0].name,
+      qty: q ? q[1] : "1",
+      price: pr ? pr[1].replace(/,/g, "") : "",
+      ambiguous: list.length > 1 ? list.length : 0
+    });
+    if (list.length > 1) notes.push("'".concat(list[0].name, "' \uD488\uBAA9\uC774 ").concat(list.length, "\uAC1C\uC785\uB2C8\uB2E4. \uCF54\uB4DC\uB97C \uACE8\uB77C \uC8FC\uC138\uC694."));
+  });
+  items.sort(function (a, b) {
+    return a.pos - b.pos;
+  });
+  if (items.length) acts.push({
+    type: "items",
+    items: items.map(function (x) {
+      var y = Object.assign({}, x);
+      delete y.pos;
+      delete y.byCode;
+      return y;
+    })
+  });
+  var targets = ctx.targets || [];
+  var pf = [["전화번호", "phone"], ["전화", "phone"], ["휴대전화", "mobile"], ["휴대폰", "mobile"], ["핸드폰", "mobile"], ["대표자", "ceo"], ["대표", "ceo"], ["상세주소", "addrDetail"], ["주소", "addr"], ["우편번호", "zip"], ["사업자번호", "biz"], ["사업자", "biz"], ["팩스", "fax"], ["이메일", "email"], ["업태", "industry"], ["종목", "category"], ["거래처메모", "note"], ["그룹1", "grp1"], ["그룹2", "grp2"]];
+  targets.slice().sort(function (a, b) {
+    return b.label.length - a.label.length;
+  }).forEach(function (tg) {
+    var lab = tg.label.replace(/\s/g, "");
+    var i = flat.indexOf(lab + "에");
+    var j = i < 0 ? flat.indexOf(lab + "칸에") : i;
+    if (j < 0) return;
+    var rest = flat.slice(j + lab.length).replace(/^칸?에/, "");
+    if (/^(오늘|오늘날짜|날짜)/.test(rest)) {
+      acts.push({
+        type: "fill",
+        target: tg.key,
+        targetLabel: tg.label,
+        src: "today"
+      });
+      return;
+    }
+    var q = /^["'“‘]([^"'”’]+)["'”’]/.exec(rest);
+    if (q) {
+      var qs = new RegExp(tg.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*(?:칸)?\\s*에\\s*[\"'“‘]([^\"'”’]+)[\"'”’]").exec(t);
+      acts.push({
+        type: "fill",
+        target: tg.key,
+        targetLabel: tg.label,
+        src: "text",
+        value: qs ? qs[1] : q[1]
+      });
+      return;
+    }
+    var hitF = pf.find(function (_ref30) {
+      var _ref31 = _slicedToArray(_ref30, 1),
+        w = _ref31[0];
+      return rest.replace(/^(거래처의?|거래처)/, "").startsWith(w);
+    });
+    if (hitF) {
+      acts.push({
+        type: "fill",
+        target: tg.key,
+        targetLabel: tg.label,
+        src: "partner",
+        key: hitF[1]
+      });
+      return;
+    }
+    var v = /^(.+?)(?:을|를)?(?:넣|입력|적|채우|불러)/.exec(rest);
+    if (v) acts.push({
+      type: "fill",
+      target: tg.key,
+      targetLabel: tg.label,
+      src: "text",
+      value: v[1]
+    });
+  });
+  if (!acts.length) notes.push("넣을 품목이나 칸을 찾지 못했습니다. 아래에서 직접 추가해 주세요.");
+  var mode = /버튼/.test(t) ? "manual" : "auto";
+  var nm = (pName || (conds.length ? nmMacroCondText(conds[0]).replace(" = ", " ") : "아무 거래처")) + " · " + (items.length ? items[0].name + (items.length > 1 ? " 외 " + (items.length - 1) : "") : acts.length ? (acts[0].targetLabel || "") + " 채우기" : "매크로");
+  return {
+    macro: {
+      id: "",
+      name: nm.slice(0, 30),
+      scope: ctx.kind || "둘다",
+      mode: mode,
+      conds: conds,
+      acts: acts
+    },
+    notes: notes
+  };
+}
+function nmMacroParse(_x5, _x6) {
+  return _nmMacroParse.apply(this, arguments);
+}
+function _nmMacroParse() {
+  _nmMacroParse = _asyncToGenerator(_regenerator().m(function _callee4(text, ctx) {
+    var A, sess, r, sp, parts, out, _t2;
+    return _regenerator().w(function (_context4) {
+      while (1) switch (_context4.p = _context4.n) {
+        case 0:
+          A = window.nmAuth;
+          sess = null;
+          try {
+            sess = JSON.parse(localStorage.getItem("nonamed.session.v1"));
+          } catch (e) {}
+          if (!(A && A.sb && A.sb.functions && sess && sess.companyId && sess.companyId !== "tpl")) {
+            _context4.n = 5;
+            break;
+          }
+          _context4.p = 1;
+          _context4.n = 2;
+          return Promise.race([A.sb.functions.invoke("nm-macro-ai", {
+            body: {
+              text: String(text).slice(0, 300),
+              company: sess.companyId,
+              targets: (ctx.targets || []).map(function (x) {
+                return x.label;
+              }),
+              pfields: NM_MACRO_PFIELDS.map(function (x) {
+                return x[1];
+              })
+            }
+          }), new Promise(function (_, rej) {
+            return setTimeout(function () {
+              return rej(new Error("timeout"));
+            }, 20000);
+          })]);
+        case 2:
+          r = _context4.v;
+          sp = r && !r.error && r.data && r.data.spec;
+          if (!sp) {
+            _context4.n = 3;
+            break;
+          }
+          parts = [];
+          if (sp.partnerCode && !sp.anyPartner) parts.push(String(sp.partnerCode) + " 거래처면");else if (sp.partner && !sp.anyPartner) parts.push(sp.partner + " 이면");else parts.push("아무 거래처");
+          (sp.when || []).forEach(function (w) {
+            return parts.push(String(w));
+          });
+          (sp.items || []).forEach(function (x) {
+            return parts.push((x.code ? String(x.code) + " " : "") + String(x.name || "") + " " + (Number(x.qty) || 1) + (x.price ? " 단가" + x.price + "원" : ""));
+          });
+          (sp.fills || []).forEach(function (x) {
+            return parts.push(String(x.target || "") + "에 " + (x.src === "partner" ? "거래처" + String(x.field || "") : x.src === "today" ? "오늘" : "'" + String(x.value || "") + "'") + " 넣기");
+          });
+          if (sp.manual) parts.push("버튼");
+          out = nmMacroParseLocal(parts.join(" , "), ctx);
+          if (sp.reply) out.notes.unshift(sp.reply);
+          return _context4.a(2, out);
+        case 3:
+          _context4.n = 5;
+          break;
+        case 4:
+          _context4.p = 4;
+          _t2 = _context4.v;
+        case 5:
+          return _context4.a(2, nmMacroParseLocal(text, ctx));
+      }
+    }, _callee4, null, [[1, 4]]);
+  }));
+  return _nmMacroParse.apply(this, arguments);
+}
+function NmMcPick(_ref32) {
+  var kind = _ref32.kind,
+    value = _ref32.value,
+    placeholder = _ref32.placeholder,
+    onPick = _ref32.onPick,
+    bad = _ref32.bad;
+  var _React$useState35 = React.useState(""),
+    _React$useState36 = _slicedToArray(_React$useState35, 2),
+    q = _React$useState36[0],
+    setQ = _React$useState36[1];
+  var _React$useState37 = React.useState(false),
+    _React$useState38 = _slicedToArray(_React$useState37, 2),
+    open = _React$useState38[0],
+    setOpen = _React$useState38[1];
+  var _React$useState39 = React.useState(0),
+    _React$useState40 = _slicedToArray(_React$useState39, 2),
+    hi = _React$useState40[0],
+    setHi = _React$useState40[1];
+  var src = kind === "partner" ? readPartnerList().filter(function (p) {
+    return !p.stopped;
+  }).map(function (p) {
+    return {
+      code: String(p.code || p.id),
+      name: p.name,
+      sub: p.ceo || p.phone || ""
+    };
+  }) : readItemList().filter(function (x) {
+    return !nmItemStopped(x);
+  }).map(function (x) {
+    return {
+      code: String(x.code || x.id),
+      name: x.name,
+      sub: [x.spec, x.unit].filter(Boolean).join(" · ")
+    };
+  });
+  var s = q.trim().toLowerCase();
+  var rows = open ? src.filter(function (r) {
+    return !s || r.name.toLowerCase().includes(s) || r.code.toLowerCase().includes(s);
+  }).slice(0, 80) : [];
+  var pick = function pick(r) {
+    onPick(r);
+    setOpen(false);
+    setQ("");
+  };
+  return React.createElement("span", {
+    className: "mc-pick" + (bad ? " is-bad" : "")
+  }, value && value.code && !open ? React.createElement("button", {
+    type: "button",
+    className: "mc-pick-val",
+    onClick: function onClick() {
+      setOpen(true);
+      setQ(value.name || "");
+    }
+  }, React.createElement("em", null, value.code), value.name) : React.createElement("input", {
+    autoFocus: open,
+    value: q,
+    placeholder: value && value.name ? value.name : placeholder,
+    onFocus: function onFocus() {
+      return setOpen(true);
+    },
+    onChange: function onChange(e) {
+      setQ(e.target.value);
+      setOpen(true);
+      setHi(0);
+    },
+    onBlur: function onBlur() {
+      return setTimeout(function () {
+        return setOpen(false);
+      }, 150);
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setHi(function (h) {
+          return Math.min(rows.length - 1, h + 1);
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setHi(function (h) {
+          return Math.max(0, h - 1);
+        });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (rows[hi]) pick(rows[hi]);
+      } else if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    }
+  }), open && rows.length ? React.createElement("span", {
+    className: "mc-pick-list"
+  }, rows.map(function (r, i) {
+    return React.createElement("button", {
+      key: r.code + i,
+      type: "button",
+      className: i === hi ? "is-hi" : "",
+      onMouseDown: function onMouseDown(e) {
+        e.preventDefault();
+        pick(r);
+      },
+      onMouseEnter: function onMouseEnter() {
+        return setHi(i);
+      }
+    }, React.createElement("em", null, r.code), React.createElement("b", null, r.name), React.createElement("i", null, r.sub));
+  })) : null);
+}
+function nmMacroNorm(m) {
+  var d = JSON.parse(JSON.stringify(m));
+  d.conds = nmMacroConds(d).map(function (c) {
+    return Object.assign({}, c);
+  });
+  delete d.cond;
+  return d;
+}
+function nmMacroCondFields(targets) {
+  return [["partner", "거래처"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"]].concat(_toConsumableArray((targets || []).map(function (t) {
+    return ["hdr:" + t.key, t.label];
+  })), _toConsumableArray(NM_MACRO_PFIELDS.filter(function (x) {
+    return !/^(name|code)$/.test(x[0]);
+  }).map(function (_ref33) {
+    var _ref34 = _slicedToArray(_ref33, 2),
+      k = _ref34[0],
+      l = _ref34[1];
+    return ["pf:" + k, "거래처의 " + l];
+  })));
+}
+function nmMacroNewCond(field, targets) {
+  if (field === "partner") return {
+    field: field,
+    code: "",
+    name: ""
+  };
+  if (field === "weekday") return {
+    field: field,
+    days: []
+  };
+  if (field === "monthday") return {
+    field: field,
+    day: "1"
+  };
+  if (field === "date") return {
+    field: field,
+    value: ""
+  };
+  if (field === "status") return {
+    field: field,
+    value: "주문"
+  };
+  var o = nmMacroCondFields(targets).find(function (x) {
+    return x[0] === field;
+  });
+  return {
+    field: field,
+    label: o ? o[1] : field,
+    op: "=",
+    value: ""
+  };
+}
+function NmMcCond(_ref35) {
+  var c = _ref35.c,
+    targets = _ref35.targets,
+    onChange = _ref35.onChange,
+    onDel = _ref35.onDel;
+  var set = function set(p) {
+    return onChange(Object.assign({}, c, p));
+  };
+  var o = nmMacroCondFields(targets).find(function (x) {
+    return x[0] === c.field;
+  });
+  var lab = c.field === "weekday" ? "요일" : c.field === "monthday" ? "매월" : c.field === "date" ? "거래일자" : c.field === "status" ? "상태" : o ? o[1] : c.label || c.field;
+  var emps = c.field === "mgr" && typeof nmEmployees === "function" ? nmEmployees() || [] : [];
+  return React.createElement("div", {
+    className: "mc-cond"
+  }, React.createElement("span", {
+    className: "mc-chip"
+  }, lab), c.field === "partner" ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "mc-eq"
+  }, "="), React.createElement(NmMcPick, {
+    kind: "partner",
+    bad: !c.code,
+    placeholder: "\uAC70\uB798\uCC98 \uC774\uB984\xB7\uCF54\uB4DC",
+    value: {
+      code: c.code,
+      name: c.name
+    },
+    onPick: function onPick(r) {
+      return set({
+        code: r.code,
+        name: r.name
+      });
+    }
+  })) : c.field === "weekday" ? React.createElement("span", {
+    className: "mc-days"
+  }, [1, 2, 3, 4, 5, 6, 0].map(function (dn) {
+    return React.createElement("button", {
+      key: dn,
+      type: "button",
+      className: (c.days || []).includes(dn) ? "is-on" : "",
+      onClick: function onClick() {
+        return set({
+          days: (c.days || []).includes(dn) ? c.days.filter(function (x) {
+            return x !== dn;
+          }) : [].concat(_toConsumableArray(c.days || []), [dn])
+        });
+      }
+    }, NM_WD[dn]);
+  }), React.createElement("button", {
+    type: "button",
+    className: "mc-days-q",
+    onClick: function onClick() {
+      return set({
+        days: [1, 2, 3, 4, 5]
+      });
+    }
+  }, "\uD3C9\uC77C"), React.createElement("button", {
+    type: "button",
+    className: "mc-days-q",
+    onClick: function onClick() {
+      return set({
+        days: [6, 0]
+      });
+    }
+  }, "\uC8FC\uB9D0")) : c.field === "monthday" ? React.createElement("select", {
+    value: c.day || "1",
+    onChange: function onChange(e) {
+      return set({
+        day: e.target.value
+      });
+    }
+  }, Array.from({
+    length: 31
+  }, function (_, i) {
+    return String(i + 1);
+  }).map(function (n) {
+    return React.createElement("option", {
+      key: n,
+      value: n
+    }, n, "\uC77C");
+  }), React.createElement("option", {
+    value: "\uB9D0\uC77C"
+  }, "\uB9D0\uC77C")) : c.field === "date" ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "mc-eq"
+  }, "="), React.createElement(NmDate, {
+    className: "mc-date",
+    value: c.value || "",
+    onChange: function onChange(e) {
+      return set({
+        value: e.target.value
+      });
+    }
+  })) : c.field === "status" ? React.createElement("span", {
+    className: "seg seg-sm mc-seg"
+  }, ["완료", "주문"].map(function (v) {
+    return React.createElement("button", {
+      key: v,
+      type: "button",
+      className: "seg-item" + (c.value === v ? " is-on" : ""),
+      onClick: function onClick() {
+        return set({
+          value: v
+        });
+      }
+    }, v);
+  })) : React.createElement(React.Fragment, null, React.createElement("select", {
+    className: "mc-op",
+    value: c.op || "=",
+    onChange: function onChange(e) {
+      return set({
+        op: e.target.value
+      });
+    }
+  }, ["=", "포함", "아님", "비어 있음"].map(function (x) {
+    return React.createElement("option", {
+      key: x,
+      value: x
+    }, x);
+  })), c.op === "비어 있음" ? null : React.createElement("input", {
+    className: "mc-cval",
+    value: c.value || "",
+    placeholder: "\uAC12",
+    list: emps.length ? "mc-emps" : undefined,
+    onChange: function onChange(e) {
+      return set({
+        value: e.target.value
+      });
+    }
+  }), emps.length ? React.createElement("datalist", {
+    id: "mc-emps"
+  }, emps.map(function (e) {
+    return React.createElement("option", {
+      key: e.code || e.name,
+      value: e.name
+    });
+  })) : null), React.createElement("button", {
+    type: "button",
+    className: "mc-del",
+    "aria-label": "\uC870\uAC74 \uC0AD\uC81C",
+    onClick: onDel
+  }, "\u2715"));
+}
+function NmMacroModal(_ref36) {
+  var kind = _ref36.kind,
+    targets = _ref36.targets,
+    onRun = _ref36.onRun,
+    onClose = _ref36.onClose;
+  var list = useNmMacros();
+  var mine = list.filter(function (m) {
+    return nmMacroFor(m, kind);
+  });
+  var _React$useState41 = React.useState(function () {
+      return mine[0] && mine[0].id || null;
+    }),
+    _React$useState42 = _slicedToArray(_React$useState41, 2),
+    selId = _React$useState42[0],
+    setSelId = _React$useState42[1];
+  var _React$useState43 = React.useState(function () {
+      return mine[0] ? nmMacroNorm(mine[0]) : null;
+    }),
+    _React$useState44 = _slicedToArray(_React$useState43, 2),
+    draft = _React$useState44[0],
+    setDraft = _React$useState44[1];
+  var _React$useState45 = React.useState(""),
+    _React$useState46 = _slicedToArray(_React$useState45, 2),
+    talk = _React$useState46[0],
+    setTalk = _React$useState46[1];
+  var _React$useState47 = React.useState(false),
+    _React$useState48 = _slicedToArray(_React$useState47, 2),
+    busy = _React$useState48[0],
+    setBusy = _React$useState48[1];
+  var _React$useState49 = React.useState([]),
+    _React$useState50 = _slicedToArray(_React$useState49, 2),
+    notes = _React$useState50[0],
+    setNotes = _React$useState50[1];
+  var _React$useState51 = React.useState(""),
+    _React$useState52 = _slicedToArray(_React$useState51, 2),
+    err = _React$useState52[0],
+    setErr = _React$useState52[1];
+  var _React$useState53 = React.useState(null),
+    _React$useState54 = _slicedToArray(_React$useState53, 2),
+    dragOver = _React$useState54[0],
+    setDragOver = _React$useState54[1];
+  var dragId = React.useRef(null);
+  React.useEffect(function () {
+    var fn = function fn(e) {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", fn, true);
+    return function () {
+      return window.removeEventListener("keydown", fn, true);
+    };
+  }, [onClose]);
+  var blank = function blank() {
+    return {
+      id: "",
+      name: "새 매크로",
+      scope: kind,
+      mode: "auto",
+      conds: [],
+      acts: []
+    };
+  };
+  var select = function select(m) {
+    setSelId(m.id);
+    setDraft(nmMacroNorm(m));
+    setNotes([]);
+    setErr("");
+  };
+  var startNew = function startNew() {
+    setSelId(null);
+    setDraft(blank());
+    setNotes([]);
+    setErr("");
+  };
+  var ask = function () {
+    var _ask = _asyncToGenerator(_regenerator().m(function _callee() {
+      var t, items, out;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            t = talk.trim();
+            if (!(!t || busy)) {
+              _context.n = 1;
+              break;
+            }
+            return _context.a(2);
+          case 1:
+            setBusy(true);
+            setErr("");
+            items = readItemList().filter(function (x) {
+              return !nmItemStopped(x);
+            }).map(function (x) {
+              return {
+                code: String(x.code || x.id),
+                name: x.name
+              };
+            });
+            _context.n = 2;
+            return nmMacroParse(t, {
+              kind: kind,
+              targets: targets,
+              items: items
+            });
+          case 2:
+            out = _context.v;
+            setBusy(false);
+            setSelId(null);
+            setDraft(out.macro);
+            setNotes(out.notes || []);
+          case 3:
+            return _context.a(2);
+        }
+      }, _callee);
+    }));
+    function ask() {
+      return _ask.apply(this, arguments);
+    }
+    return ask;
+  }();
+  var upd = function upd(fn) {
+    return setDraft(function (d) {
+      var n = JSON.parse(JSON.stringify(d));
+      fn(n);
+      return n;
+    });
+  };
+  var problems = function problems(d) {
+    if (!d) return "";
+    var _iterator3 = _createForOfIteratorHelper(d.conds || []),
+      _step3;
+    try {
+      for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        var c = _step3.value;
+        if (c.field === "partner" && !c.code) return "조건의 거래처를 골라 주세요";
+        if (c.field === "weekday" && !(c.days || []).length) return "요일을 하나 이상 골라 주세요";
+        if (c.field === "monthday" && !c.day) return "며칠인지 골라 주세요";
+        if ((c.field === "date" || c.field === "status") && !c.value) return "조건 값을 넣어 주세요";
+        if ((c.field === "mgr" || /^(hdr|pf):/.test(c.field)) && !c.value && c.op !== "비어 있음") return "'" + (c.label || "조건") + "' 값을 넣어 주세요";
+      }
+    } catch (err) {
+      _iterator3.e(err);
+    } finally {
+      _iterator3.f();
+    }
+    var _iterator4 = _createForOfIteratorHelper(d.acts || []),
+      _step4;
+    try {
+      for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+        var a = _step4.value;
+        if (a.type === "items" && (a.items || []).some(function (x) {
+          return !x.code;
+        })) return "코드가 없는 품목을 골라 주세요";
+        if (a.type === "fill" && !a.target) return "채울 칸을 골라 주세요";
+        if (a.type === "fill" && a.src === "partner" && !a.key) return "거래처 항목을 골라 주세요";
+      }
+    } catch (err) {
+      _iterator4.e(err);
+    } finally {
+      _iterator4.f();
+    }
+    if (!(d.acts || []).length) return "할 일을 하나 이상 넣어 주세요";
+    return "";
+  };
+  var save = function save() {
+    var p = problems(draft);
+    if (p) {
+      setErr(p);
+      return;
+    }
+    var d = _objectSpread(_objectSpread({}, draft), {}, {
+      name: String(draft.name || "").trim() || nmMacroSummary(draft).slice(0, 30)
+    });
+    delete d.cond;
+    (d.conds || []).forEach(function (c) {
+      delete c.ambiguous;
+    });
+    (d.acts || []).forEach(function (a) {
+      return (a.items || []).forEach(function (x) {
+        delete x.ambiguous;
+      });
+    });
+    var next;
+    if (d.id) next = nmMacrosRead().map(function (m) {
+      return m.id === d.id ? d : m;
+    });else {
+      d.id = "MC-" + Date.now().toString(36);
+      next = [].concat(_toConsumableArray(nmMacrosRead()), [d]);
+    }
+    nmMacrosWrite(next);
+    setSelId(d.id);
+    setDraft(nmMacroNorm(d));
+    setErr("");
+    var ov = next.filter(function (x) {
+      return x.id !== d.id && x.mode !== "manual" && d.mode !== "manual" && nmMacroOverlap(d, x);
+    });
+    if (ov.length && !d.stop) {
+      var pos = next.findIndex(function (x) {
+        return x.id === d.id;
+      });
+      setNotes(ov.map(function (x) {
+        var xi = next.findIndex(function (y) {
+          return y.id === x.id;
+        });
+        if (x.stop) return "'".concat(x.name, "'(\uB2E8\uB3C5)\uC640 \uC870\uAC74\uC774 \uACB9\uCE69\uB2C8\uB2E4 \u2014 \uB458 \uB2E4 \uB9DE\uC73C\uBA74 '").concat(x.name, "'\uB9CC \uC2E4\uD589\uB429\uB2C8\uB2E4.");
+        return "'".concat(x.name, "'\uC640 \uC870\uAC74\uC774 \uACB9\uCE60 \uC218 \uC788\uC2B5\uB2C8\uB2E4 \u2014 \uD568\uAED8 \uC2E4\uD589\uB418\uACE0, ").concat(xi < pos ? "'".concat(x.name, "'(").concat(xi + 1, "\uBC88)") : "\uC774 \uB9E4\uD06C\uB85C(".concat(pos + 1, "\uBC88)"), "\uAC00 \uBA3C\uC800\uC785\uB2C8\uB2E4. \uAC19\uC740 \uCE78\uC740 \uBA3C\uC800\uC778 \uCABD \uAC12, \uAC19\uC740 \uD488\uBAA9\uC740 ").concat(d.dup === "new" ? "새 줄" : "수량 합치기", ".");
+      }));
+      showToast("저장했습니다 · 겹치는 매크로가 있습니다", "info");
+    } else {
+      setNotes([]);
+      showToast("매크로를 저장했습니다");
+    }
+  };
+  var del = function () {
+    var _del = _asyncToGenerator(_regenerator().m(function _callee2() {
+      var ok;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
+          case 0:
+            if (!(!draft || !draft.id)) {
+              _context2.n = 1;
+              break;
+            }
+            setDraft(null);
+            return _context2.a(2);
+          case 1:
+            _context2.n = 2;
+            return nmConfirm({
+              title: "매크로 삭제",
+              message: "'".concat(draft.name, "' \uB9E4\uD06C\uB85C\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
+              confirmLabel: "삭제",
+              danger: true
+            });
+          case 2:
+            ok = _context2.v;
+            if (ok) {
+              _context2.n = 3;
+              break;
+            }
+            return _context2.a(2);
+          case 3:
+            nmMacrosWrite(nmMacrosRead().filter(function (m) {
+              return m.id !== draft.id;
+            }));
+            setSelId(null);
+            setDraft(null);
+          case 4:
+            return _context2.a(2);
+        }
+      }, _callee2);
+    }));
+    function del() {
+      return _del.apply(this, arguments);
+    }
+    return del;
+  }();
+  var tgOpts = [{
+    key: "mgr",
+    label: "담당자"
+  }].concat(_toConsumableArray(targets || []));
+  var bad = problems(draft);
+  return ReactDOM.createPortal(React.createElement("div", {
+    className: "mc-root",
+    onMouseDown: function onMouseDown(e) {
+      if (e.target === e.currentTarget) onClose();
+    }
+  }, React.createElement("div", {
+    className: "mc",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "\uB9E4\uD06C\uB85C"
+  }, React.createElement("header", {
+    className: "mc-head"
+  }, React.createElement("h3", null, "\uB9E4\uD06C\uB85C"), React.createElement("button", {
+    type: "button",
+    className: "mc-new",
+    onClick: startNew
+  }, "+ \uC0C8 \uB9E4\uD06C\uB85C"), React.createElement("button", {
+    type: "button",
+    className: "mc-x",
+    "aria-label": "\uB2EB\uAE30",
+    onClick: onClose
+  }, "\u2715")), React.createElement("div", {
+    className: "mc-talk"
+  }, React.createElement("span", {
+    className: "mc-talk-ic"
+  }, "\u2726"), React.createElement("input", {
+    value: talk,
+    onChange: function onChange(e) {
+      return setTalk(e.target.value);
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        ask();
+      }
+    },
+    placeholder: "\uB9D0\uB85C \uB9CC\uB4E4\uAE30 \u2014 \uC608: \uC1A1\uD30C\uC720\uD1B5\uC774\uBA74 \uACE0\uAD6C\uB9C8 10\uAC1C, \uAC10\uC790 5\uAC1C \uB123\uACE0 \uBB38\uC7901\uC5D0 \uC804\uD654\uBC88\uD638 \uB123\uC5B4\uC918",
+    disabled: busy
+  }), React.createElement("button", {
+    type: "button",
+    className: "mc-talk-go",
+    onClick: ask,
+    disabled: busy
+  }, busy ? "만드는 중…" : "만들기")), React.createElement("div", {
+    className: "mc-body"
+  }, React.createElement("div", {
+    className: "mc-list"
+  }, mine.length > 1 ? React.createElement("div", {
+    className: "mc-list-h"
+  }, "\uC704\uC5D0 \uC788\uC744\uC218\uB85D \uBA3C\uC800 \xB7 \uB04C\uC5B4\uC11C \uC21C\uC11C \uBC14\uAFB8\uAE30") : null, mine.length ? mine.map(function (m, mi) {
+    return React.createElement("div", {
+      key: m.id,
+      className: "mc-item" + (selId === m.id ? " is-on" : "") + (dragOver === m.id ? " is-over" : ""),
+      onClick: function onClick() {
+        return select(m);
+      },
+      draggable: true,
+      onDragStart: function onDragStart() {
+        dragId.current = m.id;
+      },
+      onDragOver: function onDragOver(e) {
+        e.preventDefault();
+        setDragOver(m.id);
+      },
+      onDragLeave: function onDragLeave() {
+        return setDragOver(null);
+      },
+      onDrop: function onDrop(e) {
+        e.preventDefault();
+        setDragOver(null);
+        var from = dragId.current;
+        dragId.current = null;
+        if (!from || from === m.id) return;
+        var all = nmMacrosRead();
+        var fi = all.findIndex(function (x) {
+          return x.id === from;
+        });
+        var ti = all.findIndex(function (x) {
+          return x.id === m.id;
+        });
+        if (fi < 0 || ti < 0) return;
+        var _all$splice = all.splice(fi, 1),
+          _all$splice2 = _slicedToArray(_all$splice, 1),
+          mv = _all$splice2[0];
+        all.splice(ti, 0, mv);
+        nmMacrosWrite(all);
+      }
+    }, React.createElement("b", null, React.createElement("span", {
+      className: "mc-rank"
+    }, mi + 1), m.name, m.stop ? React.createElement("span", {
+      className: "mc-stop",
+      title: "\uC774 \uB9E4\uD06C\uB85C\uAC00 \uC2E4\uD589\uB418\uBA74 \uB2E4\uB978 \uB9E4\uD06C\uB85C\uB294 \uC2E4\uD589 \uC548 \uD568"
+    }, "\uB2E8\uB3C5") : null), React.createElement("span", null, nmMacroSummary(m)), React.createElement("em", {
+      className: "mc-mode" + (m.mode === "manual" ? " is-man" : "")
+    }, m.mode === "manual" ? "버튼" : "자동"), React.createElement("button", {
+      type: "button",
+      className: "mc-run",
+      title: "\uC9C0\uAE08 \uC785\uB825\uCC3D\uC5D0 \uC2E4\uD589",
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        onRun(m);
+      }
+    }, "\uC2E4\uD589"));
+  }) : React.createElement("div", {
+    className: "mc-empty"
+  }, "\uC544\uC9C1 \uB9E4\uD06C\uB85C\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4")), React.createElement("div", {
+    className: "mc-edit"
+  }, !draft ? React.createElement("div", {
+    className: "mc-empty mc-empty-lg"
+  }, "\uC67C\uCABD\uC5D0\uC11C \uB9E4\uD06C\uB85C\uB97C \uACE0\uB974\uAC70\uB098 [+ \uC0C8 \uB9E4\uD06C\uB85C] \xB7 \uC704 \uCE78\uC5D0 \uB9D0\uB85C \uC801\uC5B4 \uB9CC\uB4E4 \uC218 \uC788\uC2B5\uB2C8\uB2E4") : React.createElement(React.Fragment, null, notes.length ? React.createElement("div", {
+    className: "mc-notes"
+  }, notes.map(function (n, i) {
+    return React.createElement("div", {
+      key: i
+    }, n);
+  })) : null, React.createElement("label", {
+    className: "mc-f"
+  }, React.createElement("span", null, "\uC774\uB984"), React.createElement("input", {
+    value: draft.name || "",
+    onChange: function onChange(e) {
+      return upd(function (d) {
+        d.name = e.target.value;
+      });
+    }
+  })), React.createElement("div", {
+    className: "mc-f"
+  }, React.createElement("span", null, "\uC870\uAC74 \xB7 \uBAA8\uB450 \uB9DE\uC744 \uB54C (\uC5C6\uC73C\uBA74 \uAC70\uB798\uCC98\uB97C \uACE0\uB97C \uB54C\uB9C8\uB2E4)"), React.createElement("div", {
+    className: "mc-conds"
+  }, (draft.conds || []).map(function (c, ci) {
+    return React.createElement(NmMcCond, {
+      key: ci,
+      c: c,
+      targets: targets,
+      onChange: function onChange(nc) {
+        return upd(function (d) {
+          d.conds[ci] = nc;
+        });
+      },
+      onDel: function onDel() {
+        return upd(function (d) {
+          d.conds.splice(ci, 1);
+        });
+      }
+    });
+  }), React.createElement("select", {
+    className: "mc-addcond",
+    value: "",
+    onChange: function onChange(e) {
+      var v = e.target.value;
+      if (!v) return;
+      upd(function (d) {
+        d.conds = d.conds || [];
+        d.conds.push(nmMacroNewCond(v, targets));
+      });
+    }
+  }, React.createElement("option", {
+    value: ""
+  }, "+ \uC870\uAC74 \uCD94\uAC00"), nmMacroCondFields(targets).map(function (o) {
+    return React.createElement("option", {
+      key: o[0],
+      value: o[0]
+    }, o[1]);
+  })))), React.createElement("div", {
+    className: "mc-f"
+  }, React.createElement("span", null, "\uD560 \uC77C"), React.createElement("div", {
+    className: "mc-acts"
+  }, (draft.acts || []).map(function (a, ai) {
+    return React.createElement("div", {
+      key: ai,
+      className: "mc-act"
+    }, React.createElement("div", {
+      className: "mc-act-h"
+    }, React.createElement("em", {
+      className: a.type === "items" ? "is-items" : "is-fill"
+    }, a.type === "items" ? "품목 넣기" : "칸 채우기"), a.type === "items" ? React.createElement("i", null, "\uBE48 \uC904\uC5D0 \uCC28\uB840\uB85C") : null, React.createElement("button", {
+      type: "button",
+      className: "mc-del",
+      "aria-label": "\uD560 \uC77C \uC0AD\uC81C",
+      onClick: function onClick() {
+        return upd(function (d) {
+          d.acts.splice(ai, 1);
+        });
+      }
+    }, "\u2715")), a.type === "items" ? React.createElement("div", {
+      className: "mc-items"
+    }, React.createElement("div", {
+      className: "mc-irow mc-ihd"
+    }, React.createElement("span", null, "\uD488\uBAA9"), React.createElement("span", null, "\uC218\uB7C9"), React.createElement("span", null, "\uB2E8\uAC00(\uBE44\uC6B0\uBA74 \uAE30\uBCF8)"), React.createElement("span", null)), (a.items || []).map(function (x, xi) {
+      return React.createElement("div", {
+        key: xi,
+        className: "mc-irow"
+      }, React.createElement(NmMcPick, {
+        kind: "item",
+        bad: !x.code,
+        placeholder: "\uD488\uBAA9 \uC774\uB984\xB7\uCF54\uB4DC",
+        value: {
+          code: x.code,
+          name: x.name
+        },
+        onPick: function onPick(r) {
+          return upd(function (d) {
+            Object.assign(d.acts[ai].items[xi], {
+              code: r.code,
+              name: r.name
+            });
+          });
+        }
+      }), React.createElement("input", {
+        className: "num",
+        inputMode: "decimal",
+        value: x.qty,
+        onChange: function onChange(e) {
+          return upd(function (d) {
+            d.acts[ai].items[xi].qty = e.target.value.replace(/[^\d.]/g, "");
+          });
+        }
+      }), React.createElement("input", {
+        className: "num",
+        inputMode: "numeric",
+        value: x.price || "",
+        placeholder: "\uAE30\uBCF8",
+        onChange: function onChange(e) {
+          return upd(function (d) {
+            d.acts[ai].items[xi].price = e.target.value.replace(/[^\d]/g, "");
+          });
+        }
+      }), React.createElement("button", {
+        type: "button",
+        className: "mc-del",
+        "aria-label": "\uD488\uBAA9 \uBE7C\uAE30",
+        onClick: function onClick() {
+          return upd(function (d) {
+            d.acts[ai].items.splice(xi, 1);
+          });
+        }
+      }, "\u2715"));
+    }), React.createElement("button", {
+      type: "button",
+      className: "mc-add-sm",
+      onClick: function onClick() {
+        return upd(function (d) {
+          d.acts[ai].items.push({
+            code: "",
+            name: "",
+            qty: "1",
+            price: ""
+          });
+        });
+      }
+    }, "+ \uD488\uBAA9")) : React.createElement("div", {
+      className: "mc-fill"
+    }, React.createElement("select", {
+      value: a.target || "",
+      onChange: function onChange(e) {
+        return upd(function (d) {
+          var o = tgOpts.find(function (x) {
+            return x.key === e.target.value;
+          });
+          d.acts[ai].target = e.target.value;
+          d.acts[ai].targetLabel = o ? o.label : "";
+        });
+      }
+    }, React.createElement("option", {
+      value: ""
+    }, "\uCC44\uC6B8 \uCE78"), tgOpts.map(function (o) {
+      return React.createElement("option", {
+        key: o.key,
+        value: o.key
+      }, o.label);
+    })), React.createElement("span", {
+      className: "mc-arrow"
+    }, "\u2190"), React.createElement("select", {
+      value: a.src || "partner",
+      onChange: function onChange(e) {
+        return upd(function (d) {
+          d.acts[ai].src = e.target.value;
+        });
+      }
+    }, React.createElement("option", {
+      value: "partner"
+    }, "\uAC70\uB798\uCC98\uC758 \uD56D\uBAA9"), React.createElement("option", {
+      value: "text"
+    }, "\uC9C1\uC811 \uC4F4 \uAC12"), React.createElement("option", {
+      value: "today"
+    }, "\uC624\uB298 \uB0A0\uC9DC")), (a.src || "partner") === "partner" ? React.createElement("select", {
+      value: a.key || "",
+      onChange: function onChange(e) {
+        return upd(function (d) {
+          d.acts[ai].key = e.target.value;
+        });
+      }
+    }, React.createElement("option", {
+      value: ""
+    }, "\uD56D\uBAA9 \uACE0\uB974\uAE30"), NM_MACRO_PFIELDS.map(function (_ref37) {
+      var _ref38 = _slicedToArray(_ref37, 2),
+        k = _ref38[0],
+        l = _ref38[1];
+      return React.createElement("option", {
+        key: k,
+        value: k
+      }, l);
+    })) : a.src === "text" ? React.createElement("input", {
+      value: a.value || "",
+      placeholder: "\uB123\uC744 \uAC12",
+      onChange: function onChange(e) {
+        return upd(function (d) {
+          d.acts[ai].value = e.target.value;
+        });
+      }
+    }) : React.createElement("span", {
+      className: "mc-today"
+    }, nmMacroToday())));
+  }), !(targets || []).length ? React.createElement("div", {
+    className: "mc-hint"
+  }, "\uC785\uB825\uCC3D \uC704\uCABD\uC5D0 \uD56D\uBAA9(\uBB38\uC7901 \uB4F1)\uC744 \uCD94\uAC00\uD558\uBA74 '\uCE78 \uCC44\uC6B0\uAE30'\uC5D0\uC11C \uACE0\uB97C \uC218 \uC788\uC2B5\uB2C8\uB2E4") : null, React.createElement("div", {
+    className: "mc-adds"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      return upd(function (d) {
+        d.acts.push({
+          type: "items",
+          items: [{
+            code: "",
+            name: "",
+            qty: "1",
+            price: ""
+          }]
+        });
+      });
+    }
+  }, "+ \uD488\uBAA9 \uB123\uAE30"), React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      return upd(function (d) {
+        d.acts.push({
+          type: "fill",
+          target: "",
+          targetLabel: "",
+          src: "partner",
+          key: ""
+        });
+      });
+    }
+  }, "+ \uCE78 \uCC44\uC6B0\uAE30")))), React.createElement("div", {
+    className: "mc-f"
+  }, React.createElement("span", null, "\uC2E4\uD589"), React.createElement("div", {
+    className: "mc-row2"
+  }, React.createElement("div", {
+    className: "seg seg-sm mc-seg"
+  }, React.createElement("button", {
+    type: "button",
+    className: "seg-item" + (draft.mode !== "manual" ? " is-on" : ""),
+    onClick: function onClick() {
+      return upd(function (d) {
+        d.mode = "auto";
+      });
+    }
+  }, "\uC870\uAC74 \uB9DE\uC73C\uBA74 \uC790\uB3D9"), React.createElement("button", {
+    type: "button",
+    className: "seg-item" + (draft.mode === "manual" ? " is-on" : ""),
+    onClick: function onClick() {
+      return upd(function (d) {
+        d.mode = "manual";
+      });
+    }
+  }, "\uBC84\uD2BC \uB20C\uB7EC\uC11C")), React.createElement("span", {
+    className: "mc-sub"
+  }, "\uC801\uC6A9 \uD654\uBA74"), React.createElement("div", {
+    className: "seg seg-sm mc-seg"
+  }, ["매출", "매입", "둘다"].map(function (s) {
+    return React.createElement("button", {
+      key: s,
+      type: "button",
+      className: "seg-item" + ((draft.scope || "둘다") === s ? " is-on" : ""),
+      onClick: function onClick() {
+        return upd(function (d) {
+          d.scope = s;
+        });
+      }
+    }, s === "둘다" ? "둘 다" : s);
+  }))), React.createElement("div", {
+    className: "mc-row2"
+  }, React.createElement("span", {
+    className: "mc-sub mc-sub0"
+  }, "\uAC19\uC740 \uD488\uBAA9\uC774 \uC774\uBBF8 \uC788\uC73C\uBA74"), React.createElement("div", {
+    className: "seg seg-sm mc-seg"
+  }, React.createElement("button", {
+    type: "button",
+    className: "seg-item" + (draft.dup !== "new" ? " is-on" : ""),
+    onClick: function onClick() {
+      return upd(function (d) {
+        d.dup = "merge";
+      });
+    }
+  }, "\uC218\uB7C9 \uD569\uCE58\uAE30"), React.createElement("button", {
+    type: "button",
+    className: "seg-item" + (draft.dup === "new" ? " is-on" : ""),
+    onClick: function onClick() {
+      return upd(function (d) {
+        d.dup = "new";
+      });
+    }
+  }, "\uC0C8 \uC904\uB85C")), React.createElement("label", {
+    className: "mc-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: !!draft.stop,
+    onChange: function onChange(e) {
+      return upd(function (d) {
+        d.stop = e.target.checked || undefined;
+      });
+    }
+  }), " \uC774 \uB9E4\uD06C\uB85C\uAC00 \uC2E4\uD589\uB418\uBA74 \uB2E4\uB978 \uB9E4\uD06C\uB85C\uB294 \uC2E4\uD589 \uC548 \uD568")))))), React.createElement("footer", {
+    className: "mc-foot"
+  }, draft ? React.createElement("button", {
+    type: "button",
+    className: "mc-delbtn",
+    onClick: del
+  }, "\uC0AD\uC81C") : null, React.createElement("span", {
+    className: "mc-err"
+  }, err || (draft && bad && (notes.length || draft.id) ? bad : "")), draft && draft.id ? React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    onClick: function onClick() {
+      return onRun(draft);
+    },
+    disabled: !!bad
+  }, "\uC9C0\uAE08 \uC2E4\uD589") : null, React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    onClick: onClose
+  }, "\uB2EB\uAE30"), draft ? React.createElement("button", {
+    type: "button",
+    className: "btn-primary",
+    onClick: save
+  }, "\uC800\uC7A5") : null))), document.body);
+}
+Object.assign(window, {
+  nmMacroPick: nmMacroPick,
+  nmMacroOverlap: nmMacroOverlap,
+  NM_MACRO_KEY: NM_MACRO_KEY,
+  nmMacrosRead: nmMacrosRead,
+  nmMacrosWrite: nmMacrosWrite,
+  useNmMacros: useNmMacros,
+  nmMacroFor: nmMacroFor,
+  nmMacroMatch: nmMacroMatch,
+  nmMacroApply: nmMacroApply,
+  nmMacroParse: nmMacroParse,
+  nmMacroParseLocal: nmMacroParseLocal,
+  NmMacroModal: NmMacroModal
+});
+(function injectNmMacroCss() {
+  if (document.getElementById("nm-macro-css")) return;
+  var s = document.createElement("style");
+  s.id = "nm-macro-css";
+  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; padding-right:44px; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-run{ align-self:flex-start; margin-top:6px; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
+  document.head.appendChild(s);
+})();
