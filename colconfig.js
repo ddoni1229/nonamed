@@ -7976,3 +7976,27 @@ function useNmPage(list, resetKey) {
 }
 window.useNmPage = useNmPage;
 window.NM_PAGE_SIZE = NM_PAGE_SIZE;
+function useNmQueryInput(query, setQuery) {
+  var _React$useState33 = React.useState(query || ""),
+    _React$useState34 = _slicedToArray(_React$useState33, 2),
+    draft = _React$useState34[0],
+    setDraft = _React$useState34[1];
+  React.useEffect(function () {
+    setDraft(query || "");
+  }, [query]);
+  return {
+    value: draft,
+    onChange: function onChange(e) {
+      var v = e.target.value;
+      setDraft(v);
+      if (!v) setQuery("");
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setQuery(e.currentTarget.value);
+      }
+    }
+  };
+}
+window.useNmQueryInput = useNmQueryInput;

@@ -181,6 +181,7 @@ function App({ embedded = false, onView } = {}) {
   const [acts, setActs] = useState(() => { try { let v = JSON.parse(localStorage.getItem("nonamed.activity.docs.v1")); if (!Array.isArray(v)) return []; if (!localStorage.getItem("nonamed.activity.seedPurged.v1")) { v = v.filter(a => !(ACT_PARTNERS.includes(a.partner) && /^AC-0\d\d$/.test(a.id) && !a.userMade)); localStorage.setItem("nonamed.activity.seedPurged.v1", "1"); } return v; } catch (e) { return []; } });
   useEffect(() => { try { localStorage.setItem("nonamed.activity.docs.v1", JSON.stringify(acts)); } catch (e) {} }, [acts]);
   const [query, setQuery] = useState("");
+  const qIn = useNmQueryInput(query, setQuery);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cond, setCond] = useState({});
   const [dcond, setDcond] = useState({});
@@ -312,7 +313,7 @@ function App({ embedded = false, onView } = {}) {
 </div></React.Fragment>) : null}
 </div>
 
-            <div className="list-search"><span className="ls-icon">{AI.search}</span><input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={nmSearchHint(cc.visibleCols)} /></div>
+            <div className="list-search"><span className="ls-icon">{AI.search}</span><input type="text" value={qIn.value} onChange={qIn.onChange} onKeyDown={qIn.onKeyDown} placeholder={nmSearchHint(cc.visibleCols)} /></div>
             <div className="tb-meta">
               {checked.size > 0 ? <><span className="tb-sel">{checked.size}개 선택됨</span><button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{AI.trash} 선택 삭제</button></> : null}
             </div>

@@ -1426,6 +1426,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
   const afterMoves = useMemo(() => { const r = { from: asOf, to: "" }; return convMoves(docsToMoves(items, shared, r) || buildStockMoves(items, r)).filter(m => m.date > asOf); }, [items, shared, asOf, linkConv]);
   const stockAsOf = (it) => { let s = Number(it.stock) || 0; afterMoves.forEach(m => { if (m.itemId !== it.id) return; if (m.type === "입고") s -= m.qty; else if (m.type === "출고") s += m.qty; else s -= m.qty; }); return s; };
   const [query, setQuery] = useState("");
+  const qIn = useNmQueryInput(query, setQuery);
   const [statusFilter, setStatusFilter] = useState("전체");
   const [searchOpen, setSearchOpen] = useState(false);
   const [cond, setCond] = useState({ code: "", name: "", spec: "", unit: "", tax: "전체" });
@@ -1676,8 +1677,8 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
               <span className="ls-icon">{I.search}</span>
               <input
                 type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                value={qIn.value}
+                onChange={qIn.onChange} onKeyDown={qIn.onKeyDown}
                 placeholder={nmSearchHint(cc.visibleCols)}
               />
             </div>

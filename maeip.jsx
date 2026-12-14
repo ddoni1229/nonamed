@@ -4477,6 +4477,7 @@ function App() {
   const cashPays = useCashPayments("매입");
   const payments = useMemo(() => [...cashPays, ...manualPays], [cashPays, manualPays]);
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
+  const qIn = useNmQueryInput(query, setQuery);
   const [period, setPeriod] = useState("기본");
   const [range, setRange] = useState(() => {
     try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1")); if (v && (v.from || v.to)) return v; } catch (e) {}
@@ -4947,8 +4948,8 @@ function App() {
                 <span className="ls-icon">{I.search}</span>
                 <input
                   type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  value={qIn.value}
+                  onChange={qIn.onChange} onKeyDown={qIn.onKeyDown}
                   onPaste={onSearchPaste}
                   onDragOver={(e) => { if (e.dataTransfer?.types?.includes("Files")) e.preventDefault(); }}
                   onDrop={(e) => { const f = e.dataTransfer?.files?.[0]; if (f && f.type.startsWith("image/")) { e.preventDefault(); ocrImage(f); } }}

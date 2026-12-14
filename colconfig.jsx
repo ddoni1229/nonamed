@@ -3427,3 +3427,15 @@ function useNmPage(list, resetKey) {
   return { page: cur, count, setPage, paged, offset };
 }
 window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;
+
+/* 목록 검색창: 글자는 입력칸에만, Enter 를 눌러야 목록에 반영(지우면 바로 전체). 모든 목록 검색창 공통 */
+function useNmQueryInput(query, setQuery) {
+  const [draft, setDraft] = React.useState(query || "");
+  React.useEffect(() => { setDraft(query || ""); }, [query]);
+  return {
+    value: draft,
+    onChange: (e) => { const v = e.target.value; setDraft(v); if (!v) setQuery(""); },
+    onKeyDown: (e) => { if (e.key === "Enter") { e.preventDefault(); setQuery(e.currentTarget.value); } }
+  };
+}
+window.useNmQueryInput = useNmQueryInput;

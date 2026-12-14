@@ -3451,6 +3451,7 @@ function App() {
     _useState72 = _slicedToArray(_useState71, 2),
     q = _useState72[0],
     setQ = _useState72[1];
+  var qIn = useNmQueryInput(q, setQ);
   var _useState73 = useState(CASH_DFLT_RANGE),
     _useState74 = _slicedToArray(_useState73, 2),
     range = _useState74[0],
@@ -4109,10 +4110,9 @@ function App() {
   }, I.search), React.createElement("input", {
     type: "text",
     placeholder: "\uAC70\uB798\uCC98\xB7\uBA54\uBAA8\xB7\uC804\uD45C\uBC88\uD638 \uAC80\uC0C9",
-    value: q,
-    onChange: function onChange(e) {
-      return setQ(e.target.value);
-    },
+    value: qIn.value,
+    onChange: qIn.onChange,
+    onKeyDown: qIn.onKeyDown,
     onPaste: function onPaste(e) {
       var _ref8;
       var text = ((_ref8 = e.clipboardData || window.clipboardData) === null || _ref8 === void 0 ? void 0 : _ref8.getData("text")) || "";

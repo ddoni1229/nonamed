@@ -1068,6 +1068,7 @@ function App(props) {
       : stampSaved({ kind: "납품처", payment: "외상", mgr: "—", ...v, id: v.code, code: v.code }),
   }), [importOpen]);
   const [query, setQuery] = useState("");
+  const qIn = useNmQueryInput(query, setQuery);
   const [kindFilter, setKindFilter] = useState("전체");
   const [searchOpen, setSearchOpen] = useState(false);
   const [cond, setCond] = useState({});
@@ -1287,8 +1288,8 @@ function App(props) {
               <span className="ls-icon">{I.search}</span>
               <input
                 type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                value={qIn.value}
+                onChange={qIn.onChange} onKeyDown={qIn.onKeyDown}
                 placeholder={nmSearchHint(cc.visibleCols)}
               />
             </div>

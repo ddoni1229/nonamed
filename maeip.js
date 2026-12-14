@@ -12247,6 +12247,7 @@ function App() {
     _useState264 = _slicedToArray(_useState263, 2),
     query = _useState264[0],
     setQuery = _useState264[1];
+  var qIn = useNmQueryInput(query, setQuery);
   var _useState265 = useState("기본"),
     _useState266 = _slicedToArray(_useState265, 2),
     period = _useState266[0],
@@ -13541,10 +13542,9 @@ function App() {
     className: "ls-icon"
   }, I.search), React.createElement("input", {
     type: "text",
-    value: query,
-    onChange: function onChange(e) {
-      return setQuery(e.target.value);
-    },
+    value: qIn.value,
+    onChange: qIn.onChange,
+    onKeyDown: qIn.onKeyDown,
     onPaste: onSearchPaste,
     onDragOver: function onDragOver(e) {
       var _e$dataTransfer;

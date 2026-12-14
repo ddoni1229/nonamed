@@ -4360,6 +4360,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       _useState108 = _slicedToArray(_useState107, 2),
       query = _useState108[0],
       setQuery = _useState108[1];
+    var qIn = useNmQueryInput(query, setQuery);
     var _useState109 = useState("전체"),
       _useState110 = _slicedToArray(_useState109, 2),
       statusFilter = _useState110[0],
@@ -5062,10 +5063,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       className: "ls-icon"
     }, I.search), React.createElement("input", {
       type: "text",
-      value: query,
-      onChange: function onChange(e) {
-        return setQuery(e.target.value);
-      },
+      value: qIn.value,
+      onChange: qIn.onChange,
+      onKeyDown: qIn.onKeyDown,
       placeholder: nmSearchHint(cc.visibleCols)
     })), React.createElement("div", {
       className: "tb-meta"

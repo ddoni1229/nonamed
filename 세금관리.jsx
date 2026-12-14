@@ -878,6 +878,7 @@ function App() {
 
   const [items, setItems] = usePersistedList(NM_LIST_KEY.세금, INITIAL_ITEMS);
   const [query, setQuery] = useState("");
+  const qIn = useNmQueryInput(query, setQuery);
   const [statusFilter, setStatusFilter] = useState("전체");
   const [searchOpen, setSearchOpen] = useState(false);
   const [cond, setCond] = useState({ code: "", name: "", spec: "", unit: "", tax: "전체" });
@@ -1083,8 +1084,8 @@ function App() {
               <span className="ls-icon">{I.search}</span>
               <input
                 type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                value={qIn.value}
+                onChange={qIn.onChange} onKeyDown={qIn.onKeyDown}
                 placeholder={nmSearchHint(cc.visibleCols)}
               />
             </div>

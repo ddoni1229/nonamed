@@ -3363,6 +3363,7 @@ function App() {
     _useState70 = _slicedToArray(_useState69, 2),
     query = _useState70[0],
     setQuery = _useState70[1];
+  var qIn = useNmQueryInput(query, setQuery);
   var _useState71 = useState("전체"),
     _useState72 = _slicedToArray(_useState71, 2),
     statusFilter = _useState72[0],
@@ -4032,10 +4033,9 @@ function App() {
     className: "ls-icon"
   }, I.search), React.createElement("input", {
     type: "text",
-    value: query,
-    onChange: function onChange(e) {
-      return setQuery(e.target.value);
-    },
+    value: qIn.value,
+    onChange: qIn.onChange,
+    onKeyDown: qIn.onKeyDown,
     placeholder: nmSearchHint(cc.visibleCols)
   })), React.createElement("div", {
     className: "tb-meta"

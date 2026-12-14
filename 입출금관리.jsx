@@ -968,6 +968,7 @@ function App() {
   const [records, setRecords] = useState(loadCash);
   const [filter, setFilter] = useState("전체");
   const [q, setQ] = useState("");
+  const qIn = useNmQueryInput(q, setQ);
   const [range, setRange] = useState(CASH_DFLT_RANGE);
   const [addOpen, setAddOpen] = useState(false);
   const [editRec, setEditRec] = useState(null);
@@ -1185,7 +1186,7 @@ function App() {
           <div className="toolbar">
             <div className="list-search">
               <span className="ls-icon">{I.search}</span>
-              <input type="text" placeholder="거래처·메모·전표번호 검색" value={q} onChange={(e) => setQ(e.target.value)} onPaste={(e) => { const text = (e.clipboardData || window.clipboardData)?.getData("text") || ""; const parsed = parseSms(text); if (parsed.length > 0) { e.preventDefault(); setSmsInitial(text); setSmsOpen(true); setQ(""); } }} />
+              <input type="text" placeholder="거래처·메모·전표번호 검색" value={qIn.value} onChange={qIn.onChange} onKeyDown={qIn.onKeyDown} onPaste={(e) => { const text = (e.clipboardData || window.clipboardData)?.getData("text") || ""; const parsed = parseSms(text); if (parsed.length > 0) { e.preventDefault(); setSmsInitial(text); setSmsOpen(true); setQ(""); } }} />
             </div>
             <div className="seg seg-sm">
               {FILTER_TABS.map(k => (
