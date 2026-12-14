@@ -2214,7 +2214,7 @@ function evalFormula(expr, vars) {
 }
 
 /* 검색 팝업 — 키워드 포함 리스트에서 선택 */
-function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, onNew, onClose }) {
+function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, onPickMany, onNew, onClose }) {
   const [q, setQ] = useState(initialQuery || "");
   const [hi, setHi] = useState(0);
   const inputRef = useRef(null);
@@ -2233,13 +2233,19 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
     return items.filter(it => fields.some(f => String(it[f] || "").toLowerCase().includes(s)));
   }, [q, items, fields]);
   const pg = useNmPage(list, q);
+  const [sel, setSel] = useState(() => new Map());   /* 체크한 항목(체크 순서 유지) — 여러 개 한 번에 적용 */
+  const kOf = (it) => it._key || it.code || it.name;
+  const toggleSel = (it) => setSel(m => { const n = new Map(m); const k = kOf(it); if (n.has(k)) n.delete(k); else n.set(k, it); return n; });
+  const pageAllOn = !!onPickMany && pg.paged.length > 0 && pg.paged.every(it => sel.has(kOf(it)));
+  const togglePage = () => setSel(m => { const n = new Map(m); if (pageAllOn) pg.paged.forEach(it => n.delete(kOf(it))); else pg.paged.forEach(it => n.set(kOf(it), it)); return n; });
+  const applySel = () => { if (sel.size && onPickMany) onPickMany(Array.from(sel.values())); };
   const pl = pg.paged;
   useEffect(() => { setHi(0); }, [pg.page]);
 
   useEffect(() => { setHi(0); }, [q]);
 
   const pick = (it) => { if (it) onPick(it); };
-  const tmpl = columns.map(c => c.width || "1fr").join(" ");
+  const tmpl = (onPickMany ? "28px " : "") + columns.map(c => c.width || "1fr").join(" ");
 
   return (
     <div className="pick-root" role="dialog" aria-modal="true">
@@ -2260,7 +2266,8 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
               else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
               else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
               else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
-              else if (e.key === "Enter") { e.preventDefault(); pick(pl[hi]); }
+              else if (e.key === "Enter") { e.preventDefault(); if (onPickMany && sel.size) applySel(); else pick(pl[hi]); }
+              else if (e.key === " " && onPickMany && pl[hi] && (e.ctrlKey || !q)) { e.preventDefault(); toggleSel(pl[hi]); }
               else if (e.key === "F2") { e.preventDefault(); onNew && onNew(); }
               else if (e.key === "Escape") { e.preventDefault(); onClose(); }
             }}
@@ -2269,6 +2276,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
         </div>
         <div className="pick-table">
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: tmpl }}>
+            {onPickMany ? <div className="pk-cell pk-chk"><button type="button" className={`cbx ${pageAllOn ? "is-on" : ""}`} aria-label="이 페이지 전체 선택" onClick={togglePage}>{pageAllOn ? I.check : null}</button></div> : null}
             {columns.map(c => <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""}`}>{c.label}</div>)}
           </div>
           <div className="pick-tbody">
@@ -2277,11 +2285,12 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
               <button
                 key={it._key || it.code || it.name}
                 type="button"
-                className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`}
+                className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""} ${onPickMany && sel.has(kOf(it)) ? "is-sel" : ""}`}
                 style={{ gridTemplateColumns: tmpl }}
                 onMouseEnter={() => setHi(i)}
                 onClick={() => pick(it)}
               >
+                {onPickMany ? <div className="pk-cell pk-chk" onClick={(e) => { e.stopPropagation(); toggleSel(it); }}><span className={`cbx ${sel.has(kOf(it)) ? "is-on" : ""}`}>{sel.has(kOf(it)) ? I.check : null}</span></div> : null}
                 {columns.map(c => (
                   <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""} ${c.strong ? "is-strong" : ""} ${c.mono ? "is-mono" : ""}`}>
                     {c.fmt ? c.fmt(it[c.key]) : (it[c.key] ?? "—")}
@@ -2292,9 +2301,10 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
           </div>
         </div>
         <footer className="pick-foot">
+          {onNew ? <button type="button" className="pick-new pick-new-l" onClick={onNew}>+ 신규 <kbd className="btn-kbd">F2</kbd></button> : null}
           <NmPager page={pg.page} count={pg.count} onPage={(n) => { pg.setPage(n); setTimeout(() => { const el = document.querySelector(".pick-tbody"); if (el) el.scrollTop = 0; }, 0); }} pos="is-pick" />
-          <span className="pick-foot-cnt">{list.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
-          {onNew ? <button type="button" className="pick-new" onClick={onNew}>+ 신규 <kbd className="btn-kbd">F2</kbd></button> : null}
+          <span className="pick-foot-cnt">{list.length}건{onPickMany && sel.size ? <b className="pick-selcnt"> · {sel.size}개 선택</b> : null} · ↑↓ 이동 · Enter {onPickMany && sel.size ? "적용" : "선택"}{onNew ? " · F2 신규" : ""}</span>
+          {onPickMany ? <button type="button" className="pick-apply" disabled={!sel.size} onClick={applySel}>적용{sel.size ? " " + sel.size : ""}</button> : null}
         </footer>
       </div>
     </div>
@@ -2904,6 +2914,20 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const applyItem = (i, it) => {
     setLine(i, { code: it.code, name: it.name, spec: it.spec, price: it.price, tax: it.tax, qty: "1" });
   };
+  /* 품목 검색에서 체크한 여러 품목을 지금 줄부터 채움 — 두 번째부터는 다음 빈 줄에(입력된 줄은 덮지 않음) */
+  const applyItems = (i, arr) => setForm(p => {
+    const lines = p.lines.slice();
+    let r = i;
+    arr.forEach((it, k) => {
+      if (k > 0) { while (r < lines.length && (lines[r].code || lines[r].name)) r++; }
+      while (r >= lines.length) lines.push(blankLine());
+      lines[r] = { ...lines[r], code: it.code, name: it.name, spec: it.spec, price: it.price, tax: it.tax, qty: "1" };
+      r++;
+    });
+    const last = lines[lines.length - 1];
+    if (last && (last.code || last.name || last.qty || last.price)) lines.push(blankLine());
+    return { ...p, lines };
+  });
 
   // 코드 없는 품목 → 이름 유사도로 추천
   const recommendFor = (name) => {
@@ -3448,6 +3472,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           ]}
           initialQuery={picker.q}
           onPick={(it) => { applyItem(picker.row, it); if (picker.mapName && onMap) onMap(form.partner, picker.mapName, it); setPicker(null); setTimeout(() => focusCell(picker.row, 2), 0); }}
+          onPickMany={(arr) => { applyItems(picker.row, arr); if (picker.mapName && onMap && arr[0]) onMap(form.partner, picker.mapName, arr[0]); setPicker(null); setTimeout(() => focusCell(picker.row, 2), 0); }}
           onNew={() => { setNewItem({ row: picker.row, name: picker.q || "" }); setPicker(null); }}
           onClose={() => setPicker(null)}
         />
@@ -6364,6 +6389,15 @@ input.date-day{ background-color:#F3F3F3; border-color: color-mix(in oklab, var(
   padding: 8px 16px; border-radius: 9px;
 }
 .pick-new:hover{ background: color-mix(in oklab, var(--accent) 88%, black); }
+.pick-foot .pick-new-l{ flex:none; }
+.pick-foot .pick-foot-cnt{ margin-right:auto; }
+.pick-apply{ appearance:none; cursor:pointer; flex:none; border:0; background: var(--accent); color:#fff; font: 600 13px Inter,"Noto Sans KR",sans-serif; padding: 8px 18px; border-radius: 9px; }
+.pick-apply:disabled{ opacity:.35; cursor:default; }
+.pick-new.pick-new-l{ background: var(--card); color: var(--ink); border:1px solid var(--line); }
+.pick-new.pick-new-l:hover{ background: var(--bg-2); }
+.pk-chk{ display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.pick-opt.is-sel{ background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.pick-selcnt{ color: var(--ink); font-weight:600; }
 .modal-newitem{ width: min(560px, 100%); }
 .ni-body{ padding: 20px 26px 8px; }
 .ni-wide{ width: min(780px, 96vw); max-width: none; }
