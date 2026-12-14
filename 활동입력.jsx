@@ -274,30 +274,33 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
 
 function ActPartnerLookup({ partners, contacts, q: q0, onPick, onNew, onClose }) {
   const [q, setQ] = React.useState(q0 || "");
+  const [aq, setAq] = React.useState(q0 || "");   /* 목록에 반영된 검색어 — Enter 로 반영 */
   const [hi, setHi] = React.useState(0);
   const ref = React.useRef(null);
-  const list = partners.filter(p => !q.trim() || p.includes(q.trim()) || ((contacts || {})[p] || "").includes(q.trim()));
-  const pg = useNmPage(list, q); const pl = pg.paged;
+  const list = partners.filter(p => !aq.trim() || p.includes(aq.trim()) || ((contacts || {})[p] || "").includes(aq.trim()));
+  const bodyRef = React.useRef(null);
+  const pg = useNmPage(list, aq); const pl = pg.paged;
   React.useEffect(() => { setHi(0); }, [pg.page]);
   React.useEffect(() => { setTimeout(() => ref.current && ref.current.focus(), 30); }, []);
-  React.useEffect(() => { setHi(0); }, [q]);
+  React.useEffect(() => { setHi(0); }, [aq]);
   React.useEffect(() => {
     const fn = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); onClose(); } };
     window.addEventListener("keydown", fn, true);
     return () => window.removeEventListener("keydown", fn, true);
   }, [onClose]);
+  React.useEffect(() => { const el = bodyRef.current && bodyRef.current.querySelector(".pick-opt.is-hi"); if (el) el.scrollIntoView({ block: "nearest" }); }, [hi, pg.page]);
   return (
     <div className="pick-root" role="dialog" aria-modal="true">
       <div className="pick-scrim" onClick={onClose} />
       <div className="pick-box">
         <header className="pick-head"><h3>거래처 검색</h3><button type="button" className="modal-close" onClick={onClose}>✕</button></header>
         <div className="pick-search"><span className="pick-ico">{AE_I.search}</span>
-          <input ref={ref} value={q} placeholder="거래처명 · 담당자 검색" onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, pl.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); } else if (e.key === "Enter") { e.preventDefault(); if (pl[hi]) onPick(pl[hi]); else if (q.trim()) onPick(q.trim()); } }} />
+          <input ref={ref} value={q} placeholder="거래처명 · 담당자 검색" onChange={(e) => { setQ(e.target.value); if (!e.target.value) setAq(""); }}
+            onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, pl.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); } else if (e.key === "Enter") { e.preventDefault(); if (q !== aq) { setAq(q); return; } if (pl[hi]) onPick(pl[hi]); else if (q.trim()) onPick(q.trim()); } }} />
         </div>
         <div className="pick-table">
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }}><div className="pk-cell">거래처명</div><div className="pk-cell">담당자</div></div>
-          <div className="pick-tbody">
+          <div className="pick-tbody" ref={bodyRef}>
             {list.length === 0 ? <div className="pick-empty">「{q}」와 일치하는 거래처가 없습니다. Enter 를 누르면 입력한 이름으로 등록합니다.</div> : null}
             {pl.map((p, i) => <button key={p} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }} onMouseEnter={() => setHi(i)} onClick={() => onPick(p)}><div className="pk-cell is-strong">{p}</div><div className="pk-cell">{(contacts || {})[p] || "—"}</div></button>)}
           </div>

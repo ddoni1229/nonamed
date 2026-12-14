@@ -296,29 +296,33 @@ function DbSearchPop(_ref2) {
     _useState6 = _slicedToArray(_useState5, 2),
     q = _useState6[0],
     setQ = _useState6[1];
+  var _useState7 = useState(q0 || ""),
+    _useState8 = _slicedToArray(_useState7, 2),
+    aq = _useState8[0],
+    setAq = _useState8[1];
   var sets = useMemo(function () {
-    return dbSearchSets(q);
-  }, [q]);
-  var _useState7 = useState(function () {
+    return dbSearchSets(aq);
+  }, [aq]);
+  var _useState9 = useState(function () {
       var s0 = dbSearchSets(q0);
       return s0.거래처.length || !s0.품목.length ? "거래처" : "품목";
     }),
-    _useState8 = _slicedToArray(_useState7, 2),
-    kind = _useState8[0],
-    setKind = _useState8[1];
-  var _useState9 = useState(0),
     _useState0 = _slicedToArray(_useState9, 2),
-    act = _useState0[0],
-    setAct = _useState0[1];
+    kind = _useState0[0],
+    setKind = _useState0[1];
+  var _useState1 = useState(0),
+    _useState10 = _slicedToArray(_useState1, 2),
+    act = _useState10[0],
+    setAct = _useState10[1];
   var rowsAll = sets[kind] || [];
-  var pg = useNmPage(rowsAll, q + "|" + kind);
+  var pg = useNmPage(rowsAll, aq + "|" + kind);
   var rows = pg.paged;
   React.useEffect(function () {
     setAct(0);
   }, [pg.page]);
   useEffect(function () {
     setAct(0);
-  }, [q, kind]);
+  }, [aq, kind]);
   var inRef = useRef(null);
   useEffect(function () {
     inRef.current && inRef.current.focus();
@@ -362,6 +366,10 @@ function DbSearchPop(_ref2) {
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (q !== aq) {
+        setAq(q);
+        return;
+      }
       if (rows[act]) onPick(rows[act], kind);
     } else if (e.key === "Escape") {
       e.preventDefault();
@@ -419,7 +427,8 @@ function DbSearchPop(_ref2) {
     ref: inRef,
     value: q,
     onChange: function onChange(e) {
-      return setQ(e.target.value);
+      setQ(e.target.value);
+      if (!e.target.value) setAq("");
     },
     onKeyDown: key
   })), React.createElement("div", {
@@ -480,15 +489,15 @@ function DbSearchPop(_ref2) {
 function DbTop(_ref3) {
   var q = _ref3.q,
     setQ = _ref3.setQ;
-  var _useState1 = useState(null),
-    _useState10 = _slicedToArray(_useState1, 2),
-    pop = _useState10[0],
-    setPop = _useState10[1];
-  var ref = useRef(null);
-  var _useState11 = useState(q),
+  var _useState11 = useState(null),
     _useState12 = _slicedToArray(_useState11, 2),
-    txt = _useState12[0],
-    setTxt = _useState12[1];
+    pop = _useState12[0],
+    setPop = _useState12[1];
+  var ref = useRef(null);
+  var _useState13 = useState(q),
+    _useState14 = _slicedToArray(_useState13, 2),
+    txt = _useState14[0],
+    setTxt = _useState14[1];
   useEffect(function () {
     setTxt(q);
   }, [q]);
@@ -1639,10 +1648,10 @@ function WidgetCalendar(_ref12) {
     anchor = _ref12.anchor;
   var s = wFix(spec),
     I = wMenuInfo(s.menu);
-  var _useState13 = useState(0),
-    _useState14 = _slicedToArray(_useState13, 2),
-    off = _useState14[0],
-    setOff = _useState14[1];
+  var _useState15 = useState(0),
+    _useState16 = _slicedToArray(_useState15, 2),
+    off = _useState16[0],
+    setOff = _useState16[1];
   var base = new Date(anchor.getFullYear(), anchor.getMonth() + off, 1);
   var y = base.getFullYear(),
     m = base.getMonth(),
@@ -1675,10 +1684,10 @@ function WidgetCalendar(_ref12) {
   };
   var todayKey = dKey(anchor),
     max = _callSpread(Math.max, Math, [1].concat(_toConsumableArray(Object.values(by).map(val))));
-  var _useState15 = useState(null),
-    _useState16 = _slicedToArray(_useState15, 2),
-    sel = _useState16[0],
-    setSel = _useState16[1];
+  var _useState17 = useState(null),
+    _useState18 = _slicedToArray(_useState17, 2),
+    sel = _useState18[0],
+    setSel = _useState18[1];
   var pick = sel && by[sel] ? by[sel] : null;
   var name = function name(r) {
     return r.거래처 || r.제목 || r.품목 || r.전표번호 || "";
@@ -2208,30 +2217,30 @@ function WidgetMaker(_ref21) {
     anchor = _ref21.anchor,
     onSave = _ref21.onSave,
     onClose = _ref21.onClose;
-  var _useState17 = useState(initial ? "" : ""),
-    _useState18 = _slicedToArray(_useState17, 2),
-    ask = _useState18[0],
-    setAsk = _useState18[1];
-  var _useState19 = useState(initial || null),
+  var _useState19 = useState(initial ? "" : ""),
     _useState20 = _slicedToArray(_useState19, 2),
-    spec = _useState20[0],
-    setSpec = _useState20[1];
-  var _useState21 = useState(!!(initial && initial.title && initial.title !== wTitle(wFix(initial)))),
+    ask = _useState20[0],
+    setAsk = _useState20[1];
+  var _useState21 = useState(initial || null),
     _useState22 = _slicedToArray(_useState21, 2),
-    titleEdited = _useState22[0],
-    setTitleEdited = _useState22[1];
-  var _useState23 = useState([]),
+    spec = _useState22[0],
+    setSpec = _useState22[1];
+  var _useState23 = useState(!!(initial && initial.title && initial.title !== wTitle(wFix(initial)))),
     _useState24 = _slicedToArray(_useState23, 2),
-    hist = _useState24[0],
-    setHist = _useState24[1];
-  var _useState25 = useState(null),
+    titleEdited = _useState24[0],
+    setTitleEdited = _useState24[1];
+  var _useState25 = useState([]),
     _useState26 = _slicedToArray(_useState25, 2),
-    open = _useState26[0],
-    setOpen = _useState26[1];
-  var _useState27 = useState(""),
+    hist = _useState26[0],
+    setHist = _useState26[1];
+  var _useState27 = useState(null),
     _useState28 = _slicedToArray(_useState27, 2),
-    fix = _useState28[0],
-    setFix = _useState28[1];
+    open = _useState28[0],
+    setOpen = _useState28[1];
+  var _useState29 = useState(""),
+    _useState30 = _slicedToArray(_useState29, 2),
+    fix = _useState30[0],
+    setFix = _useState30[1];
   var askRef = useRef(null);
   useEffect(function () {
     var k = function k(e) {
@@ -2256,14 +2265,14 @@ function WidgetMaker(_ref21) {
       title: titleEdited ? next.title : wTitle(f)
     }));
   };
-  var _useState29 = useState(""),
-    _useState30 = _slicedToArray(_useState29, 2),
-    busy = _useState30[0],
-    setBusy = _useState30[1];
   var _useState31 = useState(""),
     _useState32 = _slicedToArray(_useState31, 2),
-    note = _useState32[0],
-    setNote = _useState32[1];
+    busy = _useState32[0],
+    setBusy = _useState32[1];
+  var _useState33 = useState(""),
+    _useState34 = _slicedToArray(_useState33, 2),
+    note = _useState34[0],
+    setNote = _useState34[1];
   var make = function () {
     var _make = _asyncToGenerator(_regenerator().m(function _callee(text) {
       var r, b;
@@ -2701,7 +2710,7 @@ var WgSafe = function (_React$Component) {
   }]);
 }(React.Component);
 function App() {
-  var _useState33 = useState(function () {
+  var _useState35 = useState(function () {
       try {
         var s = JSON.parse(localStorage.getItem("nonamed.session.v1"));
         return !!(s && s.needsProfile);
@@ -2709,29 +2718,29 @@ function App() {
         return false;
       }
     }),
-    _useState34 = _slicedToArray(_useState33, 2),
-    profileOpen = _useState34[0],
-    setProfileOpen = _useState34[1];
-  var _useState35 = useState(""),
     _useState36 = _slicedToArray(_useState35, 2),
-    q = _useState36[0],
-    setQ = _useState36[1];
-  var _useState37 = useState(wRead),
+    profileOpen = _useState36[0],
+    setProfileOpen = _useState36[1];
+  var _useState37 = useState(""),
     _useState38 = _slicedToArray(_useState37, 2),
-    widgets = _useState38[0],
-    setWidgets = _useState38[1];
+    q = _useState38[0],
+    setQ = _useState38[1];
+  var _useState39 = useState(wRead),
+    _useState40 = _slicedToArray(_useState39, 2),
+    widgets = _useState40[0],
+    setWidgets = _useState40[1];
   var save = function save(next) {
     setWidgets(next);
     wWrite(next);
   };
-  var _useState39 = useState(null),
-    _useState40 = _slicedToArray(_useState39, 2),
-    maker = _useState40[0],
-    setMaker = _useState40[1];
   var _useState41 = useState(null),
     _useState42 = _slicedToArray(_useState41, 2),
-    menuFor = _useState42[0],
-    setMenuFor = _useState42[1];
+    maker = _useState42[0],
+    setMaker = _useState42[1];
+  var _useState43 = useState(null),
+    _useState44 = _slicedToArray(_useState43, 2),
+    menuFor = _useState44[0],
+    setMenuFor = _useState44[1];
   useEffect(function () {
     if (!menuFor) return;
     var f = function f(e) {
@@ -2748,10 +2757,10 @@ function App() {
   var dataAll = useMemo(function () {
     return H.filterAll("");
   }, []);
-  var _useState43 = useState(null),
-    _useState44 = _slicedToArray(_useState43, 2),
-    popup = _useState44[0],
-    setPopup = _useState44[1];
+  var _useState45 = useState(null),
+    _useState46 = _slicedToArray(_useState45, 2),
+    popup = _useState46[0],
+    setPopup = _useState46[1];
   useEffect(function () {
     var f = function f(e) {
       return setPopup(e.detail);
@@ -2769,10 +2778,10 @@ function App() {
     }));
   };
   var gridRef = useRef(null);
-  var _useState45 = useState(null),
-    _useState46 = _slicedToArray(_useState45, 2),
-    drag = _useState46[0],
-    setDrag = _useState46[1];
+  var _useState47 = useState(null),
+    _useState48 = _slicedToArray(_useState47, 2),
+    drag = _useState48[0],
+    setDrag = _useState48[1];
   var startResize = function startResize(e, w) {
     e.preventDefault();
     var sec = e.currentTarget.closest(".wg");
@@ -2906,14 +2915,14 @@ function App() {
       return prev.map(f);
     });else save(widgets.map(f));
   };
-  var _useState47 = useState(null),
-    _useState48 = _slicedToArray(_useState47, 2),
-    arr = _useState48[0],
-    setArr = _useState48[1];
   var _useState49 = useState(null),
     _useState50 = _slicedToArray(_useState49, 2),
-    movingId = _useState50[0],
-    setMovingId = _useState50[1];
+    arr = _useState50[0],
+    setArr = _useState50[1];
+  var _useState51 = useState(null),
+    _useState52 = _slicedToArray(_useState51, 2),
+    movingId = _useState52[0],
+    setMovingId = _useState52[1];
   var list = arr || widgets;
   var arrRef = useRef(null);
   arrRef.current = arr;

@@ -3250,13 +3250,14 @@ function NmItemCell(props) {
 function nmReadItemsForPick() { try { const v = JSON.parse(localStorage.getItem(NM_LIST_KEY.품목)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function NmItemSearchPop(props) {
   const [q, setQ] = React.useState(props.q0 || "");
+  const [aq, setAq] = React.useState(props.q0 || "");   /* 목록에 반영된 검색어 — Enter 로 반영 */
   const [act, setAct] = React.useState(0);
   const [newOpen, setNewOpen] = React.useState(false);
   const src = (props.items || nmReadItemsForPick()).filter(x => !nmItemStopped(x));
-  const rowsAll = nmItemFind(src, q);
-  const pg = useNmPage(rowsAll, q); const rows = pg.paged;
+  const rowsAll = nmItemFind(src, aq);
+  const pg = useNmPage(rowsAll, aq); const rows = pg.paged;
   React.useEffect(() => { setAct(0); }, [pg.page]);
-  React.useEffect(() => { setAct(0); }, [q]);
+  React.useEffect(() => { setAct(0); }, [aq]);
   const inRef = React.useRef(null), listRef = React.useRef(null);
   React.useEffect(() => { const t = setTimeout(() => inRef.current && inRef.current.focus(), 30); return () => clearTimeout(t); }, []);
   React.useEffect(() => { const el = listRef.current && listRef.current.children[act]; el && el.scrollIntoView && el.scrollIntoView({ block: "nearest" }); }, [act]);
@@ -3275,13 +3276,13 @@ function NmItemSearchPop(props) {
     else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
     else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
     else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
-    else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) props.onPick(rows[act]); }
+    else if (e.key === "Enter") { e.preventDefault(); if (q !== aq) { setAq(q); return; } if (rows[act]) props.onPick(rows[act]); }
   };
   return ReactDOM.createPortal(
     <div className="nmsp-root" onMouseDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
       <div className="nmsp" role="dialog" aria-modal="true" aria-label="품목 검색">
         <header className="nmsp-head"><h3>품목 검색<em>{rowsAll.length}</em></h3><button type="button" className="nmsp-x" aria-label="닫기" onClick={props.onClose}>✕</button></header>
-        <label className="nmsp-q"><input ref={inRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} enterKeyHint="search" autoComplete="off" spellCheck={false} /></label>
+        <label className="nmsp-q"><input ref={inRef} value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value) setAq(""); }} onKeyDown={key} enterKeyHint="search" autoComplete="off" spellCheck={false} /></label>
         <div className="nmsp-row nmsp-hd"><span>품목코드</span><span>품목명</span><span className="nmsp-spec">규격</span><span>단위</span></div>
         <div className="nmsp-list" ref={listRef}>
           {rows.length ? rows.map((x, i) => (

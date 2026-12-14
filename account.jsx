@@ -492,13 +492,14 @@ const NM_TS_COLS = {
 const NM_TS_NEW = { 거래처: "거래처등록.html?new=1", 품목: "품목리스트.html?new=1" };
 function NmSearchPop({ q0, onPick, onClose }) {
   const [q, setQ] = React.useState(q0 || "");
-  const sets = React.useMemo(() => nmTsSets(q), [q]);
+  const [aq, setAq] = React.useState(q0 || "");   /* 목록에 반영된 검색어 — Enter 로 반영 */
+  const sets = React.useMemo(() => nmTsSets(aq), [aq]);
   const [kind, setKind] = React.useState(() => { const s0 = nmTsSets(q0); return s0.거래처.length || !s0.품목.length ? "거래처" : "품목"; });
   const [act, setAct] = React.useState(0);
   const rowsAll = sets[kind] || [];
-  const pg = useNmPage(rowsAll, q + "|" + kind); const rows = pg.paged;
+  const pg = useNmPage(rowsAll, aq + "|" + kind); const rows = pg.paged;
   React.useEffect(() => { setAct(0); }, [pg.page]);
-  React.useEffect(() => { setAct(0); }, [q, kind]);
+  React.useEffect(() => { setAct(0); }, [aq, kind]);
   const inRef = React.useRef(null); React.useEffect(() => { inRef.current && inRef.current.focus(); }, []);
   const listRef = React.useRef(null);
   React.useEffect(() => { const el = listRef.current && listRef.current.children[act]; el && el.scrollIntoView({ block: "nearest" }); }, [act]);
@@ -508,7 +509,7 @@ function NmSearchPop({ q0, onPick, onClose }) {
     else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
     else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
     else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
-    else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) onPick(rows[act], kind); }
+    else if (e.key === "Enter") { e.preventDefault(); if (q !== aq) { setAq(q); return; } if (rows[act]) onPick(rows[act], kind); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
     else if (e.key === "F2") { e.preventDefault(); addNew(); }
     else if (e.key === "Tab") { e.preventDefault(); setKind(k => k === "거래처" ? "품목" : "거래처"); }
@@ -521,7 +522,7 @@ function NmSearchPop({ q0, onPick, onClose }) {
           <div className="dbp-tabs" role="tablist">{["거래처", "품목"].map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? "is-on" : ""} onClick={() => { setKind(k); inRef.current && inRef.current.focus(); }}>{k} 검색<em>{sets[k].length}</em></button>)}</div>
           <button type="button" className="dbp-x" aria-label="닫기" onClick={onClose}>{nmTsIc("M4 4l8 8M12 4l-8 8", 18, 1.6)}</button>
         </header>
-        <label className="dbp-q">{nmTsIc(NM_TS_SEARCH, 18)}<input ref={inRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} /></label>
+        <label className="dbp-q">{nmTsIc(NM_TS_SEARCH, 18)}<input ref={inRef} value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value) setAq(""); }} onKeyDown={key} /></label>
         <div className="dbp-tbl">
           <div className="dbp-row dbp-hd" style={{ gridTemplateColumns: tpl }}>{cols.map(c => <span key={c[0]}>{c[1]}</span>)}</div>
           <div className="dbp-list" ref={listRef}>
@@ -749,7 +750,7 @@ function NmPager({ page, count, onPage, pos }) {
   const [jump, setJump] = React.useState("");
   if (!count || count <= 1) return null;
   const cur = Math.min(Math.max(1, page), count);
-  const GRP = 10, start = Math.floor((cur - 1) / GRP) * GRP + 1, end = Math.min(count, start + GRP - 1);
+  const GRP = pos === "is-pick" ? 5 : 10, start = Math.floor((cur - 1) / GRP) * GRP + 1, end = Math.min(count, start + GRP - 1);
   const nums = []; for (let i = start; i <= end; i++) nums.push(i);
   const go = (n) => { const v = Math.min(count, Math.max(1, n)); onPage(v); if (pos === "is-bot") { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} } };
   const submit = () => { const n = parseInt(jump, 10); if (n) go(n); setJump(""); };
@@ -781,6 +782,7 @@ window.NmPager = NmPager;
 .nm-pager.is-pick{ padding:0; gap:2px; flex:none; }
 .nm-pager.is-pick .nmpg-jump{ width:40px; }
 .nm-pager.is-pick + *{ margin-left:12px; margin-right:auto; }
+.pick-foot-cnt, .nmsp-foot > span, .dbp-foot > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 `;
   document.head.appendChild(s);
 })();

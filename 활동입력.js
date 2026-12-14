@@ -1357,15 +1357,20 @@ function ActPartnerLookup(_ref4) {
     _React$useState44 = _slicedToArray(_React$useState43, 2),
     q = _React$useState44[0],
     setQ = _React$useState44[1];
-  var _React$useState45 = React.useState(0),
+  var _React$useState45 = React.useState(q0 || ""),
     _React$useState46 = _slicedToArray(_React$useState45, 2),
-    hi = _React$useState46[0],
-    setHi = _React$useState46[1];
+    aq = _React$useState46[0],
+    setAq = _React$useState46[1];
+  var _React$useState47 = React.useState(0),
+    _React$useState48 = _slicedToArray(_React$useState47, 2),
+    hi = _React$useState48[0],
+    setHi = _React$useState48[1];
   var ref = React.useRef(null);
   var list = partners.filter(function (p) {
-    return !q.trim() || p.includes(q.trim()) || ((contacts || {})[p] || "").includes(q.trim());
+    return !aq.trim() || p.includes(aq.trim()) || ((contacts || {})[p] || "").includes(aq.trim());
   });
-  var pg = useNmPage(list, q);
+  var bodyRef = React.useRef(null);
+  var pg = useNmPage(list, aq);
   var pl = pg.paged;
   React.useEffect(function () {
     setHi(0);
@@ -1377,7 +1382,7 @@ function ActPartnerLookup(_ref4) {
   }, []);
   React.useEffect(function () {
     setHi(0);
-  }, [q]);
+  }, [aq]);
   React.useEffect(function () {
     var fn = function fn(e) {
       if (e.key === "Escape") {
@@ -1391,6 +1396,12 @@ function ActPartnerLookup(_ref4) {
       return window.removeEventListener("keydown", fn, true);
     };
   }, [onClose]);
+  React.useEffect(function () {
+    var el = bodyRef.current && bodyRef.current.querySelector(".pick-opt.is-hi");
+    if (el) el.scrollIntoView({
+      block: "nearest"
+    });
+  }, [hi, pg.page]);
   return React.createElement("div", {
     className: "pick-root",
     role: "dialog",
@@ -1415,7 +1426,8 @@ function ActPartnerLookup(_ref4) {
     value: q,
     placeholder: "\uAC70\uB798\uCC98\uBA85 \xB7 \uB2F4\uB2F9\uC790 \uAC80\uC0C9",
     onChange: function onChange(e) {
-      return setQ(e.target.value);
+      setQ(e.target.value);
+      if (!e.target.value) setAq("");
     },
     onKeyDown: function onKeyDown(e) {
       if (e.key === "ArrowDown") {
@@ -1430,6 +1442,10 @@ function ActPartnerLookup(_ref4) {
         });
       } else if (e.key === "Enter") {
         e.preventDefault();
+        if (q !== aq) {
+          setAq(q);
+          return;
+        }
         if (pl[hi]) onPick(pl[hi]);else if (q.trim()) onPick(q.trim());
       }
     }
@@ -1445,7 +1461,8 @@ function ActPartnerLookup(_ref4) {
   }, "\uAC70\uB798\uCC98\uBA85"), React.createElement("div", {
     className: "pk-cell"
   }, "\uB2F4\uB2F9\uC790")), React.createElement("div", {
-    className: "pick-tbody"
+    className: "pick-tbody",
+    ref: bodyRef
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
   }, "\u300C", q, "\u300D\uC640 \uC77C\uCE58\uD558\uB294 \uAC70\uB798\uCC98\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. Enter \uB97C \uB204\uB974\uBA74 \uC785\uB825\uD55C \uC774\uB984\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4.") : null, pl.map(function (p, i) {

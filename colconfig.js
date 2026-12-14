@@ -7668,26 +7668,30 @@ function NmItemSearchPop(props) {
     _React$useState24 = _slicedToArray(_React$useState23, 2),
     q = _React$useState24[0],
     setQ = _React$useState24[1];
-  var _React$useState25 = React.useState(0),
+  var _React$useState25 = React.useState(props.q0 || ""),
     _React$useState26 = _slicedToArray(_React$useState25, 2),
-    act = _React$useState26[0],
-    setAct = _React$useState26[1];
-  var _React$useState27 = React.useState(false),
+    aq = _React$useState26[0],
+    setAq = _React$useState26[1];
+  var _React$useState27 = React.useState(0),
     _React$useState28 = _slicedToArray(_React$useState27, 2),
-    newOpen = _React$useState28[0],
-    setNewOpen = _React$useState28[1];
+    act = _React$useState28[0],
+    setAct = _React$useState28[1];
+  var _React$useState29 = React.useState(false),
+    _React$useState30 = _slicedToArray(_React$useState29, 2),
+    newOpen = _React$useState30[0],
+    setNewOpen = _React$useState30[1];
   var src = (props.items || nmReadItemsForPick()).filter(function (x) {
     return !nmItemStopped(x);
   });
-  var rowsAll = nmItemFind(src, q);
-  var pg = useNmPage(rowsAll, q);
+  var rowsAll = nmItemFind(src, aq);
+  var pg = useNmPage(rowsAll, aq);
   var rows = pg.paged;
   React.useEffect(function () {
     setAct(0);
   }, [pg.page]);
   React.useEffect(function () {
     setAct(0);
-  }, [q]);
+  }, [aq]);
   var inRef = React.useRef(null),
     listRef = React.useRef(null);
   React.useEffect(function () {
@@ -7748,6 +7752,10 @@ function NmItemSearchPop(props) {
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (q !== aq) {
+        setAq(q);
+        return;
+      }
       if (rows[act]) props.onPick(rows[act]);
     }
   };
@@ -7774,7 +7782,8 @@ function NmItemSearchPop(props) {
     ref: inRef,
     value: q,
     onChange: function onChange(e) {
-      return setQ(e.target.value);
+      setQ(e.target.value);
+      if (!e.target.value) setAq("");
     },
     onKeyDown: key,
     enterKeyHint: "search",
@@ -7895,10 +7904,10 @@ function nmEmployees() {
 window.nmBankAccounts = nmBankAccounts;
 window.nmEmployees = nmEmployees;
 function useNmQueryInput(query, setQuery) {
-  var _React$useState29 = React.useState(query || ""),
-    _React$useState30 = _slicedToArray(_React$useState29, 2),
-    draft = _React$useState30[0],
-    setDraft = _React$useState30[1];
+  var _React$useState31 = React.useState(query || ""),
+    _React$useState32 = _slicedToArray(_React$useState31, 2),
+    draft = _React$useState32[0],
+    setDraft = _React$useState32[1];
   React.useEffect(function () {
     setDraft(query || "");
   }, [query]);

@@ -129,6 +129,7 @@ const PARTNER_MASTER = [
 /* 검색 팝업 — 매입입력과 동일 패턴 */
 function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, onNew, onClose }) {
   const [q, setQ] = useState(initialQuery || "");
+  const [aq, setAq] = useState(initialQuery || "");   /* 목록에 반영된 검색어 — Enter 로 반영 */
   const [hi, setHi] = useState(0);
   const inputRef = useRef(null);
   useEffect(() => { setTimeout(() => inputRef.current?.focus(), 30); }, []);
@@ -138,15 +139,17 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
     return () => window.removeEventListener("keydown", fn, true);
   }, [onClose]);
   const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
+    const s = aq.trim().toLowerCase();
     if (!s) return items;
     return items.filter(it => fields.some(f => String(it[f] || "").toLowerCase().includes(s)));
-  }, [q, items, fields]);
-  const pg = useNmPage(list, q);
+  }, [aq, items, fields]);
+  const bodyRef = React.useRef(null);
+  const pg = useNmPage(list, aq);
   const pl = pg.paged;
   useEffect(() => { setHi(0); }, [pg.page]);
-  useEffect(() => { setHi(0); }, [q]);
+  useEffect(() => { setHi(0); }, [aq]);
   const tmpl = columns.map(c => c.width || "1fr").join(" ");
+  React.useEffect(() => { const el = bodyRef.current && bodyRef.current.querySelector(".pick-opt.is-hi"); if (el) el.scrollIntoView({ block: "nearest" }); }, [hi, pg.page]);
   return (
     <div className="pick-root" role="dialog" aria-modal="true">
       <div className="pick-scrim" onClick={onClose} />
@@ -157,13 +160,13 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
         </header>
         <div className="pick-search">
           <span className="pick-ico">{I.search}</span>
-          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)}
+          <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value) setAq(""); }}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, pl.length - 1)); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
               else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
               else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
-              else if (e.key === "Enter") { e.preventDefault(); if (pl[hi]) onPick(pl[hi]); }
+              else if (e.key === "Enter") { e.preventDefault(); if (q !== aq) { setAq(q); return; } if (pl[hi]) onPick(pl[hi]); }
               else if (e.key === "F2") { e.preventDefault(); onNew && onNew(); }
             }}
             placeholder="검색" />
@@ -172,7 +175,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: tmpl }}>
             {columns.map(c => <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""}`}>{c.label}</div>)}
           </div>
-          <div className="pick-tbody">
+          <div className="pick-tbody" ref={bodyRef}>
             {list.length === 0 ? <div className="pick-empty">검색 결과가 없습니다</div> : null}
             {pl.map((it, i) => (
               <button key={it.code || it.name} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: tmpl }}

@@ -1570,29 +1570,33 @@ function NmSearchPop(_ref10) {
     _React$useState36 = _slicedToArray(_React$useState35, 2),
     q = _React$useState36[0],
     setQ = _React$useState36[1];
+  var _React$useState37 = React.useState(q0 || ""),
+    _React$useState38 = _slicedToArray(_React$useState37, 2),
+    aq = _React$useState38[0],
+    setAq = _React$useState38[1];
   var sets = React.useMemo(function () {
-    return nmTsSets(q);
-  }, [q]);
-  var _React$useState37 = React.useState(function () {
+    return nmTsSets(aq);
+  }, [aq]);
+  var _React$useState39 = React.useState(function () {
       var s0 = nmTsSets(q0);
       return s0.거래처.length || !s0.품목.length ? "거래처" : "품목";
     }),
-    _React$useState38 = _slicedToArray(_React$useState37, 2),
-    kind = _React$useState38[0],
-    setKind = _React$useState38[1];
-  var _React$useState39 = React.useState(0),
     _React$useState40 = _slicedToArray(_React$useState39, 2),
-    act = _React$useState40[0],
-    setAct = _React$useState40[1];
+    kind = _React$useState40[0],
+    setKind = _React$useState40[1];
+  var _React$useState41 = React.useState(0),
+    _React$useState42 = _slicedToArray(_React$useState41, 2),
+    act = _React$useState42[0],
+    setAct = _React$useState42[1];
   var rowsAll = sets[kind] || [];
-  var pg = useNmPage(rowsAll, q + "|" + kind);
+  var pg = useNmPage(rowsAll, aq + "|" + kind);
   var rows = pg.paged;
   React.useEffect(function () {
     setAct(0);
   }, [pg.page]);
   React.useEffect(function () {
     setAct(0);
-  }, [q, kind]);
+  }, [aq, kind]);
   var inRef = React.useRef(null);
   React.useEffect(function () {
     inRef.current && inRef.current.focus();
@@ -1636,6 +1640,10 @@ function NmSearchPop(_ref10) {
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (q !== aq) {
+        setAq(q);
+        return;
+      }
       if (rows[act]) onPick(rows[act], kind);
     } else if (e.key === "Escape") {
       e.preventDefault();
@@ -1693,7 +1701,8 @@ function NmSearchPop(_ref10) {
     ref: inRef,
     value: q,
     onChange: function onChange(e) {
-      return setQ(e.target.value);
+      setQ(e.target.value);
+      if (!e.target.value) setAq("");
     },
     onKeyDown: key
   })), React.createElement("div", {
@@ -1756,15 +1765,15 @@ function NmTopBar(_ref11) {
     setQ = _ref11.setQ,
     _onPick = _ref11.onPick,
     sticky = _ref11.sticky;
-  var _React$useState41 = React.useState(null),
-    _React$useState42 = _slicedToArray(_React$useState41, 2),
-    pop = _React$useState42[0],
-    setPop = _React$useState42[1];
-  var ref = React.useRef(null);
-  var _React$useState43 = React.useState(q || ""),
+  var _React$useState43 = React.useState(null),
     _React$useState44 = _slicedToArray(_React$useState43, 2),
-    txt = _React$useState44[0],
-    setTxt = _React$useState44[1];
+    pop = _React$useState44[0],
+    setPop = _React$useState44[1];
+  var ref = React.useRef(null);
+  var _React$useState45 = React.useState(q || ""),
+    _React$useState46 = _slicedToArray(_React$useState45, 2),
+    txt = _React$useState46[0],
+    setTxt = _React$useState46[1];
   if (!setQ) setQ = function setQ() {};
   React.useEffect(function () {
     setTxt(q || "");
@@ -2118,13 +2127,13 @@ function NmPager(_ref14) {
     count = _ref14.count,
     onPage = _ref14.onPage,
     pos = _ref14.pos;
-  var _React$useState45 = React.useState(""),
-    _React$useState46 = _slicedToArray(_React$useState45, 2),
-    jump = _React$useState46[0],
-    setJump = _React$useState46[1];
+  var _React$useState47 = React.useState(""),
+    _React$useState48 = _slicedToArray(_React$useState47, 2),
+    jump = _React$useState48[0],
+    setJump = _React$useState48[1];
   if (!count || count <= 1) return null;
   var cur = Math.min(Math.max(1, page), count);
-  var GRP = 10,
+  var GRP = pos === "is-pick" ? 5 : 10,
     start = Math.floor((cur - 1) / GRP) * GRP + 1,
     end = Math.min(count, start + GRP - 1);
   var nums = [];
@@ -2194,15 +2203,15 @@ window.NmPager = NmPager;
   if (document.getElementById("nmpg-css")) return;
   var s = document.createElement("style");
   s.id = "nmpg-css";
-  s.textContent = "\n.nm-pager{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; }\n.nm-pager.is-top{ padding:0 4px 8px; justify-content:flex-start; }\n.nm-pager.is-bot{ padding:12px 4px 4px; justify-content:center; }\n.nmpg-num, .nmpg-arw{ appearance:none; border:0; background:transparent; cursor:pointer; min-width:26px; height:26px; padding:0 6px; border-radius:13px; color:var(--ink-3, #888); font:inherit; font-variant-numeric:tabular-nums; }\n.nmpg-num:hover, .nmpg-arw:hover{ color:var(--ink, #111); background:var(--bg-2, #f2f2f2); }\n.nmpg-num.is-on{ background:var(--accent, #111); color:#fff; font-weight:700; }\n.nmpg-jump{ width:44px; height:26px; margin-left:6px; border:1px solid var(--line, #ddd); border-radius:6px; background:var(--card, #fff); color:var(--ink, #111); text-align:center; font:inherit; }\n.nmpg-jump:focus{ outline:0; border-color:var(--ink, #111); }\n.nmpg-total{ color:var(--ink-3, #888); margin-left:2px; }\n.nm-pager.is-pick{ padding:0; gap:2px; flex:none; }\n.nm-pager.is-pick .nmpg-jump{ width:40px; }\n.nm-pager.is-pick + *{ margin-left:12px; margin-right:auto; }\n";
+  s.textContent = "\n.nm-pager{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; }\n.nm-pager.is-top{ padding:0 4px 8px; justify-content:flex-start; }\n.nm-pager.is-bot{ padding:12px 4px 4px; justify-content:center; }\n.nmpg-num, .nmpg-arw{ appearance:none; border:0; background:transparent; cursor:pointer; min-width:26px; height:26px; padding:0 6px; border-radius:13px; color:var(--ink-3, #888); font:inherit; font-variant-numeric:tabular-nums; }\n.nmpg-num:hover, .nmpg-arw:hover{ color:var(--ink, #111); background:var(--bg-2, #f2f2f2); }\n.nmpg-num.is-on{ background:var(--accent, #111); color:#fff; font-weight:700; }\n.nmpg-jump{ width:44px; height:26px; margin-left:6px; border:1px solid var(--line, #ddd); border-radius:6px; background:var(--card, #fff); color:var(--ink, #111); text-align:center; font:inherit; }\n.nmpg-jump:focus{ outline:0; border-color:var(--ink, #111); }\n.nmpg-total{ color:var(--ink-3, #888); margin-left:2px; }\n.nm-pager.is-pick{ padding:0; gap:2px; flex:none; }\n.nm-pager.is-pick .nmpg-jump{ width:40px; }\n.nm-pager.is-pick + *{ margin-left:12px; margin-right:auto; }\n.pick-foot-cnt, .nmsp-foot > span, .dbp-foot > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }\n";
   document.head.appendChild(s);
 })();
 var NM_PAGE_SIZE = 200;
 function useNmPage(list, resetKey) {
-  var _React$useState47 = React.useState(1),
-    _React$useState48 = _slicedToArray(_React$useState47, 2),
-    page = _React$useState48[0],
-    setPage = _React$useState48[1];
+  var _React$useState49 = React.useState(1),
+    _React$useState50 = _slicedToArray(_React$useState49, 2),
+    page = _React$useState50[0],
+    setPage = _React$useState50[1];
   var len = (list || []).length;
   var count = Math.max(1, Math.ceil(len / NM_PAGE_SIZE));
   var cur = Math.min(page, count);

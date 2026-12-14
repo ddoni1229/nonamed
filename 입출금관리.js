@@ -684,10 +684,14 @@ function PickerOverlay(_ref) {
     _useState2 = _slicedToArray(_useState, 2),
     q = _useState2[0],
     setQ = _useState2[1];
-  var _useState3 = useState(0),
+  var _useState3 = useState(initialQuery || ""),
     _useState4 = _slicedToArray(_useState3, 2),
-    hi = _useState4[0],
-    setHi = _useState4[1];
+    aq = _useState4[0],
+    setAq = _useState4[1];
+  var _useState5 = useState(0),
+    _useState6 = _slicedToArray(_useState5, 2),
+    hi = _useState6[0],
+    setHi = _useState6[1];
   var inputRef = useRef(null);
   useEffect(function () {
     setTimeout(function () {
@@ -709,25 +713,32 @@ function PickerOverlay(_ref) {
     };
   }, [onClose]);
   var list = useMemo(function () {
-    var s = q.trim().toLowerCase();
+    var s = aq.trim().toLowerCase();
     if (!s) return items;
     return items.filter(function (it) {
       return fields.some(function (f) {
         return String(it[f] || "").toLowerCase().includes(s);
       });
     });
-  }, [q, items, fields]);
-  var pg = useNmPage(list, q);
+  }, [aq, items, fields]);
+  var bodyRef = React.useRef(null);
+  var pg = useNmPage(list, aq);
   var pl = pg.paged;
   useEffect(function () {
     setHi(0);
   }, [pg.page]);
   useEffect(function () {
     setHi(0);
-  }, [q]);
+  }, [aq]);
   var tmpl = columns.map(function (c) {
     return c.width || "1fr";
   }).join(" ");
+  React.useEffect(function () {
+    var el = bodyRef.current && bodyRef.current.querySelector(".pick-opt.is-hi");
+    if (el) el.scrollIntoView({
+      block: "nearest"
+    });
+  }, [hi, pg.page]);
   return React.createElement("div", {
     className: "pick-root",
     role: "dialog",
@@ -751,7 +762,8 @@ function PickerOverlay(_ref) {
     ref: inputRef,
     value: q,
     onChange: function onChange(e) {
-      return setQ(e.target.value);
+      setQ(e.target.value);
+      if (!e.target.value) setAq("");
     },
     onKeyDown: function onKeyDown(e) {
       if (e.key === "ArrowDown") {
@@ -776,6 +788,10 @@ function PickerOverlay(_ref) {
         });
       } else if (e.key === "Enter") {
         e.preventDefault();
+        if (q !== aq) {
+          setAq(q);
+          return;
+        }
         if (pl[hi]) onPick(pl[hi]);
       } else if (e.key === "F2") {
         e.preventDefault();
@@ -796,7 +812,8 @@ function PickerOverlay(_ref) {
       className: "pk-cell ".concat(c.align === "right" ? "is-right" : "")
     }, c.label);
   })), React.createElement("div", {
-    className: "pick-tbody"
+    className: "pick-tbody",
+    ref: bodyRef
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
   }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null, pl.map(function (it, i) {
@@ -1002,26 +1019,26 @@ function CashModal(_ref3) {
     }
     onClose();
   };
-  var _useState5 = useState(TODAY),
-    _useState6 = _slicedToArray(_useState5, 2),
-    date = _useState6[0],
-    setDate = _useState6[1];
-  var _useState7 = useState([emptyLine()]),
+  var _useState7 = useState(TODAY),
     _useState8 = _slicedToArray(_useState7, 2),
-    lines = _useState8[0],
-    setLines = _useState8[1];
-  var _useState9 = useState(""),
+    date = _useState8[0],
+    setDate = _useState8[1];
+  var _useState9 = useState([emptyLine()]),
     _useState0 = _slicedToArray(_useState9, 2),
-    err = _useState0[0],
-    setErr = _useState0[1];
-  var _useState1 = useState(null),
+    lines = _useState0[0],
+    setLines = _useState0[1];
+  var _useState1 = useState(""),
     _useState10 = _slicedToArray(_useState1, 2),
-    acctPop = _useState10[0],
-    setAcctPop = _useState10[1];
+    err = _useState10[0],
+    setErr = _useState10[1];
   var _useState11 = useState(null),
     _useState12 = _slicedToArray(_useState11, 2),
-    gbPop = _useState12[0],
-    setGbPop = _useState12[1];
+    acctPop = _useState12[0],
+    setAcctPop = _useState12[1];
+  var _useState13 = useState(null),
+    _useState14 = _slicedToArray(_useState13, 2),
+    gbPop = _useState14[0],
+    setGbPop = _useState14[1];
   var GUBUNS = ["입금", "지급", "차변", "대변"];
   var gbList = function gbList(v) {
     return !v || GUBUNS.includes(v) ? GUBUNS : GUBUNS.filter(function (g) {
@@ -1038,10 +1055,10 @@ function CashModal(_ref3) {
       });
     });
   };
-  var _useState13 = useState(null),
-    _useState14 = _slicedToArray(_useState13, 2),
-    picker = _useState14[0],
-    setPicker = _useState14[1];
+  var _useState15 = useState(null),
+    _useState16 = _slicedToArray(_useState15, 2),
+    picker = _useState16[0],
+    setPicker = _useState16[1];
   var gridRef = useRef(null);
   useEffect(function () {
     var g = gridRef.current;
@@ -1061,43 +1078,43 @@ function CashModal(_ref3) {
     }),
     prefix: "nonamed.cash.entry"
   });
-  var _useState15 = useState(false),
-    _useState16 = _slicedToArray(_useState15, 2),
-    ecfg = _useState16[0],
-    setEcfg = _useState16[1];
+  var _useState17 = useState(false),
+    _useState18 = _slicedToArray(_useState17, 2),
+    ecfg = _useState18[0],
+    setEcfg = _useState18[1];
   useEffect(function () {
     ec.setCfg(!!ecfg);
   }, [ecfg]);
-  var _useState17 = useState(null),
-    _useState18 = _slicedToArray(_useState17, 2),
-    ecolPop = _useState18[0],
-    setEcolPop = _useState18[1];
-  var _useState19 = useState(false),
+  var _useState19 = useState(null),
     _useState20 = _slicedToArray(_useState19, 2),
-    eAddColOpen = _useState20[0],
-    setEAddColOpen = _useState20[1];
-  var _useState21 = useState(null),
+    ecolPop = _useState20[0],
+    setEcolPop = _useState20[1];
+  var _useState21 = useState(false),
     _useState22 = _slicedToArray(_useState21, 2),
-    eEditCol = _useState22[0],
-    setEEditCol = _useState22[1];
-  var _useState23 = useState(false),
+    eAddColOpen = _useState22[0],
+    setEAddColOpen = _useState22[1];
+  var _useState23 = useState(null),
     _useState24 = _slicedToArray(_useState23, 2),
-    eSaveOpen = _useState24[0],
-    setESaveOpen = _useState24[1];
-  var _useState25 = useState(null),
+    eEditCol = _useState24[0],
+    setEEditCol = _useState24[1];
+  var _useState25 = useState(false),
     _useState26 = _slicedToArray(_useState25, 2),
-    eOwCode = _useState26[0],
-    setEOwCode = _useState26[1];
-  var _useState27 = useState(false),
+    eSaveOpen = _useState26[0],
+    setESaveOpen = _useState26[1];
+  var _useState27 = useState(null),
     _useState28 = _slicedToArray(_useState27, 2),
-    eDonePrompt = _useState28[0],
-    setEDonePrompt = _useState28[1];
+    eOwCode = _useState28[0],
+    setEOwCode = _useState28[1];
+  var _useState29 = useState(false),
+    _useState30 = _slicedToArray(_useState29, 2),
+    eDonePrompt = _useState30[0],
+    setEDonePrompt = _useState30[1];
   var wf = useWinFrame("nonamed.cash.entry", 1280, open);
   var edrag = useRef(null);
   var erz = useRef(null);
   var topRef = useRef(null);
   var gridDrag = useRef(null);
-  var _useState29 = useState(function () {
+  var _useState31 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.entryHdr.v1"));
         return Array.isArray(v) ? v : [];
@@ -1105,63 +1122,63 @@ function CashModal(_ref3) {
         return [];
       }
     }),
-    _useState30 = _slicedToArray(_useState29, 2),
-    hdrFields = _useState30[0],
-    setHdrFields = _useState30[1];
+    _useState32 = _slicedToArray(_useState31, 2),
+    hdrFields = _useState32[0],
+    setHdrFields = _useState32[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.entryHdr.v1", JSON.stringify(hdrFields));
     } catch (e) {}
   }, [hdrFields]);
-  var _useState31 = useState(false),
-    _useState32 = _slicedToArray(_useState31, 2),
-    hdrAddOpen = _useState32[0],
-    setHdrAddOpen = _useState32[1];
-  var _useState33 = useState(null),
+  var _useState33 = useState(false),
     _useState34 = _slicedToArray(_useState33, 2),
-    hdrEdit = _useState34[0],
-    setHdrEdit = _useState34[1];
+    hdrAddOpen = _useState34[0],
+    setHdrAddOpen = _useState34[1];
   var _useState35 = useState(null),
     _useState36 = _slicedToArray(_useState35, 2),
-    hdrPop = _useState36[0],
-    setHdrPop = _useState36[1];
-  var _useState37 = useState(function () {
+    hdrEdit = _useState36[0],
+    setHdrEdit = _useState36[1];
+  var _useState37 = useState(null),
+    _useState38 = _slicedToArray(_useState37, 2),
+    hdrPop = _useState38[0],
+    setHdrPop = _useState38[1];
+  var _useState39 = useState(function () {
       return new Set();
     }),
-    _useState38 = _slicedToArray(_useState37, 2),
-    invalid = _useState38[0],
-    setInvalid = _useState38[1];
-  var _useState39 = useState(function () {
+    _useState40 = _slicedToArray(_useState39, 2),
+    invalid = _useState40[0],
+    setInvalid = _useState40[1];
+  var _useState41 = useState(function () {
       try {
         return localStorage.getItem("nonamed.cash.dateLabel") || "거래일자";
       } catch (e) {
         return "거래일자";
       }
     }),
-    _useState40 = _slicedToArray(_useState39, 2),
-    dateLabel = _useState40[0],
-    setDateLabel = _useState40[1];
-  var _useState41 = useState(function () {
+    _useState42 = _slicedToArray(_useState41, 2),
+    dateLabel = _useState42[0],
+    setDateLabel = _useState42[1];
+  var _useState43 = useState(function () {
       try {
         return localStorage.getItem("nonamed.cash.dateDflt") || "";
       } catch (e) {
         return "";
       }
     }),
-    _useState42 = _slicedToArray(_useState41, 2),
-    dateDflt = _useState42[0],
-    setDateDflt = _useState42[1];
+    _useState44 = _slicedToArray(_useState43, 2),
+    dateDflt = _useState44[0],
+    setDateDflt = _useState44[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.dateLabel", dateLabel);
       localStorage.setItem("nonamed.cash.dateDflt", dateDflt);
     } catch (e) {}
   }, [dateLabel, dateDflt]);
-  var _useState43 = useState({}),
-    _useState44 = _slicedToArray(_useState43, 2),
-    hdrVals = _useState44[0],
-    setHdrVals = _useState44[1];
-  var _useState45 = useState(function () {
+  var _useState45 = useState({}),
+    _useState46 = _slicedToArray(_useState45, 2),
+    hdrVals = _useState46[0],
+    setHdrVals = _useState46[1];
+  var _useState47 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.gridOrder.v1"));
         return Array.isArray(v) ? v : null;
@@ -1169,9 +1186,9 @@ function CashModal(_ref3) {
         return null;
       }
     }),
-    _useState46 = _slicedToArray(_useState45, 2),
-    gridOrder = _useState46[0],
-    setGridOrder = _useState46[1];
+    _useState48 = _slicedToArray(_useState47, 2),
+    gridOrder = _useState48[0],
+    setGridOrder = _useState48[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.gridOrder.v1", JSON.stringify(gridOrder));
@@ -1181,18 +1198,18 @@ function CashModal(_ref3) {
   useEffect(function () {
     if (panelApi.panels[0] && panelApi.panels[0].title === "품목 정보") panelApi.renamePanel(panelApi.panels[0].id, "거래처 정보");
   }, []);
-  var _useState47 = useState(null),
-    _useState48 = _slicedToArray(_useState47, 2),
-    panelPickFor = _useState48[0],
-    setPanelPickFor = _useState48[1];
   var _useState49 = useState(null),
     _useState50 = _slicedToArray(_useState49, 2),
-    panelNameFor = _useState50[0],
-    setPanelNameFor = _useState50[1];
+    panelPickFor = _useState50[0],
+    setPanelPickFor = _useState50[1];
   var _useState51 = useState(null),
     _useState52 = _slicedToArray(_useState51, 2),
-    activeRow = _useState52[0],
-    setActiveRow = _useState52[1];
+    panelNameFor = _useState52[0],
+    setPanelNameFor = _useState52[1];
+  var _useState53 = useState(null),
+    _useState54 = _slicedToArray(_useState53, 2),
+    activeRow = _useState54[0],
+    setActiveRow = _useState54[1];
   useEffect(function () {
     if (!ecfg) {
       setEcolPop(null);
@@ -2719,14 +2736,14 @@ function SmsModal(_ref4) {
     initial = _ref4.initial,
     onSave = _ref4.onSave,
     onClose = _ref4.onClose;
-  var _useState53 = useState(""),
-    _useState54 = _slicedToArray(_useState53, 2),
-    text = _useState54[0],
-    setText = _useState54[1];
-  var _useState55 = useState(null),
+  var _useState55 = useState(""),
     _useState56 = _slicedToArray(_useState55, 2),
-    preview = _useState56[0],
-    setPreview = _useState56[1];
+    text = _useState56[0],
+    setText = _useState56[1];
+  var _useState57 = useState(null),
+    _useState58 = _slicedToArray(_useState57, 2),
+    preview = _useState58[0],
+    setPreview = _useState58[1];
   useEffect(function () {
     if (open) {
       var t = initial || "";
@@ -2882,24 +2899,24 @@ function CashTable(_ref5) {
       locked: c.key === "id"
     };
   });
-  var _useState57 = useState(null),
-    _useState58 = _slicedToArray(_useState57, 2),
-    colPop = _useState58[0],
-    setColPop = _useState58[1];
-  var _useState59 = useState(false),
+  var _useState59 = useState(null),
     _useState60 = _slicedToArray(_useState59, 2),
-    addColOpen = _useState60[0],
-    setAddColOpen = _useState60[1];
-  var _useState61 = useState(null),
+    colPop = _useState60[0],
+    setColPop = _useState60[1];
+  var _useState61 = useState(false),
     _useState62 = _slicedToArray(_useState61, 2),
-    editCol = _useState62[0],
-    setEditCol = _useState62[1];
-  var _useState63 = useState(function () {
+    addColOpen = _useState62[0],
+    setAddColOpen = _useState62[1];
+  var _useState63 = useState(null),
+    _useState64 = _slicedToArray(_useState63, 2),
+    editCol = _useState64[0],
+    setEditCol = _useState64[1];
+  var _useState65 = useState(function () {
       return new Set();
     }),
-    _useState64 = _slicedToArray(_useState63, 2),
-    expanded = _useState64[0],
-    setExpanded = _useState64[1];
+    _useState66 = _slicedToArray(_useState65, 2),
+    expanded = _useState66[0],
+    setExpanded = _useState66[1];
   var toggleJournal = function toggleJournal(id) {
     return setExpanded(function (prev) {
       var n = new Set(prev);
@@ -3227,12 +3244,12 @@ function CashDetail(_ref6) {
     return a.date > b.date ? 1 : a.date < b.date ? -1 : 0;
   });
   var bal = 0;
-  var _useState65 = useState(function () {
+  var _useState67 = useState(function () {
       return new Set();
     }),
-    _useState66 = _slicedToArray(_useState65, 2),
-    collapsed = _useState66[0],
-    setCollapsed = _useState66[1];
+    _useState68 = _slicedToArray(_useState67, 2),
+    collapsed = _useState68[0],
+    setCollapsed = _useState68[1];
   var toggle = function toggle(id) {
     return setCollapsed(function (prev) {
       var n = new Set(prev);
@@ -3465,39 +3482,39 @@ function CashPanel(_ref7) {
   }));
 }
 function App() {
-  var _useState67 = useState(loadCash),
-    _useState68 = _slicedToArray(_useState67, 2),
-    records = _useState68[0],
-    setRecords = _useState68[1];
-  var _useState69 = useState("전체"),
+  var _useState69 = useState(loadCash),
     _useState70 = _slicedToArray(_useState69, 2),
-    filter = _useState70[0],
-    setFilter = _useState70[1];
-  var _useState71 = useState(""),
+    records = _useState70[0],
+    setRecords = _useState70[1];
+  var _useState71 = useState("전체"),
     _useState72 = _slicedToArray(_useState71, 2),
-    q = _useState72[0],
-    setQ = _useState72[1];
-  var qIn = useNmQueryInput(q, setQ);
-  var _useState73 = useState(CASH_DFLT_RANGE),
+    filter = _useState72[0],
+    setFilter = _useState72[1];
+  var _useState73 = useState(""),
     _useState74 = _slicedToArray(_useState73, 2),
-    range = _useState74[0],
-    setRange = _useState74[1];
-  var _useState75 = useState(false),
+    q = _useState74[0],
+    setQ = _useState74[1];
+  var qIn = useNmQueryInput(q, setQ);
+  var _useState75 = useState(CASH_DFLT_RANGE),
     _useState76 = _slicedToArray(_useState75, 2),
-    addOpen = _useState76[0],
-    setAddOpen = _useState76[1];
-  var _useState77 = useState(null),
+    range = _useState76[0],
+    setRange = _useState76[1];
+  var _useState77 = useState(false),
     _useState78 = _slicedToArray(_useState77, 2),
-    editRec = _useState78[0],
-    setEditRec = _useState78[1];
-  var _useState79 = useState(false),
+    addOpen = _useState78[0],
+    setAddOpen = _useState78[1];
+  var _useState79 = useState(null),
     _useState80 = _slicedToArray(_useState79, 2),
-    smsOpen = _useState80[0],
-    setSmsOpen = _useState80[1];
+    editRec = _useState80[0],
+    setEditRec = _useState80[1];
   var _useState81 = useState(false),
     _useState82 = _slicedToArray(_useState81, 2),
-    importOpen = _useState82[0],
-    setImportOpen = _useState82[1];
+    smsOpen = _useState82[0],
+    setSmsOpen = _useState82[1];
+  var _useState83 = useState(false),
+    _useState84 = _slicedToArray(_useState83, 2),
+    importOpen = _useState84[0],
+    setImportOpen = _useState84[1];
   var setRecordsSaved = function setRecordsSaved(fn) {
     return setRecords(function (prev) {
       var next = typeof fn === "function" ? fn(prev) : fn;
@@ -3688,10 +3705,10 @@ function App() {
       };
     }();
   }, [importOpen]);
-  var _useState83 = useState(""),
-    _useState84 = _slicedToArray(_useState83, 2),
-    smsInitial = _useState84[0],
-    setSmsInitial = _useState84[1];
+  var _useState85 = useState(""),
+    _useState86 = _slicedToArray(_useState85, 2),
+    smsInitial = _useState86[0],
+    setSmsInitial = _useState86[1];
   useEffect(function () {
     var fn = function fn(e) {
       if (e.key === "F2" && !addOpen && !smsOpen) {
@@ -3704,49 +3721,49 @@ function App() {
       return window.removeEventListener("keydown", fn);
     };
   }, [addOpen, smsOpen]);
-  var _useState85 = useState(false),
-    _useState86 = _slicedToArray(_useState85, 2),
-    cfg = _useState86[0],
-    setCfg = _useState86[1];
   var _useState87 = useState(false),
     _useState88 = _slicedToArray(_useState87, 2),
-    saveOpen = _useState88[0],
-    setSaveOpen = _useState88[1];
+    cfg = _useState88[0],
+    setCfg = _useState88[1];
   var _useState89 = useState(false),
     _useState90 = _slicedToArray(_useState89, 2),
-    donePrompt = _useState90[0],
-    setDonePrompt = _useState90[1];
-  var _useState91 = useState(null),
+    saveOpen = _useState90[0],
+    setSaveOpen = _useState90[1];
+  var _useState91 = useState(false),
     _useState92 = _slicedToArray(_useState91, 2),
-    owCode = _useState92[0],
-    setOwCode = _useState92[1];
-  var _useState93 = useState(false),
+    donePrompt = _useState92[0],
+    setDonePrompt = _useState92[1];
+  var _useState93 = useState(null),
     _useState94 = _slicedToArray(_useState93, 2),
-    viewPickOpen = _useState94[0],
-    setViewPickOpen = _useState94[1];
-  var _useState95 = useState("조회"),
+    owCode = _useState94[0],
+    setOwCode = _useState94[1];
+  var _useState95 = useState(false),
     _useState96 = _slicedToArray(_useState95, 2),
-    view = _useState96[0],
-    setView = _useState96[1];
-  var _useState97 = useState("기본"),
+    viewPickOpen = _useState96[0],
+    setViewPickOpen = _useState96[1];
+  var _useState97 = useState("조회"),
     _useState98 = _slicedToArray(_useState97, 2),
-    period = _useState98[0],
-    setPeriod = _useState98[1];
-  var _useState99 = useState(function () {
+    view = _useState98[0],
+    setView = _useState98[1];
+  var _useState99 = useState("기본"),
+    _useState100 = _slicedToArray(_useState99, 2),
+    period = _useState100[0],
+    setPeriod = _useState100[1];
+  var _useState101 = useState(function () {
       return new URLSearchParams(window.location.search).get("q") ? {
         from: "",
         to: ""
       } : CASH_DFLT_RANGE;
     }),
-    _useState100 = _slicedToArray(_useState99, 2),
-    appliedRange = _useState100[0],
-    setAppliedRange = _useState100[1];
-  var _useState101 = useState(function () {
+    _useState102 = _slicedToArray(_useState101, 2),
+    appliedRange = _useState102[0],
+    setAppliedRange = _useState102[1];
+  var _useState103 = useState(function () {
       return new Set();
     }),
-    _useState102 = _slicedToArray(_useState101, 2),
-    checked = _useState102[0],
-    setChecked = _useState102[1];
+    _useState104 = _slicedToArray(_useState103, 2),
+    checked = _useState104[0],
+    setChecked = _useState104[1];
   var CASH_RBASE = CASH_COLUMNS.map(function (c) {
     return {
       key: c.key,

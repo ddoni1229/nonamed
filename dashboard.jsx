@@ -97,13 +97,14 @@ const DB_PICK_COLS = {
 const DB_NEW_HREF = { 거래처: "거래처등록.html?new=1", 품목: "품목리스트.html?new=1" };
 function DbSearchPop({ q0, onPick, onClose }) {
   const [q, setQ] = useState(q0 || "");
-  const sets = useMemo(() => dbSearchSets(q), [q]);
+  const [aq, setAq] = useState(q0 || "");   /* 목록에 반영된 검색어 — Enter 로 반영 */
+  const sets = useMemo(() => dbSearchSets(aq), [aq]);
   const [kind, setKind] = useState(() => { const s0 = dbSearchSets(q0); return s0.거래처.length || !s0.품목.length ? "거래처" : "품목"; });
   const [act, setAct] = useState(0);
   const rowsAll = sets[kind] || [];
-  const pg = useNmPage(rowsAll, q + "|" + kind); const rows = pg.paged;
+  const pg = useNmPage(rowsAll, aq + "|" + kind); const rows = pg.paged;
   React.useEffect(() => { setAct(0); }, [pg.page]);
-  useEffect(() => { setAct(0); }, [q, kind]);
+  useEffect(() => { setAct(0); }, [aq, kind]);
   const inRef = useRef(null); useEffect(() => { inRef.current && inRef.current.focus(); }, []);
   const listRef = useRef(null);
   useEffect(() => { const el = listRef.current && listRef.current.children[act]; el && el.scrollIntoView({ block: "nearest" }); }, [act]);
@@ -113,7 +114,7 @@ function DbSearchPop({ q0, onPick, onClose }) {
     else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
     else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
     else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
-    else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) onPick(rows[act], kind); }
+    else if (e.key === "Enter") { e.preventDefault(); if (q !== aq) { setAq(q); return; } if (rows[act]) onPick(rows[act], kind); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
     else if (e.key === "F2") { e.preventDefault(); addNew(); }
     else if (e.key === "Tab") { e.preventDefault(); setKind(k => k === "거래처" ? "품목" : "거래처"); }
@@ -126,7 +127,7 @@ function DbSearchPop({ q0, onPick, onClose }) {
           <div className="dbp-tabs" role="tablist">{["거래처", "품목"].map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? "is-on" : ""} onClick={() => { setKind(k); inRef.current && inRef.current.focus(); }}>{k} 검색<em>{sets[k].length}</em></button>)}</div>
           <button type="button" className="dbp-x" aria-label="닫기" onClick={onClose}>{ic("M4 4l8 8M12 4l-8 8", 18, 1.6)}</button>
         </header>
-        <label className="dbp-q">{ic(IC.search, 18)}<input ref={inRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} /></label>
+        <label className="dbp-q">{ic(IC.search, 18)}<input ref={inRef} value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value) setAq(""); }} onKeyDown={key} /></label>
         <div className="dbp-tbl">
           <div className="dbp-row dbp-hd" style={{ gridTemplateColumns: tpl }}>{cols.map(c => <span key={c[0]}>{c[1]}</span>)}</div>
           <div className="dbp-list" ref={listRef}>

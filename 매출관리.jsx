@@ -2217,6 +2217,7 @@ function evalFormula(expr, vars) {
 /* 검색 팝업 — 키워드 포함 리스트에서 선택 */
 function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, onPickMany, onNew, onClose }) {
   const [q, setQ] = useState(initialQuery || "");
+  const [aq, setAq] = useState(initialQuery || "");   /* 목록에 반영된 검색어 — Enter 로 반영 */
   const [hi, setHi] = useState(0);
   const inputRef = useRef(null);
 
@@ -2229,11 +2230,12 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
   }, [onClose]);
 
   const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
+    const s = aq.trim().toLowerCase();
     if (!s) return items;
     return items.filter(it => fields.some(f => String(it[f] || "").toLowerCase().includes(s)));
-  }, [q, items, fields]);
-  const pg = useNmPage(list, q);
+  }, [aq, items, fields]);
+  const bodyRef = React.useRef(null);
+  const pg = useNmPage(list, aq);
   const [sel, setSel] = useState(() => new Map());   /* 체크한 항목(체크 순서 유지) — 여러 개 한 번에 적용 */
   const kOf = (it) => it._key || it.code || it.name;
   const toggleSel = (it) => setSel(m => { const n = new Map(m); const k = kOf(it); if (n.has(k)) n.delete(k); else n.set(k, it); return n; });
@@ -2243,11 +2245,12 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
   const pl = pg.paged;
   useEffect(() => { setHi(0); }, [pg.page]);
 
-  useEffect(() => { setHi(0); }, [q]);
+  useEffect(() => { setHi(0); }, [aq]);
 
   const pick = (it) => { if (it) onPick(it); };
   const tmpl = (onPickMany ? "28px " : "") + columns.map(c => c.width || "1fr").join(" ");
 
+  React.useEffect(() => { const el = bodyRef.current && bodyRef.current.querySelector(".pick-opt.is-hi"); if (el) el.scrollIntoView({ block: "nearest" }); }, [hi, pg.page]);
   return (
     <div className="pick-root" role="dialog" aria-modal="true">
       <div className="pick-scrim" onClick={onClose} />
@@ -2261,13 +2264,13 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
           <input
             ref={inputRef}
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => { setQ(e.target.value); if (!e.target.value) setAq(""); }}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, pl.length - 1)); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
               else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
               else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
-              else if (e.key === "Enter") { e.preventDefault(); if (onPickMany && sel.size) applySel(); else pick(pl[hi]); }
+              else if (e.key === "Enter") { e.preventDefault(); if (q !== aq) { setAq(q); return; } if (onPickMany && sel.size) applySel(); else pick(pl[hi]); }
               else if (e.key === " " && onPickMany && pl[hi] && (e.ctrlKey || !q)) { e.preventDefault(); toggleSel(pl[hi]); }
               else if (e.key === "F2") { e.preventDefault(); onNew && onNew(); }
               else if (e.key === "Escape") { e.preventDefault(); onClose(); }
@@ -2280,7 +2283,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
             {onPickMany ? <div className="pk-cell pk-chk"><button type="button" className={`cbx ${pageAllOn ? "is-on" : ""}`} aria-label="이 페이지 전체 선택" onClick={togglePage}>{pageAllOn ? I.check : null}</button></div> : null}
             {columns.map(c => <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""}`}>{c.label}</div>)}
           </div>
-          <div className="pick-tbody">
+          <div className="pick-tbody" ref={bodyRef}>
             {list.length === 0 ? <div className="pick-empty">검색 결과가 없습니다</div> : null}
             {pl.map((it, i) => (
               <button
@@ -3105,7 +3108,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                     const name = form.partner.trim();
                     if (!name) { focusField("partner"); return; }
                     { const pc = PARTNER_MASTER.find(p => p.name !== name && String(p.code || "") === name); if (pc) { setForm(p => ({ ...p, partner: pc.name, partnerCode: String(pc.code || "") })); if (resolvePartnerItems) setForm(p => ({ ...p, lines: resolvePartnerItems(pc.name, p.lines) })); focusField("partner"); return; } }
-                    if (PARTNER_MASTER.some(p => p.name === name)) {
+                    if (PARTNER_MASTER.filter(p => p.name === name).length > 1) setPicker({ kind: "partner", q: name });  /* 같은 이름 거래처가 여러 개면 검색 팝업 */
+                    else if (PARTNER_MASTER.some(p => p.name === name)) {
                       { const pm = PARTNER_MASTER.find(p => p.name === name); setForm(p => ({ ...p, partnerCode: String(pm.code || "") })); }
                       if (resolvePartnerItems) setForm(p => ({ ...p, lines: resolvePartnerItems(name, p.lines) }));
                       focusField("partner");
@@ -3269,7 +3273,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           const nm = (l.name || "").trim();
-                          const exact = nm ? (ITEM_MASTER.find(x => String(x.code || "") === nm) || ITEM_MASTER.find(x => x.name === nm)) : null;
+                          const byName = nm ? ITEM_MASTER.filter(x => x.name === nm) : []; const exact = nm ? (ITEM_MASTER.find(x => String(x.code || "") === nm) || (byName.length === 1 ? byName[0] : null)) : null;  /* 같은 이름이 여러 개면 검색 팝업 */
                           if (exact) { e.preventDefault(); applyItem(i, exact); setTimeout(() => focusCell(i, nextCol(0) != null ? nextCol(0) : 2), 0); return; }
                           if (nm && !l.code) { e.preventDefault(); setPicker({ kind: "item", row: i, q: nm, mapName: nm }); return; }
                         }
