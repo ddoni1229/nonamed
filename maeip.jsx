@@ -274,117 +274,118 @@ const fmt = (n) => Number(n || 0).toLocaleString("ko-KR");
 const nameSpec = (l) => [l.name, l.spec].filter(Boolean).join(" ");
 const summaryText = (lines) => lines.length === 1 ? nameSpec(lines[0]) : `${nameSpec(lines[0])} 외 ${lines.length - 1}건`;
 
-// 거래명세서 한 장의 본문 마크업 (모던 스타일)
+// 거래명세서 한 장의 본문 마크업 (nonamed 흑백 스타일)
 function statementBody(sale, copyLabel) {
   const rows = sale.lines.map((l, i) => `
     <tr>
-      <td class="c">${i + 1}</td>
+      <td class="c mu">${i + 1}</td>
       <td class="nm">${l.name}</td>
-      <td class="c sub">${l.spec || ""}</td>
+      <td class="sub">${l.spec || ""}</td>
       <td class="r">${fmt(l.qty)}</td>
       <td class="r">${fmt(l.price)}</td>
-      <td class="r strong">${fmt(l.qty * l.price)}</td>
+      <td class="r">${fmt(l.qty * l.price)}</td>
       <td class="r">${fmt(nmLineVat(l))}</td>
     </tr>`).join("");
   const minRows = 8;
-  const blanks = Array.from({ length: Math.max(0, minRows - sale.lines.length) }, () =>
-    `<tr class="empty"><td class="c">&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
-  const koWon = (n) => "金 " + fmt(n) + " 원정 (₩" + fmt(n) + ")";
+  const blanks = Array.from({ length: Math.max(0, minRows - sale.lines.length) }, (_, k) =>
+    `<tr class="empty"><td class="c mu">${sale.lines.length + k + 1}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
+  const koWon = (n) => "金 " + fmt(n) + " 원정";
   const label = copyLabel || "공급받는자 보관용";
-  const theme = label.includes("공급자") ? "red" : "blue";
+  const kv = (k, v, cls) => `<div class="kv"><span class="k">${k}</span><span class="v${cls ? " " + cls : ""}">${v}</span></div>`;
   return `
-    <section class="stmt th-${theme}">
+    <section class="stmt">
       <div class="sh">
-        <div class="sh-date">거래일자<br/><b>${sale.date}</b></div>
-        <div class="sh-title">거 래 명 세 서</div>
-        <div class="sh-sub">(${label})</div>
+        <div class="sh-l">
+          <div class="sh-title">거래명세서</div>
+          <div class="sh-sub">(${label})</div>
+        </div>
+        <div class="sh-meta">
+          ${sale.id ? `<span>전표번호 <b>${sale.id}</b></span>` : ""}
+          <span>거래일자 <b>${sale.date}</b></span>
+        </div>
       </div>
 
-      <table class="party">
-        <tr>
-          <td class="pl" rowspan="3">공<br/>급<br/>받<br/>는<br/>자</td>
-          <td class="k">상호</td><td class="v strong">${sale.partner}</td>
-          <td class="k">성명</td><td class="v">${sale.mgr} <span class="seal">(인)</span></td>
-          <td class="pl pl-accent" rowspan="3">공<br/>급<br/>자</td>
-          <td class="k">등록번호</td><td class="v mono" colspan="3">000-00-00000</td>
-        </tr>
-        <tr>
-          <td class="k">사업자<br/>등록번호</td><td class="v mono">___-__-_____</td>
-          <td class="k">담당</td><td class="v">${sale.mgr}</td>
-          <td class="k">상호</td><td class="v strong">nonamed</td>
-          <td class="k">성명</td><td class="v">대표 <span class="seal">(인)</span></td>
-        </tr>
-        <tr>
-          <td class="k">주소</td><td class="v" colspan="3"></td>
-          <td class="k">주소</td><td class="v" colspan="3">서울특별시 중구 · 전화 1588-0000</td>
-        </tr>
-      </table>
+      <div class="party">
+        <div class="pcard">
+          <div class="pt">공급받는자</div>
+          ${kv("상호", sale.partner, "strong")}
+          ${kv("등록번호", "___-__-_____")}
+          ${kv("성명", sale.mgr + ' <span class="seal">(인)</span>')}
+          ${kv("주소", "")}
+        </div>
+        <div class="pcard">
+          <div class="pt">공급자</div>
+          ${kv("등록번호", "000-00-00000")}
+          ${kv("상호", "nonamed", "strong")}
+          ${kv("성명", '대표 <span class="seal">(인)</span>')}
+          ${kv("주소", "서울특별시 중구")}
+          ${kv("전화", "1588-0000")}
+        </div>
+      </div>
 
-      <div class="amt-line">합계금액 <b>${koWon(sale.total)}</b></div>
+      <div class="amt-line">
+        <span class="al-k">합계금액 <span>(공급가액 + 세액)</span></span>
+        <span class="al-w">${koWon(sale.total)}</span>
+        <b>₩${fmt(sale.total)}</b>
+      </div>
 
       <table class="items">
         <thead><tr>
-          <th style="width:30px">No</th><th>품 목</th><th style="width:70px">규격</th>
-          <th style="width:58px" class="r">수량</th><th style="width:80px" class="r">단가</th>
-          <th style="width:96px" class="r">공급가액</th><th style="width:80px" class="r">세액</th>
+          <th style="width:6%" class="c">No</th><th>품목</th><th style="width:14%">규격</th>
+          <th style="width:9%" class="r">수량</th><th style="width:12%" class="r">단가</th>
+          <th style="width:15%" class="r">공급가액</th><th style="width:12%" class="r">세액</th>
         </tr></thead>
         <tbody>${rows}${blanks}</tbody>
         <tfoot>
           <tr>
-            <td colspan="5" class="r ftl">합 계</td>
-            <td class="r strong">${fmt(sale.supply)}</td>
-            <td class="r strong">${fmt(sale.vat)}</td>
+            <td></td><td class="ftl">합계</td><td></td><td></td><td></td>
+            <td class="r">${fmt(sale.supply)}</td>
+            <td class="r">${fmt(sale.vat)}</td>
           </tr>
         </tfoot>
       </table>
 
       <div class="foot">
-        <div class="foot-total">
-          <span>공급가액 ${fmt(sale.supply)}</span>
-          <span>세액 ${fmt(sale.vat)}</span>
-          <b>합계 ${fmt(sale.total)}원</b>
-        </div>
         <div class="foot-note">위 금액을 정히 영수(청구)함.</div>
+        <div class="foot-sign">인수자 <span class="sign-line"></span> (인)</div>
       </div>
     </section>`;
 }
 
 const STMT_CSS = `
   *{ box-sizing:border-box; }
-  body{ font-family:"Batang","바탕","Malgun Gothic","맑은 고딕",serif; color:#141413; margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ font-family:Inter,"Noto Sans KR",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif; color:#111111; margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .page{ display:flex; flex-direction:column; }
   .pb{ page-break-after:always; }
-  .stmt{ --c:#1B2A4A; --cl:#EDF1F7; --cb:#9AA7BC; --cm:#5A6B86; border:2px solid var(--c); padding:16px 18px 14px; background:#fff; margin-bottom:10px; }
-  .stmt.th-red{ --c:#B42318; --cl:#FBEEEC; --cb:#D9A29C; --cm:#9A5750; }
-  .stmt.th-blue{ --c:#1B4A8A; --cl:#EAF1FA; --cb:#9DB6D6; --cm:#5A739A; }
-  .sh{ display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--c); padding-bottom:7px; margin-bottom:9px; }
-  .sh-date{ font-size:10.5px; color:var(--cm); text-align:left; line-height:1.4; }
-  .sh-date b{ font-family:Inter,"Noto Sans KR",sans-serif; color:#141413; font-size:12px; }
-  .sh-title{ font-size:25px; font-weight:800; letter-spacing:8px; color:var(--c); }
-  .sh-sub{ font-size:11px; color:var(--c); font-weight:700; min-width:96px; text-align:right; }
-  table.party{ width:100%; border-collapse:collapse; font-size:11px; margin-bottom:9px; table-layout:fixed; }
-  table.party td{ border:1px solid var(--cb); padding:4px 7px; }
-  table.party .pl{ width:22px; text-align:center; font-weight:700; color:var(--c); background:var(--cl); line-height:1.2; letter-spacing:1px; }
-  table.party .pl-accent{ background:var(--c); color:#fff; }
-  table.party .k{ width:56px; background:var(--cl); color:var(--cm); font-size:10px; text-align:center; }
-  table.party .v.strong{ font-weight:800; font-size:12.5px; }
-  table.party .mono{ font-family:Inter,"Noto Sans KR",sans-serif; }
-  .seal{ color:var(--cb); font-size:10px; }
-  .amt-line{ border:1.5px solid var(--c); background:var(--cl); text-align:center; padding:6px; font-size:13px; margin-bottom:9px; }
-  .amt-line b{ font-weight:800; color:var(--c); letter-spacing:1px; margin-left:6px; }
-  table.items{ width:100%; border-collapse:collapse; font-size:11px; }
-  table.items th{ border:1px solid var(--cb); background:var(--c); color:#fff; padding:5px 6px; font-weight:600; text-align:left; }
-  table.items td{ border:1px solid var(--cb); padding:4px 6px; }
-  table.items td.c{ text-align:center; } table.items td.r,table.items th.r{ text-align:right; font-variant-numeric:tabular-nums; }
-  table.items td.nm{ font-weight:700; } table.items td.sub{ color:var(--cm); font-size:10px; }
-  table.items td.strong{ font-weight:700; }
-  table.items tr.empty td{ height:22px; }
-  table.items tfoot td{ background:var(--cl); font-weight:700; }
-  table.items .ftl{ letter-spacing:4px; color:var(--c); }
-  .foot{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; border-top:1px solid var(--cb); padding-top:9px; }
-  .foot-total{ display:flex; align-items:baseline; gap:14px; font-size:11.5px; color:var(--cm); }
-  .foot-total b{ font-size:16px; color:var(--c); font-weight:800; }
-  .foot-note{ font-size:11px; color:var(--cm); }
+  .stmt{ display:flex; flex-direction:column; gap:8px; background:#fff; }
+  .sh{ display:flex; align-items:center; justify-content:space-between; }
+  .sh-l{ display:flex; align-items:center; gap:10px; }
+  .sh-title{ font-size:22px; font-weight:700; letter-spacing:-0.44px; }
+  .sh-sub{ font-size:13px; font-weight:500; color:#6B6B6B; padding-left:10px; border-left:1px solid #D4D4D4; line-height:16px; }
+  .sh-meta{ display:flex; gap:16px; font-size:12px; color:#6B6B6B; }
+  .sh-meta b{ color:#111111; font-weight:600; font-variant-numeric:tabular-nums; }
+  .party{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .pcard{ border:1px solid #D4D4D4; border-radius:10px; padding:8px 12px; display:flex; flex-direction:column; gap:1px; font-size:12px; line-height:16px; }
+  .pt{ font-weight:700; margin-bottom:3px; }
+  .kv{ display:flex; gap:10px; }
+  .kv .k{ width:56px; flex-shrink:0; color:#6B6B6B; }
+  .kv .v.strong{ font-weight:700; }
+  .seal{ color:#9A9A9A; font-size:11px; }
+  .amt-line{ display:flex; align-items:center; justify-content:space-between; background:#F3F3F3; border-radius:10px; padding:5px 14px; }
+  .al-k{ font-size:12px; color:#444444; } .al-k span{ color:#6B6B6B; }
+  .al-w{ font-size:13px; }
+  .amt-line b{ font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+  table.items{ width:100%; border-collapse:separate; border-spacing:0; border:1px solid #D4D4D4; border-radius:10px; overflow:hidden; font-size:12px; }
+  table.items th, table.items td{ height:20px; padding:0 8px; border-bottom:1px solid #E2E2E2; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  table.items th{ height:22px; background:#F3F3F3; color:#444444; font-weight:600; border-bottom:1px solid #111111; }
+  table.items .c{ text-align:center; } table.items .r{ text-align:right; font-variant-numeric:tabular-nums; }
+  table.items .mu{ color:#6B6B6B; } table.items .sub{ color:#444444; }
+  table.items tbody tr:last-child td{ border-bottom:0; }
+  table.items tfoot td{ height:23px; font-weight:700; border-bottom:0; border-top:1px solid #111111; background:#FAFAFA; }
+  .foot{ display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#6B6B6B; }
+  .sign-line{ display:inline-block; width:120px; border-bottom:1px solid #111111; margin:0 4px; vertical-align:-2px; }
+  .cut{ display:flex; align-items:center; gap:10px; font-size:11px; color:#6B6B6B; margin:8px 0; }
+  .cut::before, .cut::after{ content:""; flex:1; border-top:1px dashed #9A9A9A; }
 `;
 
 // 거래명세서 HTML 빌더
@@ -394,7 +395,7 @@ function buildStatementHTML(sales, format = "single") {
     pages = sales.map((s, i) => `
       <div class="page${i < sales.length - 1 ? " pb" : ""}">
         ${statementBody(s, "공급받는자 보관용")}
-        <div style="height:14px"></div>
+        <div class="cut">절취선</div>
         ${statementBody(s, "공급자 보관용")}
       </div>`).join("");
   } else {
@@ -402,7 +403,7 @@ function buildStatementHTML(sales, format = "single") {
   }
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"/>
   <title>거래명세서</title>
-  <style>@page{ size:A4; margin:14mm; } body{ padding:14px; } ${STMT_CSS} ${format === "duplex" ? ".stmt{ padding:16px 18px; } .title{ font-size:20px; } .bn{ font-size:15px; }" : ""}</style>
+  <style>@page{ size:A4; margin:14mm; } body{ padding:14px; } ${STMT_CSS}</style>
   </head><body>${pages}</body></html>`;
 }
 
