@@ -800,3 +800,17 @@ function useNmPage(list, resetKey) {
   return { page: cur, count, setPage, paged, offset };
 }
 window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;
+
+/* 확인창(.modal-confirm) 공통: Enter = 오른쪽 기본 버튼(닫기·삭제·저장 등). 맨 위 확인창 하나에만, 확인창 안 입력칸에서는 그대로 둠 */
+(function nmConfirmEnter(){
+  if (window.__nmConfirmEnter) return; window.__nmConfirmEnter = true;
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.repeat || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+    var boxes = document.querySelectorAll(".modal-confirm"); if (!boxes.length) return;
+    var box = boxes[boxes.length - 1];
+    var t = e.target; if (t && box.contains(t) && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    var btns = box.querySelectorAll(".modal-foot .btn-primary:not(:disabled)"); var btn = btns[btns.length - 1];
+    if (!btn) return;
+    e.preventDefault(); e.stopImmediatePropagation(); btn.click();
+  }, true);
+})();

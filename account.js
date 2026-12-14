@@ -2230,3 +2230,21 @@ function useNmPage(list, resetKey) {
 }
 window.useNmPage = useNmPage;
 window.NM_PAGE_SIZE = NM_PAGE_SIZE;
+(function nmConfirmEnter() {
+  if (window.__nmConfirmEnter) return;
+  window.__nmConfirmEnter = true;
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.repeat || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+    var boxes = document.querySelectorAll(".modal-confirm");
+    if (!boxes.length) return;
+    var box = boxes[boxes.length - 1];
+    var t = e.target;
+    if (t && box.contains(t) && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    var btns = box.querySelectorAll(".modal-foot .btn-primary:not(:disabled)");
+    var btn = btns[btns.length - 1];
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    btn.click();
+  }, true);
+})();
