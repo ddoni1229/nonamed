@@ -717,6 +717,11 @@ function PickerOverlay(_ref) {
       });
     });
   }, [q, items, fields]);
+  var pg = useNmPage(list, q);
+  var pl = pg.paged;
+  useEffect(function () {
+    setHi(0);
+  }, [pg.page]);
   useEffect(function () {
     setHi(0);
   }, [q]);
@@ -752,16 +757,26 @@ function PickerOverlay(_ref) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setHi(function (h) {
-          return Math.min(h + 1, list.length - 1);
+          return Math.min(h + 1, pl.length - 1);
         });
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setHi(function (h) {
           return Math.max(h - 1, 0);
         });
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        pg.setPage(function (p) {
+          return Math.min(pg.count, p + 1);
+        });
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        pg.setPage(function (p) {
+          return Math.max(1, p - 1);
+        });
       } else if (e.key === "Enter") {
         e.preventDefault();
-        if (list[hi]) onPick(list[hi]);
+        if (pl[hi]) onPick(pl[hi]);
       } else if (e.key === "F2") {
         e.preventDefault();
         onNew && onNew();
@@ -784,7 +799,7 @@ function PickerOverlay(_ref) {
     className: "pick-tbody"
   }, list.length === 0 ? React.createElement("div", {
     className: "pick-empty"
-  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null, list.map(function (it, i) {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4") : null, pl.map(function (it, i) {
     return React.createElement("button", {
       key: it.code || it.name,
       type: "button",
@@ -807,7 +822,18 @@ function PickerOverlay(_ref) {
     }));
   }))), React.createElement("footer", {
     className: "pick-foot"
-  }, React.createElement("span", {
+  }, React.createElement(NmPager, {
+    page: pg.page,
+    count: pg.count,
+    onPage: function onPage(n) {
+      pg.setPage(n);
+      setTimeout(function () {
+        var el = document.querySelector(".pick-tbody");
+        if (el) el.scrollTop = 0;
+      }, 0);
+    },
+    pos: "is-pick"
+  }), React.createElement("span", {
     className: "pick-foot-cnt"
   }, list.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD", onNew ? " · F2 신규" : ""), onNew ? React.createElement("button", {
     type: "button",

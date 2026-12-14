@@ -142,6 +142,9 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
     if (!s) return items;
     return items.filter(it => fields.some(f => String(it[f] || "").toLowerCase().includes(s)));
   }, [q, items, fields]);
+  const pg = useNmPage(list, q);
+  const pl = pg.paged;
+  useEffect(() => { setHi(0); }, [pg.page]);
   useEffect(() => { setHi(0); }, [q]);
   const tmpl = columns.map(c => c.width || "1fr").join(" ");
   return (
@@ -156,9 +159,11 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
           <span className="pick-ico">{I.search}</span>
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, list.length - 1)); }
+              if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, pl.length - 1)); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
-              else if (e.key === "Enter") { e.preventDefault(); if (list[hi]) onPick(list[hi]); }
+              else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
+              else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
+              else if (e.key === "Enter") { e.preventDefault(); if (pl[hi]) onPick(pl[hi]); }
               else if (e.key === "F2") { e.preventDefault(); onNew && onNew(); }
             }}
             placeholder="검색" />
@@ -169,7 +174,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
           </div>
           <div className="pick-tbody">
             {list.length === 0 ? <div className="pick-empty">검색 결과가 없습니다</div> : null}
-            {list.map((it, i) => (
+            {pl.map((it, i) => (
               <button key={it.code || it.name} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: tmpl }}
                 onMouseEnter={() => setHi(i)} onClick={() => onPick(it)}>
                 {columns.map(c => <div key={c.key} className={`pk-cell ${c.align === "right" ? "is-right" : ""} ${c.strong ? "is-strong" : ""} ${c.mono ? "is-mono" : ""}`}>{it[c.key] ?? "—"}</div>)}
@@ -178,6 +183,7 @@ function PickerOverlay({ title, items, fields, columns, initialQuery, onPick, on
           </div>
         </div>
         <footer className="pick-foot">
+          <NmPager page={pg.page} count={pg.count} onPage={(n) => { pg.setPage(n); setTimeout(() => { const el = document.querySelector(".pick-tbody"); if (el) el.scrollTop = 0; }, 0); }} pos="is-pick" />
           <span className="pick-foot-cnt">{list.length}건 · ↑↓ 이동 · Enter 선택{onNew ? " · F2 신규" : ""}</span>
           {onNew ? <button type="button" className="pick-new" onClick={onNew}>+ 신규 <kbd className="btn-kbd">F2</kbd></button> : null}
         </footer>

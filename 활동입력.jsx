@@ -277,6 +277,8 @@ function ActPartnerLookup({ partners, contacts, q: q0, onPick, onNew, onClose })
   const [hi, setHi] = React.useState(0);
   const ref = React.useRef(null);
   const list = partners.filter(p => !q.trim() || p.includes(q.trim()) || ((contacts || {})[p] || "").includes(q.trim()));
+  const pg = useNmPage(list, q); const pl = pg.paged;
+  React.useEffect(() => { setHi(0); }, [pg.page]);
   React.useEffect(() => { setTimeout(() => ref.current && ref.current.focus(), 30); }, []);
   React.useEffect(() => { setHi(0); }, [q]);
   React.useEffect(() => {
@@ -291,16 +293,16 @@ function ActPartnerLookup({ partners, contacts, q: q0, onPick, onNew, onClose })
         <header className="pick-head"><h3>거래처 검색</h3><button type="button" className="modal-close" onClick={onClose}>✕</button></header>
         <div className="pick-search"><span className="pick-ico">{AE_I.search}</span>
           <input ref={ref} value={q} placeholder="거래처명 · 담당자 검색" onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, list.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); } else if (e.key === "Enter") { e.preventDefault(); if (list[hi]) onPick(list[hi]); else if (q.trim()) onPick(q.trim()); } }} />
+            onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, pl.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); } else if (e.key === "Enter") { e.preventDefault(); if (pl[hi]) onPick(pl[hi]); else if (q.trim()) onPick(q.trim()); } }} />
         </div>
         <div className="pick-table">
           <div className="pick-trow pick-thead" style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }}><div className="pk-cell">거래처명</div><div className="pk-cell">담당자</div></div>
           <div className="pick-tbody">
             {list.length === 0 ? <div className="pick-empty">「{q}」와 일치하는 거래처가 없습니다. Enter 를 누르면 입력한 이름으로 등록합니다.</div> : null}
-            {list.map((p, i) => <button key={p} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }} onMouseEnter={() => setHi(i)} onClick={() => onPick(p)}><div className="pk-cell is-strong">{p}</div><div className="pk-cell">{(contacts || {})[p] || "—"}</div></button>)}
+            {pl.map((p, i) => <button key={p} type="button" className={`pick-trow pick-opt ${i === hi ? "is-hi" : ""}`} style={{ gridTemplateColumns: "minmax(140px,1fr) 160px" }} onMouseEnter={() => setHi(i)} onClick={() => onPick(p)}><div className="pk-cell is-strong">{p}</div><div className="pk-cell">{(contacts || {})[p] || "—"}</div></button>)}
           </div>
         </div>
-        <footer className="pick-foot"><span className="pick-foot-cnt">{list.length}건 · ↑↓ 이동 · Enter 선택</span>{onNew ? <button type="button" className="pick-new" onClick={() => onNew(q)}>+ 신규 <kbd className="btn-kbd">F2</kbd></button> : null}</footer>
+        <footer className="pick-foot"><NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-pick" /><span className="pick-foot-cnt">{list.length}건 · ↑↓ 이동 · Enter 선택</span>{onNew ? <button type="button" className="pick-new" onClick={() => onNew(q)}>+ 신규 <kbd className="btn-kbd">F2</kbd></button> : null}</footer>
       </div>
     </div>
   );

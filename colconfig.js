@@ -7679,7 +7679,12 @@ function NmItemSearchPop(props) {
   var src = (props.items || nmReadItemsForPick()).filter(function (x) {
     return !nmItemStopped(x);
   });
-  var rows = nmItemFind(src, q).slice(0, 300);
+  var rowsAll = nmItemFind(src, q);
+  var pg = useNmPage(rowsAll, q);
+  var rows = pg.paged;
+  React.useEffect(function () {
+    setAct(0);
+  }, [pg.page]);
   React.useEffect(function () {
     setAct(0);
   }, [q]);
@@ -7731,6 +7736,16 @@ function NmItemSearchPop(props) {
       setAct(function (a) {
         return Math.max(0, a - 1);
       });
+    } else if (e.key === "PageDown") {
+      e.preventDefault();
+      pg.setPage(function (p) {
+        return Math.min(pg.count, p + 1);
+      });
+    } else if (e.key === "PageUp") {
+      e.preventDefault();
+      pg.setPage(function (p) {
+        return Math.max(1, p - 1);
+      });
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (rows[act]) props.onPick(rows[act]);
@@ -7748,7 +7763,7 @@ function NmItemSearchPop(props) {
     "aria-label": "\uD488\uBAA9 \uAC80\uC0C9"
   }, React.createElement("header", {
     className: "nmsp-head"
-  }, React.createElement("h3", null, "\uD488\uBAA9 \uAC80\uC0C9", React.createElement("em", null, rows.length)), React.createElement("button", {
+  }, React.createElement("h3", null, "\uD488\uBAA9 \uAC80\uC0C9", React.createElement("em", null, rowsAll.length)), React.createElement("button", {
     type: "button",
     className: "nmsp-x",
     "aria-label": "\uB2EB\uAE30",
@@ -7794,7 +7809,18 @@ function NmItemSearchPop(props) {
     className: "nmsp-empty"
   }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4")), React.createElement("footer", {
     className: "nmsp-foot"
-  }, React.createElement("span", null, rows.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD", canNew ? " · F2 신규" : ""), canNew ? React.createElement("button", {
+  }, React.createElement(NmPager, {
+    page: pg.page,
+    count: pg.count,
+    onPage: function onPage(n) {
+      pg.setPage(n);
+      setTimeout(function () {
+        var el = document.querySelector(".nmsp-list");
+        if (el) el.scrollTop = 0;
+      }, 0);
+    },
+    pos: "is-pick"
+  }), React.createElement("span", null, rowsAll.length, "\uAC74 \xB7 \u2191\u2193 \uC774\uB3D9 \xB7 Enter \uC120\uD0DD", canNew ? " · F2 신규" : ""), canNew ? React.createElement("button", {
     type: "button",
     className: "nmsp-new",
     onClick: function onClick() {
@@ -7868,119 +7894,11 @@ function nmEmployees() {
 }
 window.nmBankAccounts = nmBankAccounts;
 window.nmEmployees = nmEmployees;
-function NmPager(_ref28) {
-  var page = _ref28.page,
-    count = _ref28.count,
-    onPage = _ref28.onPage,
-    pos = _ref28.pos;
-  var _React$useState29 = React.useState(""),
-    _React$useState30 = _slicedToArray(_React$useState29, 2),
-    jump = _React$useState30[0],
-    setJump = _React$useState30[1];
-  if (!count || count <= 1) return null;
-  var cur = Math.min(Math.max(1, page), count);
-  var GRP = 10,
-    start = Math.floor((cur - 1) / GRP) * GRP + 1,
-    end = Math.min(count, start + GRP - 1);
-  var nums = [];
-  for (var i = start; i <= end; i++) nums.push(i);
-  var go = function go(n) {
-    var v = Math.min(count, Math.max(1, n));
-    onPage(v);
-    if (pos === "is-bot") {
-      try {
-        window.scrollTo({
-          top: 0,
-          behavior: "smooth"
-        });
-      } catch (e) {}
-    }
-  };
-  var submit = function submit() {
-    var n = parseInt(jump, 10);
-    if (n) go(n);
-    setJump("");
-  };
-  return React.createElement("div", {
-    className: "nm-pager " + (pos || "")
-  }, start > 1 ? React.createElement("button", {
-    type: "button",
-    className: "nmpg-arw",
-    title: "\uC774\uC804 \uD398\uC774\uC9C0 \uBB36\uC74C",
-    onClick: function onClick() {
-      return go(start - 1);
-    }
-  }, "\xAB") : null, nums.map(function (n) {
-    return React.createElement("button", {
-      key: n,
-      type: "button",
-      className: "nmpg-num" + (n === cur ? " is-on" : ""),
-      onClick: function onClick() {
-        return go(n);
-      }
-    }, n);
-  }), end < count ? React.createElement("button", {
-    type: "button",
-    className: "nmpg-arw",
-    title: "\uB2E4\uC74C \uD398\uC774\uC9C0 \uBB36\uC74C",
-    onClick: function onClick() {
-      return go(end + 1);
-    }
-  }, "\xBB") : null, React.createElement("input", {
-    className: "nmpg-jump",
-    inputMode: "numeric",
-    value: jump,
-    onChange: function onChange(e) {
-      return setJump(e.target.value.replace(/\D/g, ""));
-    },
-    onKeyDown: function onKeyDown(e) {
-      if (e.key === "Enter") submit();
-    },
-    onBlur: function onBlur() {
-      if (jump) submit();
-    },
-    "aria-label": "\uD398\uC774\uC9C0 \uC774\uB3D9"
-  }), React.createElement("span", {
-    className: "nmpg-total"
-  }, "/ ", count));
-}
-window.NmPager = NmPager;
-(function injectNmPagerCss() {
-  if (document.getElementById("nmpg-css")) return;
-  var s = document.createElement("style");
-  s.id = "nmpg-css";
-  s.textContent = "\n.nm-pager{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; }\n.nm-pager.is-top{ padding:0 4px 8px; justify-content:flex-start; }\n.nm-pager.is-bot{ padding:12px 4px 4px; justify-content:center; }\n.nmpg-num, .nmpg-arw{ appearance:none; border:0; background:transparent; cursor:pointer; min-width:26px; height:26px; padding:0 6px; border-radius:13px; color:var(--ink-3, #888); font:inherit; font-variant-numeric:tabular-nums; }\n.nmpg-num:hover, .nmpg-arw:hover{ color:var(--ink, #111); background:var(--bg-2, #f2f2f2); }\n.nmpg-num.is-on{ background:var(--accent, #111); color:#fff; font-weight:700; }\n.nmpg-jump{ width:44px; height:26px; margin-left:6px; border:1px solid var(--line, #ddd); border-radius:6px; background:var(--card, #fff); color:var(--ink, #111); text-align:center; font:inherit; }\n.nmpg-jump:focus{ outline:0; border-color:var(--ink, #111); }\n.nmpg-total{ color:var(--ink-3, #888); margin-left:2px; }\n";
-  document.head.appendChild(s);
-})();
-var NM_PAGE_SIZE = 200;
-function useNmPage(list, resetKey) {
-  var _React$useState31 = React.useState(1),
-    _React$useState32 = _slicedToArray(_React$useState31, 2),
-    page = _React$useState32[0],
-    setPage = _React$useState32[1];
-  var len = (list || []).length;
-  var count = Math.max(1, Math.ceil(len / NM_PAGE_SIZE));
-  var cur = Math.min(page, count);
-  React.useEffect(function () {
-    setPage(1);
-  }, [resetKey]);
-  var offset = (cur - 1) * NM_PAGE_SIZE;
-  var paged = len > NM_PAGE_SIZE ? list.slice(offset, offset + NM_PAGE_SIZE) : list || [];
-  return {
-    page: cur,
-    count: count,
-    setPage: setPage,
-    paged: paged,
-    offset: offset
-  };
-}
-window.useNmPage = useNmPage;
-window.NM_PAGE_SIZE = NM_PAGE_SIZE;
 function useNmQueryInput(query, setQuery) {
-  var _React$useState33 = React.useState(query || ""),
-    _React$useState34 = _slicedToArray(_React$useState33, 2),
-    draft = _React$useState34[0],
-    setDraft = _React$useState34[1];
+  var _React$useState29 = React.useState(query || ""),
+    _React$useState30 = _slicedToArray(_React$useState29, 2),
+    draft = _React$useState30[0],
+    setDraft = _React$useState30[1];
   React.useEffect(function () {
     setDraft(query || "");
   }, [query]);

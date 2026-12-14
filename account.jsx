@@ -495,7 +495,9 @@ function NmSearchPop({ q0, onPick, onClose }) {
   const sets = React.useMemo(() => nmTsSets(q), [q]);
   const [kind, setKind] = React.useState(() => { const s0 = nmTsSets(q0); return s0.거래처.length || !s0.품목.length ? "거래처" : "품목"; });
   const [act, setAct] = React.useState(0);
-  const rows = sets[kind] || [];
+  const rowsAll = sets[kind] || [];
+  const pg = useNmPage(rowsAll, q + "|" + kind); const rows = pg.paged;
+  React.useEffect(() => { setAct(0); }, [pg.page]);
   React.useEffect(() => { setAct(0); }, [q, kind]);
   const inRef = React.useRef(null); React.useEffect(() => { inRef.current && inRef.current.focus(); }, []);
   const listRef = React.useRef(null);
@@ -504,6 +506,8 @@ function NmSearchPop({ q0, onPick, onClose }) {
   const key = (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setAct(a => Math.min(rows.length - 1, a + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
+    else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
+    else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
     else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) onPick(rows[act], kind); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
     else if (e.key === "F2") { e.preventDefault(); addNew(); }
@@ -529,7 +533,8 @@ function NmSearchPop({ q0, onPick, onClose }) {
           </div>
         </div>
         <footer className="dbp-foot">
-          <span>{rows.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
+          <NmPager page={pg.page} count={pg.count} onPage={(n) => { pg.setPage(n); setTimeout(() => { const el = document.querySelector(".dbp-list"); if (el) el.scrollTop = 0; }, 0); }} pos="is-pick" />
+          <span>{rowsAll.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
           <button type="button" className="dbp-new" onClick={addNew}>+ 신규 <kbd>F2</kbd></button>
         </footer>
       </div>
@@ -738,3 +743,58 @@ window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
 `;
   document.head.appendChild(s);
 })();
+
+/* ── 공통 페이지 이동: [«] 1 2 3 … [»] [ ] / N ── page(1부터), count(전체 페이지), onPage(n), pos "is-top"|"is-bot" */
+function NmPager({ page, count, onPage, pos }) {
+  const [jump, setJump] = React.useState("");
+  if (!count || count <= 1) return null;
+  const cur = Math.min(Math.max(1, page), count);
+  const GRP = 10, start = Math.floor((cur - 1) / GRP) * GRP + 1, end = Math.min(count, start + GRP - 1);
+  const nums = []; for (let i = start; i <= end; i++) nums.push(i);
+  const go = (n) => { const v = Math.min(count, Math.max(1, n)); onPage(v); if (pos === "is-bot") { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} } };
+  const submit = () => { const n = parseInt(jump, 10); if (n) go(n); setJump(""); };
+  return (
+    <div className={"nm-pager " + (pos || "")}>
+      {start > 1 ? <button type="button" className="nmpg-arw" title="이전 페이지 묶음" onClick={() => go(start - 1)}>«</button> : null}
+      {nums.map(n => <button key={n} type="button" className={"nmpg-num" + (n === cur ? " is-on" : "")} onClick={() => go(n)}>{n}</button>)}
+      {end < count ? <button type="button" className="nmpg-arw" title="다음 페이지 묶음" onClick={() => go(end + 1)}>»</button> : null}
+      <input className="nmpg-jump" inputMode="numeric" value={jump} onChange={(e) => setJump(e.target.value.replace(/\D/g, ""))}
+        onKeyDown={(e) => { if (e.key === "Enter") submit(); }} onBlur={() => { if (jump) submit(); }} aria-label="페이지 이동" />
+      <span className="nmpg-total">/ {count}</span>
+    </div>
+  );
+}
+window.NmPager = NmPager;
+(function injectNmPagerCss(){
+  if (document.getElementById("nmpg-css")) return;
+  const s = document.createElement("style"); s.id = "nmpg-css";
+  s.textContent = `
+.nm-pager{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font:500 13px Inter,"Noto Sans KR",sans-serif; }
+.nm-pager.is-top{ padding:0 4px 8px; justify-content:flex-start; }
+.nm-pager.is-bot{ padding:12px 4px 4px; justify-content:center; }
+.nmpg-num, .nmpg-arw{ appearance:none; border:0; background:transparent; cursor:pointer; min-width:26px; height:26px; padding:0 6px; border-radius:13px; color:var(--ink-3, #888); font:inherit; font-variant-numeric:tabular-nums; }
+.nmpg-num:hover, .nmpg-arw:hover{ color:var(--ink, #111); background:var(--bg-2, #f2f2f2); }
+.nmpg-num.is-on{ background:var(--accent, #111); color:#fff; font-weight:700; }
+.nmpg-jump{ width:44px; height:26px; margin-left:6px; border:1px solid var(--line, #ddd); border-radius:6px; background:var(--card, #fff); color:var(--ink, #111); text-align:center; font:inherit; }
+.nmpg-jump:focus{ outline:0; border-color:var(--ink, #111); }
+.nmpg-total{ color:var(--ink-3, #888); margin-left:2px; }
+.nm-pager.is-pick{ padding:0; gap:2px; flex:none; }
+.nm-pager.is-pick .nmpg-jump{ width:40px; }
+.nm-pager.is-pick + *{ margin-left:12px; margin-right:auto; }
+`;
+  document.head.appendChild(s);
+})();
+
+/* 목록 페이지 나누기(한 페이지 최대 NM_PAGE_SIZE줄). resetKey 가 바뀌면 1페이지로. */
+const NM_PAGE_SIZE = 200;
+function useNmPage(list, resetKey) {
+  const [page, setPage] = React.useState(1);
+  const len = (list || []).length;
+  const count = Math.max(1, Math.ceil(len / NM_PAGE_SIZE));
+  const cur = Math.min(page, count);
+  React.useEffect(() => { setPage(1); }, [resetKey]);
+  const offset = (cur - 1) * NM_PAGE_SIZE;
+  const paged = len > NM_PAGE_SIZE ? list.slice(offset, offset + NM_PAGE_SIZE) : (list || []);
+  return { page: cur, count, setPage, paged, offset };
+}
+window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;

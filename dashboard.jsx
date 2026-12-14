@@ -100,7 +100,9 @@ function DbSearchPop({ q0, onPick, onClose }) {
   const sets = useMemo(() => dbSearchSets(q), [q]);
   const [kind, setKind] = useState(() => { const s0 = dbSearchSets(q0); return s0.거래처.length || !s0.품목.length ? "거래처" : "품목"; });
   const [act, setAct] = useState(0);
-  const rows = sets[kind] || [];
+  const rowsAll = sets[kind] || [];
+  const pg = useNmPage(rowsAll, q + "|" + kind); const rows = pg.paged;
+  React.useEffect(() => { setAct(0); }, [pg.page]);
   useEffect(() => { setAct(0); }, [q, kind]);
   const inRef = useRef(null); useEffect(() => { inRef.current && inRef.current.focus(); }, []);
   const listRef = useRef(null);
@@ -109,6 +111,8 @@ function DbSearchPop({ q0, onPick, onClose }) {
   const key = (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setAct(a => Math.min(rows.length - 1, a + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setAct(a => Math.max(0, a - 1)); }
+    else if (e.key === "PageDown") { e.preventDefault(); pg.setPage(p => Math.min(pg.count, p + 1)); }
+    else if (e.key === "PageUp") { e.preventDefault(); pg.setPage(p => Math.max(1, p - 1)); }
     else if (e.key === "Enter") { e.preventDefault(); if (rows[act]) onPick(rows[act], kind); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
     else if (e.key === "F2") { e.preventDefault(); addNew(); }
@@ -134,7 +138,8 @@ function DbSearchPop({ q0, onPick, onClose }) {
           </div>
         </div>
         <footer className="dbp-foot">
-          <span>{rows.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
+          <NmPager page={pg.page} count={pg.count} onPage={(n) => { pg.setPage(n); setTimeout(() => { const el = document.querySelector(".dbp-list"); if (el) el.scrollTop = 0; }, 0); }} pos="is-pick" />
+          <span>{rowsAll.length}건 · ↑↓ 이동 · Enter 선택 · F2 신규</span>
           <button type="button" className="dbp-new" onClick={addNew}>+ 신규 <kbd>F2</kbd></button>
         </footer>
       </div>
