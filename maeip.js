@@ -6544,7 +6544,7 @@ function SalesEntryModal(_ref20) {
     setForm(f);
     setMcDone({
       names: ms.map(function (m) {
-        return m.name;
+        return nmMacroTitle(m);
       }),
       prev: form
     });
@@ -6584,7 +6584,7 @@ function SalesEntryModal(_ref20) {
       setForm(function (cur) {
         if (cur.editId) return cur;
         var ms = nmMacroPick(macros.filter(function (m) {
-          return nmMacroTrigger(m) === "init" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur);
+          return nmMacroTrigger(m) === "init" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, cur);
         }), macros);
         if (!ms.length) return cur;
         var f = cur;
@@ -6609,7 +6609,7 @@ function SalesEntryModal(_ref20) {
     var ran = mcState.current.ran || (mcState.current.ran = new Set());
     if (pc && mcState.current.stopped === pc) return;
     var cands = nmMacroPick(macros.filter(function (m) {
-      return nmMacroTrigger(m) === "auto" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, form);
+      return nmMacroTrigger(m) === "auto" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, form);
     }), macros);
     var f = form;
     var names = [];
@@ -6634,7 +6634,7 @@ function SalesEntryModal(_ref20) {
       }
       if (nmMacroSnap(nf) !== nmMacroSnap(f)) {
         f = nf;
-        names.push(m.name);
+        names.push(nmMacroTitle(m));
       }
     });
     if (!names.length) return;
@@ -6683,7 +6683,7 @@ function SalesEntryModal(_ref20) {
   });
   var mcBeforeSave = function mcBeforeSave(cur) {
     var ms = nmMacroPick(macros.filter(function (m) {
-      return nmMacroTrigger(m) === "save" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur);
+      return nmMacroTrigger(m) === "save" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, cur);
     }), macros);
     var f = cur;
     ms.forEach(function (m) {

@@ -7996,6 +7996,9 @@ function useNmMacros() {
   }, []);
   return list;
 }
+function nmMacroLive(m, kind) {
+  return !m.off && nmMacroFor(m, kind);
+}
 function nmMacroFor(m, kind) {
   return !m.scope || m.scope === "둘다" || m.scope === kind;
 }
@@ -8295,7 +8298,6 @@ function nmMacroApply(m, form, opt) {
   };
   var claim = function claim(key, cur) {
     if (opt.force) return true;
-    if (cur !== "" && cur != null && String(cur) !== String(st.fills[key] != null ? st.fills[key] : "")) return false;
     if (st.fillRank[key] != null && st.fillRank[key] < rank && cur !== "" && cur != null) return false;
     return true;
   };
@@ -8390,7 +8392,6 @@ function nmMacroApply(m, form, opt) {
         return l;
       }
       if (!opt.force && st.fillRank[fk] != null && st.fillRank[fk] < rank) return l;
-      if (!opt.force && opt.lineOnce && cur !== "" && cur != null && st.fills[fk] != null && String(cur) !== String(st.fills[fk])) return l;
       var v;
       var it = opt.itemOf(l.code) || {};
       if (a.how === "default") v = k === "price" ? it.price != null ? it.price : "" : k === "vat" ? "" : k === "qty" ? "1" : k === "spec" ? it.spec || "" : k === "unit" ? it.unit || "" : k === "tax" ? it.tax || "과세" : "";else if (a.how === "text") v = String(a.value || "");else if (a.how === "info" || a.how === "attr" && a.attr && a.attr.kind === "value") v = info(a.how === "info" ? a.src : a.attr.src, l);else if (a.how === "calc") {
@@ -8516,14 +8517,15 @@ function nmMacroOverlap(a, b) {
   }
   return true;
 }
-function nmMacroActText(a, labs) {
+function nmMacroActText(a, labs, eq) {
   if (a.type === "items") {
     var its = (a.items || []).filter(function (x) {
       return x.code || x.name;
     });
-    return its.length ? "품목명(" + its.slice(0, 2).map(function (x) {
+    var t = its.slice(0, 2).map(function (x) {
       return (x.name || x.code) + " " + (x.qty || 1);
-    }).join(", ") + (its.length > 2 ? " 외 " + (its.length - 2) : "") + ")" : "품목명()";
+    }).join(", ") + (its.length > 2 ? " 외 " + (its.length - 2) : "");
+    return eq ? "품목=" + t : "품목명(" + t + ")";
   }
   var TL = {
     mgr: "담당자",
@@ -8564,7 +8566,61 @@ function nmMacroActText(a, labs) {
     }[String(st || "1")] || st;
   };
   var d = a.how === "default" ? "기본" : a.how === "keep" ? "유지" : a.how === "text" ? a.value || "?" : a.how === "info" ? srcText(a.src) : a.how === "calc" ? a.formula || "?" : a.how === "last" ? "최신전표" : a.how === "attr" ? (at.kind || "round") === "round" ? stepTxt(at.step) + " " + (at.mode || "절사") : at.kind === "prop" ? [at.req && "필수", at.lock && "잠금", at.hide && "숨김"].filter(Boolean).join("·") || "속성" : srcText(at.src) : "?";
-  return lab + "(" + d + ")";
+  return eq ? lab + "=" + d : lab + "(" + d + ")";
+}
+function nmMacroCondShort(c) {
+  var list = function list(a) {
+    return a.slice(0, 3).join("·") + (a.length > 3 ? " 외 " + (a.length - 3) : "");
+  };
+  if (c.field === "partner" || c.field === "item") {
+    var ns = nmMacroNames(c),
+      cs = nmMacroCodes(c);
+    return (c.field === "item" ? "품목" : "거래처") + "=" + (list(ns.length ? ns : cs) || "?");
+  }
+  if (c.field === "weekday") return "요일=" + (c.days || []).slice().sort(function (a, b) {
+    return (a + 6) % 7 - (b + 6) % 7;
+  }).map(function (x) {
+    return NM_WD[x];
+  }).join("·");
+  if (c.field === "monthday") return "매월 " + (c.day === "말일" ? "말일" : (c.day || "?") + "일");
+  if (c.field === "date") return "거래일자=" + (c.value || "?");
+  if (c.field === "status") return "상태=" + (c.value || "?");
+  var lab = String(c.label || (c.field === "mgr" ? "담당자" : c.field)).replace(/^품목 줄의 /, "");
+  var op = c.op || "=";
+  return op === "=" ? lab + "=" + (c.value || "") : op === "비어 있음" ? lab + " 비어 있음" : lab + " " + op + " " + (c.value || "");
+}
+function nmMacroTitle(m, labs) {
+  var TL = {
+    mgr: "담당자",
+    date: "거래일자",
+    status: "상태",
+    "line:qty": "수량",
+    "line:price": "단가",
+    "line:supply": "공급가액",
+    "line:vat": "부가세",
+    "line:spec": "규격",
+    "line:unit": "단위",
+    "line:memo": "메모"
+  };
+  var names = [];
+  nmMacroActs(m).forEach(function (a) {
+    var n = a.type === "items" ? "품목" : a.targetLabel || TL[a.target] || labs && labs[a.target] || String(a.target || "").replace(/^(hdr|line):/, "");
+    if (n && !names.includes(n)) names.push(n);
+  });
+  var tr = {
+    init: "초기값",
+    auto: "자동변경",
+    save: "저장 시 변경",
+    manual: "버튼 실행"
+  }[nmMacroTrigger(m)];
+  return (names.join("·") || "매크로") + " " + tr;
+}
+function nmMacroLine(m, labs) {
+  var cs = nmMacroConds(m).map(nmMacroCondShort),
+    as = nmMacroActs(m).map(function (a) {
+      return nmMacroActText(a, labs, true);
+    });
+  return (cs.length ? cs.join(", ") + " 이면 " : "") + as.join(", ");
 }
 function nmMacroSummary(m) {
   var cs = nmMacroConds(m);
@@ -8978,7 +9034,7 @@ function nmMacroParseLocal(text, ctx) {
     }
   });
   if (!acts.length) notes.push("넣을 품목이나 칸을 찾지 못했습니다. 아래에서 직접 추가해 주세요.");
-  var trigger = /버튼/.test(t) ? "manual" : /저장\s*(할\s*때|하면|시|때)/.test(t) ? "save" : /(초기값|처음|새로\s*열|열\s*때|열면)/.test(t) ? "init" : "auto";
+  var trigger = /저장\s*(할\s*때|하면|시|때)/.test(t) ? "save" : /(초기값|처음|새로\s*열|열\s*때|열면)/.test(t) ? "init" : "auto";
   var nm = (pName || (conds.length ? nmMacroCondText(conds[0]).replace(" = ", " ") : "아무 거래처")) + " · " + (items.length ? items[0].name + (items.length > 1 ? " 외 " + (items.length - 1) : "") : acts.length ? (acts[0].targetLabel || "") + " 채우기" : "매크로");
   return {
     macro: {
@@ -9046,7 +9102,6 @@ function _nmMacroParse() {
           (sp.fills || []).forEach(function (x) {
             return parts.push(String(x.target || "") + "에 " + (x.src === "partner" ? "거래처" + String(x.field || "") : x.src === "today" ? "오늘" : "'" + String(x.value || "") + "'") + " 넣기");
           });
-          if (sp.manual) parts.push("버튼");
           out = nmMacroParseLocal(parts.join(" , "), ctx);
           if (sp.reply) out.notes.unshift(sp.reply);
           return _context5.a(2, out);
@@ -9127,7 +9182,7 @@ function NmMcSearchBox(_ref37) {
     _React$useState38 = _slicedToArray(_React$useState37, 2),
     edit = _React$useState38[0],
     setEdit = _React$useState38[1];
-  var has = value && value.code;
+  var has = value && (value.code || value.name);
   var go = function go() {
     var t = q.trim();
     var src = nmMcSrc(kind);
@@ -9160,7 +9215,7 @@ function NmMcSearchBox(_ref37) {
       setEdit(true);
       setQ("");
     }
-  }, React.createElement("em", null, value.code), value.name) : React.createElement("input", {
+  }, value.code ? React.createElement("em", null, value.code) : null, value.name) : React.createElement("input", {
     autoFocus: edit,
     value: q,
     placeholder: placeholder,
@@ -10210,11 +10265,25 @@ function NmMacroModal(_ref60) {
   var save = function save() {
     var p = problems(draft);
     if (p) {
-      setErr(p);
+      setTimeout(function () {
+        var el = document.querySelector(".mc .is-bad, .mc .mc-bad");
+        if (el) {
+          el.scrollIntoView({
+            block: "center",
+            behavior: "smooth"
+          });
+          var i = el.querySelector("input");
+          if (i) i.focus();
+          el.classList.add("mc-shake");
+          setTimeout(function () {
+            return el.classList.remove("mc-shake");
+          }, 500);
+        }
+      }, 0);
       return;
     }
     var d = _objectSpread(_objectSpread({}, draft), {}, {
-      name: String(draft.name || "").trim() || nmMacroSummary(draft).slice(0, 30)
+      name: nmMacroTitle(draft, tlLabs)
     });
     delete d.cond;
     (d.conds || []).forEach(function (c) {
@@ -10256,49 +10325,67 @@ function NmMacroModal(_ref60) {
       showToast("매크로를 저장했습니다");
     }
   };
-  var del = function () {
-    var _del = _asyncToGenerator(_regenerator().m(function _callee3() {
+  var delOne = function () {
+    var _delOne = _asyncToGenerator(_regenerator().m(function _callee3(m) {
       var ok;
       return _regenerator().w(function (_context3) {
         while (1) switch (_context3.n) {
           case 0:
-            if (!(!draft || !draft.id)) {
-              _context3.n = 1;
-              break;
-            }
-            setDraft(null);
-            return _context3.a(2);
-          case 1:
-            _context3.n = 2;
-            return nmConfirm({
+            _context3.n = 1;
+            return nmAsk({
               title: "매크로 삭제",
-              message: "'".concat(draft.name, "' \uB9E4\uD06C\uB85C\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
+              message: "'".concat(nmMacroTitle(m, tlLabs), "' \uB9E4\uD06C\uB85C\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
               confirmLabel: "삭제",
               danger: true
             });
-          case 2:
+          case 1:
             ok = _context3.v;
             if (ok) {
-              _context3.n = 3;
+              _context3.n = 2;
               break;
             }
             return _context3.a(2);
-          case 3:
-            nmMacrosWrite(nmMacrosRead().filter(function (m) {
-              return m.id !== draft.id;
+          case 2:
+            nmMacrosWrite(nmMacrosRead().filter(function (x) {
+              return x.id !== m.id;
             }));
-            setSelId(null);
-            setDraft(null);
-          case 4:
+            if (selId === m.id || draft && draft.id === m.id) {
+              setSelId(null);
+              setDraft(null);
+            }
+            showToast("매크로를 삭제했습니다");
+          case 3:
             return _context3.a(2);
         }
       }, _callee3);
     }));
-    function del() {
-      return _del.apply(this, arguments);
+    function delOne(_x7) {
+      return _delOne.apply(this, arguments);
     }
-    return del;
+    return delOne;
   }();
+  var del = function del() {
+    if (!draft || !draft.id) {
+      setDraft(null);
+      return;
+    }
+    delOne(draft);
+  };
+  var toggleOff = function toggleOff(m) {
+    var off = !m.off;
+    nmMacrosWrite(nmMacrosRead().map(function (x) {
+      if (x.id !== m.id) return x;
+      var n = _objectSpread({}, x);
+      if (off) n.off = true;else delete n.off;
+      return n;
+    }));
+    if (draft && draft.id === m.id) setDraft(function (d) {
+      var n = _objectSpread({}, d);
+      if (off) n.off = true;else delete n.off;
+      return n;
+    });
+    showToast(off ? "매크로를 중단했습니다" : "매크로를 다시 사용합니다");
+  };
   var tl = nmMacroTargetLists(targets, lineTargets);
   var tlLabs = {};
   [].concat(_toConsumableArray(tl.head), _toConsumableArray(tl.line)).forEach(function (t) {
@@ -10357,7 +10444,7 @@ function NmMacroModal(_ref60) {
   }, mine.length ? mine.map(function (m, mi) {
     return React.createElement("div", {
       key: m.id,
-      className: "mc-item" + (selId === m.id ? " is-on" : "") + (dragOver === m.id ? " is-over" : ""),
+      className: "mc-item" + (selId === m.id ? " is-on" : "") + (m.off ? " is-off" : "") + (dragOver === m.id ? " is-over" : ""),
       onClick: function onClick() {
         return select(m);
       },
@@ -10394,55 +10481,41 @@ function NmMacroModal(_ref60) {
       }
     }, React.createElement("b", null, React.createElement("span", {
       className: "mc-rank"
-    }, mi + 1), m.name, m.stop ? React.createElement("span", {
-      className: "mc-stop",
-      title: "\uC774 \uB9E4\uD06C\uB85C\uAC00 \uC2E4\uD589\uB418\uBA74 \uB2E4\uB978 \uB9E4\uD06C\uB85C\uB294 \uC2E4\uD589 \uC548 \uD568"
-    }, "\uB2E8\uB3C5") : null), React.createElement("span", {
-      className: "mc-csum"
-    }, nmMacroConds(m).length ? nmMacroConds(m).map(nmMacroCondText).join(", ") : "아무 거래처"), React.createElement("span", {
-      className: "mc-asum"
-    }, nmMacroActs(m).map(function (a, i) {
-      return React.createElement("i", {
-        key: i
-      }, nmMacroActText(a, tlLabs));
-    })), React.createElement("em", {
-      className: "mc-mode" + (nmMacroTrigger(m) === "manual" ? " is-man" : "")
-    }, {
-      init: "초기값",
-      auto: "자동",
-      save: "저장 때",
-      manual: "버튼"
-    }[nmMacroTrigger(m)]), React.createElement("button", {
+    }, mi + 1), nmMacroTitle(m, tlLabs), m.off ? React.createElement("span", {
+      className: "mc-offtag"
+    }, "\uC911\uB2E8") : null), React.createElement("span", {
+      className: "mc-line"
+    }, nmMacroLine(m, tlLabs)), React.createElement("span", {
+      className: "mc-ops"
+    }, nmMacroTrigger(m) === "manual" && !m.off ? React.createElement("button", {
       type: "button",
       className: "mc-run",
-      title: "\uC9C0\uAE08 \uC785\uB825\uCC3D\uC5D0 \uC2E4\uD589",
       onClick: function onClick(e) {
         e.stopPropagation();
         onRun(m);
       }
-    }, "\uC2E4\uD589"));
+    }, "\uC2E4\uD589") : null, React.createElement("button", {
+      type: "button",
+      className: "mc-op",
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        toggleOff(m);
+      }
+    }, m.off ? "다시 사용" : "중단"), React.createElement("button", {
+      type: "button",
+      className: "mc-op mc-op-del",
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        delOne(m);
+      }
+    }, "\uC0AD\uC81C")));
   }) : React.createElement("div", {
     className: "mc-empty"
   }, "\uC544\uC9C1 \uB9E4\uD06C\uB85C\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4")), React.createElement("div", {
     className: "mc-edit"
   }, !draft ? React.createElement("div", {
     className: "mc-empty mc-empty-lg"
-  }) : React.createElement(React.Fragment, null, notes.length ? React.createElement("div", {
-    className: "mc-notes"
-  }, notes.map(function (n, i) {
-    return React.createElement("div", {
-      key: i
-    }, n);
-  })) : null, React.createElement("label", {
-    className: "mc-f"
-  }, React.createElement("span", null, "\uC774\uB984"), React.createElement("input", {
-    value: draft.name || "",
-    onChange: function onChange(e) {
-      return upd(function (d) {
-        d.name = e.target.value;
-      });
-    }
-  })), React.createElement("div", {
+  }) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mc-f"
   }, React.createElement("span", null, "\uC870\uAC74"), React.createElement("div", {
     className: "mc-conds"
@@ -10653,7 +10726,7 @@ function NmMacroModal(_ref60) {
     className: "mc-row2"
   }, React.createElement("div", {
     className: "seg seg-sm mc-seg"
-  }, [["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"], ["manual", "버튼"]].map(function (_ref61) {
+  }, [["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"]].map(function (_ref61) {
     var _ref62 = _slicedToArray(_ref61, 2),
       v = _ref62[0],
       l = _ref62[1];
@@ -10683,39 +10756,7 @@ function NmMacroModal(_ref60) {
         });
       }
     }, s === "둘다" ? "둘 다" : s);
-  }))), React.createElement("div", {
-    className: "mc-row2"
-  }, React.createElement("span", {
-    className: "mc-sub mc-sub0"
-  }, "\uAC19\uC740 \uD488\uBAA9"), React.createElement("div", {
-    className: "seg seg-sm mc-seg"
-  }, React.createElement("button", {
-    type: "button",
-    className: "seg-item" + (draft.dup !== "new" ? " is-on" : ""),
-    onClick: function onClick() {
-      return upd(function (d) {
-        d.dup = "merge";
-      });
-    }
-  }, "\uC218\uB7C9 \uD569\uCE58\uAE30"), React.createElement("button", {
-    type: "button",
-    className: "seg-item" + (draft.dup === "new" ? " is-on" : ""),
-    onClick: function onClick() {
-      return upd(function (d) {
-        d.dup = "new";
-      });
-    }
-  }, "\uC0C8 \uC904\uB85C")), React.createElement("label", {
-    className: "mc-chk"
-  }, React.createElement("input", {
-    type: "checkbox",
-    checked: !!draft.stop,
-    onChange: function onChange(e) {
-      return upd(function (d) {
-        d.stop = e.target.checked || undefined;
-      });
-    }
-  }), " \uB2E8\uB3C5 \uC2E4\uD589")))))), pk && Picker && pickers && pickers[pk.kind] ? React.createElement("div", {
+  }))))))), pk && Picker && pickers && pickers[pk.kind] ? React.createElement("div", {
     className: "mc-pickwrap"
   }, React.createElement(Picker, {
     title: pickers[pk.kind].title,
@@ -10744,14 +10785,7 @@ function NmMacroModal(_ref60) {
     onClick: del
   }, "\uC0AD\uC81C") : null, React.createElement("span", {
     className: "mc-err"
-  }, err || (draft && bad && (notes.length || draft.id) ? bad : "")), draft && draft.id ? React.createElement("button", {
-    type: "button",
-    className: "btn-ghost",
-    onClick: function onClick() {
-      return onRun(draft);
-    },
-    disabled: !!bad
-  }, "\uC9C0\uAE08 \uC2E4\uD589") : null, React.createElement("button", {
+  }), React.createElement("button", {
     type: "button",
     className: "btn-ghost",
     onClick: onClose
@@ -10762,6 +10796,9 @@ function NmMacroModal(_ref60) {
   }, "\uC800\uC7A5") : null)))), document.body);
 }
 Object.assign(window, {
+  nmMacroLive: nmMacroLive,
+  nmMacroTitle: nmMacroTitle,
+  nmMacroLine: nmMacroLine,
   nmMacroMatchAny: nmMacroMatchAny,
   nmMacroSnap: nmMacroSnap,
   nmMacroTargetLists: nmMacroTargetLists,
@@ -10787,6 +10824,6 @@ Object.assign(window, {
   if (document.getElementById("nm-macro-css")) return;
   var s = document.createElement("style");
   s.id = "nm-macro-css";
-  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; padding-right:44px; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-run{ align-self:flex-start; margin-top:6px; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-multi{ flex:1; min-width:220px; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:36px; padding:3px 4px; border:1px solid var(--line); border-radius:8px; background:var(--card); }\n.mc-multi.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-multi .mc-pick{ flex:1; min-width:120px; } .mc-multi .mc-pick input{ border:0; height:28px; padding:0 6px; }\n.mc-tag{ display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 4px 0 8px; border-radius:6px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-tag em{ font-style:normal; font:500 10.5px Inter,sans-serif; color:var(--ink-3); }\n.mc-tag button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-3); width:18px; height:18px; border-radius:4px; font-size:10px; }\n.mc-tag button:hover{ background:var(--card); color:var(--ink); }\n.mc-mag{ appearance:none; cursor:pointer; flex:none; width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink-2); }\n.mc-mag:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-adds-sm{ display:flex; gap:12px; align-items:center; }\n.mc-pickwrap .pick-root{ z-index:140; }\n.mc-subsel{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 26px 0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); max-width:220px; }\n.mc-sbox{ position:relative; } .mc-sbox input, .mc-sbox .mc-pick-val{ padding-right:34px; }\n.mc-sbox-mag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); appearance:none; border:0; background:transparent; cursor:pointer; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; color:var(--ink-3); }\n.mc-sbox-mag:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-multi .mc-sbox input{ padding-right:30px; }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.mc-set{ display:flex; flex-direction:column; gap:6px; } .mc-sub2{ padding-left:4px; }\n.mc-formula{ font-family:\"JetBrains Mono\",ui-monospace,monospace !important; }\n.mc-toks{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }\n.mc-toks button{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; height:24px; padding:0 8px; font:500 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-toks button.is-op{ background:var(--card); font-family:ui-monospace,monospace; }\n.mc-bad{ font-style:normal; color:#c33; font-size:11.5px; margin-left:6px; }\n.fld.mc-hide{ display:none !important; } .fld.mc-lock input, .fld.mc-lock button, .fld.mc-lock select{ pointer-events:none; } .fld.mc-lock{ opacity:.7; }\n.fld.mc-req .fld-label::after{ content:\" *\"; color:#d33; } .el-inp.mc-lock{ background:var(--bg-2) !important; color:var(--ink-2); } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-item .mc-csum{ font-size:11.5px; color:var(--ink-3); }\n.mc-item .mc-asum{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }\n.mc-item .mc-asum i{ font-style:normal; font-size:11px; padding:1px 6px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.mc-item.is-on .mc-asum i{ background:var(--card); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
+  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; } .mc-item .mc-line{ font-size:12px; color:var(--ink-2); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-ops{ display:flex; gap:4px; margin-top:6px; }\n.mc-item .mc-ops{ font-size:inherit; color:inherit; }\n.mc-op{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 9px; font:600 11.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-op:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-op-del{ color:#c33; } .mc-op-del:hover{ border-color:#c33; color:#c33; }\n.mc-item.is-off b, .mc-item.is-off .mc-line{ opacity:.45; }\n.mc-item .mc-offtag{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); vertical-align:1px; }\n.mc-run{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n@keyframes mcShake{ 0%,100%{ transform:none; } 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }\n.mc-shake{ animation:mcShake .25s ease-in-out 2; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-multi{ flex:1; min-width:220px; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:36px; padding:3px 4px; border:1px solid var(--line); border-radius:8px; background:var(--card); }\n.mc-multi.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-multi .mc-pick{ flex:1; min-width:120px; } .mc-multi .mc-pick input{ border:0; height:28px; padding:0 6px; }\n.mc-tag{ display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 4px 0 8px; border-radius:6px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-tag em{ font-style:normal; font:500 10.5px Inter,sans-serif; color:var(--ink-3); }\n.mc-tag button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-3); width:18px; height:18px; border-radius:4px; font-size:10px; }\n.mc-tag button:hover{ background:var(--card); color:var(--ink); }\n.mc-mag{ appearance:none; cursor:pointer; flex:none; width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink-2); }\n.mc-mag:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-adds-sm{ display:flex; gap:12px; align-items:center; }\n.mc-pickwrap .pick-root{ z-index:140; }\n.mc-subsel{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 26px 0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); max-width:220px; }\n.mc-sbox{ position:relative; } .mc-sbox input, .mc-sbox .mc-pick-val{ padding-right:34px; }\n.mc-sbox-mag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); appearance:none; border:0; background:transparent; cursor:pointer; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; color:var(--ink-3); }\n.mc-sbox-mag:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-multi .mc-sbox input{ padding-right:30px; }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.mc-set{ display:flex; flex-direction:column; gap:6px; } .mc-sub2{ padding-left:4px; }\n.mc-formula{ font-family:\"JetBrains Mono\",ui-monospace,monospace !important; }\n.mc-toks{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }\n.mc-toks button{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; height:24px; padding:0 8px; font:500 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-toks button.is-op{ background:var(--card); font-family:ui-monospace,monospace; }\n.mc-bad{ font-style:normal; color:#c33; font-size:11.5px; margin-left:6px; }\n.fld.mc-hide{ display:none !important; } .fld.mc-lock input, .fld.mc-lock button, .fld.mc-lock select{ pointer-events:none; } .fld.mc-lock{ opacity:.7; }\n.fld.mc-req .fld-label::after{ content:\" *\"; color:#d33; } .el-inp.mc-lock{ background:var(--bg-2) !important; color:var(--ink-2); } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-item .mc-csum{ font-size:11.5px; color:var(--ink-3); }\n.mc-item .mc-asum{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }\n.mc-item .mc-asum i{ font-style:normal; font-size:11px; padding:1px 6px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.mc-item.is-on .mc-asum i{ background:var(--card); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
   document.head.appendChild(s);
 })();

@@ -2798,7 +2798,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     let f = prev;
     ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id) }); });
     setForm(f);
-    setMcDone({ names: ms.map(m => m.name), prev: form });
+    setMcDone({ names: ms.map(m => nmMacroTitle(m)), prev: form });
   };
   const runManual = (m) => {
     const pc = nmMacroPCond(m);
@@ -2817,7 +2817,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     const t = setTimeout(() => {
       setForm(cur => {
         if (cur.editId) return cur;
-        const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "init" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
+        const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "init" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
         if (!ms.length) return cur;
         let f = cur; ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id) }); });
         return f;
@@ -2831,7 +2831,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     const pc = String(form.partnerCode || "");
     const ran = mcState.current.ran || (mcState.current.ran = new Set());
     if (pc && mcState.current.stopped === pc) return;
-    const cands = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "auto" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, form)), macros);
+    const cands = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "auto" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, form)), macros);
     let f = form; const names = [];
     cands.forEach(m => {
       const headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form);
@@ -2839,7 +2839,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       if (!headOk && !hasLine) return;
       const nf = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id), skipHead: !headOk, lineOnce: true });
       if (headOk) { ran.add(m.id + "|" + pc); if (m.stop) mcState.current.stopped = pc; mcState.current.last = pc; }
-      if (nmMacroSnap(nf) !== nmMacroSnap(f)) { f = nf; names.push(m.name); }
+      if (nmMacroSnap(nf) !== nmMacroSnap(f)) { f = nf; names.push(nmMacroTitle(m)); }
     });
     if (!names.length) return;
     setForm(f);
@@ -2857,7 +2857,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   });
   /* 저장할 때: 저장 매크로 적용(사람이 고친 값도 규칙대로) → 필수 칸 확인 */
   const mcBeforeSave = (cur) => {
-    const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "save" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
+    const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "save" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
     let f = cur; ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id), force: true }); });
     const props = nmMacroProps(macros, mcKind, f);
     const lab = (t) => ([...mcHeadT, ...mcLineT.map(x => ({ key: "line:" + x.key, label: x.label }))].find(x => x.key === t) || {}).label || t;

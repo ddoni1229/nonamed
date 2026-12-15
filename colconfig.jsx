@@ -3409,6 +3409,7 @@ function useNmMacros() {
   React.useEffect(() => { const f = () => setList(nmMacrosRead()); window.addEventListener("nm:macros", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nm:macros", f); window.removeEventListener("storage", f); }; }, []);
   return list;
 }
+function nmMacroLive(m, kind) { return !m.off && nmMacroFor(m, kind); }
 function nmMacroFor(m, kind) { return !m.scope || m.scope === "둘다" || m.scope === kind; }
 function nmMacroPartner(code) { const c = String(code || ""); return c ? (readPartnerList().find(p => String(p.code || p.id) === c) || null) : null; }
 const NM_WD = ["일", "월", "화", "수", "목", "금", "토"];
@@ -3462,7 +3463,7 @@ function nmMacroToday() { const d = new Date(); return d.getFullYear() + "-" + S
    할 일: items(품목 넣기) · set(칸 바꾸기) · 옛 fill(칸 채우기 → set 으로 읽음)
    set = { target:"date"|"mgr"|"status"|"hdr:<키>"|"line:<키>", how, value, src, formula, attr:{kind:"round"|"prop"|"value", step, mode, req, lock, hide, src} }
    how: default(원래 계산값) · keep(기존값 유지) · text(직접 입력) · info(정보 불러오기) · calc(계산식) · last(마지막으로 작성한 전표) · attr(속성)
-   st = { fills:{칸:넣은값}, fillRank:{칸:순위}, items:Set(매크로id), lineDone:Set } — 같은 입력창에서 두 번 넣지 않고, 사람이 고친 칸은 덮지 않음 */
+   st = { fills:{칸:넣은값}, fillRank:{칸:순위}, items:Set(매크로id), lineDone:Set } — 같은 입력창에서 두 번 넣지 않음. 조건이 새로 맞으면 이미 들어 있는 값(사람이 넣은 값 포함)도 바꿈 */
 function nmMacroTrigger(m) { return m.trigger || (m.mode === "manual" ? "manual" : "auto"); }
 function nmMacroActs(m) {
   return (m.acts || []).map(a => a.type !== "fill" ? a : {
@@ -3523,7 +3524,6 @@ function nmMacroApply(m, form, opt) {
   const lineVars = (l) => { const v = headVars(); (opt.lineTargets || []).forEach(t => { v[t.label] = t.key === "supply" ? nmMacroNum(l.qty) * nmMacroNum(l.price) : t.key === "vat" ? (opt.lineVat ? opt.lineVat(l) : nmMacroNum(l.vat)) : nmMacroLineKeyVal(l, t.key); }); return v; };
   const claim = (key, cur) => {   /* true 면 이 매크로가 바꿔도 됨 */
     if (opt.force) return true;
-    if (cur !== "" && cur != null && String(cur) !== String(st.fills[key] != null ? st.fills[key] : "")) return false;   /* 사람이 고친 칸 */
     if (st.fillRank[key] != null && st.fillRank[key] < rank && cur !== "" && cur != null) return false;   /* 위쪽 매크로가 채운 칸 */
     return true;
   };
@@ -3577,7 +3577,6 @@ function nmMacroApply(m, form, opt) {
       const cur = nmMacroLineKeyVal(l, k);
       if (a.how === "keep") { mark(fk, cur); st.lineDone.add(doneKey); return l; }
       if (!opt.force && st.fillRank[fk] != null && st.fillRank[fk] < rank) return l;
-      if (!opt.force && opt.lineOnce && cur !== "" && cur != null && st.fills[fk] != null && String(cur) !== String(st.fills[fk])) return l;
       let v;
       const it = opt.itemOf(l.code) || {};
       if (a.how === "default") v = k === "price" ? (it.price != null ? it.price : "") : k === "vat" ? "" : k === "qty" ? "1" : k === "spec" ? (it.spec || "") : k === "unit" ? (it.unit || "") : k === "tax" ? (it.tax || "과세") : "";
@@ -3632,8 +3631,8 @@ function nmMacroOverlap(a, b) {
   return true;
 }
 /* 왼쪽 목록용 짧은 글: 항목명(적용 내용) */
-function nmMacroActText(a, labs) {
-  if (a.type === "items") { const its = (a.items || []).filter(x => x.code || x.name); return its.length ? "품목명(" + its.slice(0, 2).map(x => (x.name || x.code) + " " + (x.qty || 1)).join(", ") + (its.length > 2 ? " 외 " + (its.length - 2) : "") + ")" : "품목명()"; }
+function nmMacroActText(a, labs, eq) {
+  if (a.type === "items") { const its = (a.items || []).filter(x => x.code || x.name); const t = its.slice(0, 2).map(x => (x.name || x.code) + " " + (x.qty || 1)).join(", ") + (its.length > 2 ? " 외 " + (its.length - 2) : ""); return eq ? "품목=" + t : "품목명(" + t + ")"; }
   const TL = { mgr: "담당자", date: "거래일자", status: "상태", partner: "거래처명", "line:qty": "수량", "line:price": "단가", "line:supply": "공급가액", "line:vat": "부가세", "line:spec": "규격", "line:unit": "단위", "line:memo": "메모" };
   const lab = a.targetLabel || TL[a.target] || (labs && labs[a.target]) || String(a.target || "?").replace(/^(hdr|line):/, "");
   const srcText = (src) => {
@@ -3646,7 +3645,30 @@ function nmMacroActText(a, labs) {
   const stepTxt = (st) => ({ "0.001": "소수3", "0.01": "소수2", "0.1": "소수1", "1": "1원", "10": "10원", "100": "100원", "1000": "1,000원" })[String(st || "1")] || st;
   const d = a.how === "default" ? "기본" : a.how === "keep" ? "유지" : a.how === "text" ? (a.value || "?") : a.how === "info" ? srcText(a.src) : a.how === "calc" ? (a.formula || "?") : a.how === "last" ? "최신전표"
     : a.how === "attr" ? ((at.kind || "round") === "round" ? stepTxt(at.step) + " " + (at.mode || "절사") : at.kind === "prop" ? ([at.req && "필수", at.lock && "잠금", at.hide && "숨김"].filter(Boolean).join("·") || "속성") : srcText(at.src)) : "?";
-  return lab + "(" + d + ")";
+  return eq ? lab + "=" + d : lab + "(" + d + ")";
+}
+/* 목록: 제목 = 바꾸는 칸 + 실행 시점 (예: 담당자 자동변경), 내용 = 거래처=송파 이면 담당자=홍길동 */
+function nmMacroCondShort(c) {
+  const list = (a) => a.slice(0, 3).join("·") + (a.length > 3 ? " 외 " + (a.length - 3) : "");
+  if (c.field === "partner" || c.field === "item") { const ns = nmMacroNames(c), cs = nmMacroCodes(c); return (c.field === "item" ? "품목" : "거래처") + "=" + (list(ns.length ? ns : cs) || "?"); }
+  if (c.field === "weekday") return "요일=" + (c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(x => NM_WD[x]).join("·");
+  if (c.field === "monthday") return "매월 " + (c.day === "말일" ? "말일" : (c.day || "?") + "일");
+  if (c.field === "date") return "거래일자=" + (c.value || "?");
+  if (c.field === "status") return "상태=" + (c.value || "?");
+  const lab = String(c.label || (c.field === "mgr" ? "담당자" : c.field)).replace(/^품목 줄의 /, "");
+  const op = c.op || "=";
+  return op === "=" ? lab + "=" + (c.value || "") : op === "비어 있음" ? lab + " 비어 있음" : lab + " " + op + " " + (c.value || "");
+}
+function nmMacroTitle(m, labs) {
+  const TL = { mgr: "담당자", date: "거래일자", status: "상태", "line:qty": "수량", "line:price": "단가", "line:supply": "공급가액", "line:vat": "부가세", "line:spec": "규격", "line:unit": "단위", "line:memo": "메모" };
+  const names = [];
+  nmMacroActs(m).forEach(a => { const n = a.type === "items" ? "품목" : (a.targetLabel || TL[a.target] || (labs && labs[a.target]) || String(a.target || "").replace(/^(hdr|line):/, "")); if (n && !names.includes(n)) names.push(n); });
+  const tr = ({ init: "초기값", auto: "자동변경", save: "저장 시 변경", manual: "버튼 실행" })[nmMacroTrigger(m)];
+  return (names.join("·") || "매크로") + " " + tr;
+}
+function nmMacroLine(m, labs) {
+  const cs = nmMacroConds(m).map(nmMacroCondShort), as = nmMacroActs(m).map(a => nmMacroActText(a, labs, true));
+  return (cs.length ? cs.join(", ") + " 이면 " : "") + as.join(", ");
 }
 function nmMacroSummary(m) {
   const cs = nmMacroConds(m);
@@ -3815,7 +3837,7 @@ function nmMacroParseLocal(text, ctx) {
     if (cf && /\{/.test(cf[1])) { acts.push({ ...base, how: "calc", formula: cf[1].trim() }); return; }
   });
   if (!acts.length) notes.push("넣을 품목이나 칸을 찾지 못했습니다. 아래에서 직접 추가해 주세요.");
-  const trigger = /버튼/.test(t) ? "manual" : /저장\s*(할\s*때|하면|시|때)/.test(t) ? "save" : /(초기값|처음|새로\s*열|열\s*때|열면)/.test(t) ? "init" : "auto";
+  const trigger = /저장\s*(할\s*때|하면|시|때)/.test(t) ? "save" : /(초기값|처음|새로\s*열|열\s*때|열면)/.test(t) ? "init" : "auto";
   const nm = (pName || (conds.length ? nmMacroCondText(conds[0]).replace(" = ", " ") : "아무 거래처")) + " · " + (items.length ? items[0].name + (items.length > 1 ? " 외 " + (items.length - 1) : "") : acts.length ? (acts[0].targetLabel || "") + " 채우기" : "매크로");
   return { macro: { id: "", name: nm.slice(0, 30), scope: ctx.kind || "둘다", trigger, conds, acts }, notes };
 }
@@ -3839,7 +3861,6 @@ async function nmMacroParse(text, ctx) {
         (sp.when || []).forEach(w => parts.push(String(w)));
         (sp.items || []).forEach(x => parts.push((x.code ? String(x.code) + " " : "") + String(x.name || "") + " " + (Number(x.qty) || 1) + (x.price ? " 단가" + x.price + "원" : "")));
         (sp.fills || []).forEach(x => parts.push(String(x.target || "") + "에 " + (x.src === "partner" ? "거래처" + String(x.field || "") : x.src === "today" ? "오늘" : "'" + String(x.value || "") + "'") + " 넣기"));
-        if (sp.manual) parts.push("버튼");
         const out = nmMacroParseLocal(parts.join(" , "), ctx);
         if (sp.reply) out.notes.unshift(sp.reply);
         return out;
@@ -3865,7 +3886,7 @@ function nmMcSrc(kind) {
 function NmMcSearchBox({ kind, value, placeholder, onPick, onPickMany, bad, search }) {
   const [q, setQ] = React.useState("");
   const [edit, setEdit] = React.useState(false);
-  const has = value && value.code;
+  const has = value && (value.code || value.name);
   const go = () => {
     const t = q.trim(); const src = nmMcSrc(kind);
     const byCode = t ? src.filter(r => r.code === t) : [];
@@ -3876,7 +3897,7 @@ function NmMcSearchBox({ kind, value, placeholder, onPick, onPickMany, bad, sear
   };
   return (
     <span className={"mc-pick mc-sbox" + (bad ? " is-bad" : "")}>
-      {has && !edit ? <button type="button" className="mc-pick-val" onClick={() => { setEdit(true); setQ(""); }}><em>{value.code}</em>{value.name}</button>
+      {has && !edit ? <button type="button" className="mc-pick-val" onClick={() => { setEdit(true); setQ(""); }}>{value.code ? <em>{value.code}</em> : null}{value.name}</button>
         : <input autoFocus={edit} value={q} placeholder={placeholder} onChange={(e) => setQ(e.target.value)} onBlur={() => { if (!q) setEdit(false); }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); go(); } else if (e.key === "Escape" && edit) { e.stopPropagation(); setEdit(false); } }} />}
       <button type="button" className="mc-sbox-mag" title="검색" aria-label="검색" onMouseDown={(e) => e.preventDefault()} onClick={go}>
@@ -4114,8 +4135,8 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
     return "";
   };
   const save = () => {
-    const p = problems(draft); if (p) { setErr(p); return; }
-    const d = { ...draft, name: String(draft.name || "").trim() || nmMacroSummary(draft).slice(0, 30) };
+    const p = problems(draft); if (p) { setTimeout(() => { const el = document.querySelector(".mc .is-bad, .mc .mc-bad"); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); const i = el.querySelector("input"); if (i) i.focus(); el.classList.add("mc-shake"); setTimeout(() => el.classList.remove("mc-shake"), 500); } }, 0); return; }
+    const d = { ...draft, name: nmMacroTitle(draft, tlLabs) };
     delete d.cond; (d.conds || []).forEach(c => { delete c.ambiguous; });
     (d.acts || []).forEach(a => (a.items || []).forEach(x => { delete x.ambiguous; }));
     let next;
@@ -4129,11 +4150,19 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
       showToast("저장했습니다 · 겹치는 매크로가 있습니다", "info");
     } else { setNotes([]); showToast("매크로를 저장했습니다"); }
   };
-  const del = async () => {
-    if (!draft || !draft.id) { setDraft(null); return; }
-    const ok = await nmConfirm({ title: "매크로 삭제", message: `'${draft.name}' 매크로를 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true });
+  const delOne = async (m) => {
+    const ok = await nmAsk({ title: "매크로 삭제", message: `'${nmMacroTitle(m, tlLabs)}' 매크로를 삭제하시겠습니까?`, confirmLabel: "삭제", danger: true });
     if (!ok) return;
-    nmMacrosWrite(nmMacrosRead().filter(m => m.id !== draft.id)); setSelId(null); setDraft(null);
+    nmMacrosWrite(nmMacrosRead().filter(x => x.id !== m.id));
+    if (selId === m.id || (draft && draft.id === m.id)) { setSelId(null); setDraft(null); }
+    showToast("매크로를 삭제했습니다");
+  };
+  const del = () => { if (!draft || !draft.id) { setDraft(null); return; } delOne(draft); };
+  const toggleOff = (m) => {
+    const off = !m.off;
+    nmMacrosWrite(nmMacrosRead().map(x => { if (x.id !== m.id) return x; const n = { ...x }; if (off) n.off = true; else delete n.off; return n; }));
+    if (draft && draft.id === m.id) setDraft(d => { const n = { ...d }; if (off) n.off = true; else delete n.off; return n; });
+    showToast(off ? "매크로를 중단했습니다" : "매크로를 다시 사용합니다");
   };
   const tl = nmMacroTargetLists(targets, lineTargets);
   const tlLabs = {}; [...tl.head, ...tl.line].forEach(t => { tlLabs[t.key] = t.label; });
@@ -4152,20 +4181,22 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
         <div className="mc-body">
           <div className="mc-list">
             {mine.length ? mine.map((m, mi) => (
-              <div key={m.id} className={"mc-item" + (selId === m.id ? " is-on" : "") + (dragOver === m.id ? " is-over" : "")} onClick={() => select(m)}
+              <div key={m.id} className={"mc-item" + (selId === m.id ? " is-on" : "") + (m.off ? " is-off" : "") + (dragOver === m.id ? " is-over" : "")} onClick={() => select(m)}
                 draggable onDragStart={() => { dragId.current = m.id; }} onDragOver={(e) => { e.preventDefault(); setDragOver(m.id); }} onDragLeave={() => setDragOver(null)}
                 onDrop={(e) => { e.preventDefault(); setDragOver(null); const from = dragId.current; dragId.current = null; if (!from || from === m.id) return; const all = nmMacrosRead(); const fi = all.findIndex(x => x.id === from); const ti = all.findIndex(x => x.id === m.id); if (fi < 0 || ti < 0) return; const [mv] = all.splice(fi, 1); all.splice(ti, 0, mv); nmMacrosWrite(all); }}>
-                <b><span className="mc-rank">{mi + 1}</span>{m.name}{m.stop ? <span className="mc-stop" title="이 매크로가 실행되면 다른 매크로는 실행 안 함">단독</span> : null}</b><span className="mc-csum">{nmMacroConds(m).length ? nmMacroConds(m).map(nmMacroCondText).join(", ") : "아무 거래처"}</span><span className="mc-asum">{nmMacroActs(m).map((a, i) => <i key={i}>{nmMacroActText(a, tlLabs)}</i>)}</span>
-                <em className={"mc-mode" + (nmMacroTrigger(m) === "manual" ? " is-man" : "")}>{({ init: "초기값", auto: "자동", save: "저장 때", manual: "버튼" })[nmMacroTrigger(m)]}</em>
-                <button type="button" className="mc-run" title="지금 입력창에 실행" onClick={(e) => { e.stopPropagation(); onRun(m); }}>실행</button>
+                <b><span className="mc-rank">{mi + 1}</span>{nmMacroTitle(m, tlLabs)}{m.off ? <span className="mc-offtag">중단</span> : null}</b>
+                <span className="mc-line">{nmMacroLine(m, tlLabs)}</span>
+                <span className="mc-ops">
+                  {nmMacroTrigger(m) === "manual" && !m.off ? <button type="button" className="mc-run" onClick={(e) => { e.stopPropagation(); onRun(m); }}>실행</button> : null}
+                  <button type="button" className="mc-op" onClick={(e) => { e.stopPropagation(); toggleOff(m); }}>{m.off ? "다시 사용" : "중단"}</button>
+                  <button type="button" className="mc-op mc-op-del" onClick={(e) => { e.stopPropagation(); delOne(m); }}>삭제</button>
+                </span>
               </div>
             )) : <div className="mc-empty">아직 매크로가 없습니다</div>}
           </div>
           <div className="mc-edit">
             {!draft ? <div className="mc-empty mc-empty-lg" /> : (
               <React.Fragment>
-                {notes.length ? <div className="mc-notes">{notes.map((n, i) => <div key={i}>{n}</div>)}</div> : null}
-                <label className="mc-f"><span>이름</span><input value={draft.name || ""} onChange={(e) => upd(d => { d.name = e.target.value; })} /></label>
                 <div className="mc-f"><span>조건</span>
                   <div className="mc-conds">
                     {(draft.conds || []).map((c, ci) => <NmMcCond key={ci} c={c} targets={targets} onPicker={Picker && pickers ? openPick : null} onChange={(nc) => upd(d => { d.conds[ci] = nc; })} onDel={() => upd(d => { d.conds.splice(ci, 1); })} />)}
@@ -4210,20 +4241,12 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
                 <div className="mc-f"><span>실행</span>
                   <div className="mc-row2">
                     <div className="seg seg-sm mc-seg">
-                      {[["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"], ["manual", "버튼"]].map(([v, l]) => <button key={v} type="button" className={"seg-item" + (nmMacroTrigger(draft) === v ? " is-on" : "")} onClick={() => upd(d => { d.trigger = v; delete d.mode; })}>{l}</button>)}
+                      {[["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"]].map(([v, l]) => <button key={v} type="button" className={"seg-item" + (nmMacroTrigger(draft) === v ? " is-on" : "")} onClick={() => upd(d => { d.trigger = v; delete d.mode; })}>{l}</button>)}
                     </div>
                     <span className="mc-sub">적용 화면</span>
                     <div className="seg seg-sm mc-seg">
                       {["매출", "매입", "둘다"].map(s => <button key={s} type="button" className={"seg-item" + ((draft.scope || "둘다") === s ? " is-on" : "")} onClick={() => upd(d => { d.scope = s; })}>{s === "둘다" ? "둘 다" : s}</button>)}
                     </div>
-                  </div>
-                  <div className="mc-row2">
-                    <span className="mc-sub mc-sub0">같은 품목</span>
-                    <div className="seg seg-sm mc-seg">
-                      <button type="button" className={"seg-item" + (draft.dup !== "new" ? " is-on" : "")} onClick={() => upd(d => { d.dup = "merge"; })}>수량 합치기</button>
-                      <button type="button" className={"seg-item" + (draft.dup === "new" ? " is-on" : "")} onClick={() => upd(d => { d.dup = "new"; })}>새 줄로</button>
-                    </div>
-                    <label className="mc-chk"><input type="checkbox" checked={!!draft.stop} onChange={(e) => upd(d => { d.stop = e.target.checked || undefined; })} /> 단독 실행</label>
                   </div>
                 </div>
               </React.Fragment>
@@ -4235,8 +4258,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
           onClose={() => setPk(null)} /></div> : null}
         <footer className="mc-foot">
           {draft ? <button type="button" className="mc-delbtn" onClick={del}>삭제</button> : null}
-          <span className="mc-err">{err || (draft && bad && (notes.length || draft.id) ? bad : "")}</span>
-          {draft && draft.id ? <button type="button" className="btn-ghost" onClick={() => onRun(draft)} disabled={!!bad}>지금 실행</button> : null}
+          <span className="mc-err" />
           <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
           {draft ? <button type="button" className="btn-primary" onClick={save}>저장</button> : null}
         </footer>
@@ -4244,7 +4266,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
       </NmMcSearchCtx.Provider>
     </div>, document.body);
 }
-Object.assign(window, { nmMacroMatchAny, nmMacroSnap, nmMacroTargetLists, nmMacroTrigger, nmMacroActs, nmMacroProps, nmMacroCalc, nmMacroRound, nmMacroPick, nmMacroOverlap, NM_MACRO_KEY, nmMacrosRead, nmMacrosWrite, useNmMacros, nmMacroFor, nmMacroMatch, nmMacroApply, nmMacroParse, nmMacroParseLocal, NmMacroModal });
+Object.assign(window, { nmMacroLive, nmMacroTitle, nmMacroLine, nmMacroMatchAny, nmMacroSnap, nmMacroTargetLists, nmMacroTrigger, nmMacroActs, nmMacroProps, nmMacroCalc, nmMacroRound, nmMacroPick, nmMacroOverlap, NM_MACRO_KEY, nmMacrosRead, nmMacrosWrite, useNmMacros, nmMacroFor, nmMacroMatch, nmMacroApply, nmMacroParse, nmMacroParseLocal, NmMacroModal });
 (function injectNmMacroCss(){
   if (document.getElementById("nm-macro-css")) return;
   const s = document.createElement("style"); s.id = "nm-macro-css";
@@ -4269,13 +4291,22 @@ Object.assign(window, { nmMacroMatchAny, nmMacroSnap, nmMacroTargetLists, nmMacr
 .mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }
 .mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }
 .mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }
-.mc-item b{ font-size:13.5px; font-weight:600; padding-right:44px; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }
+.mc-item b{ font-size:13.5px; font-weight:600; } .mc-item .mc-line{ font-size:12px; color:var(--ink-2); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }
 .mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }
 .mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
-.mc-run{ align-self:flex-start; margin-top:6px; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }
+.mc-ops{ display:flex; gap:4px; margin-top:6px; }
+.mc-item .mc-ops{ font-size:inherit; color:inherit; }
+.mc-op{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 9px; font:600 11.5px inherit; font-family:inherit; color:var(--ink-2); }
+.mc-op:hover{ border-color:var(--ink-3); color:var(--ink); }
+.mc-op-del{ color:#c33; } .mc-op-del:hover{ border-color:#c33; color:#c33; }
+.mc-item.is-off b, .mc-item.is-off .mc-line{ opacity:.45; }
+.mc-item .mc-offtag{ margin-left:6px; font:600 10px Inter,"Noto Sans KR",sans-serif; padding:1px 5px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); vertical-align:1px; }
+.mc-run{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }
 .mc-run:hover{ border-color:var(--ink); }
 .mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }
 .mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }
+@keyframes mcShake{ 0%,100%{ transform:none; } 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }
+.mc-shake{ animation:mcShake .25s ease-in-out 2; }
 .mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }
 .mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }
 .mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }
