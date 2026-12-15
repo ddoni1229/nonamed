@@ -949,7 +949,7 @@ function App() {
     const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setMovingId(null); };
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
   };
-  const remove = (id) => { if (window.confirm("이 위젯을 지우시겠습니까?")) save(widgets.filter(w => w.id !== id)); };
+  const remove = (id) => { nmAsk({ title: "위젯 삭제", message: "이 위젯을 지우시겠습니까?", confirmLabel: "삭제", danger: true }).then(ok => { if (ok) save(widgets.filter(w => w.id !== id)); }); };
 
   return (
     <div className="layout db-root">

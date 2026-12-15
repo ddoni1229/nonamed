@@ -1,26 +1,25 @@
 "use strict";
 
 var _I;
-function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e["return"] && (a = e["return"](), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
 function _callSpread(a, e, l) { return a.apply(e, l); }
-function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
-function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a && null != e["return"]) { var r = e["return"](); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _createForOfIteratorHelper(e, t) { var _n = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n) { if (Array.isArray(e) || (_n = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n && (e = _n); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n = _n.call(e); }, n: function n() { u = !0; var r = _n.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u && null != _n.return) { var r = _n.return(); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == _typeof(o) ? o : o + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
 var _React = React,
   useState = _React.useState,
@@ -1120,7 +1119,9 @@ function printDoc(sales) {
   if (!sales || sales.length === 0) return;
   var w = window.open("", "_blank", "width=860,height=1000");
   if (!w) {
-    alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.");
+    nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", {
+      title: "팝업 차단"
+    });
     return;
   }
   w.document.write(buildStatementHTML(sales, format));
@@ -1542,7 +1543,9 @@ function PrintPreviewModal(_ref4) {
 }
 function printList(rows, total) {
   if (!rows || rows.length === 0) {
-    alert("인쇄할 내역이 없습니다");
+    nmAlert("인쇄할 내역이 없습니다.", {
+      title: "인쇄"
+    });
     return;
   }
   var tr = rows.map(function (s, i) {
@@ -1551,7 +1554,9 @@ function printList(rows, total) {
   var html = "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"/><title>\uB9E4\uCD9C \uBAA9\uB85D</title>\n  <style>@page{size:A4;margin:14mm;}body{font-family:\"Malgun Gothic\",\"\uB9D1\uC740 \uACE0\uB515\",sans-serif;color:#111111;margin:0;}\n  h1{font-size:18px;margin:0 0 4px;}.meta{font-size:12px;color:#666;margin-bottom:10px;}\n  table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #999;padding:6px 8px;}\n  th{background:#F8F8F8;}td.c{text-align:center;}td.r{text-align:right;font-variant-numeric:tabular-nums;}\n  tfoot td{font-weight:700;background:#FAFAFA;}</style></head><body>\n  <h1>\uB9E4\uCD9C \uBAA9\uB85D</h1><div class=\"meta\">\uCD1D ".concat(rows.length, "\uAC74</div>\n  <table><thead><tr><th style=\"width:36px\">No</th><th style=\"width:90px\">\uC77C\uC790</th><th>\uAC70\uB798\uCC98</th><th>\uD488\uBAA9</th><th style=\"width:60px\">\uC0C1\uD0DC</th><th style=\"width:110px\">\uD569\uACC4\uAE08\uC561</th></tr></thead>\n  <tbody>").concat(tr, "</tbody>\n  <tfoot><tr><td colspan=\"5\" class=\"r\">\uD569\uACC4</td><td class=\"r\">").concat(_fmt(total), "\uC6D0</td></tr></tfoot></table>\n  </body></html>");
   var w = window.open("", "_blank", "width=900,height=800");
   if (!w) {
-    alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.");
+    nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", {
+      title: "팝업 차단"
+    });
     return;
   }
   w.document.write(html);
@@ -2487,10 +2492,26 @@ function SaleDetailModal(_ref0) {
   }), React.createElement("button", {
     type: "button",
     className: "status-pick status-custom",
-    onClick: function onClick() {
-      var v = prompt("상태를 직접 입력하세요", sale.status || "");
-      if (v && v.trim()) onChangeStatus && onChangeStatus(sale.id, v.trim());
-    }
+    onClick: _asyncToGenerator(_regenerator().m(function _callee() {
+      var v;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            _context.n = 1;
+            return nmPrompt({
+              title: "상태 직접 입력",
+              message: "이 전표의 상태를 입력하세요.",
+              value: sale.status || "",
+              confirmLabel: "변경"
+            });
+          case 1:
+            v = _context.v;
+            if (v && v.trim()) onChangeStatus && onChangeStatus(sale.id, v.trim());
+          case 2:
+            return _context.a(2);
+        }
+      }, _callee);
+    }))
   }, "+ \uC9C1\uC811\uC785\uB825")))), React.createElement("div", {
     className: "detail-lines"
   }, React.createElement("div", {
@@ -2568,9 +2589,9 @@ function TopBar() {
     crumb: "\uB9E4\uCD9C"
   });
 }
-function KpiCards(_ref1) {
-  var rows = _ref1.rows,
-    allSales = _ref1.allSales;
+function KpiCards(_ref10) {
+  var rows = _ref10.rows,
+    allSales = _ref10.allSales;
   var todayRows = allSales.filter(function (s) {
     return s.date === TODAY && s.status === "완료";
   });
@@ -2742,31 +2763,31 @@ function calcUnifiedCustom(col, vars, ctx) {
   }
   return "";
 }
-function PeriodView(_ref10) {
-  var rows = _ref10.rows,
-    _ref10$allColumns = _ref10.allColumns,
-    allColumns = _ref10$allColumns === void 0 ? [] : _ref10$allColumns,
-    visibleColumns = _ref10.visibleColumns,
-    onOpen = _ref10.onOpen,
-    onChangeStatus = _ref10.onChangeStatus,
-    checked = _ref10.checked,
-    toggle = _ref10.toggle,
-    toggleAll = _ref10.toggleAll,
-    allChecked = _ref10.allChecked,
-    onMoveColumn = _ref10.onMoveColumn,
-    onPrint = _ref10.onPrint,
-    cfg = _ref10.cfg,
-    onHideCol = _ref10.onHideCol,
-    onShowCol = _ref10.onShowCol,
-    onRename = _ref10.onRename,
-    onRemoveCol = _ref10.onRemoveCol,
-    onOpenAddCol = _ref10.onOpenAddCol,
-    onOpenEditCol = _ref10.onOpenEditCol,
-    onResetCols = _ref10.onResetCols,
-    calcCustom = _ref10.calcCustom,
-    _ref10$widths = _ref10.widths,
-    widths = _ref10$widths === void 0 ? {} : _ref10$widths,
-    setWidths = _ref10.setWidths;
+function PeriodView(_ref11) {
+  var rows = _ref11.rows,
+    _ref11$allColumns = _ref11.allColumns,
+    allColumns = _ref11$allColumns === void 0 ? [] : _ref11$allColumns,
+    visibleColumns = _ref11.visibleColumns,
+    onOpen = _ref11.onOpen,
+    onChangeStatus = _ref11.onChangeStatus,
+    checked = _ref11.checked,
+    toggle = _ref11.toggle,
+    toggleAll = _ref11.toggleAll,
+    allChecked = _ref11.allChecked,
+    onMoveColumn = _ref11.onMoveColumn,
+    onPrint = _ref11.onPrint,
+    cfg = _ref11.cfg,
+    onHideCol = _ref11.onHideCol,
+    onShowCol = _ref11.onShowCol,
+    onRename = _ref11.onRename,
+    onRemoveCol = _ref11.onRemoveCol,
+    onOpenAddCol = _ref11.onOpenAddCol,
+    onOpenEditCol = _ref11.onOpenEditCol,
+    onResetCols = _ref11.onResetCols,
+    calcCustom = _ref11.calcCustom,
+    _ref11$widths = _ref11.widths,
+    widths = _ref11$widths === void 0 ? {} : _ref11$widths,
+    setWidths = _ref11.setWidths;
   var grandTotal = rows.reduce(function (s, r) {
     return s + r.total;
   }, 0);
@@ -3194,7 +3215,9 @@ function printSummary(groups, label, grand, items) {
   }).join(""), "\n        </tbody>\n      </table>") : "", "\n    </div>\n    <script>\n      // \uC790\uB3D9 \uB9DE\uCDA4: A4 \uAC00\uB85C 1\uD398\uC774\uC9C0(\uC57D 277\xD7190mm)\uC5D0 \uB4E4\uC5B4\uAC00\uB3C4\uB85D \uCD95\uC18C\n      (function(){\n        var sheet = document.getElementById('sheet');\n        var pageW = 277 * 3.78, pageH = 190 * 3.78; // mm\u2192px(96dpi)\n        function fit(){\n          sheet.style.transform = 'scale(1)';\n          var w = sheet.scrollWidth, h = sheet.scrollHeight;\n          var s = Math.min(1, pageW / w, pageH / h);\n          sheet.style.transform = 'scale(' + s + ')';\n        }\n        fit();\n        setTimeout(function(){ fit(); window.print(); }, 250);\n      })();\n    </script>\n  </body></html>");
   var w = window.open("", "_blank", "width=1100,height=800");
   if (!w) {
-    alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.");
+    nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", {
+      title: "팝업 차단"
+    });
     return;
   }
   w.document.write(html);
@@ -3242,7 +3265,9 @@ function printItemSummary(items, label) {
   }, 0)), "</td><td></td></tr></tfoot>\n    </table>\n  </body></html>");
   var w = window.open("", "_blank", "width=820,height=1000");
   if (!w) {
-    alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.");
+    nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", {
+      title: "팝업 차단"
+    });
     return;
   }
   w.document.write(html);
@@ -3252,9 +3277,9 @@ function printItemSummary(items, label) {
     return w.print();
   }, 300);
 }
-function A4Layout(_ref11) {
-  var groups = _ref11.groups,
-    items = _ref11.items;
+function A4Layout(_ref12) {
+  var groups = _ref12.groups,
+    items = _ref12.items;
   var _useState27 = useState("portrait"),
     _useState28 = _slicedToArray(_useState27, 2),
     orient = _useState28[0],
@@ -3366,7 +3391,9 @@ function A4Layout(_ref11) {
     var html = "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"/><title>\uBC30\uCE58 \uC778\uC1C4</title>\n    <style>\n      @page{ size:A4 ".concat(orient === "landscape" ? "landscape" : "portrait", "; margin:0; }\n      *{ box-sizing:border-box; }\n      body{ margin:0; font-family:\"Malgun Gothic\",\"\uB9D1\uC740 \uACE0\uB515\",sans-serif; color:#111111; }\n      .page{ position:relative; width:").concat(W, "px; height:").concat(H, "px; }\n      .card{ position:absolute; border:1px solid #999; border-radius:5px; padding:6px 8px; }\n      .icard{ border-color:#111111; }\n      .ch{ display:flex; justify-content:space-between; border-bottom:1.2px solid #111111; padding-bottom:3px; margin-bottom:3px; font-size:12px; }\n      .ch span{ color:#777; font-size:10px; }\n      table{ width:100%; border-collapse:collapse; font-size:10px; }\n      td{ padding:1.5px 3px; border-bottom:1px solid #eee; }\n      td.r{ text-align:right; width:40px; }\n      .sp{ color:#999; font-size:9px; }\n    </style></head><body><div class=\"page\">").concat(cards).concat(itemsCard, "</div>\n    <script>setTimeout(function(){window.print();},250);</script></body></html>");
     var w = window.open("", "_blank", "width=900,height=1100");
     if (!w) {
-      alert("팝업이 차단되었습니다.");
+      nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", {
+        title: "팝업 차단"
+      });
       return;
     }
     w.document.write(html);
@@ -3476,11 +3503,11 @@ function A4Layout(_ref11) {
     })));
   }() : null))));
 }
-function SummaryView(_ref12) {
-  var rows = _ref12.rows,
-    period = _ref12.period,
-    range = _ref12.range,
-    cfg = _ref12.cfg;
+function SummaryView(_ref13) {
+  var rows = _ref13.rows,
+    period = _ref13.period,
+    range = _ref13.range,
+    cfg = _ref13.cfg;
   var _useState33 = useState(false),
     _useState34 = _slicedToArray(_useState33, 2),
     layout = _useState34[0],
@@ -3507,7 +3534,7 @@ function SummaryView(_ref12) {
   var toggle = function toggle(p) {
     return setChecked(function (prev) {
       var n = new Set(prev);
-      n.has(p) ? n["delete"](p) : n.add(p);
+      n.has(p) ? n.delete(p) : n.add(p);
       return n;
     });
   };
@@ -3520,7 +3547,7 @@ function SummaryView(_ref12) {
   var itoggle = function itoggle(k) {
     return setIchecked(function (prev) {
       var n = new Set(prev);
-      n.has(k) ? n["delete"](k) : n.add(k);
+      n.has(k) ? n.delete(k) : n.add(k);
       return n;
     });
   };
@@ -3854,8 +3881,8 @@ function SummaryView(_ref12) {
     }
   }) : null));
 }
-function MonthlyView(_ref13) {
-  var rows = _ref13.rows;
+function MonthlyView(_ref14) {
+  var rows = _ref14.rows;
   var months = useMemo(function () {
     var map = {};
     for (var m = 1; m <= 12; m++) map[m] = {
@@ -3990,13 +4017,13 @@ function MonthlyView(_ref13) {
     return a + m.overdue;
   }, 0))))));
 }
-function DetailView(_ref14) {
-  var rows = _ref14.rows,
-    onOpen = _ref14.onOpen,
-    kw = _ref14.kw,
-    onEditPrice = _ref14.onEditPrice,
-    onSelCount = _ref14.onSelCount,
-    cfg = _ref14.cfg;
+function DetailView(_ref15) {
+  var rows = _ref15.rows,
+    onOpen = _ref15.onOpen,
+    kw = _ref15.kw,
+    onEditPrice = _ref15.onEditPrice,
+    onSelCount = _ref15.onSelCount,
+    cfg = _ref15.cfg;
   var lineRows = useMemo(function () {
     var out = [];
     var key = (kw || "").trim().toLowerCase();
@@ -4121,7 +4148,7 @@ function DetailView(_ref14) {
   var toggle = function toggle(k) {
     return setChecked(function (prev) {
       var n = new Set(prev);
-      n.has(k) ? n["delete"](k) : n.add(k);
+      n.has(k) ? n.delete(k) : n.add(k);
       return n;
     });
   };
@@ -4746,16 +4773,16 @@ function evalFormula(expr, vars) {
     return null;
   }
 }
-function PickerOverlay(_ref15) {
-  var title = _ref15.title,
-    items = _ref15.items,
-    fields = _ref15.fields,
-    columns = _ref15.columns,
-    initialQuery = _ref15.initialQuery,
-    onPick = _ref15.onPick,
-    onPickMany = _ref15.onPickMany,
-    onNew = _ref15.onNew,
-    onClose = _ref15.onClose;
+function PickerOverlay(_ref16) {
+  var title = _ref16.title,
+    items = _ref16.items,
+    fields = _ref16.fields,
+    columns = _ref16.columns,
+    initialQuery = _ref16.initialQuery,
+    onPick = _ref16.onPick,
+    onPickMany = _ref16.onPickMany,
+    onNew = _ref16.onNew,
+    onClose = _ref16.onClose;
   var _useState67 = useState(initialQuery || ""),
     _useState68 = _slicedToArray(_useState67, 2),
     q = _useState68[0],
@@ -4812,7 +4839,7 @@ function PickerOverlay(_ref15) {
     return setSel(function (m) {
       var n = new Map(m);
       var k = kOf(it);
-      if (n.has(k)) n["delete"](k);else n.set(k, it);
+      if (n.has(k)) n.delete(k);else n.set(k, it);
       return n;
     });
   };
@@ -4823,7 +4850,7 @@ function PickerOverlay(_ref15) {
     return setSel(function (m) {
       var n = new Map(m);
       if (pageAllOn) pg.paged.forEach(function (it) {
-        return n["delete"](kOf(it));
+        return n.delete(kOf(it));
       });else pg.paged.forEach(function (it) {
         return n.set(kOf(it), it);
       });
@@ -5001,13 +5028,13 @@ function PickerOverlay(_ref15) {
     onClick: applySel
   }, "\uC801\uC6A9", sel.size ? " " + sel.size : "") : null)));
 }
-function AddColModal(_ref16) {
-  var nextCode = _ref16.nextCode,
-    initial = _ref16.initial,
-    _ref16$existing = _ref16.existing,
-    existing = _ref16$existing === void 0 ? [] : _ref16$existing,
-    onAdd = _ref16.onAdd,
-    onClose = _ref16.onClose;
+function AddColModal(_ref17) {
+  var nextCode = _ref17.nextCode,
+    initial = _ref17.initial,
+    _ref17$existing = _ref17.existing,
+    existing = _ref17$existing === void 0 ? [] : _ref17$existing,
+    onAdd = _ref17.onAdd,
+    onClose = _ref17.onClose;
   var _useState75 = useState(initial ? initial.label || "" : ""),
     _useState76 = _slicedToArray(_useState75, 2),
     label = _useState76[0],
@@ -5104,10 +5131,10 @@ function AddColModal(_ref16) {
       alignSelf: "flex-start",
       flexWrap: "wrap"
     }
-  }, TYPES.map(function (_ref17) {
-    var _ref18 = _slicedToArray(_ref17, 2),
-      v = _ref18[0],
-      ko = _ref18[1];
+  }, TYPES.map(function (_ref18) {
+    var _ref19 = _slicedToArray(_ref18, 2),
+      v = _ref19[0],
+      ko = _ref19[1];
     return React.createElement("button", {
       key: v,
       type: "button",
@@ -5214,23 +5241,23 @@ function AddColModal(_ref16) {
     className: "btn-kbd"
   }, "F8"))))));
 }
-function SalesEntryModal(_ref19) {
-  var open = _ref19.open,
-    initial = _ref19.initial,
-    onSave = _ref19.onSave,
-    onDelete = _ref19.onDelete,
-    onMap = _ref19.onMap,
-    resolvePartnerItems = _ref19.resolvePartnerItems,
-    records = _ref19.records,
-    _ref19$customCols = _ref19.customCols,
-    customCols = _ref19$customCols === void 0 ? [] : _ref19$customCols,
-    onAddCol = _ref19.onAddCol,
-    onRemoveCol = _ref19.onRemoveCol,
-    onReorderCol = _ref19.onReorderCol,
-    onRenameCol = _ref19.onRenameCol,
-    onUpdateCol = _ref19.onUpdateCol,
-    onRevertEntryCols = _ref19.onRevertEntryCols,
-    onClose = _ref19.onClose;
+function SalesEntryModal(_ref20) {
+  var open = _ref20.open,
+    initial = _ref20.initial,
+    onSave = _ref20.onSave,
+    onDelete = _ref20.onDelete,
+    onMap = _ref20.onMap,
+    resolvePartnerItems = _ref20.resolvePartnerItems,
+    records = _ref20.records,
+    _ref20$customCols = _ref20.customCols,
+    customCols = _ref20$customCols === void 0 ? [] : _ref20$customCols,
+    onAddCol = _ref20.onAddCol,
+    onRemoveCol = _ref20.onRemoveCol,
+    onReorderCol = _ref20.onReorderCol,
+    onRenameCol = _ref20.onRenameCol,
+    onUpdateCol = _ref20.onUpdateCol,
+    onRevertEntryCols = _ref20.onRevertEntryCols,
+    onClose = _ref20.onClose;
   var _useState85 = useState(false),
     _useState86 = _slicedToArray(_useState85, 2),
     delPrompt = _useState86[0],
@@ -5510,6 +5537,7 @@ function SalesEntryModal(_ref19) {
   };
   var gridCell = function gridCell(k, label) {
     return cfgOpen ? {
+      "data-fk": k,
       onMouseDown: function onMouseDown(e) {
         e.stopPropagation();
         setGridMenu(function (m) {
@@ -5519,11 +5547,13 @@ function SalesEntryModal(_ref19) {
           };
         });
       }
-    } : {};
+    } : {
+      "data-fk": k
+    };
   };
-  var GridMenu = function GridMenu(_ref20) {
-    var k = _ref20.k,
-      label = _ref20.label;
+  var GridMenu = function GridMenu(_ref21) {
+    var k = _ref21.k,
+      label = _ref21.label;
     return cfgOpen && gridMenu && gridMenu.key === k ? React.createElement("div", {
       className: "fld-menu",
       onMouseDown: function onMouseDown(e) {
@@ -5666,17 +5696,44 @@ function SalesEntryModal(_ref19) {
       return c.key === k;
     }) || {}).label || k;
   };
-  var renameAny = function renameAny(k) {
-    var nv = prompt("열 이름 수정", labelOf(k));
-    if (!nv || !nv.trim()) return;
-    if (customCols.find(function (c) {
-      return c.key === k;
-    })) {
-      if (onRenameCol) onRenameCol(k, nv.trim());
-    } else setBaseLabels(function (p) {
-      return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, k, nv.trim()));
-    });
-  };
+  var renameAny = function () {
+    var _renameAny = _asyncToGenerator(_regenerator().m(function _callee2(k) {
+      var nv;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
+          case 0:
+            _context2.n = 1;
+            return nmPrompt({
+              title: "열 이름 수정",
+              message: "새 이름을 입력하세요.",
+              value: labelOf(k),
+              confirmLabel: "변경"
+            });
+          case 1:
+            nv = _context2.v;
+            if (!(!nv || !nv.trim())) {
+              _context2.n = 2;
+              break;
+            }
+            return _context2.a(2);
+          case 2:
+            if (customCols.find(function (c) {
+              return c.key === k;
+            })) {
+              if (onRenameCol) onRenameCol(k, nv.trim());
+            } else setBaseLabels(function (p) {
+              return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, k, nv.trim()));
+            });
+          case 3:
+            return _context2.a(2);
+        }
+      }, _callee2);
+    }));
+    function renameAny(_x) {
+      return _renameAny.apply(this, arguments);
+    }
+    return renameAny;
+  }();
   var _useState119 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.entryViews.v1")) || [];
@@ -6268,7 +6325,7 @@ function SalesEntryModal(_ref19) {
   useEffect(function () {
     if (!open) return;
     var fn = function fn(e) {
-      if (colModal || editCol || hdrAddOpen || panelPickFor || panelNameFor || picker || window.__nmMacroOpen) return;
+      if (colModal || editCol || hdrAddOpen || panelPickFor || panelNameFor || picker || window.__nmMacroOpen || document.querySelector(".nmdlg-root")) return;
       if (e.key === "Escape") {
         requestClose();
         return;
@@ -6339,6 +6396,7 @@ function SalesEntryModal(_ref19) {
     items: new Set(),
     last: ""
   });
+  var mcSavePass = useRef(false);
   var _useState173 = useState(false),
     _useState174 = _slicedToArray(_useState173, 2),
     mcOpen = _useState174[0],
@@ -6370,12 +6428,85 @@ function SalesEntryModal(_ref19) {
       return clearTimeout(t);
     };
   }, [mcDone]);
+  var mcHeadT = [{
+    key: "date",
+    label: "거래일자"
+  }, {
+    key: "mgr",
+    label: "담당자"
+  }, {
+    key: "status",
+    label: "상태"
+  }].concat(_toConsumableArray(hdrFields.map(function (h) {
+    return {
+      key: "hdr:" + h.key,
+      label: h.label
+    };
+  })));
+  var mcLineT = [{
+    key: "qty",
+    label: labelOf("qty")
+  }, {
+    key: "price",
+    label: labelOf("price")
+  }, {
+    key: "supply",
+    label: labelOf("supply")
+  }, {
+    key: "vat",
+    label: labelOf("vat")
+  }, {
+    key: "spec",
+    label: labelOf("spec")
+  }, {
+    key: "unit",
+    label: labelOf("unit")
+  }, {
+    key: "memo",
+    label: labelOf("memo")
+  }].concat(_toConsumableArray(customCols.map(function (c) {
+    return {
+      key: c.key,
+      label: c.label
+    };
+  })));
   var mcOpts = {
     blankLine: blankLine,
     itemOf: function itemOf(c) {
       return ITEM_MASTER.find(function (x) {
         return String(x.code) === String(c);
       });
+    },
+    headTargets: mcHeadT,
+    lineTargets: mcLineT.map(function (t) {
+      return {
+        key: t.key,
+        label: t.label
+      };
+    }),
+    lineVat: function lineVat(l) {
+      return nmLineVat(_objectSpread(_objectSpread({}, l), {}, {
+        supply: (Number(l.qty) || 0) * (Number(l.price) || 0)
+      }));
+    },
+    headDefault: function headDefault(t) {
+      var h = /^hdr:/.test(t) ? hdrFields.find(function (x) {
+        return x.key === t.slice(4);
+      }) : null;
+      return h && h.dflt || "";
+    },
+    lastRecord: function lastRecord() {
+      if (Array.isArray(records) && records.length) return records.find(function (r) {
+        return r && r.id !== form.editId;
+      }) || null;
+      try {
+        var list = JSON.parse(localStorage.getItem(NM_LIST_KEY.매출)) || [];
+        return list.find(function (r) {
+          return r && r.id !== form.editId;
+        }) || null;
+      } catch (e) {
+        return null;
+      }
     }
   };
   var runMacros = function runMacros(ms, base) {
@@ -6419,28 +6550,172 @@ function SalesEntryModal(_ref19) {
       }).map(nmMacroCondText).join(", ") + ")에 맞지 않습니다", "info");
       return;
     }
-    mcState.current.items["delete"](m.id);
+    mcState.current.items.delete(m.id);
     runMacros([m], base);
   };
   useEffect(function () {
+    if (!open || initial && initial.editId) return;
+    var t = setTimeout(function () {
+      setForm(function (cur) {
+        if (cur.editId) return cur;
+        var ms = nmMacroPick(macros.filter(function (m) {
+          return nmMacroTrigger(m) === "init" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur);
+        }), macros);
+        if (!ms.length) return cur;
+        var f = cur;
+        ms.forEach(function (m) {
+          f = nmMacroApply(m, f, _objectSpread(_objectSpread({}, mcOpts), {}, {
+            state: mcState.current,
+            rank: macros.findIndex(function (x) {
+              return x.id === m.id;
+            })
+          }));
+        });
+        return f;
+      });
+    }, 0);
+    return function () {
+      return clearTimeout(t);
+    };
+  }, [open, initial]);
+  useEffect(function () {
     if (!open || form.editId) return;
     var pc = String(form.partnerCode || "");
-    if (!pc) return;
     var ran = mcState.current.ran || (mcState.current.ran = new Set());
-    if (mcState.current.stopped === pc) return;
-    var ms = nmMacroPick(macros.filter(function (m) {
-      return m.mode !== "manual" && nmMacroFor(m, mcKind) && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form);
+    if (pc && mcState.current.stopped === pc) return;
+    var cands = nmMacroPick(macros.filter(function (m) {
+      return nmMacroTrigger(m) === "auto" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, form);
     }), macros);
-    if (!ms.length) return;
-    ms.forEach(function (m) {
-      return ran.add(m.id + "|" + pc);
+    var f = form;
+    var names = [];
+    cands.forEach(function (m) {
+      var headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form);
+      var hasLine = nmMacroActs(m).some(function (a) {
+        return a.type === "set" && /^line:/.test(a.target || "");
+      });
+      if (!headOk && !hasLine) return;
+      var nf = nmMacroApply(m, f, _objectSpread(_objectSpread({}, mcOpts), {}, {
+        state: mcState.current,
+        rank: macros.findIndex(function (x) {
+          return x.id === m.id;
+        }),
+        skipHead: !headOk,
+        lineOnce: true
+      }));
+      if (headOk) {
+        ran.add(m.id + "|" + pc);
+        if (m.stop) mcState.current.stopped = pc;
+        mcState.current.last = pc;
+      }
+      if (nmMacroSnap(nf) !== nmMacroSnap(f)) {
+        f = nf;
+        names.push(m.name);
+      }
     });
-    if (ms.some(function (m) {
-      return m.stop;
-    })) mcState.current.stopped = pc;
-    mcState.current.last = pc;
-    runMacros(ms);
-  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {})]);
+    if (!names.length) return;
+    setForm(f);
+    setMcDone({
+      names: names,
+      prev: form
+    });
+  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {}), form.lines.map(function (l) {
+    return l.code || "";
+  }).join("|")]);
+  var mcProps = nmMacroProps(macros, mcKind, form);
+  var mcPropsKey = JSON.stringify(mcProps);
+  useEffect(function () {
+    if (!open) return;
+    var root = document.querySelector(".modal-entry");
+    if (!root) return;
+    root.querySelectorAll(".fld[data-fk]").forEach(function (el) {
+      var k = el.getAttribute("data-fk");
+      var t = k === "date" || k === "mgr" ? k : "hdr:" + k;
+      var p = mcProps[t] || {};
+      el.classList.toggle("mc-hide", !!p.hide);
+      el.classList.toggle("mc-lock", !!p.lock);
+      el.classList.toggle("mc-req", !!p.req);
+      el.querySelectorAll("input").forEach(function (i) {
+        if (p.lock) i.setAttribute("readonly", "");else if (i.dataset.mcLock) i.removeAttribute("readonly");
+        i.dataset.mcLock = p.lock ? "1" : "";
+      });
+    });
+    var sel = {
+      qty: "input.el-qty",
+      price: "input.el-price",
+      vat: "input.el-vat-inp",
+      spec: "input.el-spec",
+      unit: "input.el-unit",
+      memo: "input.el-memo"
+    };
+    Object.keys(sel).forEach(function (k) {
+      var p = mcProps["line:" + k] || {};
+      root.querySelectorAll(sel[k]).forEach(function (i) {
+        i.classList.toggle("mc-lock", !!p.lock);
+        if (p.lock) i.setAttribute("readonly", "");else if (i.dataset.mcLock) i.removeAttribute("readonly");
+        i.dataset.mcLock = p.lock ? "1" : "";
+      });
+    });
+  });
+  var mcBeforeSave = function mcBeforeSave(cur) {
+    var ms = nmMacroPick(macros.filter(function (m) {
+      return nmMacroTrigger(m) === "save" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur);
+    }), macros);
+    var f = cur;
+    ms.forEach(function (m) {
+      f = nmMacroApply(m, f, _objectSpread(_objectSpread({}, mcOpts), {}, {
+        state: mcState.current,
+        rank: macros.findIndex(function (x) {
+          return x.id === m.id;
+        }),
+        force: true
+      }));
+    });
+    var props = nmMacroProps(macros, mcKind, f);
+    var lab = function lab(t) {
+      return ([].concat(_toConsumableArray(mcHeadT), _toConsumableArray(mcLineT.map(function (x) {
+        return {
+          key: "line:" + x.key,
+          label: x.label
+        };
+      }))).find(function (x) {
+        return x.key === t;
+      }) || {}).label || t;
+    };
+    var _loop = function _loop() {
+        var t = _Object$keys[_i];
+        if (!props[t].req) return 0;
+        if (/^line:/.test(t)) {
+          var k = t.slice(5);
+          var bad = f.lines.find(function (l) {
+            return l.code && String(k === "supply" ? (Number(l.qty) || 0) * (Number(l.price) || 0) : l[k] != null && l[k] !== "" ? l[k] : (l.custom || {})[k] || "").trim() === "";
+          });
+          if (bad) return {
+            v: {
+              f: f,
+              err: "품목 줄의 '" + lab(t) + "'은(는) 필수입니다"
+            }
+          };
+        } else {
+          var v = t === "mgr" ? f.mgr : t === "date" ? f.date : t === "status" ? f.status : (f.hdr || {})[t.slice(4)];
+          if (!String(v || "").trim() || v === "—") return {
+            v: {
+              f: f,
+              err: "'" + lab(t) + "'은(는) 필수입니다"
+            }
+          };
+        }
+      },
+      _ret;
+    for (var _i = 0, _Object$keys = Object.keys(props); _i < _Object$keys.length; _i++) {
+      _ret = _loop();
+      if (_ret === 0) continue;
+      if (_ret) return _ret.v;
+    }
+    return {
+      f: f,
+      err: ""
+    };
+  };
   if (!open) return null;
   var setF = function setF(k, v) {
     return setForm(function (p) {
@@ -6656,8 +6931,8 @@ function SalesEntryModal(_ref19) {
       });
       var seenP = new Set();
       var uq = [];
-      for (var _i = 0, _rows = rows; _i < _rows.length; _i++) {
-        var r = _rows[_i];
+      for (var _i2 = 0, _rows = rows; _i2 < _rows.length; _i2++) {
+        var r = _rows[_i2];
         var id = r.partner + r.date;
         if (!seenP.has(id)) {
           seenP.add(id);
@@ -6696,8 +6971,8 @@ function SalesEntryModal(_ref19) {
     });
     var seen = new Set();
     var uniq = [];
-    for (var _i2 = 0, _out = out; _i2 < _out.length; _i2++) {
-      var _r3 = _out[_i2];
+    for (var _i3 = 0, _out = out; _i3 < _out.length; _i3++) {
+      var _r3 = _out[_i3];
       if (!seen.has(_r3.price)) {
         seen.add(_r3.price);
         uniq.push(_r3);
@@ -6912,6 +7187,24 @@ function SalesEntryModal(_ref19) {
   };
   var submit = function submit(e) {
     e.preventDefault();
+    var mcSecond = mcSavePass.current;
+    mcSavePass.current = false;
+    var mcR = mcSecond ? {
+      f: form,
+      err: ""
+    } : mcBeforeSave(form);
+    if (mcR.err) {
+      setErr(mcR.err);
+      return;
+    }
+    if (!mcSecond && nmMacroSnap(mcR.f) !== nmMacroSnap(form)) {
+      setForm(mcR.f);
+      mcSavePass.current = true;
+      setTimeout(function () {
+        return formRef.current && formRef.current.requestSubmit && formRef.current.requestSubmit();
+      }, 0);
+      return;
+    }
     if (!form.partner.trim()) {
       setErr("거래처를 입력해 주세요.");
       setErrKey("partner");
@@ -7092,6 +7385,7 @@ function SalesEntryModal(_ref19) {
         label: f.label
       };
     }),
+    lineTargets: mcLineT,
     onRun: function onRun(m) {
       setMcOpen(false);
       runManual(m);
@@ -7103,13 +7397,13 @@ function SalesEntryModal(_ref19) {
     className: "entry-body"
   }, React.createElement("div", {
     className: "entry-grid ".concat(cfgOpen ? "is-cfg" : "")
-  }, React.createElement("div", _extends({
+  }, React.createElement("div", _objectSpread(_objectSpread({
     className: "fld",
     style: {
       order: orderOf("date"),
       display: gHid("date") ? "none" : undefined
     }
-  }, fldDrag("date"), gridCell("date", gLabel("date", "거래일자"))), React.createElement("span", {
+  }, fldDrag("date")), gridCell("date", gLabel("date", "거래일자"))), React.createElement("span", {
     className: "fld-label"
   }, gLabel("date", "거래일자")), React.createElement(GridMenu, {
     k: "date",
@@ -7221,14 +7515,14 @@ function SalesEntryModal(_ref19) {
       tabIndex: -1,
       "aria-hidden": "true"
     }));
-  }()), React.createElement("div", _extends({
+  }()), React.createElement("div", _objectSpread(_objectSpread({
     className: "fld" + (errKey === "partner" && !form.partner.trim() ? " is-bad" : ""),
     ref: partnerRef,
     style: {
       order: orderOf("partner"),
       display: gHid("partner") ? "none" : undefined
     }
-  }, fldDrag("partner"), gridCell("partner", gLabel("partner", "거래처"))), React.createElement("span", {
+  }, fldDrag("partner")), gridCell("partner", gLabel("partner", "거래처"))), React.createElement("span", {
     className: "fld-label"
   }, gLabel("partner", "거래처"), " ", React.createElement("span", {
     className: "req"
@@ -7331,14 +7625,14 @@ function SalesEntryModal(_ref19) {
         q: form.partner
       });
     }
-  }, I.search))), React.createElement("div", _extends({
+  }, I.search))), React.createElement("div", _objectSpread(_objectSpread({
     className: "fld",
     ref: mgrRef,
     style: {
       order: orderOf("mgr"),
       display: gHid("mgr") ? "none" : undefined
     }
-  }, fldDrag("mgr"), gridCell("mgr", gLabel("mgr", "담당자"))), React.createElement("span", {
+  }, fldDrag("mgr")), gridCell("mgr", gLabel("mgr", "담당자"))), React.createElement("span", {
     className: "fld-label"
   }, gLabel("mgr", "담당자")), React.createElement(GridMenu, {
     k: "mgr",
@@ -7379,13 +7673,13 @@ function SalesEntryModal(_ref19) {
       });
     }
   }, I.search))), hdrFields.map(function (f) {
-    return React.createElement("div", _extends({
+    return React.createElement("div", _objectSpread(_objectSpread({
       className: "fld",
       key: f.key,
       style: {
         order: orderOf(f.key)
       }
-    }, fldDrag(f.key), gridCell(f.key, f.label)), React.createElement("span", {
+    }, fldDrag(f.key)), gridCell(f.key, f.label)), React.createElement("span", {
       className: "fld-label"
     }, f.label), React.createElement(GridMenu, {
       k: f.key,
@@ -7613,7 +7907,7 @@ function SalesEntryModal(_ref19) {
         }));
       });
     }
-  }), React.createElement("div", _extends({
+  }), React.createElement("div", _objectSpread({
     className: "el-name th-col",
     style: cs("name")
   }, colDrag("name")), labelOf("name"), cfgOpen ? React.createElement("span", {
@@ -7622,7 +7916,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "name");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-spec th-col",
     style: cs("spec")
   }, colDrag("spec")), labelOf("spec"), cfgOpen ? React.createElement("span", {
@@ -7631,7 +7925,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "spec");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-unit th-col",
     style: cs("unit")
   }, colDrag("unit")), labelOf("unit"), cfgOpen ? React.createElement("span", {
@@ -7640,7 +7934,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "unit");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-qty th-col",
     style: cs("qty")
   }, colDrag("qty")), labelOf("qty"), cfgOpen ? React.createElement("span", {
@@ -7649,7 +7943,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "qty");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-price th-col",
     style: cs("price")
   }, colDrag("price")), labelOf("price"), cfgOpen ? React.createElement("span", {
@@ -7658,7 +7952,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "price");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-supply th-col",
     style: cs("supply")
   }, colDrag("supply")), labelOf("supply"), cfgOpen ? React.createElement("span", {
@@ -7667,7 +7961,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "supply");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-vat th-col",
     style: cs("vat")
   }, colDrag("vat")), labelOf("vat"), cfgOpen ? React.createElement("span", {
@@ -7676,7 +7970,7 @@ function SalesEntryModal(_ref19) {
       return startColResize(e, "vat");
     },
     draggable: false
-  }) : null), React.createElement("div", _extends({
+  }) : null), React.createElement("div", _objectSpread({
     className: "el-memo th-col",
     style: cs("memo")
   }, colDrag("memo")), labelOf("memo"), cfgOpen ? React.createElement("span", {
@@ -7686,7 +7980,7 @@ function SalesEntryModal(_ref19) {
     },
     draggable: false
   }) : null), customCols.map(function (col) {
-    return React.createElement("div", _extends({
+    return React.createElement("div", _objectSpread({
       key: col.key,
       className: "el-cust-h th-col",
       title: "\uB4DC\uB798\uADF8\uD558\uC5EC \uC5F4 \uC774\uB3D9",
@@ -7736,14 +8030,14 @@ function SalesEntryModal(_ref19) {
         };
         setRowSel(function (prev) {
           var n = new Set(prev);
-          if (val) n.add(i);else n["delete"](i);
+          if (val) n.add(i);else n.delete(i);
           return n;
         });
       },
       onMouseEnter: function onMouseEnter() {
         if (rowDragPaint.current) setRowSel(function (prev) {
           var n = new Set(prev);
-          if (rowDragPaint.current.val) n.add(i);else n["delete"](i);
+          if (rowDragPaint.current.val) n.add(i);else n.delete(i);
           return n;
         });
       },
@@ -8074,18 +8368,37 @@ function SalesEntryModal(_ref19) {
       try {
         localStorage.setItem("nonamed.sales.entryCols.v1", JSON.stringify(customCols));
       } catch (e) {}
-      alert("현재 열 구성이 저장되었습니다. 다음에도 그대로 유지됩니다.");
+      showToast("현재 열 구성을 저장했습니다. 다음에도 그대로 유지됩니다.");
     }
   }, "\uC124\uC815 \uC800\uC7A5"), React.createElement("span", {
     className: "addcol-sep"
   }), React.createElement("button", {
     type: "button",
     className: "addcol-link addcol-link-muted",
-    onClick: function onClick() {
-      if (confirm("추가한 열을 모두 초기화하시겠습니까?")) customCols.slice().forEach(function (c) {
-        return onRemoveCol(c.key);
-      });
-    }
+    onClick: _asyncToGenerator(_regenerator().m(function _callee3() {
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
+          case 0:
+            _context3.n = 1;
+            return nmAsk({
+              title: "열 초기화",
+              message: "추가한 열을 모두 초기화하시겠습니까?",
+              confirmLabel: "초기화",
+              danger: true
+            });
+          case 1:
+            if (!_context3.v) {
+              _context3.n = 2;
+              break;
+            }
+            customCols.slice().forEach(function (c) {
+              return onRemoveCol(c.key);
+            });
+          case 2:
+            return _context3.a(2);
+        }
+      }, _callee3);
+    }))
   }, "\uCD08\uAE30\uD654")) : null), !recHidden ? renderZone("right") : React.createElement("button", {
     type: "button",
     className: "recside-show",
@@ -8293,7 +8606,9 @@ function SalesEntryModal(_ref19) {
       }, 20);
     },
     onNew: function onNew() {
-      alert("담당자 신규 화면으로 이동합니다.");
+      nmAlert("담당자는 거래처 › 사원 탭에서 등록합니다.", {
+        title: "담당자 신규"
+      });
     },
     onClose: function onClose() {
       return setPicker(null);
@@ -8608,12 +8923,12 @@ var LEDGER_COLS = [{
   width: "72px",
   kind: "text"
 }];
-function LedgerModal(_ref21) {
-  var info = _ref21.info,
-    rows = _ref21.rows,
-    payments = _ref21.payments,
-    onClose = _ref21.onClose,
-    onOpen = _ref21.onOpen;
+function LedgerModal(_ref23) {
+  var info = _ref23.info,
+    rows = _ref23.rows,
+    payments = _ref23.payments,
+    onClose = _ref23.onClose,
+    onOpen = _ref23.onOpen;
   var cc = useColConfig({
     allColumns: LEDGER_COLS,
     defaultVisible: LEDGER_COLS.map(function (c) {
@@ -9920,10 +10235,10 @@ function LedgerModal(_ref21) {
     className: "ld-rb-group"
   }, React.createElement("div", {
     className: "ld-rb-row"
-  }, [["left", "왼쪽"], ["center", "가운데"], ["right", "오른쪽"], ["justify", "양쪽"]].map(function (_ref22) {
-    var _ref23 = _slicedToArray(_ref22, 2),
-      al = _ref23[0],
-      lb = _ref23[1];
+  }, [["left", "왼쪽"], ["center", "가운데"], ["right", "오른쪽"], ["justify", "양쪽"]].map(function (_ref24) {
+    var _ref25 = _slicedToArray(_ref24, 2),
+      al = _ref25[0],
+      lb = _ref25[1];
     return React.createElement("button", {
       key: al,
       type: "button",
@@ -10632,10 +10947,10 @@ function LedgerModal(_ref21) {
     className: "colpop-head"
   }, React.createElement("span", {
     className: "colpop-sw"
-  }), "\uB370\uC774\uD130 \uC5F0\uACB0"), [["거래처", ["partner", "code", "ceo", "phone", "region"]], ["품목", ["item1", "items"]], ["매출", ["buyTotal", "count", "period"]], ["수금", ["paid", "prev", "bal"]]].map(function (_ref24) {
-    var _ref25 = _slicedToArray(_ref24, 2),
-      g = _ref25[0],
-      keys = _ref25[1];
+  }), "\uB370\uC774\uD130 \uC5F0\uACB0"), [["거래처", ["partner", "code", "ceo", "phone", "region"]], ["품목", ["item1", "items"]], ["매출", ["buyTotal", "count", "period"]], ["수금", ["paid", "prev", "bal"]]].map(function (_ref26) {
+    var _ref27 = _slicedToArray(_ref26, 2),
+      g = _ref27[0],
+      keys = _ref27[1];
     return React.createElement(React.Fragment, {
       key: g
     }, React.createElement("div", {
@@ -10958,12 +11273,12 @@ function LedgerModal(_ref21) {
     }
   })));
 }
-function PaymentModal(_ref26) {
-  var open = _ref26.open,
-    partners = _ref26.partners,
-    initialPartner = _ref26.initialPartner,
-    onSave = _ref26.onSave,
-    onClose = _ref26.onClose;
+function PaymentModal(_ref28) {
+  var open = _ref28.open,
+    partners = _ref28.partners,
+    initialPartner = _ref28.initialPartner,
+    onSave = _ref28.onSave,
+    onClose = _ref28.onClose;
   var _useState211 = useState({
       partner: "",
       date: TODAY,
@@ -11131,13 +11446,13 @@ function PaymentModal(_ref26) {
     className: "btn-kbd"
   }, "F8"))))));
 }
-function BalAdjModal(_ref27) {
-  var open = _ref27.open,
-    kind = _ref27.kind,
-    byPartner = _ref27.byPartner,
-    initialKey = _ref27.initialKey,
-    onClose = _ref27.onClose,
-    onSaved = _ref27.onSaved;
+function BalAdjModal(_ref29) {
+  var open = _ref29.open,
+    kind = _ref29.kind,
+    byPartner = _ref29.byPartner,
+    initialKey = _ref29.initialKey,
+    onClose = _ref29.onClose,
+    onSaved = _ref29.onSaved;
   var opts = useMemo(function () {
     if (!open) return [];
     var m = new Map();
@@ -11148,14 +11463,14 @@ function BalAdjModal(_ref27) {
     (byPartner || []).forEach(function (g) {
       if (!m.has(g.key)) m.set(g.key, g.partner);
     });
-    return _toConsumableArray(m.entries()).filter(function (_ref28) {
-      var _ref29 = _slicedToArray(_ref28, 1),
-        k = _ref29[0];
+    return _toConsumableArray(m.entries()).filter(function (_ref30) {
+      var _ref31 = _slicedToArray(_ref30, 1),
+        k = _ref31[0];
       return k && k[0] !== "~";
-    }).map(function (_ref30) {
-      var _ref31 = _slicedToArray(_ref30, 2),
-        k = _ref31[0],
-        name = _ref31[1];
+    }).map(function (_ref32) {
+      var _ref33 = _slicedToArray(_ref32, 2),
+        k = _ref33[0],
+        name = _ref33[1];
       return {
         k: k,
         name: name
@@ -11358,12 +11673,12 @@ function BalAdjModal(_ref27) {
     className: "btn-primary"
   }, "\uC800\uC7A5")))));
 }
-function PaymentListModal(_ref32) {
-  var open = _ref32.open,
-    payments = _ref32.payments,
-    kindLabel = _ref32.kindLabel,
-    onRemove = _ref32.onRemove,
-    onClose = _ref32.onClose;
+function PaymentListModal(_ref34) {
+  var open = _ref34.open,
+    payments = _ref34.payments,
+    kindLabel = _ref34.kindLabel,
+    onRemove = _ref34.onRemove,
+    onClose = _ref34.onClose;
   useEffect(function () {
     if (!open) return;
     var h = function h(e) {
@@ -11452,13 +11767,13 @@ function PaymentListModal(_ref32) {
     onClick: onClose
   }, "\uB2EB\uAE30")))));
 }
-function ReceivableView(_ref33) {
-  var rows = _ref33.rows,
-    onOpen = _ref33.onOpen,
-    cfg = _ref33.cfg,
-    payments = _ref33.payments,
-    onAddPayment = _ref33.onAddPayment,
-    onRemovePayment = _ref33.onRemovePayment;
+function ReceivableView(_ref35) {
+  var rows = _ref35.rows,
+    onOpen = _ref35.onOpen,
+    cfg = _ref35.cfg,
+    payments = _ref35.payments,
+    onAddPayment = _ref35.onAddPayment,
+    onRemovePayment = _ref35.onRemovePayment;
   var _useState219 = useState(false),
     _useState220 = _slicedToArray(_useState219, 2),
     payOpen = _useState220[0],
@@ -11905,16 +12220,16 @@ function showToast(msg, kind) {
     }, 260);
   }, 2200);
 }
-function ConfirmModal(_ref34) {
-  var open = _ref34.open,
-    _ref34$title = _ref34.title,
-    title = _ref34$title === void 0 ? "확인" : _ref34$title,
-    message = _ref34.message,
-    _ref34$confirmLabel = _ref34.confirmLabel,
-    confirmLabel = _ref34$confirmLabel === void 0 ? "확인" : _ref34$confirmLabel,
-    danger = _ref34.danger,
-    onConfirm = _ref34.onConfirm,
-    onClose = _ref34.onClose;
+function ConfirmModal(_ref36) {
+  var open = _ref36.open,
+    _ref36$title = _ref36.title,
+    title = _ref36$title === void 0 ? "확인" : _ref36$title,
+    message = _ref36.message,
+    _ref36$confirmLabel = _ref36.confirmLabel,
+    confirmLabel = _ref36$confirmLabel === void 0 ? "확인" : _ref36$confirmLabel,
+    danger = _ref36.danger,
+    onConfirm = _ref36.onConfirm,
+    onClose = _ref36.onClose;
   var isSave = /^저장/.test(String(confirmLabel || ""));
   useEffect(function () {
     if (!open) return;
@@ -11979,17 +12294,17 @@ function nextViewCode(views) {
   });
   return "V-" + String(n + 1).padStart(2, "0");
 }
-function ViewPresetMenu(_ref35) {
-  var _ref35$views = _ref35.views,
-    views = _ref35$views === void 0 ? [] : _ref35$views,
-    activeCode = _ref35.activeCode,
-    _ref35$enabled = _ref35.enabled,
-    enabled = _ref35$enabled === void 0 ? true : _ref35$enabled,
-    onApply = _ref35.onApply,
-    onSaveNew = _ref35.onSaveNew,
-    onOverwrite = _ref35.onOverwrite,
-    onRename = _ref35.onRename,
-    onDelete = _ref35.onDelete;
+function ViewPresetMenu(_ref37) {
+  var _ref37$views = _ref37.views,
+    views = _ref37$views === void 0 ? [] : _ref37$views,
+    activeCode = _ref37.activeCode,
+    _ref37$enabled = _ref37.enabled,
+    enabled = _ref37$enabled === void 0 ? true : _ref37$enabled,
+    onApply = _ref37.onApply,
+    onSaveNew = _ref37.onSaveNew,
+    onOverwrite = _ref37.onOverwrite,
+    onRename = _ref37.onRename,
+    onDelete = _ref37.onDelete;
   var _useState239 = useState(false),
     _useState240 = _slicedToArray(_useState239, 2),
     open = _useState240[0],
@@ -12095,17 +12410,17 @@ function ViewPresetMenu(_ref35) {
     }
   }, "\uFF0B \uD604\uC7AC \uD654\uBA74 \uC800\uC7A5"))) : null);
 }
-function SaveViewModal(_ref36) {
-  var open = _ref36.open,
-    _ref36$title = _ref36.title,
-    title = _ref36$title === void 0 ? "화면 저장" : _ref36$title,
-    code = _ref36.code,
-    _ref36$initialName = _ref36.initialName,
-    initialName = _ref36$initialName === void 0 ? "" : _ref36$initialName,
-    _ref36$saveLabel = _ref36.saveLabel,
-    saveLabel = _ref36$saveLabel === void 0 ? "저장" : _ref36$saveLabel,
-    onSave = _ref36.onSave,
-    onClose = _ref36.onClose;
+function SaveViewModal(_ref38) {
+  var open = _ref38.open,
+    _ref38$title = _ref38.title,
+    title = _ref38$title === void 0 ? "화면 저장" : _ref38$title,
+    code = _ref38.code,
+    _ref38$initialName = _ref38.initialName,
+    initialName = _ref38$initialName === void 0 ? "" : _ref38$initialName,
+    _ref38$saveLabel = _ref38.saveLabel,
+    saveLabel = _ref38$saveLabel === void 0 ? "저장" : _ref38$saveLabel,
+    onSave = _ref38.onSave,
+    onClose = _ref38.onClose;
   var _useState241 = useState(initialName),
     _useState242 = _slicedToArray(_useState241, 2),
     name = _useState242[0],
@@ -12993,8 +13308,8 @@ function App() {
     });
   };
   var onSearchPaste = function onSearchPaste(e) {
-    var _ref37, _ref38;
-    var items = (_ref37 = e.clipboardData || window.clipboardData) === null || _ref37 === void 0 ? void 0 : _ref37.items;
+    var _ref39, _ref40;
+    var items = (_ref39 = e.clipboardData || window.clipboardData) === null || _ref39 === void 0 ? void 0 : _ref39.items;
     if (items) {
       var _iterator5 = _createForOfIteratorHelper(items),
         _step5;
@@ -13013,7 +13328,7 @@ function App() {
         _iterator5.f();
       }
     }
-    var text = ((_ref38 = e.clipboardData || window.clipboardData) === null || _ref38 === void 0 ? void 0 : _ref38.getData("text")) || "";
+    var text = ((_ref40 = e.clipboardData || window.clipboardData) === null || _ref40 === void 0 ? void 0 : _ref40.getData("text")) || "";
     var parsed = parsePastedOrder(text);
     if (parsed && parsed.lines.length > 0) {
       e.preventDefault();
@@ -13032,29 +13347,29 @@ function App() {
     ocrBusy = _useState320[0],
     setOcrBusy = _useState320[1];
   var ocrImage = function () {
-    var _ref39 = _asyncToGenerator(_regenerator().m(function _callee(file) {
+    var _ocrImage = _asyncToGenerator(_regenerator().m(function _callee4(file) {
       var _window$claude;
       var dataUrl, _String$split, _String$split2, meta, b64, media, out, text, parsed, lines, _t;
-      return _regenerator().w(function (_context) {
-        while (1) switch (_context.p = _context.n) {
+      return _regenerator().w(function (_context4) {
+        while (1) switch (_context4.p = _context4.n) {
           case 0:
             if (!(!file || ocrBusy)) {
-              _context.n = 1;
+              _context4.n = 1;
               break;
             }
-            return _context.a(2);
+            return _context4.a(2);
           case 1:
             if ((_window$claude = window.claude) !== null && _window$claude !== void 0 && _window$claude.complete) {
-              _context.n = 2;
+              _context4.n = 2;
               break;
             }
             showToast("이미지 인식을 쓸 수 없습니다");
-            return _context.a(2);
+            return _context4.a(2);
           case 2:
             setOcrBusy(true);
             showToast("이미지에서 주문 내용을 읽는 중…");
-            _context.p = 3;
-            _context.n = 4;
+            _context4.p = 3;
+            _context4.n = 4;
             return new Promise(function (res, rej) {
               var r = new FileReader();
               r.onload = function () {
@@ -13064,10 +13379,10 @@ function App() {
               r.readAsDataURL(file);
             });
           case 4:
-            dataUrl = _context.v;
+            dataUrl = _context4.v;
             _String$split = String(dataUrl).split(","), _String$split2 = _slicedToArray(_String$split, 2), meta = _String$split2[0], b64 = _String$split2[1];
             media = (meta.match(/data:(.*?);/) || [])[1] || "image/png";
-            _context.n = 5;
+            _context4.n = 5;
             return window.claude.complete({
               max_tokens: 1000,
               messages: [{
@@ -13086,7 +13401,7 @@ function App() {
               }]
             });
           case 5:
-            out = _context.v;
+            out = _context4.v;
             text = (out || "").trim();
             parsed = text && text !== "NONE" ? parsePastedOrder(text) : null;
             if (parsed && parsed.lines.length > 0) {
@@ -13100,22 +13415,23 @@ function App() {
               setQuery("");
               showToast(parsed.lines.length + "줄을 이미지에서 불러왔습니다. 확인해 주세요");
             } else showToast("이미지에서 주문 내용을 찾지 못했습니다");
-            _context.n = 7;
+            _context4.n = 7;
             break;
           case 6:
-            _context.p = 6;
-            _t = _context.v;
+            _context4.p = 6;
+            _t = _context4.v;
             showToast("이미지 인식에 실패했습니다");
           case 7:
             setOcrBusy(false);
           case 8:
-            return _context.a(2);
+            return _context4.a(2);
         }
-      }, _callee, null, [[3, 6]]);
+      }, _callee4, null, [[3, 6]]);
     }));
-    return function ocrImage(_x) {
-      return _ref39.apply(this, arguments);
-    };
+    function ocrImage(_x2) {
+      return _ocrImage.apply(this, arguments);
+    }
+    return ocrImage;
   }();
   var resolvePartnerItems = function resolvePartnerItems(partner, lines) {
     return applyMappings(partner, lines);
@@ -13254,7 +13570,7 @@ function App() {
   var toggle = function toggle(id) {
     return setChecked(function (prev) {
       var next = new Set(prev);
-      if (next.has(id)) next["delete"](id);else next.add(id);
+      if (next.has(id)) next.delete(id);else next.add(id);
       return next;
     });
   };
@@ -13272,17 +13588,17 @@ function App() {
     setPrintSales(sel);
   };
   var deleteChecked = function () {
-    var _ref40 = _asyncToGenerator(_regenerator().m(function _callee2() {
-      return _regenerator().w(function (_context2) {
-        while (1) switch (_context2.n) {
+    var _deleteChecked = _asyncToGenerator(_regenerator().m(function _callee5() {
+      return _regenerator().w(function (_context5) {
+        while (1) switch (_context5.n) {
           case 0:
             if (!(checked.size === 0)) {
-              _context2.n = 1;
+              _context5.n = 1;
               break;
             }
-            return _context2.a(2);
+            return _context5.a(2);
           case 1:
-            _context2.n = 2;
+            _context5.n = 2;
             return nmConfirm({
               title: "선택 삭제",
               message: "\uC120\uD0DD\uD55C ".concat(checked.size, "\uAC74\uC744 \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uC7A0\uC2DC \uB3D9\uC548 \uB418\uB3CC\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4"),
@@ -13290,11 +13606,11 @@ function App() {
               danger: true
             });
           case 2:
-            if (_context2.v) {
-              _context2.n = 3;
+            if (_context5.v) {
+              _context5.n = 3;
               break;
             }
-            return _context2.a(2);
+            return _context5.a(2);
           case 3:
             setSalesList(function (prev) {
               return prev.map(function (s) {
@@ -13305,13 +13621,14 @@ function App() {
             });
             setChecked(new Set());
           case 4:
-            return _context2.a(2);
+            return _context5.a(2);
         }
-      }, _callee2);
+      }, _callee5);
     }));
-    return function deleteChecked() {
-      return _ref40.apply(this, arguments);
-    };
+    function deleteChecked() {
+      return _deleteChecked.apply(this, arguments);
+    }
+    return deleteChecked;
   }();
   var _useState329 = useState(null),
     _useState330 = _slicedToArray(_useState329, 2),
@@ -13423,7 +13740,7 @@ function App() {
     } catch (e) {}
     setChecked(new Set());
     setSendOpen(false);
-    alert("".concat(payload.length, "\uAC74\uC744 \uB9E4\uCD9C \uC804\uD45C\uB85C \uBCF4\uB0C8\uC2B5\uB2C8\uB2E4. \uB9E4\uCD9C \uD654\uBA74\uC5D0\uC11C \uD655\uC778\uD558\uC138\uC694."));
+    showToast("".concat(payload.length, "\uAC74\uC744 \uB9E4\uCD9C \uC804\uD45C\uB85C \uBCF4\uB0C8\uC2B5\uB2C8\uB2E4. \uB9E4\uCD9C \uD654\uBA74\uC5D0\uC11C \uD655\uC778\uD558\uC138\uC694."));
   };
   var handleEntrySave = function handleEntrySave(data) {
     if (data.editId) {
@@ -13966,7 +14283,7 @@ function App() {
       if (status === "완료" && sale && sale.lines.some(function (l) {
         return !l.code || !String(l.code).trim();
       })) {
-        alert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없습니다.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
+        nmAlert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없습니다.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
         return;
       }
       setSalesList(function (prev) {

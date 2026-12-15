@@ -814,3 +814,55 @@ window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;
     e.preventDefault(); e.stopImmediatePropagation(); btn.click();
   }, true);
 })();
+
+/* ── 화면 디자인 팝업(브라우저 confirm/alert 대신) — 모든 화면 공통 ──
+   nmAsk({ title, message, confirmLabel, cancelLabel, danger }) → Promise<boolean>
+   nmPrompt({ title, message, value, placeholder }) → Promise<string|null>
+   nmAlert(message, { title, label }) → Promise<void>      Enter = 확인, Esc = 취소 */
+(function nmDialogs(){
+  if (window.nmAsk) return;
+  var css = ".nmdlg-root{position:fixed;inset:0;z-index:2000;background:rgba(20,20,20,.34);display:flex;align-items:center;justify-content:center;padding:20px;animation:nmdlgIn .12s ease-out}"
+    + ".nmdlg{width:min(440px,100%);background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden;font-family:Inter,'Noto Sans KR',sans-serif}"
+    + ".nmdlg-b{padding:22px 24px 18px}.nmdlg-t{margin:0 0 8px;font-size:16px;font-weight:700;letter-spacing:-.01em}.nmdlg-m{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2,#555);white-space:pre-line;word-break:keep-all}"
+    + ".nmdlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:var(--bg-2,#f6f6f4);border-top:1px solid var(--line,#e7e5e0)}"
+    + ".nmdlg-f button{appearance:none;cursor:pointer;height:38px;min-width:72px;padding:0 16px;border-radius:10px;font:600 13px Inter,'Noto Sans KR',sans-serif}"
+    + ".nmdlg-no{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#111)}.nmdlg-no:hover{border-color:var(--ink-3,#999)}"
+    + ".nmdlg-ok{border:0;background:var(--accent,#111);color:#fff}.nmdlg-ok.is-danger{background:#c43c3c}.nmdlg-ok:hover{filter:brightness(1.08)}"
+    + ".nmdlg-in{display:block;width:100%;box-sizing:border-box;margin-top:12px;height:40px;border:1px solid var(--line,#ddd);border-radius:10px;padding:0 12px;font:500 14px Inter,'Noto Sans KR',sans-serif;background:var(--card,#fff);color:var(--ink,#111)}.nmdlg-in:focus{outline:0;border-color:var(--ink,#111)}"
+    + "@keyframes nmdlgIn{from{opacity:0}to{opacity:1}}";
+  var ensureCss = function () { if (document.getElementById("nmdlg-css")) return; var s = document.createElement("style"); s.id = "nmdlg-css"; s.textContent = css; document.head.appendChild(s); };
+  var open = function (o, two) {
+    return new Promise(function (resolve) {
+      ensureCss();
+      var root = document.createElement("div"); root.className = "nmdlg-root";
+      var box = document.createElement("div"); box.className = "nmdlg"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true");
+      var b = document.createElement("div"); b.className = "nmdlg-b";
+      var t = document.createElement("h3"); t.className = "nmdlg-t"; t.textContent = o.title || (two ? "확인" : "알림");
+      var m = document.createElement("p"); m.className = "nmdlg-m"; m.textContent = o.message || "";
+      b.appendChild(t); b.appendChild(m);
+      var inp = null;
+      if (o.input) { inp = document.createElement("input"); inp.className = "nmdlg-in"; inp.value = o.value == null ? "" : String(o.value); inp.placeholder = o.placeholder || ""; b.appendChild(inp); }
+      var f = document.createElement("div"); f.className = "nmdlg-f";
+      var no = null;
+      if (two) { no = document.createElement("button"); no.type = "button"; no.className = "nmdlg-no"; no.textContent = o.cancelLabel || "취소"; f.appendChild(no); }
+      var ok = document.createElement("button"); ok.type = "button"; ok.className = "nmdlg-ok" + (o.danger ? " is-danger" : ""); ok.textContent = o.confirmLabel || "확인"; f.appendChild(ok);
+      box.appendChild(b); box.appendChild(f); root.appendChild(box); document.body.appendChild(root);
+      var prev = document.activeElement;
+      var done = function (v) { window.removeEventListener("keydown", key, true); root.remove(); try { prev && prev.focus && prev.focus(); } catch (e) {} resolve(inp ? (v ? inp.value : null) : v); };
+      var key = function (e) {
+        if (!document.body.contains(root)) return;
+        var all = document.querySelectorAll(".nmdlg-root"); if (all[all.length - 1] !== root) return;
+        if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); done(false); }
+        else if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopImmediatePropagation(); done(true); }
+      };
+      window.addEventListener("keydown", key, true);
+      ok.onclick = function () { done(true); };
+      if (no) no.onclick = function () { done(false); };
+      root.addEventListener("mousedown", function (e) { if (e.target === root) done(false); });
+      setTimeout(function () { if (inp) { inp.focus(); inp.select(); } else ok.focus(); }, 0);
+    });
+  };
+  window.nmAsk = function (o) { return open(typeof o === "string" ? { message: o } : (o || {}), true); };
+  window.nmPrompt = function (o) { return open(Object.assign({ input: true }, typeof o === "string" ? { message: o } : (o || {})), true); };
+  window.nmAlert = function (msg, o) { return open(Object.assign({ message: msg }, o || {}), false).then(function () {}); };
+})();

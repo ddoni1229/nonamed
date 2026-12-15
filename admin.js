@@ -1,26 +1,24 @@
 "use strict";
 
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
+function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == _typeof(o) ? o : o + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _createForOfIteratorHelper(e, t) { var _n = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n) { if (Array.isArray(e) || (_n = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n && (e = _n); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n = _n.call(e); }, n: function n() { u = !0; var r = _n.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u && null != _n.return) { var r = _n.return(); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
 var _React = React,
   useState = _React.useState,
   useEffect = _React.useEffect,
@@ -154,7 +152,7 @@ function AdGate(_ref) {
     setFactor = _useState14[1];
   var codeRef = useRef(null);
   var next = function () {
-    var _ref2 = _asyncToGenerator(_regenerator().m(function _callee() {
+    var _next2 = _asyncToGenerator(_regenerator().m(function _callee() {
       var isStaff, aal, role, u, fs, ok, _iterator, _step, f, en, _t, _t2, _t3, _t4, _t5, _t6, _t7;
       return _regenerator().w(function (_context) {
         while (1) switch (_context.p = _context.n) {
@@ -273,9 +271,10 @@ function AdGate(_ref) {
         }
       }, _callee, null, [[10, 14, 15, 16]]);
     }));
-    return function next() {
-      return _ref2.apply(this, arguments);
-    };
+    function next() {
+      return _next2.apply(this, arguments);
+    }
+    return next;
   }();
   useEffect(function () {
     if (!adSb) {
@@ -285,13 +284,13 @@ function AdGate(_ref) {
     }
     adSb.auth.getSession().then(function (r) {
       return r.data && r.data.session ? next() : setStage("login");
-    })["catch"](function (x) {
+    }).catch(function (x) {
       setStage("login");
       setErr(adErr(x));
     });
   }, []);
   var login = function () {
-    var _ref3 = _asyncToGenerator(_regenerator().m(function _callee2(e) {
+    var _login = _asyncToGenerator(_regenerator().m(function _callee2(e) {
       var _t8, _t9;
       return _regenerator().w(function (_context2) {
         while (1) switch (_context2.p = _context2.n) {
@@ -334,12 +333,13 @@ function AdGate(_ref) {
         }
       }, _callee2, null, [[2, 5, 6, 7]]);
     }));
-    return function login(_x) {
-      return _ref3.apply(this, arguments);
-    };
+    function login(_x) {
+      return _login.apply(this, arguments);
+    }
+    return login;
   }();
   var verify = function () {
-    var _ref4 = _asyncToGenerator(_regenerator().m(function _callee3(e) {
+    var _verify = _asyncToGenerator(_regenerator().m(function _callee3(e) {
       var c, _t0, _t1;
       return _regenerator().w(function (_context3) {
         while (1) switch (_context3.p = _context3.n) {
@@ -383,12 +383,13 @@ function AdGate(_ref) {
         }
       }, _callee3, null, [[2, 5, 6, 7]]);
     }));
-    return function verify(_x2) {
-      return _ref4.apply(this, arguments);
-    };
+    function verify(_x2) {
+      return _verify.apply(this, arguments);
+    }
+    return verify;
   }();
   var cancel = function () {
-    var _ref5 = _asyncToGenerator(_regenerator().m(function _callee4() {
+    var _cancel = _asyncToGenerator(_regenerator().m(function _callee4() {
       return _regenerator().w(function (_context4) {
         while (1) switch (_context4.n) {
           case 0:
@@ -406,9 +407,10 @@ function AdGate(_ref) {
         }
       }, _callee4);
     }));
-    return function cancel() {
-      return _ref5.apply(this, arguments);
-    };
+    function cancel() {
+      return _cancel.apply(this, arguments);
+    }
+    return cancel;
   }();
   if (stage === "loading") return React.createElement("div", {
     className: "ad-gate"
@@ -511,11 +513,11 @@ function adApplyItems(config, entry) {
   c.__applied = Array.from(new Set([].concat(_toConsumableArray(c.__applied || []), [entry.id])));
   return c;
 }
-function AdPending(_ref6) {
-  var rows = _ref6.rows,
-    role = _ref6.role,
-    toast = _ref6.toast,
-    reload = _ref6.reload;
+function AdPending(_ref2) {
+  var rows = _ref2.rows,
+    role = _ref2.role,
+    toast = _ref2.toast,
+    reload = _ref2.reload;
   var _useState15 = useState([]),
     _useState16 = _slicedToArray(_useState15, 2),
     log = _useState16[0],
@@ -533,7 +535,7 @@ function AdPending(_ref6) {
       return setLog((j.entries || []).filter(function (e) {
         return e.id && e.newItems && e.newItems.length;
       }));
-    })["catch"](function () {
+    }).catch(function () {
       return setLog([]);
     });
   }, []);
@@ -562,12 +564,12 @@ function AdPending(_ref6) {
     });
   });
   var approve = function () {
-    var _ref8 = _asyncToGenerator(_regenerator().m(function _callee5(_ref7) {
+    var _approve = _asyncToGenerator(_regenerator().m(function _callee5(_ref3) {
       var e, k, t, v, _t10, _t11, _t12;
       return _regenerator().w(function (_context5) {
         while (1) switch (_context5.p = _context5.n) {
           case 0:
-            e = _ref7.e, k = _ref7.k, t = _ref7.t;
+            e = _ref3.e, k = _ref3.k, t = _ref3.t;
             setBusy(true);
             _context5.p = 1;
             _t10 = adChk;
@@ -607,9 +609,10 @@ function AdPending(_ref6) {
         }
       }, _callee5, null, [[1, 5, 6, 7]]);
     }));
-    return function approve(_x3) {
-      return _ref8.apply(this, arguments);
-    };
+    function approve(_x3) {
+      return _approve.apply(this, arguments);
+    }
+    return approve;
   }();
   if (!pend.length) return null;
   return React.createElement("div", {
@@ -638,9 +641,9 @@ function AdPending(_ref6) {
     }, "\uC2B9\uC778 \u2192 \uC0C8 \uCD08\uC548") : null);
   })));
 }
-function AdTemplates(_ref9) {
-  var role = _ref9.role,
-    toast = _ref9.toast;
+function AdTemplates(_ref4) {
+  var role = _ref4.role,
+    toast = _ref4.toast;
   var _useState19 = useState(null),
     _useState20 = _slicedToArray(_useState19, 2),
     rows = _useState20[0],
@@ -682,50 +685,81 @@ function AdTemplates(_ref9) {
     if (cos) return;
     adSb.rpc("nm_admin_companies").then(function (r) {
       return setCos(adChk(r) || []);
-    })["catch"](function () {
+    }).catch(function () {
       return setCos([]);
     });
   };
-  var importFrom = function importFrom() {
-    if (!from) return;
-    var c = (cos || []).find(function (x) {
-      return x.id === from;
-    });
-    if (!confirm("'".concat(c ? c.name : "", "' \uC758 \uD654\uBA74 \uC124\uC815\uC73C\uB85C \uC774 \uCD08\uC548 \uB0B4\uC6A9\uC744 \uBC14\uAFB8\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? (\uC800\uC7A5 \uC804\uAE4C\uC9C0\uB294 \uBC18\uC601\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)"))) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee6() {
-      var cfg, _t13;
-      return _regenerator().w(function (_context6) {
-        while (1) switch (_context6.n) {
-          case 0:
-            _t13 = adChk;
-            _context6.n = 1;
-            return adSb.rpc("nm_admin_company_settings", {
-              p_company: from
-            });
-          case 1:
-            cfg = _t13(_context6.v);
-            setText(JSON.stringify(cfg || {}, null, 2));
-            if (!note) setNote((c ? c.name : "") + " 화면 기준");
-          case 2:
-            return _context6.a(2);
-        }
-      }, _callee6);
-    })), "불러왔습니다. 확인 후 저장해 주세요.");
-  };
-  var load = function () {
-    var _ref1 = _asyncToGenerator(_regenerator().m(function _callee7(keepSel) {
-      var d, t, _t14, _t15;
+  var importFrom = function () {
+    var _importFrom = _asyncToGenerator(_regenerator().m(function _callee7() {
+      var c;
       return _regenerator().w(function (_context7) {
-        while (1) switch (_context7.p = _context7.n) {
+        while (1) switch (_context7.n) {
           case 0:
-            _context7.p = 0;
+            if (from) {
+              _context7.n = 1;
+              break;
+            }
+            return _context7.a(2);
+          case 1:
+            c = (cos || []).find(function (x) {
+              return x.id === from;
+            });
+            _context7.n = 2;
+            return nmAsk({
+              title: "화면 설정 불러오기",
+              message: "'".concat(c ? c.name : "", "' \uC758 \uD654\uBA74 \uC124\uC815\uC73C\uB85C \uC774 \uCD08\uC548 \uB0B4\uC6A9\uC744 \uBC14\uAFB8\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?\n\uC800\uC7A5 \uC804\uAE4C\uC9C0\uB294 \uBC18\uC601\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."),
+              confirmLabel: "불러오기"
+            });
+          case 2:
+            if (_context7.v) {
+              _context7.n = 3;
+              break;
+            }
+            return _context7.a(2);
+          case 3:
+            run(_asyncToGenerator(_regenerator().m(function _callee6() {
+              var cfg, _t13;
+              return _regenerator().w(function (_context6) {
+                while (1) switch (_context6.n) {
+                  case 0:
+                    _t13 = adChk;
+                    _context6.n = 1;
+                    return adSb.rpc("nm_admin_company_settings", {
+                      p_company: from
+                    });
+                  case 1:
+                    cfg = _t13(_context6.v);
+                    setText(JSON.stringify(cfg || {}, null, 2));
+                    if (!note) setNote((c ? c.name : "") + " 화면 기준");
+                  case 2:
+                    return _context6.a(2);
+                }
+              }, _callee6);
+            })), "불러왔습니다. 확인 후 저장해 주세요.");
+          case 4:
+            return _context7.a(2);
+        }
+      }, _callee7);
+    }));
+    function importFrom() {
+      return _importFrom.apply(this, arguments);
+    }
+    return importFrom;
+  }();
+  var load = function () {
+    var _load = _asyncToGenerator(_regenerator().m(function _callee8(keepSel) {
+      var d, t, _t14, _t15;
+      return _regenerator().w(function (_context8) {
+        while (1) switch (_context8.p = _context8.n) {
+          case 0:
+            _context8.p = 0;
             _t14 = adChk;
-            _context7.n = 1;
+            _context8.n = 1;
             return adSb.from("nm_templates").select("key,version,status,config,note,created_at,published_at").order("version", {
               ascending: false
             });
           case 1:
-            d = _t14(_context7.v);
+            d = _t14(_context8.v);
             setRows(d || []);
             setErr("");
             if (keepSel) {
@@ -734,21 +768,22 @@ function AdTemplates(_ref9) {
               });
               pick(t || null);
             }
-            _context7.n = 3;
+            _context8.n = 3;
             break;
           case 2:
-            _context7.p = 2;
-            _t15 = _context7.v;
+            _context8.p = 2;
+            _t15 = _context8.v;
             setErr(adErr(_t15));
             setRows([]);
           case 3:
-            return _context7.a(2);
+            return _context8.a(2);
         }
-      }, _callee7, null, [[0, 2]]);
+      }, _callee8, null, [[0, 2]]);
     }));
-    return function load(_x4) {
-      return _ref1.apply(this, arguments);
-    };
+    function load(_x4) {
+      return _load.apply(this, arguments);
+    }
+    return load;
   }();
   useEffect(function () {
     load();
@@ -803,71 +838,72 @@ function AdTemplates(_ref9) {
   var dirty = cur && cur.status === "draft" && (JSON.stringify(cur.config || {}) !== JSON.stringify(parsed || {}) || (cur.note || "") !== note);
   dirtyRef.current = !!dirty;
   var run = function () {
-    var _ref10 = _asyncToGenerator(_regenerator().m(function _callee8(fn, msg) {
+    var _run = _asyncToGenerator(_regenerator().m(function _callee9(fn, msg) {
       var r, _t16;
-      return _regenerator().w(function (_context8) {
-        while (1) switch (_context8.p = _context8.n) {
+      return _regenerator().w(function (_context9) {
+        while (1) switch (_context9.p = _context9.n) {
           case 0:
             setBusy(true);
-            _context8.p = 1;
-            _context8.n = 2;
+            _context9.p = 1;
+            _context9.n = 2;
             return fn();
           case 2:
-            r = _context8.v;
+            r = _context9.v;
             toast(msg);
-            return _context8.a(2, r);
+            return _context9.a(2, r);
           case 3:
-            _context8.p = 3;
-            _t16 = _context8.v;
+            _context9.p = 3;
+            _t16 = _context9.v;
             toast(adErr(_t16), true);
-            return _context8.a(2, null);
+            return _context9.a(2, null);
           case 4:
-            _context8.p = 4;
+            _context9.p = 4;
             setBusy(false);
-            return _context8.f(4);
+            return _context9.f(4);
           case 5:
-            return _context8.a(2);
+            return _context9.a(2);
         }
-      }, _callee8, null, [[1, 3, 4, 5]]);
+      }, _callee9, null, [[1, 3, 4, 5]]);
     }));
-    return function run(_x5, _x6) {
-      return _ref10.apply(this, arguments);
-    };
+    function run(_x5, _x6) {
+      return _run.apply(this, arguments);
+    }
+    return run;
   }();
   var newDraft = function newDraft() {
-    return run(_asyncToGenerator(_regenerator().m(function _callee9() {
+    return run(_asyncToGenerator(_regenerator().m(function _callee0() {
       var v, _t17;
-      return _regenerator().w(function (_context9) {
-        while (1) switch (_context9.n) {
+      return _regenerator().w(function (_context0) {
+        while (1) switch (_context0.n) {
           case 0:
             _t17 = adChk;
-            _context9.n = 1;
+            _context0.n = 1;
             return adSb.rpc("nm_admin_new_draft", {
               p_key: kind,
               p_from: cur ? cur.version : live(kind) ? live(kind).version : null
             });
           case 1:
-            v = _t17(_context9.v);
-            _context9.n = 2;
+            v = _t17(_context0.v);
+            _context0.n = 2;
             return load({
               key: kind,
               version: v
             });
           case 2:
-            return _context9.a(2);
+            return _context0.a(2);
         }
-      }, _callee9);
+      }, _callee0);
     })), "새 초안을 만들었습니다.");
   };
   var save = function save() {
     if (!parsed) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee0() {
+    run(_asyncToGenerator(_regenerator().m(function _callee1() {
       var _t18;
-      return _regenerator().w(function (_context0) {
-        while (1) switch (_context0.n) {
+      return _regenerator().w(function (_context1) {
+        while (1) switch (_context1.n) {
           case 0:
             _t18 = adChk;
-            _context0.n = 1;
+            _context1.n = 1;
             return adSb.rpc("nm_admin_save_draft", {
               p_key: cur.key,
               p_version: cur.version,
@@ -875,67 +911,121 @@ function AdTemplates(_ref9) {
               p_note: note || null
             });
           case 1:
-            _t18(_context0.v);
-            _context0.n = 2;
-            return load(sel);
-          case 2:
-            return _context0.a(2);
-        }
-      }, _callee0);
-    })), "저장했습니다.");
-  };
-  var publish = function publish() {
-    if (dirty) {
-      toast("먼저 저장해 주세요", true);
-      return;
-    }
-    if (!confirm("".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?\n\uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4"))) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee1() {
-      var _t19;
-      return _regenerator().w(function (_context1) {
-        while (1) switch (_context1.n) {
-          case 0:
-            _t19 = adChk;
-            _context1.n = 1;
-            return adSb.rpc("nm_publish_template", {
-              p_key: cur.key,
-              p_version: cur.version
-            });
-          case 1:
-            _t19(_context1.v);
+            _t18(_context1.v);
             _context1.n = 2;
             return load(sel);
           case 2:
             return _context1.a(2);
         }
       }, _callee1);
-    })), "발행했습니다");
+    })), "저장했습니다.");
   };
-  var remove = function remove() {
-    if (!confirm("v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"))) return;
-    run(_asyncToGenerator(_regenerator().m(function _callee10() {
-      var _t20;
-      return _regenerator().w(function (_context10) {
-        while (1) switch (_context10.n) {
+  var publish = function () {
+    var _publish = _asyncToGenerator(_regenerator().m(function _callee11() {
+      return _regenerator().w(function (_context11) {
+        while (1) switch (_context11.n) {
           case 0:
-            _t20 = adChk;
-            _context10.n = 1;
-            return adSb.rpc("nm_admin_delete_draft", {
-              p_key: cur.key,
-              p_version: cur.version
+            if (!dirty) {
+              _context11.n = 1;
+              break;
+            }
+            toast("먼저 저장해 주세요", true);
+            return _context11.a(2);
+          case 1:
+            _context11.n = 2;
+            return nmAsk({
+              title: "템플릿 발행",
+              message: "".concat(adKind(cur.key), " v").concat(cur.version, " \uC744 \uBC1C\uD589\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?\n\uC774 \uC5C5\uC885\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD68C\uC0AC\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."),
+              confirmLabel: "발행"
+            });
+          case 2:
+            if (_context11.v) {
+              _context11.n = 3;
+              break;
+            }
+            return _context11.a(2);
+          case 3:
+            run(_asyncToGenerator(_regenerator().m(function _callee10() {
+              var _t19;
+              return _regenerator().w(function (_context10) {
+                while (1) switch (_context10.n) {
+                  case 0:
+                    _t19 = adChk;
+                    _context10.n = 1;
+                    return adSb.rpc("nm_publish_template", {
+                      p_key: cur.key,
+                      p_version: cur.version
+                    });
+                  case 1:
+                    _t19(_context10.v);
+                    _context10.n = 2;
+                    return load(sel);
+                  case 2:
+                    return _context10.a(2);
+                }
+              }, _callee10);
+            })), "발행했습니다");
+          case 4:
+            return _context11.a(2);
+        }
+      }, _callee11);
+    }));
+    function publish() {
+      return _publish.apply(this, arguments);
+    }
+    return publish;
+  }();
+  var remove = function () {
+    var _remove = _asyncToGenerator(_regenerator().m(function _callee13() {
+      return _regenerator().w(function (_context13) {
+        while (1) switch (_context13.n) {
+          case 0:
+            _context13.n = 1;
+            return nmAsk({
+              title: "초안 삭제",
+              message: "v".concat(cur.version, " \uCD08\uC548\uC744 \uC9C0\uC6B0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
+              confirmLabel: "삭제",
+              danger: true
             });
           case 1:
-            _t20(_context10.v);
-            _context10.n = 2;
-            return load();
+            if (_context13.v) {
+              _context13.n = 2;
+              break;
+            }
+            return _context13.a(2);
           case 2:
-            pick(null);
+            run(_asyncToGenerator(_regenerator().m(function _callee12() {
+              var _t20;
+              return _regenerator().w(function (_context12) {
+                while (1) switch (_context12.n) {
+                  case 0:
+                    _t20 = adChk;
+                    _context12.n = 1;
+                    return adSb.rpc("nm_admin_delete_draft", {
+                      p_key: cur.key,
+                      p_version: cur.version
+                    });
+                  case 1:
+                    _t20(_context12.v);
+                    _context12.n = 2;
+                    return load();
+                  case 2:
+                    pick(null);
+                  case 3:
+                    return _context12.a(2);
+                }
+              }, _callee12);
+            })), "초안을 지웠습니다.");
           case 3:
-            return _context10.a(2);
+            return _context13.a(2);
         }
-      }, _callee10);
-    })), "초안을 지웠습니다.");
-  };
+      }, _callee13);
+    }));
+    function remove() {
+      return _remove.apply(this, arguments);
+    }
+    return remove;
+  }();
   return React.createElement(React.Fragment, null, React.createElement(AdPending, {
     rows: rows,
     role: role,
@@ -1098,7 +1188,7 @@ function AdChangelog() {
       return r.json();
     }).then(function (j) {
       return setLog(j.entries || []);
-    })["catch"](function () {
+    }).catch(function () {
       setErr("이력을 불러오지 못했습니다.");
       setLog([]);
     });
@@ -1166,7 +1256,7 @@ function AdCompanies() {
   useEffect(function () {
     adSb.rpc("nm_admin_companies").then(function (r) {
       setRows(adChk(r) || []);
-    })["catch"](function (x) {
+    }).catch(function (x) {
       setErr(adErr(x));
       setRows([]);
     });
@@ -1213,8 +1303,8 @@ function AdCompanies() {
     }, c.members), React.createElement("td", null, adDate(c.created_at)), React.createElement("td", null, adDate(c.trial_end)));
   })))));
 }
-function AdAudit(_ref15) {
-  var role = _ref15.role;
+function AdAudit(_ref0) {
+  var role = _ref0.role;
   var _useState49 = useState(null),
     _useState50 = _slicedToArray(_useState49, 2),
     rows = _useState50[0],
@@ -1232,7 +1322,7 @@ function AdAudit(_ref15) {
       ascending: false
     }).limit(300).then(function (r) {
       return setRows(adChk(r) || []);
-    })["catch"](function (x) {
+    }).catch(function (x) {
       setErr(adErr(x));
       setRows([]);
     });
@@ -1278,7 +1368,7 @@ function AdStaff() {
   useEffect(function () {
     adSb.from("nm_staff").select("email,role,active,created_at").order("created_at").then(function (r) {
       return setRows(adChk(r) || []);
-    })["catch"](function (x) {
+    }).catch(function (x) {
       setErr(adErr(x));
       setRows([]);
     });
@@ -1302,8 +1392,8 @@ function AdStaff() {
   }))));
 }
 var PV_PAGES = [["dashboard.html", "대시보드"], ["매출관리.html", "매출"], ["매입관리.html", "매입"], ["거래처등록.html", "거래처"], ["품목리스트.html", "품목"], ["입출금관리.html", "입출금"], ["세금관리.html", "세금"]];
-function AdPreview(_ref16) {
-  var role = _ref16.role;
+function AdPreview(_ref1) {
+  var role = _ref1.role;
   var _useState57 = useState([]),
     _useState58 = _slicedToArray(_useState57, 2),
     rows = _useState58[0],
@@ -1339,7 +1429,7 @@ function AdPreview(_ref16) {
       ascending: false
     }).then(function (r) {
       return setRows(adChk(r) || []);
-    })["catch"](function () {
+    }).catch(function () {
       return setRows([]);
     });
   };
@@ -1482,10 +1572,10 @@ function AdPreview(_ref16) {
   }, "\uD654\uBA74\uC5D0\uC11C \uD3B8\uC9D1") : null)), React.createElement("nav", {
     className: "ad-pv-pages",
     "aria-label": "\uD654\uBA74"
-  }, PV_PAGES.map(function (_ref17) {
-    var _ref18 = _slicedToArray(_ref17, 2),
-      f = _ref18[0],
-      n = _ref18[1];
+  }, PV_PAGES.map(function (_ref10) {
+    var _ref11 = _slicedToArray(_ref10, 2),
+      f = _ref11[0],
+      n = _ref11[1];
     return React.createElement("button", {
       key: f,
       className: "ad-tab" + (page === f ? " is-on" : ""),
@@ -1531,9 +1621,9 @@ var AD_TABS = [{
   key: "staff",
   label: "운영자"
 }];
-function AdConsole(_ref19) {
-  var me = _ref19.me,
-    onOut = _ref19.onOut;
+function AdConsole(_ref12) {
+  var me = _ref12.me,
+    onOut = _ref12.onOut;
   var _useState71 = useState(function () {
       var h = location.hash.slice(1);
       return AD_TABS.some(function (t) {
@@ -1611,33 +1701,34 @@ function AdminApp() {
     me = _useState76[0],
     setMe = _useState76[1];
   var out = function () {
-    var _ref20 = _asyncToGenerator(_regenerator().m(function _callee11() {
+    var _out = _asyncToGenerator(_regenerator().m(function _callee14() {
       var _t21;
-      return _regenerator().w(function (_context11) {
-        while (1) switch (_context11.p = _context11.n) {
+      return _regenerator().w(function (_context14) {
+        while (1) switch (_context14.p = _context14.n) {
           case 0:
-            _context11.p = 0;
-            _context11.n = 1;
+            _context14.p = 0;
+            _context14.n = 1;
             return adSb.auth.signOut({
               scope: "local"
             });
           case 1:
-            _context11.n = 3;
+            _context14.n = 3;
             break;
           case 2:
-            _context11.p = 2;
-            _t21 = _context11.v;
+            _context14.p = 2;
+            _t21 = _context14.v;
           case 3:
             setMe(null);
             history.replaceState(null, "", location.pathname);
           case 4:
-            return _context11.a(2);
+            return _context14.a(2);
         }
-      }, _callee11, null, [[0, 2]]);
+      }, _callee14, null, [[0, 2]]);
     }));
-    return function out() {
-      return _ref20.apply(this, arguments);
-    };
+    function out() {
+      return _out.apply(this, arguments);
+    }
+    return out;
   }();
   return me ? React.createElement(AdConsole, {
     me: me,
@@ -1647,3 +1738,118 @@ function AdminApp() {
   });
 }
 ReactDOM.createRoot(document.getElementById("app")).render(React.createElement(AdminApp, null));
+(function nmDialogs() {
+  if (window.nmAsk) return;
+  var css = ".nmdlg-root{position:fixed;inset:0;z-index:2000;background:rgba(20,20,20,.34);display:flex;align-items:center;justify-content:center;padding:20px;animation:nmdlgIn .12s ease-out}" + ".nmdlg{width:min(440px,100%);background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden;font-family:Inter,'Noto Sans KR',sans-serif}" + ".nmdlg-b{padding:22px 24px 18px}.nmdlg-t{margin:0 0 8px;font-size:16px;font-weight:700;letter-spacing:-.01em}.nmdlg-m{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2,#555);white-space:pre-line;word-break:keep-all}" + ".nmdlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:var(--bg-2,#f6f6f4);border-top:1px solid var(--line,#e7e5e0)}" + ".nmdlg-f button{appearance:none;cursor:pointer;height:38px;min-width:72px;padding:0 16px;border-radius:10px;font:600 13px Inter,'Noto Sans KR',sans-serif}" + ".nmdlg-no{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#111)}.nmdlg-no:hover{border-color:var(--ink-3,#999)}" + ".nmdlg-ok{border:0;background:var(--accent,#111);color:#fff}.nmdlg-ok.is-danger{background:#c43c3c}.nmdlg-ok:hover{filter:brightness(1.08)}" + ".nmdlg-in{display:block;width:100%;box-sizing:border-box;margin-top:12px;height:40px;border:1px solid var(--line,#ddd);border-radius:10px;padding:0 12px;font:500 14px Inter,'Noto Sans KR',sans-serif;background:var(--card,#fff);color:var(--ink,#111)}.nmdlg-in:focus{outline:0;border-color:var(--ink,#111)}" + "@keyframes nmdlgIn{from{opacity:0}to{opacity:1}}";
+  var ensureCss = function ensureCss() {
+    if (document.getElementById("nmdlg-css")) return;
+    var s = document.createElement("style");
+    s.id = "nmdlg-css";
+    s.textContent = css;
+    document.head.appendChild(s);
+  };
+  var open = function open(o, two) {
+    return new Promise(function (resolve) {
+      ensureCss();
+      var root = document.createElement("div");
+      root.className = "nmdlg-root";
+      var box = document.createElement("div");
+      box.className = "nmdlg";
+      box.setAttribute("role", "alertdialog");
+      box.setAttribute("aria-modal", "true");
+      var b = document.createElement("div");
+      b.className = "nmdlg-b";
+      var t = document.createElement("h3");
+      t.className = "nmdlg-t";
+      t.textContent = o.title || (two ? "확인" : "알림");
+      var m = document.createElement("p");
+      m.className = "nmdlg-m";
+      m.textContent = o.message || "";
+      b.appendChild(t);
+      b.appendChild(m);
+      var inp = null;
+      if (o.input) {
+        inp = document.createElement("input");
+        inp.className = "nmdlg-in";
+        inp.value = o.value == null ? "" : String(o.value);
+        inp.placeholder = o.placeholder || "";
+        b.appendChild(inp);
+      }
+      var f = document.createElement("div");
+      f.className = "nmdlg-f";
+      var no = null;
+      if (two) {
+        no = document.createElement("button");
+        no.type = "button";
+        no.className = "nmdlg-no";
+        no.textContent = o.cancelLabel || "취소";
+        f.appendChild(no);
+      }
+      var ok = document.createElement("button");
+      ok.type = "button";
+      ok.className = "nmdlg-ok" + (o.danger ? " is-danger" : "");
+      ok.textContent = o.confirmLabel || "확인";
+      f.appendChild(ok);
+      box.appendChild(b);
+      box.appendChild(f);
+      root.appendChild(box);
+      document.body.appendChild(root);
+      var prev = document.activeElement;
+      var done = function done(v) {
+        window.removeEventListener("keydown", key, true);
+        root.remove();
+        try {
+          prev && prev.focus && prev.focus();
+        } catch (e) {}
+        resolve(inp ? v ? inp.value : null : v);
+      };
+      var key = function key(e) {
+        if (!document.body.contains(root)) return;
+        var all = document.querySelectorAll(".nmdlg-root");
+        if (all[all.length - 1] !== root) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          done(false);
+        } else if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          done(true);
+        }
+      };
+      window.addEventListener("keydown", key, true);
+      ok.onclick = function () {
+        done(true);
+      };
+      if (no) no.onclick = function () {
+        done(false);
+      };
+      root.addEventListener("mousedown", function (e) {
+        if (e.target === root) done(false);
+      });
+      setTimeout(function () {
+        if (inp) {
+          inp.focus();
+          inp.select();
+        } else ok.focus();
+      }, 0);
+    });
+  };
+  window.nmAsk = function (o) {
+    return open(typeof o === "string" ? {
+      message: o
+    } : o || {}, true);
+  };
+  window.nmPrompt = function (o) {
+    return open(Object.assign({
+      input: true
+    }, typeof o === "string" ? {
+      message: o
+    } : o || {}), true);
+  };
+  window.nmAlert = function (msg, o) {
+    return open(Object.assign({
+      message: msg
+    }, o || {}), false).then(function () {});
+  };
+})();

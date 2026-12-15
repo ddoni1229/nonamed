@@ -2982,9 +2982,16 @@ function App() {
     window.addEventListener("pointerup", _up2);
   };
   var remove = function remove(id) {
-    if (window.confirm("이 위젯을 지우시겠습니까?")) save(widgets.filter(function (w) {
-      return w.id !== id;
-    }));
+    nmAsk({
+      title: "위젯 삭제",
+      message: "이 위젯을 지우시겠습니까?",
+      confirmLabel: "삭제",
+      danger: true
+    }).then(function (ok) {
+      if (ok) save(widgets.filter(function (w) {
+        return w.id !== id;
+      }));
+    });
   };
   return React.createElement("div", {
     className: "layout db-root"

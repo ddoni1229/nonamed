@@ -412,7 +412,7 @@ function buildStatementHTML(sales, format = "single") {
 function printDoc(sales, format = "single") {
   if (!sales || sales.length === 0) return;
   const w = window.open("", "_blank", "width=860,height=1000");
-  if (!w) { alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요."); return; }
+  if (!w) { nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", { title: "팝업 차단" }); return; }
   w.document.write(buildStatementHTML(sales, format));
   w.document.close();
   w.focus();
@@ -619,7 +619,7 @@ function PrintPreviewModal({ open, sales, onClose }) {
 
 // 매입 목록 인쇄
 function printList(rows, total) {
-  if (!rows || rows.length === 0) { alert("인쇄할 내역이 없습니다"); return; }
+  if (!rows || rows.length === 0) { nmAlert("인쇄할 내역이 없습니다.", { title: "인쇄" }); return; }
   const tr = rows.map((s, i) => `<tr><td class="c">${i+1}</td><td>${s.date}</td><td>${s.partner}</td><td>${s.lines[0].name}${s.lines.length>1?` 외 ${s.lines.length-1}건`:""}</td><td>${s.status}</td><td class="r">${fmt(s.total)}</td></tr>`).join("");
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"/><title>매입 목록</title>
   <style>@page{size:A4;margin:14mm;}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#111111;margin:0;}
@@ -633,7 +633,7 @@ function printList(rows, total) {
   <tfoot><tr><td colspan="5" class="r">합계</td><td class="r">${fmt(total)}원</td></tr></tfoot></table>
   </body></html>`;
   const w = window.open("", "_blank", "width=900,height=800");
-  if (!w) { alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요."); return; }
+  if (!w) { nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", { title: "팝업 차단" }); return; }
   w.document.write(html); w.document.close(); w.focus();
   setTimeout(() => w.print(), 300);
 }
@@ -1122,8 +1122,8 @@ function SaleDetailModal({ open, sale, onClose, onChangeStatus, onPrint }) {
                     onClick={() => onChangeStatus && onChangeStatus(sale.id, o)}>{o}</button>
                 ))}
                 <button type="button" className="status-pick status-custom"
-                  onClick={() => {
-                    const v = prompt("상태를 직접 입력하세요", sale.status || "");
+                  onClick={async () => {
+                    const v = await nmPrompt({ title: "상태 직접 입력", message: "이 전표의 상태를 입력하세요.", value: sale.status || "", confirmLabel: "변경" });
                     if (v && v.trim()) onChangeStatus && onChangeStatus(sale.id, v.trim());
                   }}>+ 직접입력</button>
               </div>
@@ -1589,7 +1589,7 @@ function printSummary(groups, label, grand, items) {
     </script>
   </body></html>`;
   const w = window.open("", "_blank", "width=1100,height=800");
-  if (!w) { alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요."); return; }
+  if (!w) { nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", { title: "팝업 차단" }); return; }
   w.document.write(html); w.document.close(); w.focus();
 }
 
@@ -1645,7 +1645,7 @@ function printItemSummary(items, label) {
     </table>
   </body></html>`;
   const w = window.open("", "_blank", "width=820,height=1000");
-  if (!w) { alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요."); return; }
+  if (!w) { nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", { title: "팝업 차단" }); return; }
   w.document.write(html); w.document.close(); w.focus();
   setTimeout(() => w.print(), 300);
 }
@@ -1732,7 +1732,7 @@ function A4Layout({ groups, items }) {
     </style></head><body><div class="page">${cards}${itemsCard}</div>
     <script>setTimeout(function(){window.print();},250);</script></body></html>`;
     const w = window.open("", "_blank", "width=900,height=1100");
-    if (!w) { alert("팝업이 차단되었습니다."); return; }
+    if (!w) { nmAlert("팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.", { title: "팝업 차단" }); return; }
     w.document.write(html); w.document.close(); w.focus();
   };
 
@@ -2498,7 +2498,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const orderOf = (key) => { const i = gridKeys.indexOf(key); return i < 0 ? 50 : i; };
   const moveGrid = (from, to) => { if (from === to) return; const a = gridKeys.slice(); const fi = a.indexOf(from), ti = a.indexOf(to); if (fi < 0 || ti < 0) return; a.splice(ti, 0, a.splice(fi, 1)[0]); setGridOrder(a); };
   const fldDrag = (key) => cfgOpen ? { draggable: true, onDragStart: () => { gridDrag.current = key; }, onDragOver: (e) => e.preventDefault(), onDrop: (e) => { e.preventDefault(); moveGrid(gridDrag.current, key); gridDrag.current = null; } } : {};
-  const gridCell = (k, label) => cfgOpen ? { onMouseDown: (e) => { e.stopPropagation(); setGridMenu(m => (m && m.key === k ? null : { key: k, label })); } } : {};
+  const gridCell = (k, label) => cfgOpen ? { "data-fk": k, onMouseDown: (e) => { e.stopPropagation(); setGridMenu(m => (m && m.key === k ? null : { key: k, label })); } } : { "data-fk": k };
   const GridMenu = ({ k, label }) => (cfgOpen && gridMenu && gridMenu.key === k) ? (
     <div className="fld-menu" onMouseDown={(e) => e.stopPropagation()}>
       <button type="button" onClick={() => { const hf = hdrFields.find(f => f.key === k); setGridMenu(null); setGridCfgFor({ key: k, initial: hf ? { ...hf } : { label: gLabel(k, label), dflt: (gridMeta[k] || {}).dflt || "" } }); }}>설정</button>
@@ -2528,8 +2528,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   useEffect(() => { try { localStorage.setItem("nonamed.purchase.baseLabels.v1", JSON.stringify(baseLabels)); } catch (e) {} }, [baseLabels]);
   const COL_LABELS = { code:"품목코드", name:"품목명", spec:"규격", unit:"단위", qty:"수량", price:"단가", supply:"공급가액", vat:"부가세", memo:"메모" };
   const labelOf = (k) => baseLabels[k] || COL_LABELS[k] || (customCols.find(c => c.key === k) || {}).label || k;
-  const renameAny = (k) => {
-    const nv = prompt("열 이름 수정", labelOf(k));
+  const renameAny = async (k) => {
+    const nv = await nmPrompt({ title: "열 이름 수정", message: "새 이름을 입력하세요.", value: labelOf(k), confirmLabel: "변경" });
     if (!nv || !nv.trim()) return;
     if (customCols.find(c => c.key === k)) { if (onRenameCol) onRenameCol(k, nv.trim()); }
     else setBaseLabels(p => ({ ...p, [k]: nv.trim() }));
@@ -2746,7 +2746,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   useEffect(() => {
     if (!open) return;
     const fn = (e) => {
-      if (colModal || editCol || hdrAddOpen || panelPickFor || panelNameFor || picker || window.__nmMacroOpen) return; // 상위 팝업이 열려있으면 입력창은 반응하지 않음
+      if (colModal || editCol || hdrAddOpen || panelPickFor || panelNameFor || picker || window.__nmMacroOpen || document.querySelector(".nmdlg-root")) return; // 상위 팝업이 열려있으면 입력창은 반응하지 않음
       if (e.key === "Escape") { requestClose(); return; }
       if (e.key === "F8") { e.preventDefault(); formRef.current?.requestSubmit(); return; }
       if (e.key === "F4") { e.preventDefault(); setPicker({ kind: "partner" }); return; }
@@ -2780,12 +2780,18 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const mcKind = "매입";
   const macros = useNmMacros();
   const mcState = useRef({ fills: {}, items: new Set(), last: "" });
+  const mcSavePass = useRef(false);
   const [mcOpen, setMcOpen] = useState(false);
   const [mcDone, setMcDone] = useState(null);
   useEffect(() => { window.__nmMacroOpen = mcOpen; return () => { window.__nmMacroOpen = false; }; }, [mcOpen]);
   useEffect(() => { mcState.current = { fills: {}, items: new Set(), last: "" }; setMcDone(null); }, [open, initial]);
   useEffect(() => { if (!mcDone) return; const t = setTimeout(() => setMcDone(null), 10000); return () => clearTimeout(t); }, [mcDone]);
-  const mcOpts = { blankLine, itemOf: (c) => ITEM_MASTER.find(x => String(x.code) === String(c)) };
+  const mcHeadT = [{ key: "date", label: "거래일자" }, { key: "mgr", label: "담당자" }, { key: "status", label: "상태" }, ...hdrFields.map(h => ({ key: "hdr:" + h.key, label: h.label }))];
+  const mcLineT = [{ key: "qty", label: labelOf("qty") }, { key: "price", label: labelOf("price") }, { key: "supply", label: labelOf("supply") }, { key: "vat", label: labelOf("vat") }, { key: "spec", label: labelOf("spec") }, { key: "unit", label: labelOf("unit") }, { key: "memo", label: labelOf("memo") }, ...customCols.map(c => ({ key: c.key, label: c.label }))];
+  const mcOpts = { blankLine, itemOf: (c) => ITEM_MASTER.find(x => String(x.code) === String(c)),
+    headTargets: mcHeadT, lineTargets: mcLineT.map(t => ({ key: t.key, label: t.label })), lineVat: (l) => nmLineVat({ ...l, supply: (Number(l.qty) || 0) * (Number(l.price) || 0) }),
+    headDefault: (t) => { const h = /^hdr:/.test(t) ? hdrFields.find(x => x.key === t.slice(4)) : null; return (h && h.dflt) || ""; },
+    lastRecord: () => { if (Array.isArray(records) && records.length) return records.find(r => r && r.id !== form.editId) || null; try { const list = JSON.parse(localStorage.getItem(NM_LIST_KEY.매입)) || []; return list.find(r => r && r.id !== form.editId) || null; } catch (e) { return null; } } };
   const runMacros = (ms, base) => {
     const prev = base || form;
     let f = prev;
@@ -2803,20 +2809,63 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     mcState.current.items.delete(m.id);
     runMacros([m], base);
   };
-  /* 거래처·거래일자·담당자·상태·상단 항목이 바뀔 때마다 조건을 다시 보고, 새로 맞게 된 자동 매크로만 실행(같은 거래처에서 한 매크로는 한 번) */
+  /* 초기값: 새 입력창을 열 때 한 번 */
+  useEffect(() => {
+    if (!open || (initial && initial.editId)) return;
+    const t = setTimeout(() => {
+      setForm(cur => {
+        if (cur.editId) return cur;
+        const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "init" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
+        if (!ms.length) return cur;
+        let f = cur; ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id) }); });
+        return f;
+      });
+    }, 0);
+    return () => clearTimeout(t);
+  }, [open, initial]);
+  /* 자동 변경: 거래처·거래일자·담당자·상태·상단 항목·품목이 바뀔 때마다 조건을 다시 보고 새로 맞은 것만 (같은 거래처에서 위쪽 칸은 한 번, 품목 줄은 줄마다 한 번) */
   useEffect(() => {
     if (!open || form.editId) return;
     const pc = String(form.partnerCode || "");
-    if (!pc) return;
     const ran = mcState.current.ran || (mcState.current.ran = new Set());
-    if (mcState.current.stopped === pc) return;   /* '다른 매크로 실행 안 함' 매크로가 이미 실행됨 */
-    const ms = nmMacroPick(macros.filter(m => m.mode !== "manual" && nmMacroFor(m, mcKind) && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form)), macros);
-    if (!ms.length) return;
-    ms.forEach(m => ran.add(m.id + "|" + pc));
-    if (ms.some(m => m.stop)) mcState.current.stopped = pc;
-    mcState.current.last = pc;
-    runMacros(ms);
-  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {})]);
+    if (pc && mcState.current.stopped === pc) return;
+    const cands = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "auto" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, form)), macros);
+    let f = form; const names = [];
+    cands.forEach(m => {
+      const headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form);
+      const hasLine = nmMacroActs(m).some(a => a.type === "set" && /^line:/.test(a.target || ""));
+      if (!headOk && !hasLine) return;
+      const nf = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id), skipHead: !headOk, lineOnce: true });
+      if (headOk) { ran.add(m.id + "|" + pc); if (m.stop) mcState.current.stopped = pc; mcState.current.last = pc; }
+      if (nmMacroSnap(nf) !== nmMacroSnap(f)) { f = nf; names.push(m.name); }
+    });
+    if (!names.length) return;
+    setForm(f);
+    setMcDone({ names, prev: form });
+  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {}), form.lines.map(l => l.code || "").join("|")]);
+  /* 칸 속성(필수·잠금·숨김) */
+  const mcProps = nmMacroProps(macros, mcKind, form);
+  const mcPropsKey = JSON.stringify(mcProps);
+  useEffect(() => {
+    if (!open) return;
+    const root = document.querySelector(".modal-entry"); if (!root) return;
+    root.querySelectorAll(".fld[data-fk]").forEach(el => { const k = el.getAttribute("data-fk"); const t = k === "date" || k === "mgr" ? k : "hdr:" + k; const p = mcProps[t] || {}; el.classList.toggle("mc-hide", !!p.hide); el.classList.toggle("mc-lock", !!p.lock); el.classList.toggle("mc-req", !!p.req); el.querySelectorAll("input").forEach(i => { if (p.lock) i.setAttribute("readonly", ""); else if (i.dataset.mcLock) i.removeAttribute("readonly"); i.dataset.mcLock = p.lock ? "1" : ""; }); });
+    const sel = { qty: "input.el-qty", price: "input.el-price", vat: "input.el-vat-inp", spec: "input.el-spec", unit: "input.el-unit", memo: "input.el-memo" };
+    Object.keys(sel).forEach(k => { const p = mcProps["line:" + k] || {}; root.querySelectorAll(sel[k]).forEach(i => { i.classList.toggle("mc-lock", !!p.lock); if (p.lock) i.setAttribute("readonly", ""); else if (i.dataset.mcLock) i.removeAttribute("readonly"); i.dataset.mcLock = p.lock ? "1" : ""; }); });
+  });
+  /* 저장할 때: 저장 매크로 적용(사람이 고친 값도 규칙대로) → 필수 칸 확인 */
+  const mcBeforeSave = (cur) => {
+    const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "save" && nmMacroFor(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
+    let f = cur; ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id), force: true }); });
+    const props = nmMacroProps(macros, mcKind, f);
+    const lab = (t) => ([...mcHeadT, ...mcLineT.map(x => ({ key: "line:" + x.key, label: x.label }))].find(x => x.key === t) || {}).label || t;
+    for (const t of Object.keys(props)) {
+      if (!props[t].req) continue;
+      if (/^line:/.test(t)) { const k = t.slice(5); const bad = f.lines.find(l => l.code && String(k === "supply" ? (Number(l.qty) || 0) * (Number(l.price) || 0) : (l[k] != null && l[k] !== "" ? l[k] : (l.custom || {})[k] || "")).trim() === ""); if (bad) return { f, err: "품목 줄의 '" + lab(t) + "'은(는) 필수입니다" }; }
+      else { const v = t === "mgr" ? f.mgr : t === "date" ? f.date : t === "status" ? f.status : (f.hdr || {})[t.slice(4)]; if (!String(v || "").trim() || v === "—") return { f, err: "'" + lab(t) + "'은(는) 필수입니다" }; }
+    }
+    return { f, err: "" };
+  };
 
   if (!open) return null;
 
@@ -3049,6 +3098,10 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
 
   const submit = (e) => {
     e.preventDefault();
+    const mcSecond = mcSavePass.current; mcSavePass.current = false;
+    const mcR = mcSecond ? { f: form, err: "" } : mcBeforeSave(form);
+    if (mcR.err) { setErr(mcR.err); return; }
+    if (!mcSecond && nmMacroSnap(mcR.f) !== nmMacroSnap(form)) { setForm(mcR.f); mcSavePass.current = true; setTimeout(() => formRef.current && formRef.current.requestSubmit && formRef.current.requestSubmit(), 0); return; }
     if (!form.partner.trim()) { setErr("매입처를 입력해 주세요."); setErrKey("partner"); const el = partnerRef.current && partnerRef.current.querySelector("input"); el && el.focus(); return; }
     // 품목명은 있으나 코드가 없는 줄 → 코드 필수
     const missingCode = form.lines.some(l => l.name.trim() && (!l.code || !l.code.trim()));
@@ -3108,7 +3161,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           </div>
         </header>
         {mcDone ? <div className="mc-done">⚡ 매크로 '{mcDone.names.join("', '")}' 실행<button type="button" onClick={() => { setForm(mcDone.prev); mcState.current = { fills: {}, items: new Set(), last: String(mcDone.prev.partnerCode || ""), ran: mcState.current.ran, stopped: mcState.current.stopped }; setMcDone(null); }}>되돌리기</button></div> : null}
-        {mcOpen ? <NmMacroModal kind={mcKind} targets={hdrFields.map(f => ({ key: f.key, label: f.label }))} onRun={(m) => { setMcOpen(false); runManual(m); }} onClose={() => setMcOpen(false)} /> : null}
+        {mcOpen ? <NmMacroModal kind={mcKind} targets={hdrFields.map(f => ({ key: f.key, label: f.label }))} lineTargets={mcLineT} onRun={(m) => { setMcOpen(false); runManual(m); }} onClose={() => setMcOpen(false)} /> : null}
 
         <div className="entry-body">
           <div className={`entry-grid ${cfgOpen ? "is-cfg" : ""}`}>
@@ -3416,9 +3469,9 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             <button type="button" className="addcol-main" onClick={() => setColModal(true)}>{I.plus} 열 추가</button>
             {customCols.length > 0 ? (
               <div className="addcol-tools">
-                <button type="button" className="addcol-link" onClick={() => { try { localStorage.setItem("nonamed.purchase.entryCols.v1", JSON.stringify(customCols)); } catch(e){} alert("현재 열 구성이 저장되었습니다. 다음에도 그대로 유지됩니다."); }}>설정 저장</button>
+                <button type="button" className="addcol-link" onClick={() => { try { localStorage.setItem("nonamed.purchase.entryCols.v1", JSON.stringify(customCols)); } catch(e){} showToast("현재 열 구성을 저장했습니다. 다음에도 그대로 유지됩니다."); }}>설정 저장</button>
                 <span className="addcol-sep" />
-                <button type="button" className="addcol-link addcol-link-muted" onClick={() => { if(confirm("추가한 열을 모두 초기화하시겠습니까?")) customCols.slice().forEach(c => onRemoveCol(c.key)); }}>초기화</button>
+                <button type="button" className="addcol-link addcol-link-muted" onClick={async () => { if (await nmAsk({ title: "열 초기화", message: "추가한 열을 모두 초기화하시겠습니까?", confirmLabel: "초기화", danger: true })) customCols.slice().forEach(c => onRemoveCol(c.key)); }}>초기화</button>
               </div>
             ) : null}
           </div>
@@ -3504,7 +3557,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           ]}
           initialQuery={picker.q}
           onPick={(it) => { setF("mgr", it.name); setPicker(null); setTimeout(() => focusCell(0, 0), 20); }}
-          onNew={() => { alert("담당자 신규 화면으로 이동합니다."); }}
+          onNew={() => { nmAlert("담당자는 거래처 › 사원 탭에서 등록합니다.", { title: "담당자 신규" }); }}
           onClose={() => setPicker(null)}
         />
       ) : null}
@@ -4864,7 +4917,7 @@ function App() {
     } catch (e) {}
     setChecked(new Set());
     setSendOpen(false);
-    alert(`${payload.length}건을 매출 전표로 보냈습니다. 매출 화면에서 확인하세요.`);
+    showToast(`${payload.length}건을 매출 전표로 보냈습니다. 매출 화면에서 확인하세요.`);
   };
 
   const handleEntrySave = (data) => {
@@ -5088,7 +5141,7 @@ function App() {
               onChangeStatus={(id, status) => {
                 const sale = salesList.find(s => s.id === id);
                 if (status === "완료" && sale && sale.lines.some(l => !l.code || !String(l.code).trim())) {
-                  alert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없습니다.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
+                  nmAlert("품목코드가 매핑되지 않은 항목이 있어 '완료'로 변경할 수 없습니다.\n모든 품목을 매핑한 뒤 다시 시도해 주세요.");
                   return;
                 }
                 setSalesList(prev => prev.map(s => s.id === id ? { ...s, status } : s));

@@ -1,8 +1,8 @@
 "use strict";
 
+function _createForOfIteratorHelper(e, t) { var _n2 = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n2) { if (Array.isArray(e) || (_n2 = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n2 && (e = _n2); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n2 = _n2.call(e); }, n: function n() { u = !0; var r = _n2.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u && null != _n2.return) { var r = _n2.return(); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
 function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _createForOfIteratorHelper(e, t) { var _n2 = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n2) { if (Array.isArray(e) || (_n2 = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n2 && (e = _n2); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n2 = _n2.call(e); }, n: function n() { u = !0; var r = _n2.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u && null != _n2.return) { var r = _n2.return(); if (Object(r) !== r) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
@@ -4958,10 +4958,10 @@ function nmExcel(_x, _x2, _x3, _x4) {
   return _nmExcel.apply(this, arguments);
 }
 function _nmExcel() {
-  _nmExcel = _asyncToGenerator(_regenerator().m(function _callee3(filename, headers, matrix, sheetName) {
-    var base, rows, X, ws, wb, out, url, el, esc, blob, _url, a, _t;
-    return _regenerator().w(function (_context3) {
-      while (1) switch (_context3.p = _context3.n) {
+  _nmExcel = _asyncToGenerator(_regenerator().m(function _callee4(filename, headers, matrix, sheetName) {
+    var base, rows, X, ws, wb, out, url, el, esc, blob, _url, a, _t2;
+    return _regenerator().w(function (_context4) {
+      while (1) switch (_context4.p = _context4.n) {
         case 0:
           base = String(filename || "목록").replace(/\.(csv|xlsx)$/i, "");
           rows = (matrix || []).map(function (r) {
@@ -4969,11 +4969,11 @@ function _nmExcel() {
               return nmCellOut(v, headers[i]);
             });
           });
-          _context3.p = 1;
-          _context3.n = 2;
+          _context4.p = 1;
+          _context4.n = 2;
           return nmLoadXlsx();
         case 2:
-          X = _context3.v;
+          X = _context4.v;
           ws = X.utils.aoa_to_sheet([headers].concat(_toConsumableArray(rows)));
           headers.forEach(function (h, i) {
             for (var r = 1; r <= rows.length; r++) {
@@ -5010,11 +5010,11 @@ function _nmExcel() {
           setTimeout(function () {
             return URL.revokeObjectURL(url);
           }, 1500);
-          _context3.n = 4;
+          _context4.n = 4;
           break;
         case 3:
-          _context3.p = 3;
-          _t = _context3.v;
+          _context4.p = 3;
+          _t2 = _context4.v;
           esc = function esc(v) {
             var t = v == null ? "" : String(v);
             return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
@@ -5033,9 +5033,9 @@ function _nmExcel() {
             return URL.revokeObjectURL(_url);
           }, 1000);
         case 4:
-          return _context3.a(2);
+          return _context4.a(2);
       }
-    }, _callee3, null, [[1, 3]]);
+    }, _callee4, null, [[1, 3]]);
   }));
   return _nmExcel.apply(this, arguments);
 }
@@ -6847,10 +6847,44 @@ function MobileEntry(_ref27) {
       })
     });
   };
-  var close = function close() {
-    if ((lines.length || partner) && !editing && !window.confirm("입력한 내용을 버리고 닫으시겠습니까?")) return;
-    onClose();
-  };
+  var close = function () {
+    var _close = _asyncToGenerator(_regenerator().m(function _callee() {
+      var _t;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            _t = (lines.length || partner) && !editing;
+            if (!_t) {
+              _context.n = 2;
+              break;
+            }
+            _context.n = 1;
+            return nmAsk({
+              title: "입력 취소",
+              message: "입력한 내용을 버리고 닫으시겠습니까?",
+              confirmLabel: "닫기",
+              danger: true
+            });
+          case 1:
+            _t = !_context.v;
+          case 2:
+            if (!_t) {
+              _context.n = 3;
+              break;
+            }
+            return _context.a(2);
+          case 3:
+            onClose();
+          case 4:
+            return _context.a(2);
+        }
+      }, _callee);
+    }));
+    function close() {
+      return _close.apply(this, arguments);
+    }
+    return close;
+  }();
   var title = editing ? kind + " 수정" : kind + " 입력";
   var showMemo = cfg.cols.some(function (c) {
     return c.key === "memo";
@@ -8036,7 +8070,8 @@ function nmMacroCondOk(c, form) {
   }
 }
 function nmMacroCondText(c) {
-  if (c.field === "partner") return "거래처 = " + (c.name || c.code || "?");
+  if (c.field === "partner") return "거래처명 = " + (c.name || c.code || "?");
+  if (c.field === "item") return "품목명 = " + (c.name || c.code || "?");
   if (c.field === "weekday") return "요일 = " + (c.days || []).slice().sort(function (a, b) {
     return (a + 6) % 7 - (b + 6) % 7;
   }).map(function (x) {
@@ -8047,15 +8082,88 @@ function nmMacroCondText(c) {
   if (c.field === "status") return "상태 = " + (c.value || "?");
   return (c.label || (c.field === "mgr" ? "담당자" : c.field)) + " " + (c.op || "=") + " " + (c.value || "");
 }
+function nmMacroMatchAny(m, form) {
+  return nmMacroConds(m).every(function (c) {
+    return c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form);
+  });
+}
+function nmMacroSnap(f) {
+  return JSON.stringify([f.lines, f.hdr, f.mgr, f.date, f.status]);
+}
 function nmMacroMatch(m, form, skipPartner) {
   if (!skipPartner && !String(form && form.partnerCode || "")) return false;
   return nmMacroConds(m).every(function (c) {
-    return skipPartner && c.field === "partner" || nmMacroCondOk(c, form);
+    return skipPartner && c.field === "partner" || c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form);
   });
 }
 function nmMacroToday() {
   var d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function nmMacroTrigger(m) {
+  return m.trigger || (m.mode === "manual" ? "manual" : "auto");
+}
+function nmMacroActs(m) {
+  return (m.acts || []).map(function (a) {
+    return a.type !== "fill" ? a : {
+      type: "set",
+      target: a.target === "mgr" ? "mgr" : "hdr:" + a.target,
+      targetLabel: a.targetLabel,
+      how: a.src === "text" ? "text" : "info",
+      value: a.value || "",
+      src: a.src === "today" ? "today" : "partner:" + (a.key || "")
+    };
+  });
+}
+function nmMacroRound(v, step, mode) {
+  var n = Number(String(v == null ? "" : v).replace(/,/g, ""));
+  if (!isFinite(n) || String(v).trim() === "") return v;
+  var st = Number(step) || 1;
+  var k = n / st;
+  var r = mode === "올림" ? Math.ceil(k - 1e-9) : mode === "반올림" ? Math.round(k) : Math.floor(k + 1e-9);
+  var out = r * st;
+  var dec = (String(step).split(".")[1] || "").length;
+  return dec ? out.toFixed(dec) : String(Math.round(out));
+}
+function nmMacroNum(v) {
+  var n = Number(String(v == null ? "" : v).replace(/,/g, ""));
+  return isFinite(n) ? n : 0;
+}
+function nmMacroCalc(formula, vars) {
+  var ok = true;
+  var ex = String(formula || "").replace(/\{([^}]+)\}/g, function (_, k) {
+    var key = k.trim();
+    if (!(key in vars)) {
+      ok = false;
+      return "0";
+    }
+    return "(" + nmMacroNum(vars[key]) + ")";
+  });
+  if (!ok || !/^[\d\s+\-*/().%]+$/.test(ex)) return null;
+  try {
+    var v = Function("\"use strict\";return (" + ex.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)") + ")")();
+    return isFinite(v) ? Math.round(v * 10000) / 10000 : null;
+  } catch (e) {
+    return null;
+  }
+}
+function nmMacroCondLine(c, l) {
+  if (c.field === "item") return !c.code || String(l.code || "") === String(c.code);
+  if (/^line:/.test(c.field)) {
+    var k = c.field.slice(5);
+    var v = l[k] != null ? l[k] : (l.custom || {})[k];
+    var a = String(v == null ? "" : v).trim(),
+      b = String(c.value == null ? "" : c.value).trim();
+    if (c.op === "비어 있음") return !a;
+    if (!b) return true;
+    if (c.op === "포함") return a.includes(b);
+    if (c.op === "아님") return a !== b;
+    return a === b;
+  }
+  return true;
+}
+function nmMacroLineKeyVal(l, k) {
+  return l[k] != null && l[k] !== "" ? l[k] : (l.custom || {})[k] != null ? l.custom[k] : "";
 }
 function nmMacroApply(m, form, opt) {
   var st = opt.state || {
@@ -8063,6 +8171,7 @@ function nmMacroApply(m, form, opt) {
     items: new Set()
   };
   if (!st.fillRank) st.fillRank = {};
+  if (!st.lineDone) st.lineDone = new Set();
   var rank = opt.rank != null ? opt.rank : 999;
   var f = _objectSpread(_objectSpread({}, form), {}, {
     lines: (form.lines || []).slice(),
@@ -8070,9 +8179,90 @@ function nmMacroApply(m, form, opt) {
   });
   var partner = nmMacroPartner(f.partnerCode);
   var merge = m.dup !== "new";
-  (m.acts || []).forEach(function (a) {
+  var lineConds = nmMacroConds(m).filter(function (c) {
+    return c.field === "item" || /^line:/.test(c.field);
+  });
+  var emp = function emp() {
+    try {
+      return (typeof nmEmployees === "function" ? nmEmployees() : []).find(function (e) {
+        return e.name === f.mgr;
+      }) || null;
+    } catch (e) {
+      return null;
+    }
+  };
+  var info = function info(src, l) {
+    if (!src) return "";
+    if (src === "today") return nmMacroToday();
+    var _src$split = src.split(":"),
+      _src$split2 = _slicedToArray(_src$split, 2),
+      kind = _src$split2[0],
+      key = _src$split2[1];
+    if (kind === "partner") return String(partner && partner[key] || "");
+    if (kind === "item") {
+      var it = l && l.code ? readItemList().find(function (x) {
+        return String(x.code || x.id) === String(l.code);
+      }) || {} : {};
+      return String(it[key] != null ? it[key] : "");
+    }
+    if (kind === "employee") {
+      var e = emp();
+      return String(e && e[key] || "");
+    }
+    return "";
+  };
+  var last = function last() {
+    return opt.lastRecord ? opt.lastRecord() : null;
+  };
+  var headGet = function headGet(t) {
+    return t === "mgr" ? f.mgr || "" : t === "date" ? f.date || "" : t === "status" ? f.status || "" : f.hdr[t.slice(4)] || "";
+  };
+  var headSet = function headSet(t, v) {
+    if (t === "mgr") f.mgr = v;else if (t === "date") f.date = v;else if (t === "status") f.status = v;else f.hdr[t.slice(4)] = v;
+  };
+  var headVars = function headVars() {
+    var v = {};
+    (opt.headTargets || []).forEach(function (t) {
+      v[t.label] = headGet(t.key);
+    });
+    var sq = 0,
+      ss = 0,
+      sv = 0;
+    f.lines.forEach(function (l) {
+      if (!l.code) return;
+      var q = nmMacroNum(l.qty),
+        p = nmMacroNum(l.price),
+        sup = q * p;
+      sq += q;
+      ss += sup;
+      sv += opt.lineVat ? opt.lineVat(l) : 0;
+    });
+    v["수량합계"] = sq;
+    v["공급가합계"] = ss;
+    v["부가세합계"] = sv;
+    v["합계"] = ss + sv;
+    return v;
+  };
+  var lineVars = function lineVars(l) {
+    var v = headVars();
+    (opt.lineTargets || []).forEach(function (t) {
+      v[t.label] = t.key === "supply" ? nmMacroNum(l.qty) * nmMacroNum(l.price) : t.key === "vat" ? opt.lineVat ? opt.lineVat(l) : nmMacroNum(l.vat) : nmMacroLineKeyVal(l, t.key);
+    });
+    return v;
+  };
+  var claim = function claim(key, cur) {
+    if (opt.force) return true;
+    if (cur !== "" && cur != null && String(cur) !== String(st.fills[key] != null ? st.fills[key] : "")) return false;
+    if (st.fillRank[key] != null && st.fillRank[key] < rank && cur !== "" && cur != null) return false;
+    return true;
+  };
+  var mark = function mark(key, v) {
+    st.fills[key] = v;
+    st.fillRank[key] = rank;
+  };
+  nmMacroActs(m).forEach(function (a) {
     if (a.type === "items") {
-      if (st.items.has(m.id)) return;
+      if (opt.skipHead || st.items.has(m.id)) return;
       var its = (a.items || []).filter(function (x) {
         return x.code;
       });
@@ -8082,7 +8272,6 @@ function nmMacroApply(m, form, opt) {
         return !(l.code || l.name);
       });
       if (r < 0) r = f.lines.length;
-      var first = true;
       its.forEach(function (x) {
         var it = opt.itemOf(x.code) || {};
         var q = Number(x.qty) || 1;
@@ -8098,10 +8287,6 @@ function nmMacroApply(m, form, opt) {
             return;
           }
         }
-        if (!first) {
-          while (r < f.lines.length && (f.lines[r].code || f.lines[r].name)) r++;
-        }
-        first = false;
         while (r < f.lines.length && (f.lines[r].code || f.lines[r].name)) r++;
         while (r >= f.lines.length) f.lines.push(opt.blankLine());
         f.lines[r] = _objectSpread(_objectSpread({}, f.lines[r]), {}, {
@@ -8115,19 +8300,106 @@ function nmMacroApply(m, form, opt) {
         });
         r++;
       });
-      var last = f.lines[f.lines.length - 1];
-      if (last && (last.code || last.name || last.qty || last.price)) f.lines.push(opt.blankLine());
-    } else if (a.type === "fill" && a.target) {
-      var v = a.src === "partner" ? String(partner && partner[a.key] || "") : a.src === "today" ? nmMacroToday() : String(a.value || "");
-      var cur = a.target === "mgr" ? f.mgr || "" : f.hdr[a.target] || "";
-      if (cur && cur !== st.fills[a.target]) return;
-      if (cur && st.fillRank[a.target] != null && st.fillRank[a.target] < rank) return;
-      st.fills[a.target] = v;
-      st.fillRank[a.target] = rank;
-      if (a.target === "mgr") f.mgr = v;else f.hdr[a.target] = v;
+      var lastL = f.lines[f.lines.length - 1];
+      if (lastL && (lastL.code || lastL.name || lastL.qty || lastL.price)) f.lines.push(opt.blankLine());
+      return;
     }
+    if (a.type !== "set" || !a.target) return;
+    if (a.how === "attr" && a.attr && a.attr.kind === "prop") return;
+    if (!/^line:/.test(a.target)) {
+      if (opt.skipHead) return;
+      var t = a.target,
+        cur = headGet(t);
+      if (a.how === "keep") {
+        mark(t, cur);
+        return;
+      }
+      if (!claim(t, cur)) return;
+      var v;
+      if (a.how === "default") v = t === "date" ? nmMacroToday() : t === "status" ? "완료" : opt.headDefault ? opt.headDefault(t) : "";else if (a.how === "text") v = String(a.value || "");else if (a.how === "info" || a.how === "attr" && a.attr && a.attr.kind === "value") v = info(a.how === "info" ? a.src : a.attr.src, null);else if (a.how === "calc") {
+        var _r = nmMacroCalc(a.formula, headVars());
+        if (_r == null) return;
+        v = String(_r);
+      } else if (a.how === "last") {
+        var rec = last();
+        if (!rec) return;
+        v = t === "mgr" ? rec.mgr : t === "date" ? rec.date : t === "status" ? rec.status : (rec.hdr || {})[t.slice(4)];
+        if (v == null) return;
+        v = String(v === "—" ? "" : v);
+      } else if (a.how === "attr" && a.attr && a.attr.kind === "round") v = nmMacroRound(cur, a.attr.step, a.attr.mode);else return;
+      mark(t, v);
+      headSet(t, v);
+      return;
+    }
+    var k = a.target.slice(5);
+    f.lines = f.lines.map(function (l, ri) {
+      if (!l.code) return l;
+      if (!lineConds.every(function (c) {
+        return nmMacroCondLine(c, l);
+      })) return l;
+      var doneKey = m.id + "|" + a.target + "|" + ri + "|" + l.code;
+      if (opt.lineOnce && st.lineDone.has(doneKey)) return l;
+      var fk = "L" + ri + ":" + k + ":" + l.code;
+      var cur = nmMacroLineKeyVal(l, k);
+      if (a.how === "keep") {
+        mark(fk, cur);
+        st.lineDone.add(doneKey);
+        return l;
+      }
+      if (!opt.force && st.fillRank[fk] != null && st.fillRank[fk] < rank) return l;
+      if (!opt.force && opt.lineOnce && cur !== "" && cur != null && st.fills[fk] != null && String(cur) !== String(st.fills[fk])) return l;
+      var v;
+      var it = opt.itemOf(l.code) || {};
+      if (a.how === "default") v = k === "price" ? it.price != null ? it.price : "" : k === "vat" ? "" : k === "qty" ? "1" : k === "spec" ? it.spec || "" : k === "unit" ? it.unit || "" : k === "tax" ? it.tax || "과세" : "";else if (a.how === "text") v = String(a.value || "");else if (a.how === "info" || a.how === "attr" && a.attr && a.attr.kind === "value") v = info(a.how === "info" ? a.src : a.attr.src, l);else if (a.how === "calc") {
+        var _r2 = nmMacroCalc(a.formula, lineVars(l));
+        if (_r2 == null) return l;
+        v = String(_r2);
+      } else if (a.how === "last") {
+        var _rec = last();
+        if (!_rec) return l;
+        var ll = (_rec.lines || []).find(function (x) {
+          return String(x.code || "") === String(l.code);
+        });
+        if (!ll) return l;
+        v = ll[k] != null ? ll[k] : (ll.custom || {})[k];
+        if (v == null) return l;
+        v = String(v);
+      } else if (a.how === "attr" && a.attr && a.attr.kind === "round") {
+        var base = k === "vat" && (cur === "" || cur == null) && opt.lineVat ? opt.lineVat(l) : k === "supply" ? nmMacroNum(l.qty) * nmMacroNum(l.price) : cur;
+        v = nmMacroRound(base, a.attr.step, a.attr.mode);
+      } else return l;
+      st.lineDone.add(doneKey);
+      mark(fk, v);
+      if (k === "supply") {
+        var q = nmMacroNum(l.qty) || 1;
+        return _objectSpread(_objectSpread({}, l), {}, {
+          price: String(Math.round(nmMacroNum(v) / q * 100) / 100)
+        });
+      }
+      if (["code", "name", "spec", "unit", "qty", "price", "tax", "memo", "vat"].includes(k)) return _objectSpread(_objectSpread({}, l), {}, _defineProperty({}, k, k === "qty" || k === "price" || k === "vat" ? String(v).replace(/,/g, "") : v));
+      return _objectSpread(_objectSpread({}, l), {}, {
+        custom: _objectSpread(_objectSpread({}, l.custom || {}), {}, _defineProperty({}, k, v))
+      });
+    });
   });
   return f;
+}
+function nmMacroProps(macros, kind, form) {
+  var out = {};
+  (macros || []).forEach(function (m) {
+    if (!nmMacroFor(m, kind)) return;
+    if (!nmMacroConds(m).every(function (c) {
+      return c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form);
+    })) return;
+    nmMacroActs(m).forEach(function (a) {
+      if (a.type !== "set" || a.how !== "attr" || !a.attr || a.attr.kind !== "prop") return;
+      var o = out[a.target] || (out[a.target] = {});
+      if (a.attr.req) o.req = true;
+      if (a.attr.lock) o.lock = true;
+      if (a.attr.hide) o.hide = true;
+    });
+  });
+  return out;
 }
 function nmMacroPick(ms, all) {
   var order = (all || []).map(function (x) {
@@ -8195,15 +8467,67 @@ function nmMacroOverlap(a, b) {
   }
   return true;
 }
+function nmMacroActText(a, labs) {
+  if (a.type === "items") {
+    var its = (a.items || []).filter(function (x) {
+      return x.code || x.name;
+    });
+    return its.length ? "품목명(" + its.slice(0, 2).map(function (x) {
+      return (x.name || x.code) + " " + (x.qty || 1);
+    }).join(", ") + (its.length > 2 ? " 외 " + (its.length - 2) : "") + ")" : "품목명()";
+  }
+  var TL = {
+    mgr: "담당자",
+    date: "거래일자",
+    status: "상태",
+    partner: "거래처명",
+    "line:qty": "수량",
+    "line:price": "단가",
+    "line:supply": "공급가액",
+    "line:vat": "부가세",
+    "line:spec": "규격",
+    "line:unit": "단위",
+    "line:memo": "메모"
+  };
+  var lab = a.targetLabel || TL[a.target] || labs && labs[a.target] || String(a.target || "?").replace(/^(hdr|line):/, "");
+  var srcText = function srcText(src) {
+    if (!src) return "?";
+    if (src === "today") return "오늘";
+    var _src$split3 = src.split(":"),
+      _src$split4 = _slicedToArray(_src$split3, 2),
+      k = _src$split4[0],
+      f = _src$split4[1];
+    var fl = k === "partner" ? (NM_MACRO_PFIELDS.find(function (x) {
+      return x[0] === f;
+    }) || [0, f])[1] : k === "item" ? (NM_MACRO_IFIELDS.find(function (x) {
+      return x[0] === f;
+    }) || [0, f])[1] : {
+      dept: "부서",
+      phone: "전화번호",
+      mobile: "휴대전화",
+      email: "이메일",
+      code: "사원코드"
+    }[f] || f;
+    return (k === "partner" ? "거래처 " : k === "item" ? "품목 " : "담당자 ") + fl;
+  };
+  var at = a.attr || {};
+  var stepTxt = function stepTxt(st) {
+    return {
+      "0.001": "소수3",
+      "0.01": "소수2",
+      "0.1": "소수1",
+      "1": "1원",
+      "10": "10원",
+      "100": "100원",
+      "1000": "1,000원"
+    }[String(st || "1")] || st;
+  };
+  var d = a.how === "default" ? "기본" : a.how === "keep" ? "유지" : a.how === "text" ? a.value || "?" : a.how === "info" ? srcText(a.src) : a.how === "calc" ? a.formula || "?" : a.how === "last" ? "최신전표" : a.how === "attr" ? (at.kind || "round") === "round" ? stepTxt(at.step) + " " + (at.mode || "절사") : at.kind === "prop" ? [at.req && "필수", at.lock && "잠금", at.hide && "숨김"].filter(Boolean).join("·") || "속성" : srcText(at.src) : "?";
+  return lab + "(" + d + ")";
+}
 function nmMacroSummary(m) {
   var cs = nmMacroConds(m);
-  var parts = [];
-  (m.acts || []).forEach(function (a) {
-    if (a.type === "items") {
-      var n = (a.items || []).length;
-      if (n) parts.push(((a.items[0] || {}).name || "품목") + (n > 1 ? " 외 " + (n - 1) : ""));
-    } else if (a.type === "fill") parts.push((a.targetLabel || a.target) + " 채우기");
-  });
+  var parts = nmMacroActs(m).map(nmMacroActText);
   return (cs.length ? cs.map(nmMacroCondText).join(", ") : "아무 거래처") + (parts.length ? " · " + parts.join(", ") : "");
 }
 function nmMacroParseLocal(text, ctx) {
@@ -8356,6 +8680,24 @@ function nmMacroParseLocal(text, ctx) {
     op: "=",
     value: mg[1]
   });
+  NM_MACRO_PFIELDS.filter(function (x) {
+    return !/^(name|code)$/.test(x[0]);
+  }).sort(function (a, b) {
+    return b[1].length - a[1].length;
+  }).forEach(function (_ref28) {
+    var _ref29 = _slicedToArray(_ref28, 2),
+      k = _ref29[0],
+      l = _ref29[1];
+    var r = new RegExp("거래처\\s*의?\\s*" + l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*(?:이|가|은|는|에)?\\s*['\"]?([^\\s'\",]+?)['\"]?\\s*(?:이|가)?\\s*(?:이면|면|일\\s*때|일때|포함되면|들어가면|있으면)").exec(t);
+    if (r && !conds.some(function (c) {
+      return c.field === "pf:" + k;
+    })) conds.push({
+      field: "pf:" + k,
+      label: "거래처의 " + l,
+      op: /^(addr|addrDetail|note|category|industry)$/.test(k) ? "포함" : "=",
+      value: r[1].replace(/(이|가|에)$/, "")
+    });
+  });
   if (/주문\s*(상태)?(이면|면|일\s*때)/.test(t)) conds.push({
     field: "status",
     value: "주문"
@@ -8411,10 +8753,10 @@ function nmMacroParseLocal(text, ctx) {
   names.forEach(function (k) {
     if (codedNames[k]) return;
     var i = flatNoP.indexOf(k);
-    while (i >= 0 && taken.some(function (_ref28) {
-      var _ref29 = _slicedToArray(_ref28, 2),
-        a = _ref29[0],
-        b = _ref29[1];
+    while (i >= 0 && taken.some(function (_ref30) {
+      var _ref31 = _slicedToArray(_ref30, 2),
+        a = _ref31[0],
+        b = _ref31[1];
       return i < b && i + k.length > a;
     })) i = flatNoP.indexOf(k, i + 1);
     if (i < 0) return;
@@ -8476,9 +8818,9 @@ function nmMacroParseLocal(text, ctx) {
       });
       return;
     }
-    var hitF = pf.find(function (_ref30) {
-      var _ref31 = _slicedToArray(_ref30, 1),
-        w = _ref31[0];
+    var hitF = pf.find(function (_ref32) {
+      var _ref33 = _slicedToArray(_ref32, 1),
+        w = _ref33[0];
       return rest.replace(/^(거래처의?|거래처)/, "").startsWith(w);
     });
     if (hitF) {
@@ -8500,15 +8842,109 @@ function nmMacroParseLocal(text, ctx) {
       value: v[1]
     });
   });
+  {
+    var r = /담당자?\s*(?:는|은|를|을)\s*['"]?([가-힣A-Za-z0-9]+?)['"]?\s*(?:이다|입니다|다|로|으로|지정|넣|입력|$|[,.])/.exec(t);
+    var nmv = r ? r[1].replace(/(으로|로|이다|이|가)$/, "") : "";
+    if (nmv && !/^(최신|마지막|직전|필수|기본)/.test(nmv)) {
+      var emps = (typeof nmEmployees === "function" ? nmEmployees() || [] : []).filter(function (e) {
+        return e.name === nmv || String(e.code || "") === nmv;
+      });
+      acts.push({
+        type: "set",
+        target: "mgr",
+        targetLabel: "담당자",
+        how: "text",
+        value: emps.length === 1 ? emps[0].name : nmv,
+        code: emps.length === 1 ? String(emps[0].code || "") : ""
+      });
+      if (emps.length !== 1) notes.push(emps.length ? "'".concat(nmv, "' \uC0AC\uC6D0\uC774 ").concat(emps.length, "\uBA85\uC785\uB2C8\uB2E4. \uACE8\uB77C \uC8FC\uC138\uC694.") : "'".concat(nmv, "' \uC0AC\uC6D0\uC744 \uC0AC\uC6D0 \uBAA9\uB85D\uC5D0\uC11C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uD655\uC778\uD574 \uC8FC\uC138\uC694."));
+    }
+  }
+  var LT = [["단가", "line:price"], ["수량", "line:qty"], ["부가세", "line:vat"], ["공급가액", "line:supply"], ["공급가", "line:supply"], ["규격", "line:spec"], ["단위", "line:unit"], ["메모", "line:memo"]];
+  var HT = [["담당자", "mgr"], ["거래일자", "date"], ["상태", "status"]].concat(_toConsumableArray((ctx.targets || []).map(function (tg) {
+    return [tg.label, "hdr:" + tg.key];
+  })));
+  var esc = function esc(x) {
+    return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  };
+  [].concat(_toConsumableArray(HT), LT).sort(function (a, b) {
+    return b[0].length - a[0].length;
+  }).forEach(function (_ref34) {
+    var _ref35 = _slicedToArray(_ref34, 2),
+      lab = _ref35[0],
+      key = _ref35[1];
+    var L = "(?<!원\\s*)(?<![가-힣])" + esc(lab);
+    if (acts.some(function (a) {
+      return a.type === "fill" && ("hdr:" + a.target === key || a.target === key);
+    })) return;
+    var base = {
+      type: "set",
+      target: key,
+      targetLabel: lab
+    };
+    if (new RegExp(L + "\\s*(?:은|는|을|를|칸은|칸을)?\\s*(?:최신|마지막|직전|지난)\\s*(?:전표|거래)").test(t)) {
+      acts.push(_objectSpread(_objectSpread({}, base), {}, {
+        how: "last"
+      }));
+      return;
+    }
+    var rd = new RegExp(L + "\\s*(?:은|는|을|를)?\\s*(?:(\\d[\\d,]*)\\s*원\\s*단위|소수\\s*(첫|둘|셋)째\\s*자리|정수)?\\s*(?:에서|로|으로)?\\s*(절사|반올림|올림|버림)").exec(t);
+    if (rd) {
+      var step = rd[1] ? rd[1].replace(/,/g, "") : rd[2] ? {
+        첫: "0.1",
+        둘: "0.01",
+        셋: "0.001"
+      }[rd[2]] : "1";
+      acts.push(_objectSpread(_objectSpread({}, base), {}, {
+        how: "attr",
+        attr: {
+          kind: "round",
+          step: step,
+          mode: rd[3] === "버림" ? "절사" : rd[3]
+        }
+      }));
+      return;
+    }
+    var req = new RegExp(L + "\\s*(?:은|는|을|를|칸은|칸을)?\\s*(필수|꼭\\s*입력)").test(t),
+      lock = new RegExp(L + "\\s*(?:은|는|을|를|칸은|칸을)?\\s*(잠금|잠가|잠그|못\\s*고치|수정\\s*못|고정)").test(t),
+      hide = new RegExp(L + "\\s*(?:은|는|을|를|칸은|칸을)?\\s*(숨김|숨겨|안\\s*보이)").test(t);
+    if (req || lock || hide) {
+      acts.push(_objectSpread(_objectSpread({}, base), {}, {
+        how: "attr",
+        attr: {
+          kind: "prop",
+          req: req,
+          lock: lock,
+          hide: hide && !/^line:/.test(key)
+        }
+      }));
+      return;
+    }
+    var df = new RegExp(L + "\\s*(?:은|는|을|를)?\\s*(?:기본\\s*설정|기본값|원래\\s*값)").test(t);
+    if (df) {
+      acts.push(_objectSpread(_objectSpread({}, base), {}, {
+        how: "default"
+      }));
+      return;
+    }
+    var cf = new RegExp(L + "\\s*(?:은|는|을|를)?\\s*(?:=|:)?\\s*(\\{[^}]+\\}[^가-힣,]*)").exec(t);
+    if (cf && /\{/.test(cf[1])) {
+      acts.push(_objectSpread(_objectSpread({}, base), {}, {
+        how: "calc",
+        formula: cf[1].trim()
+      }));
+      return;
+    }
+  });
   if (!acts.length) notes.push("넣을 품목이나 칸을 찾지 못했습니다. 아래에서 직접 추가해 주세요.");
-  var mode = /버튼/.test(t) ? "manual" : "auto";
+  var trigger = /버튼/.test(t) ? "manual" : /저장\s*(할\s*때|하면|시|때)/.test(t) ? "save" : /(초기값|처음|새로\s*열|열\s*때|열면)/.test(t) ? "init" : "auto";
   var nm = (pName || (conds.length ? nmMacroCondText(conds[0]).replace(" = ", " ") : "아무 거래처")) + " · " + (items.length ? items[0].name + (items.length > 1 ? " 외 " + (items.length - 1) : "") : acts.length ? (acts[0].targetLabel || "") + " 채우기" : "매크로");
   return {
     macro: {
       id: "",
       name: nm.slice(0, 30),
       scope: ctx.kind || "둘다",
-      mode: mode,
+      trigger: trigger,
       conds: conds,
       acts: acts
     },
@@ -8519,10 +8955,10 @@ function nmMacroParse(_x5, _x6) {
   return _nmMacroParse.apply(this, arguments);
 }
 function _nmMacroParse() {
-  _nmMacroParse = _asyncToGenerator(_regenerator().m(function _callee4(text, ctx) {
-    var A, sess, r, sp, parts, out, _t2;
-    return _regenerator().w(function (_context4) {
-      while (1) switch (_context4.p = _context4.n) {
+  _nmMacroParse = _asyncToGenerator(_regenerator().m(function _callee5(text, ctx) {
+    var A, sess, r, sp, parts, out, _t3;
+    return _regenerator().w(function (_context5) {
+      while (1) switch (_context5.p = _context5.n) {
         case 0:
           A = window.nmAuth;
           sess = null;
@@ -8530,11 +8966,11 @@ function _nmMacroParse() {
             sess = JSON.parse(localStorage.getItem("nonamed.session.v1"));
           } catch (e) {}
           if (!(A && A.sb && A.sb.functions && sess && sess.companyId && sess.companyId !== "tpl")) {
-            _context4.n = 5;
+            _context5.n = 5;
             break;
           }
-          _context4.p = 1;
-          _context4.n = 2;
+          _context5.p = 1;
+          _context5.n = 2;
           return Promise.race([A.sb.functions.invoke("nm-macro-ai", {
             body: {
               text: String(text).slice(0, 300),
@@ -8552,10 +8988,10 @@ function _nmMacroParse() {
             }, 20000);
           })]);
         case 2:
-          r = _context4.v;
+          r = _context5.v;
           sp = r && !r.error && r.data && r.data.spec;
           if (!sp) {
-            _context4.n = 3;
+            _context5.n = 3;
             break;
           }
           parts = [];
@@ -8572,26 +9008,26 @@ function _nmMacroParse() {
           if (sp.manual) parts.push("버튼");
           out = nmMacroParseLocal(parts.join(" , "), ctx);
           if (sp.reply) out.notes.unshift(sp.reply);
-          return _context4.a(2, out);
+          return _context5.a(2, out);
         case 3:
-          _context4.n = 5;
+          _context5.n = 5;
           break;
         case 4:
-          _context4.p = 4;
-          _t2 = _context4.v;
+          _context5.p = 4;
+          _t3 = _context5.v;
         case 5:
-          return _context4.a(2, nmMacroParseLocal(text, ctx));
+          return _context5.a(2, nmMacroParseLocal(text, ctx));
       }
-    }, _callee4, null, [[1, 4]]);
+    }, _callee5, null, [[1, 4]]);
   }));
   return _nmMacroParse.apply(this, arguments);
 }
-function NmMcPick(_ref32) {
-  var kind = _ref32.kind,
-    value = _ref32.value,
-    placeholder = _ref32.placeholder,
-    onPick = _ref32.onPick,
-    bad = _ref32.bad;
+function NmMcPick(_ref36) {
+  var kind = _ref36.kind,
+    value = _ref36.value,
+    placeholder = _ref36.placeholder,
+    onPick = _ref36.onPick,
+    bad = _ref36.bad;
   var _React$useState35 = React.useState(""),
     _React$useState36 = _slicedToArray(_React$useState35, 2),
     q = _React$useState36[0],
@@ -8604,7 +9040,13 @@ function NmMcPick(_ref32) {
     _React$useState40 = _slicedToArray(_React$useState39, 2),
     hi = _React$useState40[0],
     setHi = _React$useState40[1];
-  var src = kind === "partner" ? readPartnerList().filter(function (p) {
+  var src = kind === "employee" ? (typeof nmEmployees === "function" ? nmEmployees() || [] : []).map(function (e) {
+    return {
+      code: String(e.code || e.id || e.name),
+      name: e.name,
+      sub: e.dept || ""
+    };
+  }) : kind === "partner" ? readPartnerList().filter(function (p) {
     return !p.stopped;
   }).map(function (p) {
     return {
@@ -8698,22 +9140,25 @@ function nmMacroNorm(m) {
     return Object.assign({}, c);
   });
   delete d.cond;
+  d.acts = nmMacroActs(d);
+  d.trigger = nmMacroTrigger(d);
+  delete d.mode;
   return d;
 }
 function nmMacroCondFields(targets) {
-  return [["partner", "거래처"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"]].concat(_toConsumableArray((targets || []).map(function (t) {
+  return [["partner", "거래처"], ["item", "품목 (품목 줄)"], ["line:qty", "품목 줄의 수량"], ["line:price", "품목 줄의 단가"], ["line:memo", "품목 줄의 메모"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"]].concat(_toConsumableArray((targets || []).map(function (t) {
     return ["hdr:" + t.key, t.label];
   })), _toConsumableArray(NM_MACRO_PFIELDS.filter(function (x) {
     return !/^(name|code)$/.test(x[0]);
-  }).map(function (_ref33) {
-    var _ref34 = _slicedToArray(_ref33, 2),
-      k = _ref34[0],
-      l = _ref34[1];
+  }).map(function (_ref37) {
+    var _ref38 = _slicedToArray(_ref37, 2),
+      k = _ref38[0],
+      l = _ref38[1];
     return ["pf:" + k, "거래처의 " + l];
   })));
 }
 function nmMacroNewCond(field, targets) {
-  if (field === "partner") return {
+  if (field === "partner" || field === "item") return {
     field: field,
     code: "",
     name: ""
@@ -8744,11 +9189,11 @@ function nmMacroNewCond(field, targets) {
     value: ""
   };
 }
-function NmMcCond(_ref35) {
-  var c = _ref35.c,
-    targets = _ref35.targets,
-    onChange = _ref35.onChange,
-    onDel = _ref35.onDel;
+function NmMcCond(_ref39) {
+  var c = _ref39.c,
+    targets = _ref39.targets,
+    onChange = _ref39.onChange,
+    onDel = _ref39.onDel;
   var set = function set(p) {
     return onChange(Object.assign({}, c, p));
   };
@@ -8761,7 +9206,23 @@ function NmMcCond(_ref35) {
     className: "mc-cond"
   }, React.createElement("span", {
     className: "mc-chip"
-  }, lab), c.field === "partner" ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, lab), c.field === "item" ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "mc-eq"
+  }, "="), React.createElement(NmMcPick, {
+    kind: "item",
+    bad: !c.code,
+    placeholder: "\uD488\uBAA9 \uC774\uB984\xB7\uCF54\uB4DC",
+    value: {
+      code: c.code,
+      name: c.name
+    },
+    onPick: function onPick(r) {
+      return set({
+        code: r.code,
+        name: r.name
+      });
+    }
+  })) : c.field === "partner" ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "mc-eq"
   }, "="), React.createElement(NmMcPick, {
     kind: "partner",
@@ -8886,11 +9347,372 @@ function NmMcCond(_ref35) {
     onClick: onDel
   }, "\u2715"));
 }
-function NmMacroModal(_ref36) {
-  var kind = _ref36.kind,
-    targets = _ref36.targets,
-    onRun = _ref36.onRun,
-    onClose = _ref36.onClose;
+var NM_MACRO_HOWS = [["default", "기본설정"], ["keep", "기존값 유지"], ["text", "직접 입력"], ["info", "정보 불러오기"], ["calc", "계산식"], ["last", "최신 전표 내용"], ["attr", "속성"]];
+var NM_MACRO_IFIELDS = [["name", "품목명"], ["code", "품목코드"], ["spec", "규격"], ["unit", "단위"], ["price", "판매가"], ["cost", "매입가"], ["tax", "과세구분"], ["barcode", "바코드"], ["grp1", "그룹1"], ["grp2", "그룹2"], ["note", "메모"]];
+function nmMacroTargetLists(targets, lineTargets) {
+  var head = [{
+    key: "date",
+    label: "거래일자"
+  }, {
+    key: "mgr",
+    label: "담당자"
+  }, {
+    key: "status",
+    label: "상태"
+  }].concat(_toConsumableArray((targets || []).map(function (t) {
+    return {
+      key: "hdr:" + t.key,
+      label: t.label
+    };
+  })));
+  var line = (lineTargets || [{
+    key: "qty",
+    label: "수량"
+  }, {
+    key: "price",
+    label: "단가"
+  }, {
+    key: "supply",
+    label: "공급가액"
+  }, {
+    key: "vat",
+    label: "부가세"
+  }, {
+    key: "spec",
+    label: "규격"
+  }, {
+    key: "unit",
+    label: "단위"
+  }, {
+    key: "memo",
+    label: "메모"
+  }]).map(function (t) {
+    return {
+      key: "line:" + t.key,
+      label: t.label,
+      num: t.num
+    };
+  });
+  return {
+    head: head,
+    line: line
+  };
+}
+function NmMcSrc(_ref40) {
+  var value = _ref40.value,
+    _onChange = _ref40.onChange,
+    line = _ref40.line;
+  return React.createElement("select", {
+    value: value || "",
+    onChange: function onChange(e) {
+      return _onChange(e.target.value);
+    }
+  }, React.createElement("option", {
+    value: ""
+  }, "\uBD88\uB7EC\uC62C \uC815\uBCF4"), React.createElement("optgroup", {
+    label: "\uAC70\uB798\uCC98"
+  }, NM_MACRO_PFIELDS.map(function (_ref41) {
+    var _ref42 = _slicedToArray(_ref41, 2),
+      k = _ref42[0],
+      l = _ref42[1];
+    return React.createElement("option", {
+      key: "p" + k,
+      value: "partner:" + k
+    }, "\uAC70\uB798\uCC98\uC758 ", l);
+  })), line ? React.createElement("optgroup", {
+    label: "\uD488\uBAA9"
+  }, NM_MACRO_IFIELDS.map(function (_ref43) {
+    var _ref44 = _slicedToArray(_ref43, 2),
+      k = _ref44[0],
+      l = _ref44[1];
+    return React.createElement("option", {
+      key: "i" + k,
+      value: "item:" + k
+    }, "\uD488\uBAA9\uC758 ", l);
+  })) : null, React.createElement("optgroup", {
+    label: "\uB2F4\uB2F9 \uC0AC\uC6D0"
+  }, [["dept", "부서"], ["phone", "전화번호"], ["mobile", "휴대전화"], ["email", "이메일"], ["code", "사원코드"]].map(function (_ref45) {
+    var _ref46 = _slicedToArray(_ref45, 2),
+      k = _ref46[0],
+      l = _ref46[1];
+    return React.createElement("option", {
+      key: "e" + k,
+      value: "employee:" + k
+    }, "\uB2F4\uB2F9\uC790\uC758 ", l);
+  })), React.createElement("optgroup", {
+    label: "\uAE30\uD0C0"
+  }, React.createElement("option", {
+    value: "today"
+  }, "\uC624\uB298 \uB0A0\uC9DC")));
+}
+function NmMcSet(_ref47) {
+  var a = _ref47.a,
+    tl = _ref47.tl,
+    onChange = _ref47.onChange;
+  var set = function set(p) {
+    return onChange(Object.assign({}, a, p));
+  };
+  var isLine = /^line:/.test(a.target || "");
+  var all = [].concat(_toConsumableArray(tl.head), _toConsumableArray(tl.line));
+  var tok = isLine ? [].concat(_toConsumableArray(tl.line), _toConsumableArray(tl.head)) : tl.head;
+  var vars = [].concat(_toConsumableArray(tok.map(function (t) {
+    return t.label;
+  })), ["수량합계", "공급가합계", "부가세합계", "합계"]);
+  var at = a.attr || {};
+  var hint = {
+    default: isLine ? "단가=품목 기본단가 · 부가세=공급가×세율 · 수량=1 · 규격·단위=품목 값" : "거래일자=오늘 · 상태=완료 · 그 밖의 칸=빈칸(칸 기본값이 있으면 그 값)",
+    keep: "지금 들어 있는 값을 그대로 두고, 아래쪽 매크로가 이 칸을 바꾸지 못하게 합니다",
+    last: isLine ? "마지막으로 작성한 전표에서 같은 품목 줄의 값" : "마지막으로 작성한 전표의 같은 칸 값"
+  };
+  return React.createElement("div", {
+    className: "mc-set"
+  }, React.createElement("div", {
+    className: "mc-fill"
+  }, React.createElement("select", {
+    value: a.target || "",
+    onChange: function onChange(e) {
+      var o = all.find(function (x) {
+        return x.key === e.target.value;
+      });
+      set({
+        target: e.target.value,
+        targetLabel: o ? o.label : ""
+      });
+    }
+  }, React.createElement("option", {
+    value: ""
+  }, "\uBC14\uAFC0 \uCE78"), React.createElement("optgroup", {
+    label: "\uC704\uCABD \uCE78"
+  }, tl.head.map(function (o) {
+    return React.createElement("option", {
+      key: o.key,
+      value: o.key
+    }, o.label);
+  })), React.createElement("optgroup", {
+    label: "\uD488\uBAA9 \uC904 (\uD488\uBAA9 \uC788\uB294 \uC904\uB9C8\uB2E4)"
+  }, tl.line.map(function (o) {
+    return React.createElement("option", {
+      key: o.key,
+      value: o.key
+    }, o.label);
+  }))), React.createElement("span", {
+    className: "mc-arrow"
+  }, "\u2190"), React.createElement("select", {
+    value: a.how || "text",
+    onChange: function onChange(e) {
+      return set({
+        how: e.target.value
+      });
+    }
+  }, NM_MACRO_HOWS.map(function (_ref48) {
+    var _ref49 = _slicedToArray(_ref48, 2),
+      k = _ref49[0],
+      l = _ref49[1];
+    return React.createElement("option", {
+      key: k,
+      value: k
+    }, l);
+  })), a.how === "text" && a.target === "mgr" ? React.createElement(NmMcPick, {
+    kind: "employee",
+    bad: !a.value,
+    placeholder: "\uC0AC\uC6D0 \uC774\uB984\xB7\uCF54\uB4DC",
+    value: {
+      code: a.code || "",
+      name: a.value || ""
+    },
+    onPick: function onPick(r) {
+      return set({
+        value: r.name,
+        code: r.code
+      });
+    }
+  }) : null, a.how === "text" && a.target === "status" ? React.createElement("span", {
+    className: "seg seg-sm mc-seg"
+  }, ["완료", "주문"].map(function (v) {
+    return React.createElement("button", {
+      key: v,
+      type: "button",
+      className: "seg-item" + (a.value === v ? " is-on" : ""),
+      onClick: function onClick() {
+        return set({
+          value: v
+        });
+      }
+    }, v);
+  })) : null, a.how === "text" && a.target === "date" ? React.createElement(NmDate, {
+    className: "mc-date",
+    value: a.value || "",
+    onChange: function onChange(e) {
+      return set({
+        value: e.target.value
+      });
+    }
+  }) : null, a.how === "text" && !["mgr", "status", "date"].includes(a.target) ? React.createElement("input", {
+    value: a.value || "",
+    placeholder: "\uB123\uC744 \uAC12",
+    onChange: function onChange(e) {
+      return set({
+        value: e.target.value
+      });
+    }
+  }) : null, a.how === "info" ? React.createElement(NmMcSrc, {
+    value: a.src,
+    line: isLine,
+    onChange: function onChange(v) {
+      return set({
+        src: v
+      });
+    }
+  }) : null, a.how === "calc" ? React.createElement("input", {
+    className: "mc-formula",
+    value: a.formula || "",
+    placeholder: "\uC608: {\uC218\uB7C9}*{\uB2E8\uAC00}*0.9",
+    onChange: function onChange(e) {
+      return set({
+        formula: e.target.value
+      });
+    }
+  }) : null, a.how === "attr" ? React.createElement("select", {
+    value: at.kind || "round",
+    onChange: function onChange(e) {
+      return set({
+        attr: Object.assign({}, at, {
+          kind: e.target.value
+        })
+      });
+    }
+  }, React.createElement("option", {
+    value: "round"
+  }, "\uC22B\uC790 \uB05D\uC804\xB7\uC790\uB9BF\uC218"), React.createElement("option", {
+    value: "prop"
+  }, "\uCE78 \uC18D\uC131(\uD544\uC218\xB7\uC7A0\uAE08\xB7\uC228\uAE40)"), React.createElement("option", {
+    value: "value"
+  }, "\uD488\uBAA9\xB7\uAC70\uB798\uCC98 \uC18D\uC131\uAC12")) : null), a.how === "calc" ? React.createElement("div", {
+    className: "mc-toks"
+  }, vars.map(function (v) {
+    return React.createElement("button", {
+      key: v,
+      type: "button",
+      onClick: function onClick() {
+        return set({
+          formula: (a.formula || "") + "{" + v + "}"
+        });
+      }
+    }, v);
+  }), ["+", "-", "*", "/", "(", ")"].map(function (o) {
+    return React.createElement("button", {
+      key: o,
+      type: "button",
+      className: "is-op",
+      onClick: function onClick() {
+        return set({
+          formula: (a.formula || "") + o
+        });
+      }
+    }, o);
+  }), a.formula && nmMacroCalc(a.formula, Object.fromEntries(vars.map(function (v) {
+    return [v, 1];
+  }))) == null ? React.createElement("em", {
+    className: "mc-bad"
+  }, "\uACC4\uC0B0\uC2DD\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694") : null) : null, a.how === "attr" && (at.kind || "round") === "round" ? React.createElement("div", {
+    className: "mc-fill mc-sub2"
+  }, React.createElement("select", {
+    value: at.step || "1",
+    onChange: function onChange(e) {
+      return set({
+        attr: Object.assign({}, at, {
+          kind: "round",
+          step: e.target.value
+        })
+      });
+    }
+  }, [["0.001", "소수 셋째 자리"], ["0.01", "소수 둘째 자리"], ["0.1", "소수 첫째 자리"], ["1", "1원 단위(정수)"], ["10", "10원 단위"], ["100", "100원 단위"], ["1000", "1,000원 단위"]].map(function (_ref50) {
+    var _ref51 = _slicedToArray(_ref50, 2),
+      v = _ref51[0],
+      l = _ref51[1];
+    return React.createElement("option", {
+      key: v,
+      value: v
+    }, l);
+  })), React.createElement("div", {
+    className: "seg seg-sm mc-seg"
+  }, ["절사", "반올림", "올림"].map(function (md) {
+    return React.createElement("button", {
+      key: md,
+      type: "button",
+      className: "seg-item" + ((at.mode || "절사") === md ? " is-on" : ""),
+      onClick: function onClick() {
+        return set({
+          attr: Object.assign({}, at, {
+            kind: "round",
+            mode: md
+          })
+        });
+      }
+    }, md);
+  }))) : null, a.how === "attr" && at.kind === "prop" ? React.createElement("div", {
+    className: "mc-fill mc-sub2"
+  }, React.createElement("label", {
+    className: "mc-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: !!at.req,
+    onChange: function onChange(e) {
+      return set({
+        attr: Object.assign({}, at, {
+          req: e.target.checked
+        })
+      });
+    }
+  }), " \uD544\uC218 \uC785\uB825"), React.createElement("label", {
+    className: "mc-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: !!at.lock,
+    onChange: function onChange(e) {
+      return set({
+        attr: Object.assign({}, at, {
+          lock: e.target.checked
+        })
+      });
+    }
+  }), " \uC218\uC815 \uC7A0\uAE08"), !isLine ? React.createElement("label", {
+    className: "mc-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: !!at.hide,
+    onChange: function onChange(e) {
+      return set({
+        attr: Object.assign({}, at, {
+          hide: e.target.checked
+        })
+      });
+    }
+  }), " \uC228\uAE40") : null, React.createElement("span", {
+    className: "mc-hint"
+  }, "\uC870\uAC74\uC774 \uB9DE\uB294 \uB3D9\uC548 \uACC4\uC18D \uC801\uC6A9\uB429\uB2C8\uB2E4")) : null, a.how === "attr" && at.kind === "value" ? React.createElement("div", {
+    className: "mc-fill mc-sub2"
+  }, React.createElement(NmMcSrc, {
+    value: at.src,
+    line: isLine,
+    onChange: function onChange(v) {
+      return set({
+        attr: Object.assign({}, at, {
+          kind: "value",
+          src: v
+        })
+      });
+    }
+  })) : null, hint[a.how] ? React.createElement("div", {
+    className: "mc-hint"
+  }, hint[a.how]) : null);
+}
+function NmMacroModal(_ref52) {
+  var kind = _ref52.kind,
+    targets = _ref52.targets,
+    lineTargets = _ref52.lineTargets,
+    onRun = _ref52.onRun,
+    onClose = _ref52.onClose;
   var list = useNmMacros();
   var mine = list.filter(function (m) {
     return nmMacroFor(m, kind);
@@ -8946,7 +9768,7 @@ function NmMacroModal(_ref36) {
       id: "",
       name: "새 매크로",
       scope: kind,
-      mode: "auto",
+      trigger: "auto",
       conds: [],
       acts: []
     };
@@ -8964,17 +9786,17 @@ function NmMacroModal(_ref36) {
     setErr("");
   };
   var ask = function () {
-    var _ask = _asyncToGenerator(_regenerator().m(function _callee() {
+    var _ask = _asyncToGenerator(_regenerator().m(function _callee2() {
       var t, items, out;
-      return _regenerator().w(function (_context) {
-        while (1) switch (_context.n) {
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
           case 0:
             t = talk.trim();
             if (!(!t || busy)) {
-              _context.n = 1;
+              _context2.n = 1;
               break;
             }
-            return _context.a(2);
+            return _context2.a(2);
           case 1:
             setBusy(true);
             setErr("");
@@ -8986,22 +9808,22 @@ function NmMacroModal(_ref36) {
                 name: x.name
               };
             });
-            _context.n = 2;
+            _context2.n = 2;
             return nmMacroParse(t, {
               kind: kind,
               targets: targets,
               items: items
             });
           case 2:
-            out = _context.v;
+            out = _context2.v;
             setBusy(false);
             setSelId(null);
-            setDraft(out.macro);
+            setDraft(nmMacroNorm(out.macro));
             setNotes(out.notes || []);
           case 3:
-            return _context.a(2);
+            return _context2.a(2);
         }
-      }, _callee);
+      }, _callee2);
     }));
     function ask() {
       return _ask.apply(this, arguments);
@@ -9022,7 +9844,7 @@ function NmMacroModal(_ref36) {
     try {
       for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
         var c = _step3.value;
-        if (c.field === "partner" && !c.code) return "조건의 거래처를 골라 주세요";
+        if ((c.field === "partner" || c.field === "item") && !c.code) return "조건의 " + (c.field === "item" ? "품목" : "거래처") + "를 골라 주세요";
         if (c.field === "weekday" && !(c.days || []).length) return "요일을 하나 이상 골라 주세요";
         if (c.field === "monthday" && !c.day) return "며칠인지 골라 주세요";
         if ((c.field === "date" || c.field === "status") && !c.value) return "조건 값을 넣어 주세요";
@@ -9042,6 +9864,18 @@ function NmMacroModal(_ref36) {
           return !x.code;
         })) return "코드가 없는 품목을 골라 주세요";
         if (a.type === "fill" && !a.target) return "채울 칸을 골라 주세요";
+        if (a.type === "set" && !a.target) return "바꿀 칸을 골라 주세요";
+        if (a.type === "set" && a.how === "text" && (a.target === "mgr" || a.target === "status") && !a.value) return (a.target === "mgr" ? "담당자" : "상태") + "를 골라 주세요";
+        if (a.type === "set" && a.how === "info" && !a.src) return "불러올 정보를 골라 주세요";
+        if (a.type === "set" && a.how === "calc" && nmMacroCalc(a.formula, new Proxy({}, {
+          has: function has() {
+            return true;
+          },
+          get: function get() {
+            return 1;
+          }
+        })) == null) return "계산식을 확인해 주세요";
+        if (a.type === "set" && a.how === "attr" && a.attr && a.attr.kind === "value" && !a.attr.src) return "불러올 속성값을 골라 주세요";
         if (a.type === "fill" && a.src === "partner" && !a.key) return "거래처 항목을 골라 주세요";
       }
     } catch (err) {
@@ -9082,7 +9916,7 @@ function NmMacroModal(_ref36) {
     setDraft(nmMacroNorm(d));
     setErr("");
     var ov = next.filter(function (x) {
-      return x.id !== d.id && x.mode !== "manual" && d.mode !== "manual" && nmMacroOverlap(d, x);
+      return x.id !== d.id && nmMacroTrigger(x) !== "manual" && nmMacroTrigger(d) !== "manual" && nmMacroTrigger(x) === nmMacroTrigger(d) && nmMacroOverlap(d, x);
     });
     if (ov.length && !d.stop) {
       var pos = next.findIndex(function (x) {
@@ -9102,19 +9936,19 @@ function NmMacroModal(_ref36) {
     }
   };
   var del = function () {
-    var _del = _asyncToGenerator(_regenerator().m(function _callee2() {
+    var _del = _asyncToGenerator(_regenerator().m(function _callee3() {
       var ok;
-      return _regenerator().w(function (_context2) {
-        while (1) switch (_context2.n) {
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
           case 0:
             if (!(!draft || !draft.id)) {
-              _context2.n = 1;
+              _context3.n = 1;
               break;
             }
             setDraft(null);
-            return _context2.a(2);
+            return _context3.a(2);
           case 1:
-            _context2.n = 2;
+            _context3.n = 2;
             return nmConfirm({
               title: "매크로 삭제",
               message: "'".concat(draft.name, "' \uB9E4\uD06C\uB85C\uB97C \uC0AD\uC81C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"),
@@ -9122,12 +9956,12 @@ function NmMacroModal(_ref36) {
               danger: true
             });
           case 2:
-            ok = _context2.v;
+            ok = _context3.v;
             if (ok) {
-              _context2.n = 3;
+              _context3.n = 3;
               break;
             }
-            return _context2.a(2);
+            return _context3.a(2);
           case 3:
             nmMacrosWrite(nmMacrosRead().filter(function (m) {
               return m.id !== draft.id;
@@ -9135,19 +9969,20 @@ function NmMacroModal(_ref36) {
             setSelId(null);
             setDraft(null);
           case 4:
-            return _context2.a(2);
+            return _context3.a(2);
         }
-      }, _callee2);
+      }, _callee3);
     }));
     function del() {
       return _del.apply(this, arguments);
     }
     return del;
   }();
-  var tgOpts = [{
-    key: "mgr",
-    label: "담당자"
-  }].concat(_toConsumableArray(targets || []));
+  var tl = nmMacroTargetLists(targets, lineTargets);
+  var tlLabs = {};
+  [].concat(_toConsumableArray(tl.head), _toConsumableArray(tl.line)).forEach(function (t) {
+    tlLabs[t.key] = t.label;
+  });
   var bad = problems(draft);
   return ReactDOM.createPortal(React.createElement("div", {
     className: "mc-root",
@@ -9241,9 +10076,22 @@ function NmMacroModal(_ref36) {
     }, mi + 1), m.name, m.stop ? React.createElement("span", {
       className: "mc-stop",
       title: "\uC774 \uB9E4\uD06C\uB85C\uAC00 \uC2E4\uD589\uB418\uBA74 \uB2E4\uB978 \uB9E4\uD06C\uB85C\uB294 \uC2E4\uD589 \uC548 \uD568"
-    }, "\uB2E8\uB3C5") : null), React.createElement("span", null, nmMacroSummary(m)), React.createElement("em", {
-      className: "mc-mode" + (m.mode === "manual" ? " is-man" : "")
-    }, m.mode === "manual" ? "버튼" : "자동"), React.createElement("button", {
+    }, "\uB2E8\uB3C5") : null), React.createElement("span", {
+      className: "mc-csum"
+    }, nmMacroConds(m).length ? nmMacroConds(m).map(nmMacroCondText).join(", ") : "아무 거래처"), React.createElement("span", {
+      className: "mc-asum"
+    }, nmMacroActs(m).map(function (a, i) {
+      return React.createElement("i", {
+        key: i
+      }, nmMacroActText(a, tlLabs));
+    })), React.createElement("em", {
+      className: "mc-mode" + (nmMacroTrigger(m) === "manual" ? " is-man" : "")
+    }, {
+      init: "초기값",
+      auto: "자동",
+      save: "저장 때",
+      manual: "버튼"
+    }[nmMacroTrigger(m)]), React.createElement("button", {
       type: "button",
       className: "mc-run",
       title: "\uC9C0\uAE08 \uC785\uB825\uCC3D\uC5D0 \uC2E4\uD589",
@@ -9323,7 +10171,7 @@ function NmMacroModal(_ref36) {
       className: "mc-act-h"
     }, React.createElement("em", {
       className: a.type === "items" ? "is-items" : "is-fill"
-    }, a.type === "items" ? "품목 넣기" : "칸 채우기"), a.type === "items" ? React.createElement("i", null, "\uBE48 \uC904\uC5D0 \uCC28\uB840\uB85C") : null, React.createElement("button", {
+    }, a.type === "items" ? "품목 넣기" : "칸 바꾸기"), a.type === "items" ? React.createElement("i", null, "\uBE48 \uC904\uC5D0 \uCC28\uB840\uB85C") : null, React.createElement("button", {
       type: "button",
       className: "mc-del",
       "aria-label": "\uD560 \uC77C \uC0AD\uC81C",
@@ -9398,72 +10246,16 @@ function NmMacroModal(_ref36) {
           });
         });
       }
-    }, "+ \uD488\uBAA9")) : React.createElement("div", {
-      className: "mc-fill"
-    }, React.createElement("select", {
-      value: a.target || "",
-      onChange: function onChange(e) {
+    }, "+ \uD488\uBAA9")) : React.createElement(NmMcSet, {
+      a: a,
+      tl: tl,
+      onChange: function onChange(na) {
         return upd(function (d) {
-          var o = tgOpts.find(function (x) {
-            return x.key === e.target.value;
-          });
-          d.acts[ai].target = e.target.value;
-          d.acts[ai].targetLabel = o ? o.label : "";
+          d.acts[ai] = na;
         });
       }
-    }, React.createElement("option", {
-      value: ""
-    }, "\uCC44\uC6B8 \uCE78"), tgOpts.map(function (o) {
-      return React.createElement("option", {
-        key: o.key,
-        value: o.key
-      }, o.label);
-    })), React.createElement("span", {
-      className: "mc-arrow"
-    }, "\u2190"), React.createElement("select", {
-      value: a.src || "partner",
-      onChange: function onChange(e) {
-        return upd(function (d) {
-          d.acts[ai].src = e.target.value;
-        });
-      }
-    }, React.createElement("option", {
-      value: "partner"
-    }, "\uAC70\uB798\uCC98\uC758 \uD56D\uBAA9"), React.createElement("option", {
-      value: "text"
-    }, "\uC9C1\uC811 \uC4F4 \uAC12"), React.createElement("option", {
-      value: "today"
-    }, "\uC624\uB298 \uB0A0\uC9DC")), (a.src || "partner") === "partner" ? React.createElement("select", {
-      value: a.key || "",
-      onChange: function onChange(e) {
-        return upd(function (d) {
-          d.acts[ai].key = e.target.value;
-        });
-      }
-    }, React.createElement("option", {
-      value: ""
-    }, "\uD56D\uBAA9 \uACE0\uB974\uAE30"), NM_MACRO_PFIELDS.map(function (_ref37) {
-      var _ref38 = _slicedToArray(_ref37, 2),
-        k = _ref38[0],
-        l = _ref38[1];
-      return React.createElement("option", {
-        key: k,
-        value: k
-      }, l);
-    })) : a.src === "text" ? React.createElement("input", {
-      value: a.value || "",
-      placeholder: "\uB123\uC744 \uAC12",
-      onChange: function onChange(e) {
-        return upd(function (d) {
-          d.acts[ai].value = e.target.value;
-        });
-      }
-    }) : React.createElement("span", {
-      className: "mc-today"
-    }, nmMacroToday())));
-  }), !(targets || []).length ? React.createElement("div", {
-    className: "mc-hint"
-  }, "\uC785\uB825\uCC3D \uC704\uCABD\uC5D0 \uD56D\uBAA9(\uBB38\uC7901 \uB4F1)\uC744 \uCD94\uAC00\uD558\uBA74 '\uCE78 \uCC44\uC6B0\uAE30'\uC5D0\uC11C \uACE0\uB97C \uC218 \uC788\uC2B5\uB2C8\uB2E4") : null, React.createElement("div", {
+    }));
+  }), React.createElement("div", {
     className: "mc-adds"
   }, React.createElement("button", {
     type: "button",
@@ -9485,37 +10277,36 @@ function NmMacroModal(_ref36) {
     onClick: function onClick() {
       return upd(function (d) {
         d.acts.push({
-          type: "fill",
+          type: "set",
           target: "",
           targetLabel: "",
-          src: "partner",
-          key: ""
+          how: "info",
+          src: ""
         });
       });
     }
-  }, "+ \uCE78 \uCC44\uC6B0\uAE30")))), React.createElement("div", {
+  }, "+ \uCE78 \uBC14\uAFB8\uAE30")))), React.createElement("div", {
     className: "mc-f"
   }, React.createElement("span", null, "\uC2E4\uD589"), React.createElement("div", {
     className: "mc-row2"
   }, React.createElement("div", {
     className: "seg seg-sm mc-seg"
-  }, React.createElement("button", {
-    type: "button",
-    className: "seg-item" + (draft.mode !== "manual" ? " is-on" : ""),
-    onClick: function onClick() {
-      return upd(function (d) {
-        d.mode = "auto";
-      });
-    }
-  }, "\uC870\uAC74 \uB9DE\uC73C\uBA74 \uC790\uB3D9"), React.createElement("button", {
-    type: "button",
-    className: "seg-item" + (draft.mode === "manual" ? " is-on" : ""),
-    onClick: function onClick() {
-      return upd(function (d) {
-        d.mode = "manual";
-      });
-    }
-  }, "\uBC84\uD2BC \uB20C\uB7EC\uC11C")), React.createElement("span", {
+  }, [["init", "초기값 (새로 열 때)"], ["auto", "자동 변경 (조건 칸이 바뀔 때)"], ["save", "저장할 때"], ["manual", "버튼"]].map(function (_ref53) {
+    var _ref54 = _slicedToArray(_ref53, 2),
+      v = _ref54[0],
+      l = _ref54[1];
+    return React.createElement("button", {
+      key: v,
+      type: "button",
+      className: "seg-item" + (nmMacroTrigger(draft) === v ? " is-on" : ""),
+      onClick: function onClick() {
+        return upd(function (d) {
+          d.trigger = v;
+          delete d.mode;
+        });
+      }
+    }, l);
+  })), React.createElement("span", {
     className: "mc-sub"
   }, "\uC801\uC6A9 \uD654\uBA74"), React.createElement("div", {
     className: "seg seg-sm mc-seg"
@@ -9588,6 +10379,14 @@ function NmMacroModal(_ref36) {
   }, "\uC800\uC7A5") : null))), document.body);
 }
 Object.assign(window, {
+  nmMacroMatchAny: nmMacroMatchAny,
+  nmMacroSnap: nmMacroSnap,
+  nmMacroTargetLists: nmMacroTargetLists,
+  nmMacroTrigger: nmMacroTrigger,
+  nmMacroActs: nmMacroActs,
+  nmMacroProps: nmMacroProps,
+  nmMacroCalc: nmMacroCalc,
+  nmMacroRound: nmMacroRound,
   nmMacroPick: nmMacroPick,
   nmMacroOverlap: nmMacroOverlap,
   NM_MACRO_KEY: NM_MACRO_KEY,
@@ -9605,6 +10404,6 @@ Object.assign(window, {
   if (document.getElementById("nm-macro-css")) return;
   var s = document.createElement("style");
   s.id = "nm-macro-css";
-  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; padding-right:44px; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-run{ align-self:flex-start; margin-top:6px; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
+  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; padding-right:44px; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-run{ align-self:flex-start; margin-top:6px; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.mc-set{ display:flex; flex-direction:column; gap:6px; } .mc-sub2{ padding-left:4px; }\n.mc-formula{ font-family:\"JetBrains Mono\",ui-monospace,monospace !important; }\n.mc-toks{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }\n.mc-toks button{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; height:24px; padding:0 8px; font:500 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-toks button.is-op{ background:var(--card); font-family:ui-monospace,monospace; }\n.mc-bad{ font-style:normal; color:#c33; font-size:11.5px; margin-left:6px; }\n.fld.mc-hide{ display:none !important; } .fld.mc-lock input, .fld.mc-lock button, .fld.mc-lock select{ pointer-events:none; } .fld.mc-lock{ opacity:.7; }\n.fld.mc-req .fld-label::after{ content:\" *\"; color:#d33; } .el-inp.mc-lock{ background:var(--bg-2) !important; color:var(--ink-2); } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-item .mc-csum{ font-size:11.5px; color:var(--ink-3); }\n.mc-item .mc-asum{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }\n.mc-item .mc-asum i{ font-style:normal; font-size:11px; padding:1px 6px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.mc-item.is-on .mc-asum i{ background:var(--card); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
   document.head.appendChild(s);
 })();
