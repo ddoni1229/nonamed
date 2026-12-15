@@ -815,6 +815,25 @@ window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;
   }, true);
 })();
 
+/* ── 빈 검색칸 더블클릭 = 옆 돋보기(검색 팝업) — 모든 화면 공통 (이미 더블클릭을 처리하는 칸은 그대로) ── */
+(function nmDblSearch(){
+  if (window.__nmDblSearch) return; window.__nmDblSearch = true;
+  var SEL = ".srch-btn, .el-codesearch, .mc-sbox-mag, .cc-lookup-btn";
+  document.addEventListener("dblclick", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "INPUT" || t.readOnly || t.disabled) return;
+    if (/^(checkbox|radio|button|submit|file|color|range)$/i.test(t.type || "")) return;
+    if (String(t.value || "").trim()) return;
+    var pk = Object.keys(t).find(function (k) { return k.indexOf("__reactProps$") === 0; });
+    if (pk && t[pk] && t[pk].onDoubleClick) return;
+    for (var el = t.parentElement, d = 0; el && d < 3; el = el.parentElement, d++) {
+      if (el.querySelectorAll("input").length > 1) return;
+      var b = el.querySelector(SEL);
+      if (b) { if (!b.disabled) b.click(); return; }
+    }
+  });
+})();
+
 /* ── 화면 디자인 팝업(브라우저 confirm/alert 대신) — 모든 화면 공통 ──
    nmAsk({ title, message, confirmLabel, cancelLabel, danger }) → Promise<boolean>
    nmPrompt({ title, message, value, placeholder }) → Promise<string|null>

@@ -10155,11 +10155,16 @@ function NmMacroModal(_ref60) {
     setNotes([]);
     setErr("");
   };
+  var talkRef = React.useRef(null);
   var startNew = function startNew() {
     setSelId(null);
     setDraft(blank());
     setNotes([]);
     setErr("");
+    setTalk("");
+    setTimeout(function () {
+      if (talkRef.current) talkRef.current.focus();
+    }, 0);
   };
   var ask = function () {
     var _ask = _asyncToGenerator(_regenerator().m(function _callee2() {
@@ -10420,6 +10425,7 @@ function NmMacroModal(_ref60) {
   }, React.createElement("span", {
     className: "mc-talk-ic"
   }, "\u2726"), React.createElement("input", {
+    ref: talkRef,
     value: talk,
     onChange: function onChange(e) {
       return setTalk(e.target.value);

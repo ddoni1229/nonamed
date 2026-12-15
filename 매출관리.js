@@ -6415,6 +6415,12 @@ function SalesEntryModal(_ref20) {
       window.__nmMacroOpen = false;
     };
   }, [mcOpen]);
+  var mcStale = useRef(false);
+  var _useState179 = useState(0),
+    _useState180 = _slicedToArray(_useState179, 2),
+    mcTick = _useState180[0],
+    setMcTick = _useState180[1];
+  var mcInitPending = useRef(false);
   useEffect(function () {
     mcState.current = {
       fills: {},
@@ -6422,6 +6428,11 @@ function SalesEntryModal(_ref20) {
       last: ""
     };
     setMcDone(null);
+    mcStale.current = true;
+    mcInitPending.current = true;
+    setMcTick(function (t) {
+      return t + 1;
+    });
   }, [open, initial]);
   useEffect(function () {
     if (!mcDone) return;
@@ -6562,42 +6573,42 @@ function SalesEntryModal(_ref20) {
     runMacros([m], base);
   };
   useEffect(function () {
-    if (!open || initial && initial.editId) return;
-    var t = setTimeout(function () {
-      setForm(function (cur) {
-        if (cur.editId) return cur;
-        var ms = nmMacroPick(macros.filter(function (m) {
-          return nmMacroTrigger(m) === "init" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, cur);
-        }), macros);
-        if (!ms.length) return cur;
-        var f = cur;
-        ms.forEach(function (m) {
-          f = nmMacroApply(m, f, _objectSpread(_objectSpread({}, mcOpts), {}, {
-            state: mcState.current,
-            rank: macros.findIndex(function (x) {
-              return x.id === m.id;
-            })
-          }));
-        });
-        return f;
-      });
-    }, 0);
-    return function () {
-      return clearTimeout(t);
-    };
-  }, [open, initial]);
-  useEffect(function () {
-    if (!open || form.editId) return;
-    var pc = String(form.partnerCode || "");
-    var ran = mcState.current.ran || (mcState.current.ran = new Set());
-    if (pc && mcState.current.stopped === pc) return;
-    var cands = nmMacroPick(macros.filter(function (m) {
-      return nmMacroTrigger(m) === "auto" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, form);
-    }), macros);
+    if (mcStale.current) {
+      mcStale.current = false;
+      return;
+    }
+    if (!open) return;
     var f = form;
     var names = [];
+    if (mcInitPending.current) {
+      mcInitPending.current = false;
+      if (!form.editId) nmMacroPick(macros.filter(function (m) {
+        return nmMacroTrigger(m) === "init" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, f);
+      }), macros).forEach(function (m) {
+        f = nmMacroApply(m, f, _objectSpread(_objectSpread({}, mcOpts), {}, {
+          state: mcState.current,
+          rank: macros.findIndex(function (x) {
+            return x.id === m.id;
+          })
+        }));
+      });
+    }
+    var initF = f;
+    if (form.editId) {
+      if (f !== form) setForm(f);
+      return;
+    }
+    var pc = String(f.partnerCode || "");
+    var ran = mcState.current.ran || (mcState.current.ran = new Set());
+    if (pc && mcState.current.stopped === pc) {
+      if (f !== form) setForm(f);
+      return;
+    }
+    var cands = nmMacroPick(macros.filter(function (m) {
+      return nmMacroTrigger(m) === "auto" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, initF);
+    }), macros);
     cands.forEach(function (m) {
-      var headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form);
+      var headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, initF);
       var hasLine = nmMacroActs(m).some(function (a) {
         return a.type === "set" && /^line:/.test(a.target || "");
       });
@@ -6620,13 +6631,16 @@ function SalesEntryModal(_ref20) {
         names.push(nmMacroTitle(m));
       }
     });
-    if (!names.length) return;
+    if (!names.length) {
+      if (f !== form) setForm(f);
+      return;
+    }
     setForm(f);
     setMcDone({
       names: names,
-      prev: form
+      prev: initF
     });
-  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {}), form.lines.map(function (l) {
+  }, [open, mcTick, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {}), form.lines.map(function (l) {
     return l.code || "";
   }).join("|")]);
   var mcProps = nmMacroProps(macros, mcKind, form);
@@ -9072,63 +9086,63 @@ function LedgerModal(_ref23) {
   });
   var displayCols = cc.cfg ? cc.allCols : cc.visibleCols;
   var dragKey = useRef(null);
-  var _useState179 = useState(null),
-    _useState180 = _slicedToArray(_useState179, 2),
-    colPop = _useState180[0],
-    setColPop = _useState180[1];
-  var _useState181 = useState(false),
+  var _useState181 = useState(null),
     _useState182 = _slicedToArray(_useState181, 2),
-    addColOpen = _useState182[0],
-    setAddColOpen = _useState182[1];
-  var _useState183 = useState(null),
+    colPop = _useState182[0],
+    setColPop = _useState182[1];
+  var _useState183 = useState(false),
     _useState184 = _slicedToArray(_useState183, 2),
-    editCol = _useState184[0],
-    setEditCol = _useState184[1];
-  var _useState185 = useState(false),
+    addColOpen = _useState184[0],
+    setAddColOpen = _useState184[1];
+  var _useState185 = useState(null),
     _useState186 = _slicedToArray(_useState185, 2),
-    saveOpen = _useState186[0],
-    setSaveOpen = _useState186[1];
-  var _useState187 = useState(null),
+    editCol = _useState186[0],
+    setEditCol = _useState186[1];
+  var _useState187 = useState(false),
     _useState188 = _slicedToArray(_useState187, 2),
-    renameCode = _useState188[0],
-    setRenameCode = _useState188[1];
+    saveOpen = _useState188[0],
+    setSaveOpen = _useState188[1];
   var _useState189 = useState(null),
     _useState190 = _slicedToArray(_useState189, 2),
-    owCode = _useState190[0],
-    setOwCode = _useState190[1];
+    renameCode = _useState190[0],
+    setRenameCode = _useState190[1];
   var _useState191 = useState(null),
     _useState192 = _slicedToArray(_useState191, 2),
-    delCode = _useState192[0],
-    setDelCode = _useState192[1];
-  var _useState193 = useState(function () {
+    owCode = _useState192[0],
+    setOwCode = _useState192[1];
+  var _useState193 = useState(null),
+    _useState194 = _slicedToArray(_useState193, 2),
+    delCode = _useState194[0],
+    setDelCode = _useState194[1];
+  var _useState195 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.ledger.fields.v1")) || [];
       } catch (e) {
         return [];
       }
     }),
-    _useState194 = _slicedToArray(_useState193, 2),
-    extraFields = _useState194[0],
-    setExtraFields = _useState194[1];
+    _useState196 = _slicedToArray(_useState195, 2),
+    extraFields = _useState196[0],
+    setExtraFields = _useState196[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.ledger.fields.v1", JSON.stringify(extraFields));
     } catch (e) {}
   }, [extraFields]);
-  var _useState195 = useState(false),
-    _useState196 = _slicedToArray(_useState195, 2),
-    fieldPickOpen = _useState196[0],
-    setFieldPickOpen = _useState196[1];
-  var LAYOUT_KEY = "nonamed.sales.ledger.layout.v1";
   var _useState197 = useState(false),
     _useState198 = _slicedToArray(_useState197, 2),
-    layoutMode = _useState198[0],
-    setLayoutMode = _useState198[1];
+    fieldPickOpen = _useState198[0],
+    setFieldPickOpen = _useState198[1];
+  var LAYOUT_KEY = "nonamed.sales.ledger.layout.v1";
   var _useState199 = useState(false),
     _useState200 = _slicedToArray(_useState199, 2),
-    ldDonePrompt = _useState200[0],
-    setLdDonePrompt = _useState200[1];
-  var _useState201 = useState(function () {
+    layoutMode = _useState200[0],
+    setLayoutMode = _useState200[1];
+  var _useState201 = useState(false),
+    _useState202 = _slicedToArray(_useState201, 2),
+    ldDonePrompt = _useState202[0],
+    setLdDonePrompt = _useState202[1];
+  var _useState203 = useState(function () {
       try {
         var b = JSON.parse(localStorage.getItem(LAYOUT_KEY)) || null;
         if (b && b.seeded && (b.tables || []).some(function (t) {
@@ -9148,9 +9162,9 @@ function LedgerModal(_ref23) {
         return null;
       }
     }),
-    _useState202 = _slicedToArray(_useState201, 2),
-    blocks = _useState202[0],
-    setBlocks = _useState202[1];
+    _useState204 = _slicedToArray(_useState203, 2),
+    blocks = _useState204[0],
+    setBlocks = _useState204[1];
   useEffect(function () {
     try {
       if (blocks) localStorage.setItem(LAYOUT_KEY, JSON.stringify(blocks));else localStorage.removeItem(LAYOUT_KEY);
@@ -9316,18 +9330,18 @@ function LedgerModal(_ref23) {
       });
     });
   };
-  var _useState203 = useState(null),
-    _useState204 = _slicedToArray(_useState203, 2),
-    selId = _useState204[0],
-    setSelId = _useState204[1];
   var _useState205 = useState(null),
     _useState206 = _slicedToArray(_useState205, 2),
-    cellMenu = _useState206[0],
-    setCellMenu = _useState206[1];
+    selId = _useState206[0],
+    setSelId = _useState206[1];
   var _useState207 = useState(null),
     _useState208 = _slicedToArray(_useState207, 2),
-    cellSel = _useState208[0],
-    setCellSel = _useState208[1];
+    cellMenu = _useState208[0],
+    setCellMenu = _useState208[1];
+  var _useState209 = useState(null),
+    _useState210 = _slicedToArray(_useState209, 2),
+    cellSel = _useState210[0],
+    setCellSel = _useState210[1];
   var cellSelecting = useRef(false);
   useEffect(function () {
     var up = function up() {
@@ -9346,14 +9360,14 @@ function LedgerModal(_ref23) {
       c2 = Math.max(cellSel.c1, cellSel.c2);
     return r >= r1 && r <= r2 && c >= c1 && c <= c2;
   };
-  var _useState209 = useState(null),
-    _useState210 = _slicedToArray(_useState209, 2),
-    thMenu = _useState210[0],
-    setThMenu = _useState210[1];
-  var _useState211 = useState(false),
+  var _useState211 = useState(null),
     _useState212 = _slicedToArray(_useState211, 2),
-    thLink = _useState212[0],
-    setThLink = _useState212[1];
+    thMenu = _useState212[0],
+    setThMenu = _useState212[1];
+  var _useState213 = useState(false),
+    _useState214 = _slicedToArray(_useState213, 2),
+    thLink = _useState214[0],
+    setThLink = _useState214[1];
   var fmtOf = function fmtOf(id) {
     return blocks && blocks.fmt && blocks.fmt[id] || {};
   };
@@ -11413,19 +11427,19 @@ function PaymentModal(_ref28) {
     initialPartner = _ref28.initialPartner,
     onSave = _ref28.onSave,
     onClose = _ref28.onClose;
-  var _useState213 = useState({
+  var _useState215 = useState({
       partner: "",
       date: TODAY,
       amount: "",
       memo: ""
     }),
-    _useState214 = _slicedToArray(_useState213, 2),
-    f = _useState214[0],
-    setF = _useState214[1];
-  var _useState215 = useState(""),
     _useState216 = _slicedToArray(_useState215, 2),
-    err = _useState216[0],
-    setErr = _useState216[1];
+    f = _useState216[0],
+    setF = _useState216[1];
+  var _useState217 = useState(""),
+    _useState218 = _slicedToArray(_useState217, 2),
+    err = _useState218[0],
+    setErr = _useState218[1];
   useEffect(function () {
     if (open) {
       setF({
@@ -11611,19 +11625,19 @@ function BalAdjModal(_ref29) {
       };
     });
   }, [open, byPartner]);
-  var _useState217 = useState({
+  var _useState219 = useState({
       key: "",
       date: TODAY,
       to: "",
       memo: ""
     }),
-    _useState218 = _slicedToArray(_useState217, 2),
-    f = _useState218[0],
-    setF = _useState218[1];
-  var _useState219 = useState(""),
     _useState220 = _slicedToArray(_useState219, 2),
-    err = _useState220[0],
-    setErr = _useState220[1];
+    f = _useState220[0],
+    setF = _useState220[1];
+  var _useState221 = useState(""),
+    _useState222 = _slicedToArray(_useState221, 2),
+    err = _useState222[0],
+    setErr = _useState222[1];
   useEffect(function () {
     if (open) {
       setF({
@@ -11908,34 +11922,34 @@ function ReceivableView(_ref35) {
     payments = _ref35.payments,
     onAddPayment = _ref35.onAddPayment,
     onRemovePayment = _ref35.onRemovePayment;
-  var _useState221 = useState(false),
-    _useState222 = _slicedToArray(_useState221, 2),
-    payOpen = _useState222[0],
-    setPayOpen = _useState222[1];
   var _useState223 = useState(false),
     _useState224 = _slicedToArray(_useState223, 2),
-    payListOpen = _useState224[0],
-    setPayListOpen = _useState224[1];
-  var _useState225 = useState(null),
+    payOpen = _useState224[0],
+    setPayOpen = _useState224[1];
+  var _useState225 = useState(false),
     _useState226 = _slicedToArray(_useState225, 2),
-    ledgerPartner = _useState226[0],
-    setLedgerPartner = _useState226[1];
-  var _useState227 = useState({}),
+    payListOpen = _useState226[0],
+    setPayListOpen = _useState226[1];
+  var _useState227 = useState(null),
     _useState228 = _slicedToArray(_useState227, 2),
-    rsel = _useState228[0],
-    setRsel = _useState228[1];
-  var _useState229 = useState(false),
+    ledgerPartner = _useState228[0],
+    setLedgerPartner = _useState228[1];
+  var _useState229 = useState({}),
     _useState230 = _slicedToArray(_useState229, 2),
-    adjOpen = _useState230[0],
-    setAdjOpen = _useState230[1];
+    rsel = _useState230[0],
+    setRsel = _useState230[1];
   var _useState231 = useState(false),
     _useState232 = _slicedToArray(_useState231, 2),
-    adjListOpen = _useState232[0],
-    setAdjListOpen = _useState232[1];
-  var _useState233 = useState(0),
+    adjOpen = _useState232[0],
+    setAdjOpen = _useState232[1];
+  var _useState233 = useState(false),
     _useState234 = _slicedToArray(_useState233, 2),
-    adjVer = _useState234[0],
-    setAdjVer = _useState234[1];
+    adjListOpen = _useState234[0],
+    setAdjListOpen = _useState234[1];
+  var _useState235 = useState(0),
+    _useState236 = _slicedToArray(_useState235, 2),
+    adjVer = _useState236[0],
+    setAdjVer = _useState236[1];
   useEffect(function () {
     var h = function h(e) {
       if (e && e.detail && e.detail.key === NM_BALADJ_KEY[BAL_KIND]) setAdjVer(function (v) {
@@ -11992,18 +12006,18 @@ function ReceivableView(_ref35) {
   useEffect(function () {
     cc.setCfg(!!cfg);
   }, [cfg]);
-  var _useState235 = useState(null),
-    _useState236 = _slicedToArray(_useState235, 2),
-    colPop = _useState236[0],
-    setColPop = _useState236[1];
-  var _useState237 = useState(false),
+  var _useState237 = useState(null),
     _useState238 = _slicedToArray(_useState237, 2),
-    addColOpen = _useState238[0],
-    setAddColOpen = _useState238[1];
-  var _useState239 = useState(null),
+    colPop = _useState238[0],
+    setColPop = _useState238[1];
+  var _useState239 = useState(false),
     _useState240 = _slicedToArray(_useState239, 2),
-    editCol = _useState240[0],
-    setEditCol = _useState240[1];
+    addColOpen = _useState240[0],
+    setAddColOpen = _useState240[1];
+  var _useState241 = useState(null),
+    _useState242 = _slicedToArray(_useState241, 2),
+    editCol = _useState242[0],
+    setEditCol = _useState242[1];
   var rdrag = useRef(null);
   useEffect(function () {
     if (!cfg) {
@@ -12439,10 +12453,10 @@ function ViewPresetMenu(_ref37) {
     onOverwrite = _ref37.onOverwrite,
     onRename = _ref37.onRename,
     onDelete = _ref37.onDelete;
-  var _useState241 = useState(false),
-    _useState242 = _slicedToArray(_useState241, 2),
-    open = _useState242[0],
-    setOpen = _useState242[1];
+  var _useState243 = useState(false),
+    _useState244 = _slicedToArray(_useState243, 2),
+    open = _useState244[0],
+    setOpen = _useState244[1];
   useEffect(function () {
     if (!enabled) setOpen(false);
   }, [enabled]);
@@ -12555,10 +12569,10 @@ function SaveViewModal(_ref38) {
     saveLabel = _ref38$saveLabel === void 0 ? "저장" : _ref38$saveLabel,
     onSave = _ref38.onSave,
     onClose = _ref38.onClose;
-  var _useState243 = useState(initialName),
-    _useState244 = _slicedToArray(_useState243, 2),
-    name = _useState244[0],
-    setName = _useState244[1];
+  var _useState245 = useState(initialName),
+    _useState246 = _slicedToArray(_useState245, 2),
+    name = _useState246[0],
+    setName = _useState246[1];
   var inputRef = useRef(null);
   useEffect(function () {
     if (open) {
@@ -12652,44 +12666,44 @@ function App() {
     t = _useTweaks2[0],
     setTweak = _useTweaks2[1];
   var colSettings = useColumnSettings();
-  var _useState245 = useState(function () {
+  var _useState247 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.listCols.v1")) || [];
       } catch (e) {
         return [];
       }
     }),
-    _useState246 = _slicedToArray(_useState245, 2),
-    listCols = _useState246[0],
-    setListCols = _useState246[1];
+    _useState248 = _slicedToArray(_useState247, 2),
+    listCols = _useState248[0],
+    setListCols = _useState248[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.listCols.v1", JSON.stringify(listCols));
     } catch (e) {}
   }, [listCols]);
-  var _useState247 = useState(function () {
+  var _useState249 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.listLabels.v1")) || {};
       } catch (e) {
         return {};
       }
     }),
-    _useState248 = _slicedToArray(_useState247, 2),
-    listLabels = _useState248[0],
-    setListLabels = _useState248[1];
+    _useState250 = _slicedToArray(_useState249, 2),
+    listLabels = _useState250[0],
+    setListLabels = _useState250[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.listLabels.v1", JSON.stringify(listLabels));
     } catch (e) {}
   }, [listLabels]);
-  var _useState249 = useState(false),
-    _useState250 = _slicedToArray(_useState249, 2),
-    listAddColOpen = _useState250[0],
-    setListAddColOpen = _useState250[1];
-  var _useState251 = useState(null),
+  var _useState251 = useState(false),
     _useState252 = _slicedToArray(_useState251, 2),
-    listEditCol = _useState252[0],
-    setListEditCol = _useState252[1];
+    listAddColOpen = _useState252[0],
+    setListAddColOpen = _useState252[1];
+  var _useState253 = useState(null),
+    _useState254 = _slicedToArray(_useState253, 2),
+    listEditCol = _useState254[0],
+    setListEditCol = _useState254[1];
   var addListCol = function addListCol(col) {
     return setListCols(function (prev) {
       var code = "열추가 " + String.fromCharCode(65 + prev.length);
@@ -12736,28 +12750,28 @@ function App() {
     setListCols([]);
     setListLabels({});
   };
-  var _useState253 = useState(function () {
+  var _useState255 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.colWidths.v1")) || {};
       } catch (e) {
         return {};
       }
     }),
-    _useState254 = _slicedToArray(_useState253, 2),
-    listWidths = _useState254[0],
-    setListWidths = _useState254[1];
+    _useState256 = _slicedToArray(_useState255, 2),
+    listWidths = _useState256[0],
+    setListWidths = _useState256[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.colWidths.v1", JSON.stringify(listWidths));
     } catch (e) {}
   }, [listWidths]);
-  var _useState255 = useState(function () {
+  var _useState257 = useState(function () {
       var v = new URLSearchParams(window.location.search).get("tab");
       return VIEW_TABS.includes(v) ? v : "조회";
     }),
-    _useState256 = _slicedToArray(_useState255, 2),
-    view = _useState256[0],
-    setView = _useState256[1];
+    _useState258 = _slicedToArray(_useState257, 2),
+    view = _useState258[0],
+    setView = _useState258[1];
   useNavTab("sales", view, setView);
   var VIEW_PRESET_KEYS = {
     "조회": "list",
@@ -12766,16 +12780,16 @@ function App() {
     "미수금": "recv"
   };
   var vkey = VIEW_PRESET_KEYS[view] || "list";
-  var _useState257 = useState(function () {
+  var _useState259 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.listViewsByView.v1")) || {};
       } catch (e) {
         return {};
       }
     }),
-    _useState258 = _slicedToArray(_useState257, 2),
-    listViewsMap = _useState258[0],
-    setListViewsMap = _useState258[1];
+    _useState260 = _slicedToArray(_useState259, 2),
+    listViewsMap = _useState260[0],
+    setListViewsMap = _useState260[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.listViewsByView.v1", JSON.stringify(listViewsMap));
@@ -12787,16 +12801,16 @@ function App() {
       return _objectSpread(_objectSpread({}, m), {}, _defineProperty({}, vkey, typeof updater === "function" ? updater(m[vkey] || []) : updater));
     });
   };
-  var _useState259 = useState(function () {
+  var _useState261 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.activeViewByView.v1")) || {};
       } catch (e) {
         return {};
       }
     }),
-    _useState260 = _slicedToArray(_useState259, 2),
-    activeMap = _useState260[0],
-    setActiveMap = _useState260[1];
+    _useState262 = _slicedToArray(_useState261, 2),
+    activeMap = _useState262[0],
+    setActiveMap = _useState262[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.activeViewByView.v1", JSON.stringify(activeMap));
@@ -12808,26 +12822,26 @@ function App() {
       return _objectSpread(_objectSpread({}, m), {}, _defineProperty({}, vkey, typeof updater === "function" ? updater(m[vkey] || null) : updater));
     });
   };
-  var _useState261 = useState(false),
-    _useState262 = _slicedToArray(_useState261, 2),
-    listSaveOpen = _useState262[0],
-    setListSaveOpen = _useState262[1];
   var _useState263 = useState(false),
     _useState264 = _slicedToArray(_useState263, 2),
-    viewPickOpen = _useState264[0],
-    setViewPickOpen = _useState264[1];
-  var _useState265 = useState(null),
+    listSaveOpen = _useState264[0],
+    setListSaveOpen = _useState264[1];
+  var _useState265 = useState(false),
     _useState266 = _slicedToArray(_useState265, 2),
-    listRenameCode = _useState266[0],
-    setListRenameCode = _useState266[1];
+    viewPickOpen = _useState266[0],
+    setViewPickOpen = _useState266[1];
   var _useState267 = useState(null),
     _useState268 = _slicedToArray(_useState267, 2),
-    listOverwriteCode = _useState268[0],
-    setListOverwriteCode = _useState268[1];
+    listRenameCode = _useState268[0],
+    setListRenameCode = _useState268[1];
   var _useState269 = useState(null),
     _useState270 = _slicedToArray(_useState269, 2),
-    listDeleteCode = _useState270[0],
-    setListDeleteCode = _useState270[1];
+    listOverwriteCode = _useState270[0],
+    setListOverwriteCode = _useState270[1];
+  var _useState271 = useState(null),
+    _useState272 = _slicedToArray(_useState271, 2),
+    listDeleteCode = _useState272[0],
+    setListDeleteCode = _useState272[1];
   var captureListConfig = function captureListConfig() {
     return {
       settings: colSettings.settings.map(function (s) {
@@ -12959,26 +12973,26 @@ function App() {
     salesList = _usePersistedList2[0],
     setSalesList = _usePersistedList2[1];
   useDocPublish("매출", salesList);
-  var _useState271 = useState([]),
-    _useState272 = _slicedToArray(_useState271, 2),
-    manualPays = _useState272[0],
-    setManualPays = _useState272[1];
+  var _useState273 = useState([]),
+    _useState274 = _slicedToArray(_useState273, 2),
+    manualPays = _useState274[0],
+    setManualPays = _useState274[1];
   var cashPays = useCashPayments("매출");
   var payments = useMemo(function () {
     return [].concat(_toConsumableArray(cashPays), _toConsumableArray(manualPays));
   }, [cashPays, manualPays]);
-  var _useState273 = useState(function () {
+  var _useState275 = useState(function () {
       return new URLSearchParams(window.location.search).get("q") || "";
     }),
-    _useState274 = _slicedToArray(_useState273, 2),
-    query = _useState274[0],
-    setQuery = _useState274[1];
-  var qIn = useNmQueryInput(query, setQuery);
-  var _useState275 = useState("기본"),
     _useState276 = _slicedToArray(_useState275, 2),
-    period = _useState276[0],
-    setPeriod = _useState276[1];
-  var _useState277 = useState(function () {
+    query = _useState276[0],
+    setQuery = _useState276[1];
+  var qIn = useNmQueryInput(query, setQuery);
+  var _useState277 = useState("기본"),
+    _useState278 = _slicedToArray(_useState277, 2),
+    period = _useState278[0],
+    setPeriod = _useState278[1];
+  var _useState279 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.sales.defaultRange.v1"));
         if (v && (v.from || v.to)) return v;
@@ -12988,10 +13002,10 @@ function App() {
         to: TODAY
       };
     }),
-    _useState278 = _slicedToArray(_useState277, 2),
-    range = _useState278[0],
-    setRange = _useState278[1];
-  var _useState279 = useState(function () {
+    _useState280 = _slicedToArray(_useState279, 2),
+    range = _useState280[0],
+    setRange = _useState280[1];
+  var _useState281 = useState(function () {
       if (new URLSearchParams(window.location.search).get("q")) return {
         from: "",
         to: ""
@@ -13005,27 +13019,27 @@ function App() {
         to: TODAY
       };
     }),
-    _useState280 = _slicedToArray(_useState279, 2),
-    appliedRange = _useState280[0],
-    setAppliedRange = _useState280[1];
-  var _useState281 = useState("전체"),
     _useState282 = _slicedToArray(_useState281, 2),
-    statusFilter = _useState282[0],
-    setStatusFilter = _useState282[1];
-  var _useState283 = useState(function () {
+    appliedRange = _useState282[0],
+    setAppliedRange = _useState282[1];
+  var _useState283 = useState("전체"),
+    _useState284 = _slicedToArray(_useState283, 2),
+    statusFilter = _useState284[0],
+    setStatusFilter = _useState284[1];
+  var _useState285 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("sales.statusLabels") || "{}");
       } catch (_unused) {
         return {};
       }
     }),
-    _useState284 = _slicedToArray(_useState283, 2),
-    statusLabels = _useState284[0],
-    setStatusLabels = _useState284[1];
-  var _useState285 = useState(null),
     _useState286 = _slicedToArray(_useState285, 2),
-    segEdit = _useState286[0],
-    setSegEdit = _useState286[1];
+    statusLabels = _useState286[0],
+    setStatusLabels = _useState286[1];
+  var _useState287 = useState(null),
+    _useState288 = _slicedToArray(_useState287, 2),
+    segEdit = _useState288[0],
+    setSegEdit = _useState288[1];
   var stLabel = function stLabel(k) {
     return statusLabels[k] || k;
   };
@@ -13039,14 +13053,14 @@ function App() {
     });
     setSegEdit(null);
   };
-  var _useState287 = useState(false),
-    _useState288 = _slicedToArray(_useState287, 2),
-    listCfg = _useState288[0],
-    setListCfg = _useState288[1];
   var _useState289 = useState(false),
     _useState290 = _slicedToArray(_useState289, 2),
-    listDonePrompt = _useState290[0],
-    setListDonePrompt = _useState290[1];
+    listCfg = _useState290[0],
+    setListCfg = _useState290[1];
+  var _useState291 = useState(false),
+    _useState292 = _slicedToArray(_useState291, 2),
+    listDonePrompt = _useState292[0],
+    setListDonePrompt = _useState292[1];
   var listCfgSnap = useRef(null);
   var captureListCfgSnap = function captureListCfgSnap() {
     return {
@@ -13088,64 +13102,64 @@ function App() {
     }
     setListCfg(false);
   };
-  var _useState291 = useState(false),
-    _useState292 = _slicedToArray(_useState291, 2),
-    searchOpen = _useState292[0],
-    setSearchOpen = _useState292[1];
-  var _useState293 = useState(null),
+  var _useState293 = useState(false),
     _useState294 = _slicedToArray(_useState293, 2),
-    detail = _useState294[0],
-    setDetail = _useState294[1];
-  var _useState295 = useState(function () {
+    searchOpen = _useState294[0],
+    setSearchOpen = _useState294[1];
+  var _useState295 = useState(null),
+    _useState296 = _slicedToArray(_useState295, 2),
+    detail = _useState296[0],
+    setDetail = _useState296[1];
+  var _useState297 = useState(function () {
       return new Set();
     }),
-    _useState296 = _slicedToArray(_useState295, 2),
-    checked = _useState296[0],
-    setChecked = _useState296[1];
-  var _useState297 = useState(0),
     _useState298 = _slicedToArray(_useState297, 2),
-    detailSel = _useState298[0],
-    setDetailSel = _useState298[1];
+    checked = _useState298[0],
+    setChecked = _useState298[1];
+  var _useState299 = useState(0),
+    _useState300 = _slicedToArray(_useState299, 2),
+    detailSel = _useState300[0],
+    setDetailSel = _useState300[1];
   useEffect(function () {
     setChecked(new Set());
     setDetailSel(0);
   }, [view]);
-  var _useState299 = useState(function () {
+  var _useState301 = useState(function () {
       return new URLSearchParams(window.location.search).get("new") === "1";
     }),
-    _useState300 = _slicedToArray(_useState299, 2),
-    entryOpen = _useState300[0],
-    setEntryOpen = _useState300[1];
-  var _useState301 = useState(null),
     _useState302 = _slicedToArray(_useState301, 2),
-    printSales = _useState302[0],
-    setPrintSales = _useState302[1];
-  var _useState303 = useState(false),
+    entryOpen = _useState302[0],
+    setEntryOpen = _useState302[1];
+  var _useState303 = useState(null),
     _useState304 = _slicedToArray(_useState303, 2),
-    copyOpen = _useState304[0],
-    setCopyOpen = _useState304[1];
+    printSales = _useState304[0],
+    setPrintSales = _useState304[1];
   var _useState305 = useState(false),
     _useState306 = _slicedToArray(_useState305, 2),
-    sendOpen = _useState306[0],
-    setSendOpen = _useState306[1];
+    copyOpen = _useState306[0],
+    setCopyOpen = _useState306[1];
   var _useState307 = useState(false),
     _useState308 = _slicedToArray(_useState307, 2),
-    defCfgOpen = _useState308[0],
-    setDefCfgOpen = _useState308[1];
-  var _useState309 = useState(null),
+    sendOpen = _useState308[0],
+    setSendOpen = _useState308[1];
+  var _useState309 = useState(false),
     _useState310 = _slicedToArray(_useState309, 2),
-    entryInitial = _useState310[0],
-    setEntryInitial = _useState310[1];
-  var _useState311 = useState(function () {
+    defCfgOpen = _useState310[0],
+    setDefCfgOpen = _useState310[1];
+  var _useState311 = useState(null),
+    _useState312 = _slicedToArray(_useState311, 2),
+    entryInitial = _useState312[0],
+    setEntryInitial = _useState312[1];
+  var _useState313 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.entryCols.v1")) || [];
       } catch (e) {
         return [];
       }
     }),
-    _useState312 = _slicedToArray(_useState311, 2),
-    entryCols = _useState312[0],
-    setEntryCols = _useState312[1];
+    _useState314 = _slicedToArray(_useState313, 2),
+    entryCols = _useState314[0],
+    setEntryCols = _useState314[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.entryCols.v1", JSON.stringify(entryCols));
@@ -13216,18 +13230,18 @@ function App() {
       return mo.disconnect();
     };
   }, []);
-  var _useState313 = useState(false),
-    _useState314 = _slicedToArray(_useState313, 2),
-    mapOpen = _useState314[0],
-    setMapOpen = _useState314[1];
   var _useState315 = useState(false),
     _useState316 = _slicedToArray(_useState315, 2),
-    pdOpen = _useState316[0],
-    setPdOpen = _useState316[1];
+    mapOpen = _useState316[0],
+    setMapOpen = _useState316[1];
   var _useState317 = useState(false),
     _useState318 = _slicedToArray(_useState317, 2),
-    importOpen = _useState318[0],
-    setImportOpen = _useState318[1];
+    pdOpen = _useState318[0],
+    setPdOpen = _useState318[1];
+  var _useState319 = useState(false),
+    _useState320 = _slicedToArray(_useState319, 2),
+    importOpen = _useState320[0],
+    setImportOpen = _useState320[1];
   var importAdapter = useMemo(function () {
     return !importOpen ? null : function () {
       var rd = function rd(k) {
@@ -13383,16 +13397,16 @@ function App() {
       };
     }();
   }, [importOpen]);
-  var _useState319 = useState(function () {
+  var _useState321 = useState(function () {
       try {
         return JSON.parse(localStorage.getItem("nonamed.sales.itemMap.v1")) || [];
       } catch (e) {
         return [];
       }
     }),
-    _useState320 = _slicedToArray(_useState319, 2),
-    mappings = _useState320[0],
-    setMappings = _useState320[1];
+    _useState322 = _slicedToArray(_useState321, 2),
+    mappings = _useState322[0],
+    setMappings = _useState322[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.sales.itemMap.v1", JSON.stringify(mappings));
@@ -13476,10 +13490,10 @@ function App() {
       setQuery("");
     }
   };
-  var _useState321 = useState(false),
-    _useState322 = _slicedToArray(_useState321, 2),
-    ocrBusy = _useState322[0],
-    setOcrBusy = _useState322[1];
+  var _useState323 = useState(false),
+    _useState324 = _slicedToArray(_useState323, 2),
+    ocrBusy = _useState324[0],
+    setOcrBusy = _useState324[1];
   var ocrImage = function () {
     var _ocrImage = _asyncToGenerator(_regenerator().m(function _callee4(file) {
       var _window$claude;
@@ -13605,33 +13619,33 @@ function App() {
       if (listCfg) finishListCfg();else enterListCfg();
     }
   });
-  var _useState323 = useState({
-      partner: "",
-      item: "",
-      mgr: ""
-    }),
-    _useState324 = _slicedToArray(_useState323, 2),
-    cond = _useState324[0],
-    setCond = _useState324[1];
   var _useState325 = useState({
       partner: "",
       item: "",
       mgr: ""
     }),
     _useState326 = _slicedToArray(_useState325, 2),
-    dcond = _useState326[0],
-    setDcond = _useState326[1];
-  var _useState327 = useState("전체"),
+    cond = _useState326[0],
+    setCond = _useState326[1];
+  var _useState327 = useState({
+      partner: "",
+      item: "",
+      mgr: ""
+    }),
     _useState328 = _slicedToArray(_useState327, 2),
-    dstatus = _useState328[0],
-    setDstatus = _useState328[1];
-  var _useState329 = useState({
+    dcond = _useState328[0],
+    setDcond = _useState328[1];
+  var _useState329 = useState("전체"),
+    _useState330 = _slicedToArray(_useState329, 2),
+    dstatus = _useState330[0],
+    setDstatus = _useState330[1];
+  var _useState331 = useState({
       from: "",
       to: ""
     }),
-    _useState330 = _slicedToArray(_useState329, 2),
-    drange = _useState330[0],
-    setDrange = _useState330[1];
+    _useState332 = _slicedToArray(_useState331, 2),
+    drange = _useState332[0],
+    setDrange = _useState332[1];
   useEffect(function () {
     if (searchOpen) {
       setDcond(cond);
@@ -13764,10 +13778,10 @@ function App() {
     }
     return deleteChecked;
   }();
-  var _useState331 = useState(null),
-    _useState332 = _slicedToArray(_useState331, 2),
-    restoreSale = _useState332[0],
-    setRestoreSale = _useState332[1];
+  var _useState333 = useState(null),
+    _useState334 = _slicedToArray(_useState333, 2),
+    restoreSale = _useState334[0],
+    setRestoreSale = _useState334[1];
   var undoDelete = function undoDelete() {
     if (!restoreSale) return;
     setSalesList(function (prev) {

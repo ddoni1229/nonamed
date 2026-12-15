@@ -4103,7 +4103,8 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
   }, [onClose]);
   const blank = () => ({ id: "", name: "새 매크로", scope: kind, trigger: "auto", conds: [], acts: [] });
   const select = (m) => { setSelId(m.id); setDraft(nmMacroNorm(m)); setNotes([]); setErr(""); };
-  const startNew = () => { setSelId(null); setDraft(blank()); setNotes([]); setErr(""); };
+  const talkRef = React.useRef(null);
+  const startNew = () => { setSelId(null); setDraft(blank()); setNotes([]); setErr(""); setTalk(""); setTimeout(() => { if (talkRef.current) talkRef.current.focus(); }, 0); };
   const ask = async () => {
     const t = talk.trim(); if (!t || busy) return;
     setBusy(true); setErr("");
@@ -4174,7 +4175,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
         <header className="mc-head"><h3>매크로</h3><button type="button" className="mc-new" onClick={startNew}>+ 새 매크로</button><button type="button" className="mc-x" aria-label="닫기" onClick={onClose}>✕</button></header>
         <div className="mc-talk">
           <span className="mc-talk-ic">✦</span>
-          <input value={talk} onChange={(e) => setTalk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); ask(); } }}
+          <input ref={talkRef} value={talk} onChange={(e) => setTalk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); ask(); } }}
             placeholder="말로 만들기" disabled={busy} />
           <button type="button" className="mc-talk-go" onClick={ask} disabled={busy}>{busy ? "만드는 중…" : "만들기"}</button>
         </div>

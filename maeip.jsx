@@ -2785,7 +2785,10 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const [mcOpen, setMcOpen] = useState(false);
   const [mcDone, setMcDone] = useState(null);
   useEffect(() => { window.__nmMacroOpen = mcOpen; return () => { window.__nmMacroOpen = false; }; }, [mcOpen]);
-  useEffect(() => { mcState.current = { fills: {}, items: new Set(), last: "" }; setMcDone(null); }, [open, initial]);
+  const mcStale = useRef(false);   /* 창을 다시 열 때 첫 화면은 지난 전표 값이 남아 있음 → 그 값으로 자동 매크로를 돌리지 않음 */
+  const [mcTick, setMcTick] = useState(0);
+  const mcInitPending = useRef(false);
+  useEffect(() => { mcState.current = { fills: {}, items: new Set(), last: "" }; setMcDone(null); mcStale.current = true; mcInitPending.current = true; setMcTick(t => t + 1); }, [open, initial]);
   useEffect(() => { if (!mcDone) return; const t = setTimeout(() => setMcDone(null), 10000); return () => clearTimeout(t); }, [mcDone]);
   const mcHeadT = [{ key: "date", label: "거래일자" }, { key: "mgr", label: "담당자" }, { key: "status", label: "상태" }, ...hdrFields.map(h => ({ key: "hdr:" + h.key, label: h.label }))];
   const mcLineT = [{ key: "qty", label: labelOf("qty") }, { key: "price", label: labelOf("price") }, { key: "supply", label: labelOf("supply") }, { key: "vat", label: labelOf("vat") }, { key: "spec", label: labelOf("spec") }, { key: "unit", label: labelOf("unit") }, { key: "memo", label: labelOf("memo") }, ...customCols.map(c => ({ key: c.key, label: c.label }))];
@@ -2811,40 +2814,35 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     mcState.current.items.delete(m.id);
     runMacros([m], base);
   };
-  /* 초기값: 새 입력창을 열 때 한 번 */
-  useEffect(() => {
-    if (!open || (initial && initial.editId)) return;
-    const t = setTimeout(() => {
-      setForm(cur => {
-        if (cur.editId) return cur;
-        const ms = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "init" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, cur)), macros);
-        if (!ms.length) return cur;
-        let f = cur; ms.forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id) }); });
-        return f;
-      });
-    }, 0);
-    return () => clearTimeout(t);
-  }, [open, initial]);
   /* 자동 변경: 거래처·거래일자·담당자·상태·상단 항목·품목이 바뀔 때마다 조건을 다시 보고 새로 맞은 것만 (같은 거래처에서 위쪽 칸은 한 번, 품목 줄은 줄마다 한 번) */
   useEffect(() => {
-    if (!open || form.editId) return;
-    const pc = String(form.partnerCode || "");
-    const ran = mcState.current.ran || (mcState.current.ran = new Set());
-    if (pc && mcState.current.stopped === pc) return;
-    const cands = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "auto" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, form)), macros);
+    if (mcStale.current) { mcStale.current = false; return; }
+    if (!open) return;
     let f = form; const names = [];
+    /* 초기값: 새 입력창을 열 때 한 번 (창이 새로 비워진 뒤 첫 번째로) */
+    if (mcInitPending.current) {
+      mcInitPending.current = false;
+      if (!form.editId) nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "init" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, f)), macros)
+        .forEach(m => { f = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id) }); });
+    }
+    const initF = f;
+    if (form.editId) { if (f !== form) setForm(f); return; }
+    const pc = String(f.partnerCode || "");
+    const ran = mcState.current.ran || (mcState.current.ran = new Set());
+    if (pc && mcState.current.stopped === pc) { if (f !== form) setForm(f); return; }
+    const cands = nmMacroPick(macros.filter(m => nmMacroTrigger(m) === "auto" && nmMacroLive(m, mcKind) && nmMacroMatchAny(m, initF)), macros);
     cands.forEach(m => {
-      const headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, form);
+      const headOk = !!pc && !ran.has(m.id + "|" + pc) && nmMacroMatch(m, initF);
       const hasLine = nmMacroActs(m).some(a => a.type === "set" && /^line:/.test(a.target || ""));
       if (!headOk && !hasLine) return;
       const nf = nmMacroApply(m, f, { ...mcOpts, state: mcState.current, rank: macros.findIndex(x => x.id === m.id), skipHead: !headOk, lineOnce: true });
       if (headOk) { ran.add(m.id + "|" + pc); if (m.stop) mcState.current.stopped = pc; mcState.current.last = pc; }
       if (nmMacroSnap(nf) !== nmMacroSnap(f)) { f = nf; names.push(nmMacroTitle(m)); }
     });
-    if (!names.length) return;
+    if (!names.length) { if (f !== form) setForm(f); return; }
     setForm(f);
-    setMcDone({ names, prev: form });
-  }, [open, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {}), form.lines.map(l => l.code || "").join("|")]);
+    setMcDone({ names, prev: initF });
+  }, [open, mcTick, form.partnerCode, form.date, form.mgr, form.status, JSON.stringify(form.hdr || {}), form.lines.map(l => l.code || "").join("|")]);
   /* 칸 속성(필수·잠금·숨김) */
   const mcProps = nmMacroProps(macros, mcKind, form);
   const mcPropsKey = JSON.stringify(mcProps);
