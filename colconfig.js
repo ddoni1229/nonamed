@@ -9757,53 +9757,108 @@ function NmMcSrc(_ref48) {
   var value = _ref48.value,
     _onChange2 = _ref48.onChange,
     line = _ref48.line;
-  return React.createElement("select", {
-    value: value || "",
+  var v = value || "";
+  var tb = v === "today" ? "today" : v.split(":")[0] || "";
+  var key = v.indexOf(":") > 0 ? v.slice(v.indexOf(":") + 1) : "";
+  var tables = [["partner", "거래처"]].concat(_toConsumableArray(line ? [["item", "품목"]] : []), [["employee", "담당자"], ["today", "오늘 날짜"]]);
+  return React.createElement(React.Fragment, null, React.createElement("select", {
+    className: tb ? "" : "is-bad",
+    value: tb,
     onChange: function onChange(e) {
-      return _onChange2(e.target.value);
+      var t = e.target.value;
+      _onChange2(t === "today" ? "today" : t ? t + ":" : "");
     }
   }, React.createElement("option", {
     value: ""
-  }, "\uBD88\uB7EC\uC62C \uC815\uBCF4"), React.createElement("optgroup", {
-    label: "\uAC70\uB798\uCC98 \uD14C\uC774\uBE14"
-  }, nmMasterFields("partner").map(function (_ref49) {
+  }, "\uBD88\uB7EC\uC62C \uC815\uBCF4"), tables.map(function (_ref49) {
     var _ref50 = _slicedToArray(_ref49, 2),
       k = _ref50[0],
       l = _ref50[1];
     return React.createElement("option", {
-      key: "p" + k,
-      value: "partner:" + k
-    }, "\uAC70\uB798\uCC98\uC758 ", l);
-  })), line ? React.createElement("optgroup", {
-    label: "\uD488\uBAA9 \uD14C\uC774\uBE14"
-  }, nmMasterFields("item").map(function (_ref51) {
+      key: k,
+      value: k
+    }, l);
+  })), tb && tb !== "today" ? React.createElement("select", {
+    className: key ? "" : "is-bad",
+    value: key,
+    onChange: function onChange(e) {
+      return _onChange2(tb + ":" + e.target.value);
+    }
+  }, React.createElement("option", {
+    value: ""
+  }, "\uBD88\uB7EC\uC62C \uB0B4\uC6A9"), nmMasterFields(tb).map(function (_ref51) {
     var _ref52 = _slicedToArray(_ref51, 2),
       k = _ref52[0],
       l = _ref52[1];
     return React.createElement("option", {
-      key: "i" + k,
-      value: "item:" + k
-    }, "\uD488\uBAA9\uC758 ", l);
-  })) : null, React.createElement("optgroup", {
-    label: "\uC0AC\uC6D0 \uD14C\uC774\uBE14 (\uB2F4\uB2F9\uC790)"
-  }, nmMasterFields("employee").map(function (_ref53) {
-    var _ref54 = _slicedToArray(_ref53, 2),
-      k = _ref54[0],
-      l = _ref54[1];
-    return React.createElement("option", {
-      key: "e" + k,
-      value: "employee:" + k
-    }, "\uB2F4\uB2F9\uC790\uC758 ", l);
-  })), React.createElement("optgroup", {
-    label: "\uAE30\uD0C0"
-  }, React.createElement("option", {
-    value: "today"
-  }, "\uC624\uB298 \uB0A0\uC9DC")));
+      key: k,
+      value: k
+    }, l);
+  })) : null);
 }
-function NmMcSet(_ref55) {
-  var a = _ref55.a,
-    tl = _ref55.tl,
-    onChange = _ref55.onChange;
+function nmMcSrcOk(v) {
+  return v === "today" || /^[a-z]+:.+/.test(String(v || ""));
+}
+function NmMcTarget(_ref53) {
+  var value = _ref53.value,
+    tl = _ref53.tl,
+    onPick = _ref53.onPick;
+  return React.createElement("select", {
+    value: value || "",
+    onChange: function onChange(e) {
+      return onPick(e.target.value);
+    }
+  }, React.createElement("option", {
+    value: ""
+  }, "\uBC14\uAFC0 \uCE78"), React.createElement("optgroup", {
+    label: "\uC704\uCABD \uCE78"
+  }, tl.head.map(function (o) {
+    return React.createElement("option", {
+      key: o.key,
+      value: o.key
+    }, o.label);
+  })), React.createElement("optgroup", {
+    label: "\uD488\uBAA9"
+  }, React.createElement("option", {
+    value: "item"
+  }, "\uD488\uBAA9")), React.createElement("optgroup", {
+    label: "\uD488\uBAA9 \uC904 (\uD488\uBAA9 \uC788\uB294 \uC904\uB9C8\uB2E4)"
+  }, tl.line.map(function (o) {
+    return React.createElement("option", {
+      key: o.key,
+      value: o.key
+    }, o.label);
+  })));
+}
+function nmMcRetarget(a, key, tl) {
+  if (key === "item") return a.type === "items" ? a : {
+    type: "items",
+    items: [{
+      code: "",
+      name: "",
+      qty: "1",
+      price: ""
+    }]
+  };
+  var o = [].concat(_toConsumableArray(tl.head), _toConsumableArray(tl.line)).find(function (x) {
+    return x.key === key;
+  });
+  var base = a.type === "items" ? {
+    type: "set",
+    how: "info",
+    src: ""
+  } : Object.assign({}, a);
+  base.target = key;
+  base.targetLabel = o ? o.label : "";
+  if (key === "mgr" && !nmMacroHowsFor("mgr").some(function (h) {
+    return h[0] === base.how;
+  })) base.how = "text";
+  return base;
+}
+function NmMcSet(_ref54) {
+  var a = _ref54.a,
+    tl = _ref54.tl,
+    onChange = _ref54.onChange;
   var set = function set(p) {
     return onChange(Object.assign({}, a, p));
   };
@@ -9823,38 +9878,13 @@ function NmMcSet(_ref55) {
     className: "mc-set"
   }, React.createElement("div", {
     className: "mc-fill"
-  }, React.createElement("select", {
-    value: a.target || "",
-    onChange: function onChange(e) {
-      var o = all.find(function (x) {
-        return x.key === e.target.value;
-      });
-      var p = {
-        target: e.target.value,
-        targetLabel: o ? o.label : ""
-      };
-      if (e.target.value === "mgr" && !nmMacroHowsFor("mgr").some(function (h) {
-        return h[0] === a.how;
-      })) p.how = "text";
-      set(p);
+  }, React.createElement(NmMcTarget, {
+    value: a.target,
+    tl: tl,
+    onPick: function onPick(k) {
+      return onChange(nmMcRetarget(a, k, tl));
     }
-  }, React.createElement("option", {
-    value: ""
-  }, "\uBC14\uAFC0 \uCE78"), React.createElement("optgroup", {
-    label: "\uC704\uCABD \uCE78"
-  }, tl.head.map(function (o) {
-    return React.createElement("option", {
-      key: o.key,
-      value: o.key
-    }, o.label);
-  })), React.createElement("optgroup", {
-    label: "\uD488\uBAA9 \uC904 (\uD488\uBAA9 \uC788\uB294 \uC904\uB9C8\uB2E4)"
-  }, tl.line.map(function (o) {
-    return React.createElement("option", {
-      key: o.key,
-      value: o.key
-    }, o.label);
-  }))), React.createElement("span", {
+  }), React.createElement("span", {
     className: "mc-arrow"
   }, "\u2190"), React.createElement("select", {
     value: a.how || "text",
@@ -9866,10 +9896,10 @@ function NmMcSet(_ref55) {
         } : a.attr
       });
     }
-  }, nmMacroHowsFor(a.target).map(function (_ref56) {
-    var _ref57 = _slicedToArray(_ref56, 2),
-      k = _ref57[0],
-      l = _ref57[1];
+  }, nmMacroHowsFor(a.target).map(function (_ref55) {
+    var _ref56 = _slicedToArray(_ref55, 2),
+      k = _ref56[0],
+      l = _ref56[1];
     return React.createElement("option", {
       key: k,
       value: k
@@ -9990,10 +10020,10 @@ function NmMcSet(_ref55) {
         })
       });
     }
-  }, [["0.001", "소수 셋째 자리"], ["0.01", "소수 둘째 자리"], ["0.1", "소수 첫째 자리"], ["1", "1원 단위(정수)"], ["10", "10원 단위"], ["100", "100원 단위"], ["1000", "1,000원 단위"]].map(function (_ref58) {
-    var _ref59 = _slicedToArray(_ref58, 2),
-      v = _ref59[0],
-      l = _ref59[1];
+  }, [["0.001", "소수 셋째 자리"], ["0.01", "소수 둘째 자리"], ["0.1", "소수 첫째 자리"], ["1", "1원 단위(정수)"], ["10", "10원 단위"], ["100", "100원 단위"], ["1000", "1,000원 단위"]].map(function (_ref57) {
+    var _ref58 = _slicedToArray(_ref57, 2),
+      v = _ref58[0],
+      l = _ref58[1];
     return React.createElement("option", {
       key: v,
       value: v
@@ -10067,14 +10097,14 @@ function NmMcSet(_ref55) {
     }
   })) : null);
 }
-function NmMacroModal(_ref60) {
-  var kind = _ref60.kind,
-    targets = _ref60.targets,
-    lineTargets = _ref60.lineTargets,
-    onRun = _ref60.onRun,
-    onClose = _ref60.onClose,
-    Picker = _ref60.Picker,
-    pickers = _ref60.pickers;
+function NmMacroModal(_ref59) {
+  var kind = _ref59.kind,
+    targets = _ref59.targets,
+    lineTargets = _ref59.lineTargets,
+    onRun = _ref59.onRun,
+    onClose = _ref59.onClose,
+    Picker = _ref59.Picker,
+    pickers = _ref59.pickers;
   var list = useNmMacros();
   var mine = list.filter(function (m) {
     return nmMacroFor(m, kind);
@@ -10244,10 +10274,11 @@ function NmMacroModal(_ref60) {
         if (a.type === "items" && (a.items || []).some(function (x) {
           return !x.code;
         })) return "코드가 없는 품목을 골라 주세요";
+        if (a.type === "items" && !(a.items || []).length) return "넣을 품목을 골라 주세요";
         if (a.type === "fill" && !a.target) return "채울 칸을 골라 주세요";
         if (a.type === "set" && !a.target) return "바꿀 칸을 골라 주세요";
         if (a.type === "set" && a.how === "text" && (a.target === "mgr" || a.target === "status") && !a.value) return (a.target === "mgr" ? "담당자" : "상태") + "를 골라 주세요";
-        if (a.type === "set" && a.how === "info" && !a.src) return "불러올 정보를 골라 주세요";
+        if (a.type === "set" && a.how === "info" && !nmMcSrcOk(a.src)) return "불러올 정보를 골라 주세요";
         if (a.type === "set" && a.how === "calc" && nmMacroCalc(a.formula, new Proxy({}, {
           has: function has() {
             return true;
@@ -10256,7 +10287,7 @@ function NmMacroModal(_ref60) {
             return 1;
           }
         })) == null) return "계산식을 확인해 주세요";
-        if (a.type === "set" && a.how === "attr" && a.attr && a.attr.kind === "value" && !a.attr.src) return "불러올 속성값을 골라 주세요";
+        if (a.type === "set" && a.how === "attr" && a.attr && a.attr.kind === "value" && !nmMcSrcOk(a.attr.src)) return "불러올 속성값을 골라 주세요";
         if (a.type === "fill" && a.src === "partner" && !a.key) return "거래처 항목을 골라 주세요";
       }
     } catch (err) {
@@ -10571,8 +10602,8 @@ function NmMacroModal(_ref60) {
     }, React.createElement("div", {
       className: "mc-act-h"
     }, React.createElement("em", {
-      className: a.type === "items" ? "is-items" : "is-fill"
-    }, a.type === "items" ? "품목 넣기" : "칸 바꾸기"), React.createElement("button", {
+      className: "is-fill"
+    }, "\uCE78 \uBC14\uAFB8\uAE30"), React.createElement("button", {
       type: "button",
       className: "mc-del",
       "aria-label": "\uD560 \uC77C \uC0AD\uC81C",
@@ -10581,7 +10612,29 @@ function NmMacroModal(_ref60) {
           d.acts.splice(ai, 1);
         });
       }
-    }, "\u2715")), a.type === "items" ? React.createElement("div", {
+    }, "\u2715")), a.type === "items" ? React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "mc-fill"
+    }, React.createElement(NmMcTarget, {
+      value: "item",
+      tl: tl,
+      onPick: function onPick(k) {
+        return upd(function (d) {
+          d.acts[ai] = nmMcRetarget(d.acts[ai], k, tl);
+        });
+      }
+    }), React.createElement("span", {
+      className: "mc-arrow"
+    }, "\u2190"), React.createElement("select", {
+      value: "info",
+      onChange: function onChange() {}
+    }, React.createElement("option", {
+      value: "info"
+    }, "\uC815\uBCF4 \uBD88\uB7EC\uC624\uAE30")), React.createElement("select", {
+      value: "item",
+      onChange: function onChange() {}
+    }, React.createElement("option", {
+      value: "item"
+    }, "\uD488\uBAA9"))), React.createElement("div", {
       className: "mc-items"
     }, React.createElement("div", {
       className: "mc-irow mc-ihd"
@@ -10687,7 +10740,7 @@ function NmMacroModal(_ref60) {
           });
         });
       }
-    }, "\uD83D\uDD0D \uD488\uBAA9 \uAC80\uC0C9") : null)) : React.createElement(NmMcSet, {
+    }, "\uD83D\uDD0D \uD488\uBAA9 \uAC80\uC0C9") : null))) : React.createElement(NmMcSet, {
       a: a,
       tl: tl,
       onChange: function onChange(na) {
@@ -10699,21 +10752,6 @@ function NmMacroModal(_ref60) {
   }), React.createElement("div", {
     className: "mc-adds"
   }, React.createElement("button", {
-    type: "button",
-    onClick: function onClick() {
-      return upd(function (d) {
-        d.acts.push({
-          type: "items",
-          items: [{
-            code: "",
-            name: "",
-            qty: "1",
-            price: ""
-          }]
-        });
-      });
-    }
-  }, "+ \uD488\uBAA9 \uB123\uAE30"), React.createElement("button", {
     type: "button",
     onClick: function onClick() {
       return upd(function (d) {
@@ -10732,10 +10770,10 @@ function NmMacroModal(_ref60) {
     className: "mc-row2"
   }, React.createElement("div", {
     className: "seg seg-sm mc-seg"
-  }, [["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"]].map(function (_ref61) {
-    var _ref62 = _slicedToArray(_ref61, 2),
-      v = _ref62[0],
-      l = _ref62[1];
+  }, [["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"]].map(function (_ref60) {
+    var _ref61 = _slicedToArray(_ref60, 2),
+      v = _ref61[0],
+      l = _ref61[1];
     return React.createElement("button", {
       key: v,
       type: "button",
@@ -10830,6 +10868,6 @@ Object.assign(window, {
   if (document.getElementById("nm-macro-css")) return;
   var s = document.createElement("style");
   s.id = "nm-macro-css";
-  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; } .mc-item .mc-line{ font-size:12px; color:var(--ink-2); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-ops{ display:flex; gap:4px; margin-top:6px; }\n.mc-item .mc-ops{ font-size:inherit; color:inherit; }\n.mc-op{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 9px; font:600 11.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-op:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-op-del{ color:#c33; } .mc-op-del:hover{ border-color:#c33; color:#c33; }\n.mc-item.is-off b, .mc-item.is-off .mc-line{ opacity:.45; }\n.mc-item .mc-offtag{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); vertical-align:1px; }\n.mc-run{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n@keyframes mcShake{ 0%,100%{ transform:none; } 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }\n.mc-shake{ animation:mcShake .25s ease-in-out 2; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-multi{ flex:1; min-width:220px; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:36px; padding:3px 4px; border:1px solid var(--line); border-radius:8px; background:var(--card); }\n.mc-multi.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-multi .mc-pick{ flex:1; min-width:120px; } .mc-multi .mc-pick input{ border:0; height:28px; padding:0 6px; }\n.mc-tag{ display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 4px 0 8px; border-radius:6px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-tag em{ font-style:normal; font:500 10.5px Inter,sans-serif; color:var(--ink-3); }\n.mc-tag button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-3); width:18px; height:18px; border-radius:4px; font-size:10px; }\n.mc-tag button:hover{ background:var(--card); color:var(--ink); }\n.mc-mag{ appearance:none; cursor:pointer; flex:none; width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink-2); }\n.mc-mag:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-adds-sm{ display:flex; gap:12px; align-items:center; }\n.mc-pickwrap .pick-root{ z-index:140; }\n.mc-subsel{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 26px 0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); max-width:220px; }\n.mc-sbox{ position:relative; } .mc-sbox input, .mc-sbox .mc-pick-val{ padding-right:34px; }\n.mc-sbox-mag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); appearance:none; border:0; background:transparent; cursor:pointer; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; color:var(--ink-3); }\n.mc-sbox-mag:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-multi .mc-sbox input{ padding-right:30px; }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.mc-set{ display:flex; flex-direction:column; gap:6px; } .mc-sub2{ padding-left:4px; }\n.mc-formula{ font-family:\"JetBrains Mono\",ui-monospace,monospace !important; }\n.mc-toks{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }\n.mc-toks button{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; height:24px; padding:0 8px; font:500 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-toks button.is-op{ background:var(--card); font-family:ui-monospace,monospace; }\n.mc-bad{ font-style:normal; color:#c33; font-size:11.5px; margin-left:6px; }\n.fld.mc-hide{ display:none !important; } .fld.mc-lock input, .fld.mc-lock button, .fld.mc-lock select{ pointer-events:none; } .fld.mc-lock{ opacity:.7; }\n.fld.mc-req .fld-label::after{ content:\" *\"; color:#d33; } .el-inp.mc-lock{ background:var(--bg-2) !important; color:var(--ink-2); } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-item .mc-csum{ font-size:11.5px; color:var(--ink-3); }\n.mc-item .mc-asum{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }\n.mc-item .mc-asum i{ font-style:normal; font-size:11px; padding:1px 6px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.mc-item.is-on .mc-asum i{ background:var(--card); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
+  s.textContent = "\n.mc-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-btn:hover{ border-color:var(--ink-3); }\n.mc-btn .mc-n{ font:600 11px Inter,sans-serif; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-root{ position:fixed; inset:0; z-index:120; background:rgba(20,20,20,.32); display:flex; align-items:center; justify-content:center; padding:20px; }\n.mc{ width:min(980px,96vw); max-height:90vh; display:flex; flex-direction:column; background:var(--card); border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.4); overflow:hidden; font-family:Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-head{ display:flex; align-items:center; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }\n.mc-head h3{ margin:0; font-size:17px; font-weight:700; }\n.mc-new{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-x{ appearance:none; cursor:pointer; border:0; background:transparent; font-size:16px; width:32px; height:32px; border-radius:8px; color:var(--ink-2); }\n.mc-x:hover{ background:var(--bg-2); }\n.mc-talk{ display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--bg-2); }\n.mc-talk-ic{ color:var(--ink-2); }\n.mc-talk input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:500 13.5px inherit; font-family:inherit; background:var(--card); color:var(--ink); }\n.mc-talk input:focus{ outline:0; border-color:var(--ink); }\n.mc-talk-go{ appearance:none; cursor:pointer; border:0; background:var(--accent,#111); color:#fff; height:38px; padding:0 16px; border-radius:10px; font:600 13px inherit; font-family:inherit; white-space:nowrap; }\n.mc-talk-go:disabled{ opacity:.5; }\n.mc-body{ display:grid; grid-template-columns:240px minmax(0,1fr); min-height:0; flex:1; overflow:hidden; }\n.mc-list{ border-right:1px solid var(--line); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }\n.mc-item{ position:relative; cursor:pointer; padding:10px 12px; border-radius:10px; display:flex; flex-direction:column; gap:2px; }\n.mc-item:hover{ background:var(--bg-2); } .mc-item.is-on{ background:var(--bg-2); box-shadow:inset 0 0 0 1px var(--line); }\n.mc-item b{ font-size:13.5px; font-weight:600; } .mc-item .mc-line{ font-size:12px; color:var(--ink-2); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; } .mc-item span{ font-size:11.5px; color:var(--ink-3); }\n.mc-mode{ position:absolute; top:10px; right:10px; font:600 10.5px inherit; font-style:normal; padding:1px 6px; border-radius:6px; background:var(--bg-2); color:var(--ink-2); }\n.mc-mode.is-man{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }\n.mc-ops{ display:flex; gap:4px; margin-top:6px; }\n.mc-item .mc-ops{ font-size:inherit; color:inherit; }\n.mc-op{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 9px; font:600 11.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-op:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-op-del{ color:#c33; } .mc-op-del:hover{ border-color:#c33; color:#c33; }\n.mc-item.is-off b, .mc-item.is-off .mc-line{ opacity:.45; }\n.mc-item .mc-offtag{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); vertical-align:1px; }\n.mc-run{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:7px; height:24px; padding:0 10px; font:600 11.5px inherit; font-family:inherit; color:var(--ink); }\n.mc-run:hover{ border-color:var(--ink); }\n.mc-empty{ color:var(--ink-3); font-size:12.5px; padding:16px 10px; } .mc-empty-lg{ padding:40px 10px; text-align:center; }\n.mc-edit{ overflow:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px; }\n@keyframes mcShake{ 0%,100%{ transform:none; } 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }\n.mc-shake{ animation:mcShake .25s ease-in-out 2; }\n.mc-notes{ background:color-mix(in oklab, #e0a100 12%, transparent); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:3px; }\n.mc-f{ display:flex; flex-direction:column; gap:6px; } .mc-f > span{ font-size:11.5px; color:var(--ink-3); font-weight:600; }\n.mc-f > input, .mc-fill input, .mc-fill select, .mc-irow input{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); min-width:0; }\n.mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }\n.mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }\n.mc-multi{ flex:1; min-width:220px; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:36px; padding:3px 4px; border:1px solid var(--line); border-radius:8px; background:var(--card); }\n.mc-multi.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-multi .mc-pick{ flex:1; min-width:120px; } .mc-multi .mc-pick input{ border:0; height:28px; padding:0 6px; }\n.mc-tag{ display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 4px 0 8px; border-radius:6px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; }\n.mc-tag em{ font-style:normal; font:500 10.5px Inter,sans-serif; color:var(--ink-3); }\n.mc-tag button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-3); width:18px; height:18px; border-radius:4px; font-size:10px; }\n.mc-tag button:hover{ background:var(--card); color:var(--ink); }\n.mc-mag{ appearance:none; cursor:pointer; flex:none; width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink-2); }\n.mc-mag:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-adds-sm{ display:flex; gap:12px; align-items:center; }\n.mc-pickwrap .pick-root{ z-index:140; }\n.mc-subsel{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 26px 0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); max-width:220px; }\n.mc-sbox{ position:relative; } .mc-sbox input, .mc-sbox .mc-pick-val{ padding-right:34px; }\n.mc-sbox-mag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); appearance:none; border:0; background:transparent; cursor:pointer; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; color:var(--ink-3); }\n.mc-sbox-mag:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-multi .mc-sbox input{ padding-right:30px; }\n.mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }\n.mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }\n.mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; background:var(--card); color:var(--ink); }\n.mc-cond .mc-cval{ flex:1; min-width:120px; } .mc-cond .mc-op{ width:96px; }\n.mc-addcond{ align-self:flex-start; border-style:dashed; color:var(--ink-2); cursor:pointer; }\n.mc-days{ display:inline-flex; gap:4px; flex-wrap:wrap; }\n.mc-days button{ appearance:none; cursor:pointer; width:34px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); font:600 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-days button.is-on{ background:var(--ink); border-color:var(--ink); color:var(--card); }\n.mc-days .mc-days-q{ width:auto; padding:0 10px; border-style:dashed; font-weight:500; }\n.mc-seg{ flex:none; }\n.mc-pick{ position:relative; display:inline-flex; min-width:220px; flex:1; }\n.mc-pick input, .mc-pick-val{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px inherit; font-family:inherit; background:var(--card); color:var(--ink); text-align:left; }\n.mc-pick-val{ appearance:none; cursor:pointer; display:flex; align-items:center; gap:8px; }\n.mc-pick-val em, .mc-pick-list em{ font-style:normal; font:500 11px Inter,sans-serif; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:5px; }\n.mc-pick.is-bad input, .mc-pick.is-bad .mc-pick-val{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-pick-list{ position:absolute; top:40px; left:0; right:0; z-index:5; max-height:240px; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 34px -12px rgba(0,0,0,.3); padding:4px; display:flex; flex-direction:column; }\n.mc-pick-list button{ appearance:none; cursor:pointer; border:0; background:transparent; display:flex; align-items:center; gap:8px; text-align:left; padding:7px 8px; border-radius:7px; font:500 13px inherit; font-family:inherit; color:var(--ink); }\n.mc-pick-list button.is-hi{ background:var(--bg-2); } .mc-pick-list b{ font-weight:600; } .mc-pick-list i{ font-style:normal; color:var(--ink-3); font-size:11.5px; margin-left:auto; }\n.mc-acts{ display:flex; flex-direction:column; gap:8px; }\n.mc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }\n.mc-act-h{ display:flex; align-items:center; gap:8px; font-size:12.5px; }\n.mc-act-h em{ font-style:normal; font-weight:600; padding:3px 10px; border-radius:6px; }\n.mc-act-h em.is-items{ background:color-mix(in oklab, #7b61ff 14%, transparent); color:#5b43d6; } .mc-act-h em.is-fill{ background:color-mix(in oklab, #1a9e8f 14%, transparent); color:#137a6e; }\n.mc-act-h i{ font-style:normal; color:var(--ink-3); }\n.mc-del{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:6px; }\n.mc-del:hover{ background:var(--bg-2); color:var(--ink); }\n.mc-items{ display:flex; flex-direction:column; gap:6px; }\n.mc-irow{ display:grid; grid-template-columns:minmax(0,1fr) 70px 120px 28px; gap:6px; align-items:center; }\n.mc-irow .mc-pick{ min-width:0; } .mc-irow input.num{ text-align:right; }\n.mc-ihd span{ font-size:11px; color:var(--ink-3); }\n.mc-add-sm{ align-self:flex-start; appearance:none; cursor:pointer; border:0; background:transparent; color:var(--ink-2); font:600 12.5px inherit; font-family:inherit; padding:4px 2px; }\n.mc-fill{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }\n.mc-set{ display:flex; flex-direction:column; gap:6px; } .mc-sub2{ padding-left:4px; }\n.mc-formula{ font-family:\"JetBrains Mono\",ui-monospace,monospace !important; }\n.mc-toks{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }\n.mc-toks button{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; height:24px; padding:0 8px; font:500 11.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2); }\n.mc-toks button.is-op{ background:var(--card); font-family:ui-monospace,monospace; }\n.mc select.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }\n.mc-bad{ font-style:normal; color:#c33; font-size:11.5px; margin-left:6px; }\n.fld.mc-hide{ display:none !important; } .fld.mc-lock input, .fld.mc-lock button, .fld.mc-lock select{ pointer-events:none; } .fld.mc-lock{ opacity:.7; }\n.fld.mc-req .fld-label::after{ content:\" *\"; color:#d33; } .el-inp.mc-lock{ background:var(--bg-2) !important; color:var(--ink-2); } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }\n.mc-arrow{ color:var(--ink-3); } .mc-today{ font-size:13px; color:var(--ink-2); }\n.mc-adds{ display:flex; gap:8px; }\n.mc-adds button{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; border-radius:8px; height:32px; padding:0 12px; font:600 12.5px inherit; font-family:inherit; color:var(--ink-2); }\n.mc-adds button:hover{ border-color:var(--ink-3); color:var(--ink); }\n.mc-hint{ font-size:11.5px; color:var(--ink-3); }\n.mc-row2{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mc-sub{ font-size:11.5px; color:var(--ink-3); margin-left:8px; }\n.mc-sub0{ margin-left:0; } .mc-f .mc-row2 + .mc-row2{ margin-top:8px; }\n.mc-chk{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-2); cursor:pointer; }\n.mc-list-h{ font-size:11px; color:var(--ink-3); padding:4px 8px 2px; }\n.mc-item.is-over{ box-shadow:inset 0 2px 0 var(--ink); }\n.mc-item .mc-csum{ font-size:11.5px; color:var(--ink-3); }\n.mc-item .mc-asum{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }\n.mc-item .mc-asum i{ font-style:normal; font-size:11px; padding:1px 6px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.mc-item.is-on .mc-asum i{ background:var(--card); }\n.mc-rank{ display:inline-grid; place-items:center; min-width:18px; height:18px; margin-right:6px; border-radius:5px; background:var(--bg-2); font:600 10.5px Inter,sans-serif; color:var(--ink-2); vertical-align:1px; }\n.mc-item.is-on .mc-rank{ background:var(--card); }\n.mc-stop{ margin-left:6px; font:600 10px Inter,\"Noto Sans KR\",sans-serif; padding:1px 5px; border-radius:5px; background:color-mix(in oklab, #d33 12%, transparent); color:#b22; vertical-align:1px; }\n.mc-foot{ display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--line); background:var(--bg-2); }\n.mc-delbtn{ appearance:none; cursor:pointer; border:0; background:transparent; color:#c33; font:600 13px inherit; font-family:inherit; }\n.mc-err{ margin-right:auto; color:#c33; font-size:12.5px; }\n.mc-done{ display:flex; align-items:center; gap:10px; margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--bg-2); font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink); }\n.mc-done button{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:transparent; font:600 12.5px inherit; font-family:inherit; color:var(--accent,#111); text-decoration:underline; }\n@media (max-width:760px){ .mc-body{ grid-template-columns:1fr; } .mc-list{ border-right:0; border-bottom:1px solid var(--line); max-height:160px; } .mc-irow{ grid-template-columns:minmax(0,1fr) 56px 80px 28px; } }\n";
   document.head.appendChild(s);
 })();

@@ -3007,6 +3007,8 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     return ITEM_MASTER.filter(it => it.code.toLowerCase().includes(s) || it.name.toLowerCase().includes(s)).slice(0, 6);
   };
   const applyItem = (i, it) => {
+    const cur = form.lines[i];
+    if (cur && cur.code && String(cur.code) === String(it.code)) { if (cur.name !== it.name) setLine(i, { name: it.name }); return; }   /* 같은 품목이면 수량·단가 그대로(매크로가 넣은 값 포함) */
     setLine(i, { code: it.code, name: it.name, spec: it.spec, price: it.price, tax: it.tax, qty: "1" });
   };
   /* 품목 검색에서 체크한 여러 품목을 지금 줄부터 채움 — 두 번째부터는 다음 빈 줄에(입력된 줄은 덮지 않음) */

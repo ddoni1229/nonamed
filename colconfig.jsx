@@ -4019,16 +4019,49 @@ function nmMacroHowsFor(target) {
   if (target === "mgr") return [["default", "기본설정"], ["keep", "기존값 유지"], ["text", "담당자 선택"], ["last", "최신 전표 내용"], ["attr", "속성"]];
   return NM_MACRO_HOWS;
 }
+/* 불러올 정보: ① 테이블(거래처·품목·담당자·오늘) → ② 그 테이블에 설정된 항목 */
 function NmMcSrc({ value, onChange, line }) {
+  const v = value || "";
+  const tb = v === "today" ? "today" : (v.split(":")[0] || "");
+  const key = v.indexOf(":") > 0 ? v.slice(v.indexOf(":") + 1) : "";
+  const tables = [["partner", "거래처"], ...(line ? [["item", "품목"]] : []), ["employee", "담당자"], ["today", "오늘 날짜"]];
   return (
-    <select value={value || ""} onChange={(e) => onChange(e.target.value)}>
-      <option value="">불러올 정보</option>
-      <optgroup label="거래처 테이블">{nmMasterFields("partner").map(([k, l]) => <option key={"p" + k} value={"partner:" + k}>거래처의 {l}</option>)}</optgroup>
-      {line ? <optgroup label="품목 테이블">{nmMasterFields("item").map(([k, l]) => <option key={"i" + k} value={"item:" + k}>품목의 {l}</option>)}</optgroup> : null}
-      <optgroup label="사원 테이블 (담당자)">{nmMasterFields("employee").map(([k, l]) => <option key={"e" + k} value={"employee:" + k}>담당자의 {l}</option>)}</optgroup>
-      <optgroup label="기타"><option value="today">오늘 날짜</option></optgroup>
+    <React.Fragment>
+      <select className={tb ? "" : "is-bad"} value={tb} onChange={(e) => { const t = e.target.value; onChange(t === "today" ? "today" : t ? t + ":" : ""); }}>
+        <option value="">불러올 정보</option>
+        {tables.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+      {tb && tb !== "today" ? (
+        <select className={key ? "" : "is-bad"} value={key} onChange={(e) => onChange(tb + ":" + e.target.value)}>
+          <option value="">불러올 내용</option>
+          {nmMasterFields(tb).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      ) : null}
+    </React.Fragment>
+  );
+}
+function nmMcSrcOk(v) { return v === "today" || /^[a-z]+:.+/.test(String(v || "")); }
+/* 바꿀 칸 고르기 (위쪽 칸 · 품목 · 품목 줄 칸) */
+function NmMcTarget({ value, tl, onPick }) {
+  return (
+    <select value={value || ""} onChange={(e) => onPick(e.target.value)}>
+      <option value="">바꿀 칸</option>
+      <optgroup label="위쪽 칸">{tl.head.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>
+      <optgroup label="품목">
+        <option value="item">품목</option>
+      </optgroup>
+      <optgroup label="품목 줄 (품목 있는 줄마다)">{tl.line.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>
     </select>
   );
+}
+/* 바꿀 칸을 고르면 할 일 모양을 맞춤: 품목 = 품목 넣기(정보 불러오기 › 품목 › 품목 선택), 그 밖의 칸 = 칸 바꾸기 */
+function nmMcRetarget(a, key, tl) {
+  if (key === "item") return a.type === "items" ? a : { type: "items", items: [{ code: "", name: "", qty: "1", price: "" }] };
+  const o = [...tl.head, ...tl.line].find(x => x.key === key);
+  const base = a.type === "items" ? { type: "set", how: "info", src: "" } : Object.assign({}, a);
+  base.target = key; base.targetLabel = o ? o.label : "";
+  if (key === "mgr" && !nmMacroHowsFor("mgr").some(h => h[0] === base.how)) base.how = "text";
+  return base;
 }
 function NmMcSet({ a, tl, onChange }) {
   const set = (p) => onChange(Object.assign({}, a, p));
@@ -4043,11 +4076,7 @@ function NmMcSet({ a, tl, onChange }) {
   return (
     <div className="mc-set">
       <div className="mc-fill">
-        <select value={a.target || ""} onChange={(e) => { const o = all.find(x => x.key === e.target.value); const p = { target: e.target.value, targetLabel: o ? o.label : "" }; if (e.target.value === "mgr" && !nmMacroHowsFor("mgr").some(h => h[0] === a.how)) p.how = "text"; set(p); }}>
-          <option value="">바꿀 칸</option>
-          <optgroup label="위쪽 칸">{tl.head.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>
-          <optgroup label="품목 줄 (품목 있는 줄마다)">{tl.line.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>
-        </select>
+        <NmMcTarget value={a.target} tl={tl} onPick={(k) => onChange(nmMcRetarget(a, k, tl))} />
         <span className="mc-arrow">←</span>
         <select value={a.how || "text"} onChange={(e) => set({ how: e.target.value, attr: a.target === "mgr" && e.target.value === "attr" ? { kind: "prop" } : a.attr })}>{nmMacroHowsFor(a.target).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         {a.how === "text" && a.target === "mgr" ? <NmMcPick kind="employee" bad={!a.value} placeholder="담당자" value={{ code: a.code || "", name: a.value || "" }} onPick={(r) => set({ value: r.name, code: r.code })} /> : null}
@@ -4124,12 +4153,13 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
     }
     for (const a of d.acts || []) {
       if (a.type === "items" && (a.items || []).some(x => !x.code)) return "코드가 없는 품목을 골라 주세요";
+      if (a.type === "items" && !(a.items || []).length) return "넣을 품목을 골라 주세요";
       if (a.type === "fill" && !a.target) return "채울 칸을 골라 주세요";
       if (a.type === "set" && !a.target) return "바꿀 칸을 골라 주세요";
       if (a.type === "set" && a.how === "text" && (a.target === "mgr" || a.target === "status") && !a.value) return (a.target === "mgr" ? "담당자" : "상태") + "를 골라 주세요";
-      if (a.type === "set" && a.how === "info" && !a.src) return "불러올 정보를 골라 주세요";
+      if (a.type === "set" && a.how === "info" && !nmMcSrcOk(a.src)) return "불러올 정보를 골라 주세요";
       if (a.type === "set" && a.how === "calc" && nmMacroCalc(a.formula, new Proxy({}, { has: () => true, get: () => 1 })) == null) return "계산식을 확인해 주세요";
-      if (a.type === "set" && a.how === "attr" && a.attr && a.attr.kind === "value" && !a.attr.src) return "불러올 속성값을 골라 주세요";
+      if (a.type === "set" && a.how === "attr" && a.attr && a.attr.kind === "value" && !nmMcSrcOk(a.attr.src)) return "불러올 속성값을 골라 주세요";
       if (a.type === "fill" && a.src === "partner" && !a.key) return "거래처 항목을 골라 주세요";
     }
     if (!(d.acts || []).length) return "할 일을 하나 이상 넣어 주세요";
@@ -4211,9 +4241,15 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
                   <div className="mc-acts">
                     {(draft.acts || []).map((a, ai) => (
                       <div key={ai} className="mc-act">
-                        <div className="mc-act-h"><em className={a.type === "items" ? "is-items" : "is-fill"}>{a.type === "items" ? "품목 넣기" : "칸 바꾸기"}</em>
+                        <div className="mc-act-h"><em className="is-fill">칸 바꾸기</em>
                           <button type="button" className="mc-del" aria-label="할 일 삭제" onClick={() => upd(d => { d.acts.splice(ai, 1); })}>✕</button></div>
-                        {a.type === "items" ? (
+                        {a.type === "items" ? (<React.Fragment>
+                          <div className="mc-fill">
+                            <NmMcTarget value="item" tl={tl} onPick={(k) => upd(d => { d.acts[ai] = nmMcRetarget(d.acts[ai], k, tl); })} />
+                            <span className="mc-arrow">←</span>
+                            <select value="info" onChange={() => {}}><option value="info">정보 불러오기</option></select>
+                            <select value="item" onChange={() => {}}><option value="item">품목</option></select>
+                          </div>
                           <div className="mc-items">
                             <div className="mc-irow mc-ihd"><span>품목</span><span>수량</span><span>단가</span><span /></div>
                             {(a.items || []).map((x, xi) => (
@@ -4227,14 +4263,13 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
                             <span className="mc-adds-sm"><button type="button" className="mc-add-sm" onClick={() => upd(d => { d.acts[ai].items.push({ code: "", name: "", qty: "1", price: "" }); })}>+ 품목</button>
                               {Picker && pickers ? <button type="button" className="mc-add-sm" onClick={() => openPick("item", (rows) => upd(d => { const its = d.acts[ai].items.filter(x => x.code || x.name); rows.forEach(r => its.push({ code: String(r.code), name: r.name, qty: "1", price: "" })); d.acts[ai].items = its; }))}>🔍 품목 검색</button> : null}</span>
                           </div>
-                        ) : (
+                        </React.Fragment>) : (
                           <NmMcSet a={a} tl={tl} onChange={(na) => upd(d => { d.acts[ai] = na; })} />
                         )}
                       </div>
                     ))}
                     
                     <div className="mc-adds">
-                      <button type="button" onClick={() => upd(d => { d.acts.push({ type: "items", items: [{ code: "", name: "", qty: "1", price: "" }] }); })}>+ 품목 넣기</button>
                       <button type="button" onClick={() => upd(d => { d.acts.push({ type: "set", target: "", targetLabel: "", how: "info", src: "" }); })}>+ 칸 바꾸기</button>
                     </div>
                   </div>
@@ -4367,6 +4402,7 @@ Object.assign(window, { nmMacroLive, nmMacroTitle, nmMacroLine, nmMacroMatchAny,
 .mc-toks{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
 .mc-toks button{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; height:24px; padding:0 8px; font:500 11.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); }
 .mc-toks button.is-op{ background:var(--card); font-family:ui-monospace,monospace; }
+.mc select.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }
 .mc-bad{ font-style:normal; color:#c33; font-size:11.5px; margin-left:6px; }
 .fld.mc-hide{ display:none !important; } .fld.mc-lock input, .fld.mc-lock button, .fld.mc-lock select{ pointer-events:none; } .fld.mc-lock{ opacity:.7; }
 .fld.mc-req .fld-label::after{ content:" *"; color:#d33; } .el-inp.mc-lock{ background:var(--bg-2) !important; color:var(--ink-2); } .mc-fill select{ padding-right:24px; } .mc-fill input{ flex:1; }

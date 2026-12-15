@@ -7011,6 +7011,13 @@ function SalesEntryModal(_ref20) {
     }).slice(0, 6);
   };
   var applyItem = function applyItem(i, it) {
+    var cur = form.lines[i];
+    if (cur && cur.code && String(cur.code) === String(it.code)) {
+      if (cur.name !== it.name) setLine(i, {
+        name: it.name
+      });
+      return;
+    }
     setLine(i, {
       code: it.code,
       name: it.name,
