@@ -3418,13 +3418,16 @@ function nmMacroConds(m) {
   const c = m.cond || {};
   return c.partnerCode || c.ambiguous ? [{ field: "partner", code: String(c.partnerCode || ""), name: c.partnerName || "" }] : [];
 }
-function nmMacroPCond(m) { const c = nmMacroConds(m).find(x => x.field === "partner"); return c ? { code: String(c.code || ""), name: c.name || "" } : { code: "", name: "" }; }
+/* 조건의 거래처·품목: 하나(code) 또는 여러 개(codes, 그중 하나면 맞음) */
+function nmMacroCodes(c) { const a = (c.codes || []).map(String).filter(Boolean); return a.length ? a : (c.code ? [String(c.code)] : []); }
+function nmMacroNames(c) { const a = (c.names || []).filter(Boolean); return a.length ? a : (c.name ? [c.name] : []); }
+function nmMacroPCond(m) { const c = nmMacroConds(m).find(x => x.field === "partner"); const cs = c ? nmMacroCodes(c) : []; return cs.length === 1 ? { code: cs[0], name: nmMacroNames(c)[0] || "", codes: cs } : { code: "", name: "", codes: cs }; }
 function nmMacroCondOk(c, form) {
   const d = String(form.date || "");
   const dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T00:00:00") : null;
   const cmp = (a, b, op) => { a = String(a == null ? "" : a).trim(); b = String(b == null ? "" : b).trim(); if (!b) return op === "비어 있음" ? !a : true; if (op === "포함") return a.includes(b); if (op === "아님") return a !== b; return a === b; };
   switch (c.field) {
-    case "partner": return !c.code || String(form.partnerCode || "") === String(c.code);
+    case "partner": { const cs = nmMacroCodes(c); return !cs.length || cs.includes(String(form.partnerCode || "")); }
     case "weekday": return !(c.days || []).length || (!!dt && c.days.includes(dt.getDay()));
     case "monthday": { if (!dt) return false; if (c.day === "말일") { const nx = new Date(dt.getTime()); nx.setDate(dt.getDate() + 1); return nx.getDate() === 1; } const n = Number(c.day) || 0; return !n || dt.getDate() === n; }
     case "date": return !c.value || d === c.value;
@@ -3433,12 +3436,13 @@ function nmMacroCondOk(c, form) {
     default:
       if (/^hdr:/.test(c.field)) return cmp((form.hdr || {})[c.field.slice(4)], c.value, c.op);
       if (/^pf:/.test(c.field)) { const p = nmMacroPartner(form.partnerCode); return cmp(p && p[c.field.slice(3)], c.value, c.op); }
+      if (/^ef:/.test(c.field)) { let e = null; try { e = (typeof nmEmployees === "function" ? nmEmployees() : []).find(x => x.name === form.mgr) || null; } catch (x) {} return cmp(e && e[c.field.slice(3)], c.value, c.op); }
+      if (/^itf:/.test(c.field)) return true;
       return true;
   }
 }
 function nmMacroCondText(c) {
-  if (c.field === "partner") return "거래처명 = " + (c.name || c.code || "?");
-  if (c.field === "item") return "품목명 = " + (c.name || c.code || "?");
+  if (c.field === "partner" || c.field === "item") { const ns = nmMacroNames(c), cs = nmMacroCodes(c); const list = ns.length ? ns : cs; return (c.field === "item" ? "품목명" : "거래처명") + " = " + (list.length ? list.slice(0, 3).join("·") + (list.length > 3 ? " 외 " + (list.length - 3) : "") : "?"); }
   if (c.field === "weekday") return "요일 = " + (c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(x => NM_WD[x]).join("·");
   if (c.field === "monthday") return "매월 " + (c.day === "말일" ? "말일" : (c.day || "?") + "일");
   if (c.field === "date") return "거래일자 = " + (c.value || "?");
@@ -3446,11 +3450,11 @@ function nmMacroCondText(c) {
   return (c.label || (c.field === "mgr" ? "담당자" : c.field)) + " " + (c.op || "=") + " " + (c.value || "");
 }
 /* 거래처가 없어도 되는 실행(초기값·저장·줄 규칙)용: 조건만 봄 */
-function nmMacroMatchAny(m, form) { return nmMacroConds(m).every(c => c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form)); }
+function nmMacroMatchAny(m, form) { return nmMacroConds(m).every(c => c.field === "item" || /^(line|itf):/.test(c.field) || nmMacroCondOk(c, form)); }
 function nmMacroSnap(f) { return JSON.stringify([f.lines, f.hdr, f.mgr, f.date, f.status]); }
 function nmMacroMatch(m, form, skipPartner) {
   if (!skipPartner && !String((form && form.partnerCode) || "")) return false;
-  return nmMacroConds(m).every(c => (skipPartner && c.field === "partner") || c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form));
+  return nmMacroConds(m).every(c => (skipPartner && c.field === "partner") || c.field === "item" || /^(line|itf):/.test(c.field) || nmMacroCondOk(c, form));
 }
 function nmMacroToday() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 /* ── 매크로 엔진 ──
@@ -3482,7 +3486,8 @@ function nmMacroCalc(formula, vars) {
   try { const v = Function("\"use strict\";return (" + ex.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)") + ")")(); return isFinite(v) ? Math.round(v * 10000) / 10000 : null; } catch (e) { return null; }
 }
 function nmMacroCondLine(c, l) {
-  if (c.field === "item") return !c.code || String(l.code || "") === String(c.code);
+  if (c.field === "item") { const cs = nmMacroCodes(c); return !cs.length || cs.includes(String(l.code || "")); }
+  if (/^itf:/.test(c.field)) { const it = l.code ? (readItemList().find(x => String(x.code || x.id) === String(l.code)) || {}) : {}; const a = String(it[c.field.slice(4)] == null ? "" : it[c.field.slice(4)]).trim(), b = String(c.value == null ? "" : c.value).trim(); if (c.op === "비어 있음") return !a; if (!b) return true; if (c.op === "포함") return a.includes(b); if (c.op === "아님") return a !== b; return a === b; }
   if (/^line:/.test(c.field)) { const k = c.field.slice(5); const v = (l[k] != null ? l[k] : (l.custom || {})[k]); const a = String(v == null ? "" : v).trim(), b = String(c.value == null ? "" : c.value).trim();
     if (c.op === "비어 있음") return !a; if (!b) return true; if (c.op === "포함") return a.includes(b); if (c.op === "아님") return a !== b; return a === b; }
   return true;
@@ -3496,7 +3501,7 @@ function nmMacroApply(m, form, opt) {
   let f = { ...form, lines: (form.lines || []).slice(), hdr: { ...(form.hdr || {}) } };
   const partner = nmMacroPartner(f.partnerCode);
   const merge = m.dup !== "new";
-  const lineConds = nmMacroConds(m).filter(c => c.field === "item" || /^line:/.test(c.field));
+  const lineConds = nmMacroConds(m).filter(c => c.field === "item" || /^(line|itf):/.test(c.field));
   const emp = () => { try { return (typeof nmEmployees === "function" ? nmEmployees() : []).find(e => e.name === f.mgr) || null; } catch (e) { return null; } };
   const info = (src, l) => {
     if (!src) return "";
@@ -3618,7 +3623,7 @@ function nmMacroOverlap(a, b) {
   const ca = nmMacroConds(a), cb = nmMacroConds(b);
   for (const x of ca) for (const y of cb) {
     if (x.field !== y.field) continue;
-    if (x.field === "partner" && x.code && y.code && x.code !== y.code) return false;
+    if (x.field === "partner") { const a = nmMacroCodes(x), b = nmMacroCodes(y); if (a.length && b.length && !a.some(v => b.includes(v))) return false; }
     if (x.field === "weekday" && (x.days || []).length && (y.days || []).length && !(x.days || []).some(d => (y.days || []).includes(d))) return false;
     if (x.field === "monthday" && x.day && y.day && x.day !== y.day) return false;
     if ((x.field === "date" || x.field === "status") && x.value && y.value && x.value !== y.value) return false;
@@ -3634,7 +3639,7 @@ function nmMacroActText(a, labs) {
   const srcText = (src) => {
     if (!src) return "?"; if (src === "today") return "오늘";
     const [k, f] = src.split(":");
-    const fl = k === "partner" ? (NM_MACRO_PFIELDS.find(x => x[0] === f) || [0, f])[1] : k === "item" ? (NM_MACRO_IFIELDS.find(x => x[0] === f) || [0, f])[1] : ({ dept: "부서", phone: "전화번호", mobile: "휴대전화", email: "이메일", code: "사원코드" })[f] || f;
+    const fl = (nmMasterFields(k === "partner" ? "partner" : k === "item" ? "item" : "employee").find(x => x[0] === f) || [0, f])[1];
     return (k === "partner" ? "거래처 " : k === "item" ? "품목 " : "담당자 ") + fl;
   };
   const at = a.attr || {};
@@ -3845,7 +3850,41 @@ async function nmMacroParse(text, ctx) {
 }
 
 /* 작은 검색 칸: 거래처·품목을 이름·코드로 찾아 고름 (같은 이름이 여러 개여도 코드로 구분) */
-function NmMcPick({ kind, value, placeholder, onPick, bad }) {
+/* 매크로 창의 거래처·품목·사원 칸: 드롭다운 없이 '검색' — Enter 를 누르면 코드·이름이 딱 하나 맞을 때 바로, 아니면 입력창과 같은 검색 팝업(체크해서 여러 개) */
+const NmMcSearchCtx = React.createContext(null);
+function NmMcPick({ kind, value, placeholder, onPick, onPickMany, bad }) {
+  const search = React.useContext(NmMcSearchCtx);
+  if (search) return <NmMcSearchBox kind={kind} value={value} placeholder={placeholder} onPick={onPick} onPickMany={onPickMany} bad={bad} search={search} />;
+  return <NmMcPickList kind={kind} value={value} placeholder={placeholder} onPick={onPick} bad={bad} />;
+}
+function nmMcSrc(kind) {
+  return kind === "employee" ? (typeof nmEmployees === "function" ? (nmEmployees() || []) : []).map(e => ({ code: String(e.code || e.id || e.name), name: e.name }))
+    : kind === "partner" ? readPartnerList().filter(p => !p.stopped).map(p => ({ code: String(p.code || p.id), name: p.name }))
+    : readItemList().filter(x => !nmItemStopped(x)).map(x => ({ code: String(x.code || x.id), name: x.name }));
+}
+function NmMcSearchBox({ kind, value, placeholder, onPick, onPickMany, bad, search }) {
+  const [q, setQ] = React.useState("");
+  const [edit, setEdit] = React.useState(false);
+  const has = value && value.code;
+  const go = () => {
+    const t = q.trim(); const src = nmMcSrc(kind);
+    const byCode = t ? src.filter(r => r.code === t) : [];
+    const byName = t ? src.filter(r => r.name === t) : [];
+    const one = byCode.length === 1 ? byCode[0] : (!byCode.length && byName.length === 1 ? byName[0] : null);
+    if (one) { onPick(one); setQ(""); setEdit(false); return; }
+    search(kind, (rows) => { if (!rows || !rows.length) return; if (rows.length > 1 && onPickMany) onPickMany(rows); else onPick(rows[0]); setQ(""); setEdit(false); }, t);
+  };
+  return (
+    <span className={"mc-pick mc-sbox" + (bad ? " is-bad" : "")}>
+      {has && !edit ? <button type="button" className="mc-pick-val" onClick={() => { setEdit(true); setQ(""); }}><em>{value.code}</em>{value.name}</button>
+        : <input autoFocus={edit} value={q} placeholder={placeholder} onChange={(e) => setQ(e.target.value)} onBlur={() => { if (!q) setEdit(false); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); go(); } else if (e.key === "Escape" && edit) { e.stopPropagation(); setEdit(false); } }} />}
+      <button type="button" className="mc-sbox-mag" title="검색" aria-label="검색" onMouseDown={(e) => e.preventDefault()} onClick={go}>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg></button>
+    </span>
+  );
+}
+function NmMcPickList({ kind, value, placeholder, onPick, bad }) {
   const [q, setQ] = React.useState("");
   const [open, setOpen] = React.useState(false);
   const [hi, setHi] = React.useState(0);
@@ -3868,10 +3907,40 @@ function NmMcPick({ kind, value, placeholder, onPick, bad }) {
 }
 
 function nmMacroNorm(m) { const d = JSON.parse(JSON.stringify(m)); d.conds = nmMacroConds(d).map(c => Object.assign({}, c)); delete d.cond; d.acts = nmMacroActs(d); d.trigger = nmMacroTrigger(d); delete d.mode; return d; }
+/* 거래처·사원·품목 테이블의 항목(기본 + 화면에서 추가한 문자형·숫자형·그룹형·일자형) — 조건·정보 불러오기 공통 */
+const NM_MACRO_EFIELDS = [["dept", "부서"], ["phone", "전화번호"], ["mobile", "휴대전화"], ["email", "이메일"], ["code", "사원코드"], ["name", "사원명"]];
+function nmMasterFields(kind) {
+  const base = kind === "partner" ? NM_MACRO_PFIELDS : kind === "employee" ? NM_MACRO_EFIELDS : NM_MACRO_IFIELDS;
+  const ns = kind === "partner" ? "nonamed.partner" : kind === "employee" ? "nonamed.employee" : "nonamed.item";
+  let meta = {}; try { meta = JSON.parse(localStorage.getItem(ns + ".fldMeta.v1")) || {}; } catch (e) {}
+  const extra = [];
+  [["xt", "문자형"], ["xn", "숫자형"], ["xs", "그룹형"], ["xd", "일자형"]].forEach(([p, l]) => { for (let n = 1; n <= 10; n++) { const m = meta[p + n]; if (m) extra.push([l + n, (m.label || (l + n))]); } });
+  const seen = new Set(base.map(x => x[0]));
+  return [...base, ...extra.filter(x => !seen.has(x[0]))];
+}
+/* 조건 추가: 먼저 입력화면 항목을 고르고(거래처·거래일자·담당자·상태·품목·품목 줄 칸·위쪽 추가항목), 그 다음 그 항목 자체 / 그 항목 테이블의 정보 */
+function nmMacroCondBase(field) {
+  if (field === "partner" || /^pf:/.test(field)) return "partner";
+  if (field === "weekday" || field === "monthday" || field === "date") return "date";
+  if (field === "mgr" || /^ef:/.test(field)) return "mgr";
+  if (field === "item" || /^itf:/.test(field)) return "item";
+  return field;
+}
+function nmMacroCondBases(targets) {
+  return [["partner", "거래처"], ["date", "거래일자"], ["mgr", "담당자"], ["status", "상태(완료·주문)"], ["item", "품목"], ["line:qty", "수량"], ["line:price", "단가"], ["line:memo", "메모"], ...(targets || []).map(t => ["hdr:" + t.key, t.label])];
+}
+function nmMacroCondSubs(base) {
+  if (base === "partner") return [["partner", "거래처"], ...nmMasterFields("partner").filter(x => !/^(name|code)$/.test(x[0])).map(([k, l]) => ["pf:" + k, "거래처의 " + l])];
+  if (base === "date") return [["weekday", "요일"], ["monthday", "매월 며칠"], ["date", "날짜"]];
+  if (base === "mgr") return [["mgr", "담당자 이름"], ...nmMasterFields("employee").filter(x => x[0] !== "name").map(([k, l]) => ["ef:" + k, "담당자의 " + l])];
+  if (base === "item") return [["item", "품목"], ...nmMasterFields("item").filter(x => !/^(name|code)$/.test(x[0])).map(([k, l]) => ["itf:" + k, "품목의 " + l])];
+  return [];
+}
 function nmMacroCondFields(targets) {
   return [["partner", "거래처"], ["item", "품목 (품목 줄)"], ["line:qty", "품목 줄의 수량"], ["line:price", "품목 줄의 단가"], ["line:memo", "품목 줄의 메모"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"],
-    ...(targets || []).map(t => ["hdr:" + t.key, t.label]), ...NM_MACRO_PFIELDS.filter(x => !/^(name|code)$/.test(x[0])).map(([k, l]) => ["pf:" + k, "거래처의 " + l])];
+    ...(targets || []).map(t => ["hdr:" + t.key, t.label]), ...nmMacroCondSubs("partner").slice(1), ...nmMacroCondSubs("mgr").slice(1), ...nmMacroCondSubs("item").slice(1)];
 }
+function nmMacroNewCondBase(base, targets) { return nmMacroNewCond(base === "date" ? "weekday" : base, targets); }
 function nmMacroNewCond(field, targets) {
   if (field === "partner" || field === "item") return { field, code: "", name: "" };
   if (field === "weekday") return { field, days: [] };
@@ -3881,16 +3950,28 @@ function nmMacroNewCond(field, targets) {
   const o = nmMacroCondFields(targets).find(x => x[0] === field);
   return { field, label: o ? o[1] : field, op: "=", value: "" };
 }
-function NmMcCond({ c, targets, onChange, onDel }) {
+function NmMcCond({ c, targets, onChange, onDel, onPicker }) {
   const set = (p) => onChange(Object.assign({}, c, p));
   const o = nmMacroCondFields(targets).find(x => x[0] === c.field);
   const lab = c.field === "weekday" ? "요일" : c.field === "monthday" ? "매월" : c.field === "date" ? "거래일자" : c.field === "status" ? "상태" : (o ? o[1] : (c.label || c.field));
   const emps = c.field === "mgr" && typeof nmEmployees === "function" ? (nmEmployees() || []) : [];
   return (
     <div className="mc-cond">
-      <span className="mc-chip">{lab}</span>
-      {c.field === "item" ? <React.Fragment><span className="mc-eq">=</span><NmMcPick kind="item" bad={!c.code} placeholder="품목 이름·코드" value={{ code: c.code, name: c.name }} onPick={(r) => set({ code: r.code, name: r.name })} /></React.Fragment>
-      : c.field === "partner" ? <React.Fragment><span className="mc-eq">=</span><NmMcPick kind="partner" bad={!c.code} placeholder="거래처 이름·코드" value={{ code: c.code, name: c.name }} onPick={(r) => set({ code: r.code, name: r.name })} /></React.Fragment>
+      {(() => { const base = nmMacroCondBase(c.field); const bl = (nmMacroCondBases(targets).find(x => x[0] === base) || [0, lab])[1]; const subs = nmMacroCondSubs(base);
+        return <React.Fragment><span className="mc-chip">{bl.replace(/ \(품목 줄\)$/, "")}</span>
+          {subs.length ? <select className="mc-subsel" value={c.field} onChange={(e) => onChange(nmMacroNewCond(e.target.value, targets))}>{subs.map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select> : null}</React.Fragment>; })()}
+      {c.field === "item" || c.field === "partner" ? (() => {
+        const cs = nmMacroCodes(c), ns = nmMacroNames(c);
+        const put = (rows) => { const codes = cs.slice(), names = cs.map((x, i) => ns[i] || x); rows.forEach(r => { const k = String(r.code); if (!codes.includes(k)) { codes.push(k); names.push(r.name || k); } }); set({ code: codes.length === 1 ? codes[0] : "", name: codes.length === 1 ? names[0] : "", codes, names, ambiguous: undefined }); };
+        const drop = (i) => { const codes = cs.filter((_, j) => j !== i), names = cs.map((x, j) => ns[j] || x).filter((_, j) => j !== i); set({ code: codes.length === 1 ? codes[0] : "", name: codes.length === 1 ? names[0] : "", codes, names }); };
+        return <React.Fragment><span className="mc-eq">=</span>
+          <span className={"mc-multi" + (cs.length ? "" : " is-bad")}>
+            {cs.map((code, i) => <span key={code} className="mc-tag"><em>{code}</em>{ns[i] || ""}<button type="button" aria-label="빼기" onClick={() => drop(i)}>✕</button></span>)}
+            <NmMcPick kind={c.field === "item" ? "item" : "partner"} placeholder={cs.length ? "" : (c.field === "item" ? "품목" : "거래처")} value={null} onPick={(r) => put([r])} onPickMany={(rows) => put(rows)} />
+          </span>
+
+        </React.Fragment>;
+      })()
       : c.field === "weekday" ? <span className="mc-days">{[1, 2, 3, 4, 5, 6, 0].map(dn => <button key={dn} type="button" className={(c.days || []).includes(dn) ? "is-on" : ""} onClick={() => set({ days: (c.days || []).includes(dn) ? c.days.filter(x => x !== dn) : [...(c.days || []), dn] })}>{NM_WD[dn]}</button>)}
           <button type="button" className="mc-days-q" onClick={() => set({ days: [1, 2, 3, 4, 5] })}>평일</button><button type="button" className="mc-days-q" onClick={() => set({ days: [6, 0] })}>주말</button></span>
       : c.field === "monthday" ? <select value={c.day || "1"} onChange={(e) => set({ day: e.target.value })}>{Array.from({ length: 31 }, (_, i) => String(i + 1)).map(n => <option key={n} value={n}>{n}일</option>)}<option value="말일">말일</option></select>
@@ -3898,7 +3979,7 @@ function NmMcCond({ c, targets, onChange, onDel }) {
       : c.field === "status" ? <span className="seg seg-sm mc-seg">{["완료", "주문"].map(v => <button key={v} type="button" className={"seg-item" + (c.value === v ? " is-on" : "")} onClick={() => set({ value: v })}>{v}</button>)}</span>
       : <React.Fragment>
           <select className="mc-op" value={c.op || "="} onChange={(e) => set({ op: e.target.value })}>{["=", "포함", "아님", "비어 있음"].map(x => <option key={x} value={x}>{x}</option>)}</select>
-          {c.op === "비어 있음" ? null : <input className="mc-cval" value={c.value || ""} placeholder="값" list={emps.length ? "mc-emps" : undefined} onChange={(e) => set({ value: e.target.value })} />}
+          {c.op === "비어 있음" ? null : <input className="mc-cval" value={c.value || ""} placeholder="" list={emps.length ? "mc-emps" : undefined} onChange={(e) => set({ value: e.target.value })} />}
           {emps.length ? <datalist id="mc-emps">{emps.map(e => <option key={e.code || e.name} value={e.name} />)}</datalist> : null}
         </React.Fragment>}
       <button type="button" className="mc-del" aria-label="조건 삭제" onClick={onDel}>✕</button>
@@ -3912,13 +3993,18 @@ function nmMacroTargetLists(targets, lineTargets) {
   const line = (lineTargets || [{ key: "qty", label: "수량" }, { key: "price", label: "단가" }, { key: "supply", label: "공급가액" }, { key: "vat", label: "부가세" }, { key: "spec", label: "규격" }, { key: "unit", label: "단위" }, { key: "memo", label: "메모" }]).map(t => ({ key: "line:" + t.key, label: t.label, num: t.num }));
   return { head, line };
 }
+/* 담당자 칸은 사원 코드를 불러오는 칸 → 정보 불러오기·계산식 없이 '담당자 선택(코드로 고르기)' */
+function nmMacroHowsFor(target) {
+  if (target === "mgr") return [["default", "기본설정"], ["keep", "기존값 유지"], ["text", "담당자 선택"], ["last", "최신 전표 내용"], ["attr", "속성"]];
+  return NM_MACRO_HOWS;
+}
 function NmMcSrc({ value, onChange, line }) {
   return (
     <select value={value || ""} onChange={(e) => onChange(e.target.value)}>
       <option value="">불러올 정보</option>
-      <optgroup label="거래처">{NM_MACRO_PFIELDS.map(([k, l]) => <option key={"p" + k} value={"partner:" + k}>거래처의 {l}</option>)}</optgroup>
-      {line ? <optgroup label="품목">{NM_MACRO_IFIELDS.map(([k, l]) => <option key={"i" + k} value={"item:" + k}>품목의 {l}</option>)}</optgroup> : null}
-      <optgroup label="담당 사원">{[["dept", "부서"], ["phone", "전화번호"], ["mobile", "휴대전화"], ["email", "이메일"], ["code", "사원코드"]].map(([k, l]) => <option key={"e" + k} value={"employee:" + k}>담당자의 {l}</option>)}</optgroup>
+      <optgroup label="거래처 테이블">{nmMasterFields("partner").map(([k, l]) => <option key={"p" + k} value={"partner:" + k}>거래처의 {l}</option>)}</optgroup>
+      {line ? <optgroup label="품목 테이블">{nmMasterFields("item").map(([k, l]) => <option key={"i" + k} value={"item:" + k}>품목의 {l}</option>)}</optgroup> : null}
+      <optgroup label="사원 테이블 (담당자)">{nmMasterFields("employee").map(([k, l]) => <option key={"e" + k} value={"employee:" + k}>담당자의 {l}</option>)}</optgroup>
       <optgroup label="기타"><option value="today">오늘 날짜</option></optgroup>
     </select>
   );
@@ -3936,22 +4022,22 @@ function NmMcSet({ a, tl, onChange }) {
   return (
     <div className="mc-set">
       <div className="mc-fill">
-        <select value={a.target || ""} onChange={(e) => { const o = all.find(x => x.key === e.target.value); set({ target: e.target.value, targetLabel: o ? o.label : "" }); }}>
+        <select value={a.target || ""} onChange={(e) => { const o = all.find(x => x.key === e.target.value); const p = { target: e.target.value, targetLabel: o ? o.label : "" }; if (e.target.value === "mgr" && !nmMacroHowsFor("mgr").some(h => h[0] === a.how)) p.how = "text"; set(p); }}>
           <option value="">바꿀 칸</option>
           <optgroup label="위쪽 칸">{tl.head.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>
           <optgroup label="품목 줄 (품목 있는 줄마다)">{tl.line.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>
         </select>
         <span className="mc-arrow">←</span>
-        <select value={a.how || "text"} onChange={(e) => set({ how: e.target.value })}>{NM_MACRO_HOWS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        {a.how === "text" && a.target === "mgr" ? <NmMcPick kind="employee" bad={!a.value} placeholder="사원 이름·코드" value={{ code: a.code || "", name: a.value || "" }} onPick={(r) => set({ value: r.name, code: r.code })} /> : null}
+        <select value={a.how || "text"} onChange={(e) => set({ how: e.target.value, attr: a.target === "mgr" && e.target.value === "attr" ? { kind: "prop" } : a.attr })}>{nmMacroHowsFor(a.target).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        {a.how === "text" && a.target === "mgr" ? <NmMcPick kind="employee" bad={!a.value} placeholder="담당자" value={{ code: a.code || "", name: a.value || "" }} onPick={(r) => set({ value: r.name, code: r.code })} /> : null}
         {a.how === "text" && a.target === "status" ? <span className="seg seg-sm mc-seg">{["완료", "주문"].map(v => <button key={v} type="button" className={"seg-item" + (a.value === v ? " is-on" : "")} onClick={() => set({ value: v })}>{v}</button>)}</span> : null}
         {a.how === "text" && a.target === "date" ? <NmDate className="mc-date" value={a.value || ""} onChange={(e) => set({ value: e.target.value })} /> : null}
-        {a.how === "text" && !["mgr", "status", "date"].includes(a.target) ? <input value={a.value || ""} placeholder="넣을 값" onChange={(e) => set({ value: e.target.value })} /> : null}
+        {a.how === "text" && !["mgr", "status", "date"].includes(a.target) ? <input value={a.value || ""} placeholder="" onChange={(e) => set({ value: e.target.value })} /> : null}
         {a.how === "info" ? <NmMcSrc value={a.src} line={isLine} onChange={(v) => set({ src: v })} /> : null}
-        {a.how === "calc" ? <input className="mc-formula" value={a.formula || ""} placeholder="예: {수량}*{단가}*0.9" onChange={(e) => set({ formula: e.target.value })} /> : null}
+        {a.how === "calc" ? <input className="mc-formula" value={a.formula || ""} placeholder="" onChange={(e) => set({ formula: e.target.value })} /> : null}
         {a.how === "attr" ? (
           <select value={at.kind || "round"} onChange={(e) => set({ attr: Object.assign({}, at, { kind: e.target.value }) })}>
-            <option value="round">숫자 끝전·자릿수</option><option value="prop">칸 속성(필수·잠금·숨김)</option><option value="value">품목·거래처 속성값</option>
+            {a.target === "mgr" ? <option value="prop">칸 속성(필수·잠금·숨김)</option> : <React.Fragment><option value="round">숫자 끝전·자릿수</option><option value="prop">칸 속성(필수·잠금·숨김)</option><option value="value">품목·거래처 속성값</option></React.Fragment>}
           </select>
         ) : null}
       </div>
@@ -3970,15 +4056,13 @@ function NmMcSet({ a, tl, onChange }) {
           <label className="mc-chk"><input type="checkbox" checked={!!at.req} onChange={(e) => set({ attr: Object.assign({}, at, { req: e.target.checked }) })} /> 필수 입력</label>
           <label className="mc-chk"><input type="checkbox" checked={!!at.lock} onChange={(e) => set({ attr: Object.assign({}, at, { lock: e.target.checked }) })} /> 수정 잠금</label>
           {!isLine ? <label className="mc-chk"><input type="checkbox" checked={!!at.hide} onChange={(e) => set({ attr: Object.assign({}, at, { hide: e.target.checked }) })} /> 숨김</label> : null}
-          <span className="mc-hint">조건이 맞는 동안 계속 적용됩니다</span>
         </div>
       ) : null}
       {a.how === "attr" && at.kind === "value" ? <div className="mc-fill mc-sub2"><NmMcSrc value={at.src} line={isLine} onChange={(v) => set({ attr: Object.assign({}, at, { kind: "value", src: v }) })} /></div> : null}
-      {hint[a.how] ? <div className="mc-hint">{hint[a.how]}</div> : null}
     </div>
   );
 }
-function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
+function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pickers }) {
   const list = useNmMacros();
   const mine = list.filter(m => nmMacroFor(m, kind));
   const [selId, setSelId] = React.useState(() => (mine[0] && mine[0].id) || null);
@@ -3988,9 +4072,12 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
   const [notes, setNotes] = React.useState([]);
   const [err, setErr] = React.useState("");
   const [dragOver, setDragOver] = React.useState(null);
+  const [pk, setPk] = React.useState(null);   /* 거래처·품목 검색 팝업(입력창과 같은 팝업, 체크해서 여러 개) */
+  const pkRef = React.useRef(null); pkRef.current = pk;
+  const openPick = (field, done, q) => setPk({ kind: field === "item" ? "item" : field === "employee" ? "employee" : "partner", done, q: q || "" });
   const dragId = React.useRef(null);
   React.useEffect(() => {
-    const fn = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); onClose(); } };
+    const fn = (e) => { if (e.key === "Escape") { if (pkRef.current || document.querySelector(".nmdlg-root")) return; e.stopImmediatePropagation(); e.preventDefault(); onClose(); } };
     window.addEventListener("keydown", fn, true); return () => window.removeEventListener("keydown", fn, true);
   }, [onClose]);
   const blank = () => ({ id: "", name: "새 매크로", scope: kind, trigger: "auto", conds: [], acts: [] });
@@ -4007,7 +4094,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
   const problems = (d) => {
     if (!d) return "";
     for (const c of d.conds || []) {
-      if ((c.field === "partner" || c.field === "item") && !c.code) return "조건의 " + (c.field === "item" ? "품목" : "거래처") + "를 골라 주세요";
+      if ((c.field === "partner" || c.field === "item") && !nmMacroCodes(c).length) return "조건의 " + (c.field === "item" ? "품목" : "거래처") + "를 골라 주세요";
       if (c.field === "weekday" && !(c.days || []).length) return "요일을 하나 이상 골라 주세요";
       if (c.field === "monthday" && !c.day) return "며칠인지 골라 주세요";
       if ((c.field === "date" || c.field === "status") && !c.value) return "조건 값을 넣어 주세요";
@@ -4053,17 +4140,17 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
   const bad = problems(draft);
   return ReactDOM.createPortal(
     <div className="mc-root" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <NmMcSearchCtx.Provider value={Picker && pickers ? openPick : null}>
       <div className="mc" role="dialog" aria-modal="true" aria-label="매크로">
         <header className="mc-head"><h3>매크로</h3><button type="button" className="mc-new" onClick={startNew}>+ 새 매크로</button><button type="button" className="mc-x" aria-label="닫기" onClick={onClose}>✕</button></header>
         <div className="mc-talk">
           <span className="mc-talk-ic">✦</span>
           <input value={talk} onChange={(e) => setTalk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); ask(); } }}
-            placeholder="말로 만들기 — 예: 송파유통이면 고구마 10개, 감자 5개 넣고 문자1에 전화번호 넣어줘" disabled={busy} />
+            placeholder="말로 만들기" disabled={busy} />
           <button type="button" className="mc-talk-go" onClick={ask} disabled={busy}>{busy ? "만드는 중…" : "만들기"}</button>
         </div>
         <div className="mc-body">
           <div className="mc-list">
-            {mine.length > 1 ? <div className="mc-list-h">위에 있을수록 먼저 · 끌어서 순서 바꾸기</div> : null}
             {mine.length ? mine.map((m, mi) => (
               <div key={m.id} className={"mc-item" + (selId === m.id ? " is-on" : "") + (dragOver === m.id ? " is-over" : "")} onClick={() => select(m)}
                 draggable onDragStart={() => { dragId.current = m.id; }} onDragOver={(e) => { e.preventDefault(); setDragOver(m.id); }} onDragLeave={() => setDragOver(null)}
@@ -4075,16 +4162,16 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
             )) : <div className="mc-empty">아직 매크로가 없습니다</div>}
           </div>
           <div className="mc-edit">
-            {!draft ? <div className="mc-empty mc-empty-lg">왼쪽에서 매크로를 고르거나 [+ 새 매크로] · 위 칸에 말로 적어 만들 수 있습니다</div> : (
+            {!draft ? <div className="mc-empty mc-empty-lg" /> : (
               <React.Fragment>
                 {notes.length ? <div className="mc-notes">{notes.map((n, i) => <div key={i}>{n}</div>)}</div> : null}
                 <label className="mc-f"><span>이름</span><input value={draft.name || ""} onChange={(e) => upd(d => { d.name = e.target.value; })} /></label>
-                <div className="mc-f"><span>조건 · 모두 맞을 때 (없으면 거래처를 고를 때마다)</span>
+                <div className="mc-f"><span>조건</span>
                   <div className="mc-conds">
-                    {(draft.conds || []).map((c, ci) => <NmMcCond key={ci} c={c} targets={targets} onChange={(nc) => upd(d => { d.conds[ci] = nc; })} onDel={() => upd(d => { d.conds.splice(ci, 1); })} />)}
-                    <select className="mc-addcond" value="" onChange={(e) => { const v = e.target.value; if (!v) return; upd(d => { d.conds = d.conds || []; d.conds.push(nmMacroNewCond(v, targets)); }); }}>
+                    {(draft.conds || []).map((c, ci) => <NmMcCond key={ci} c={c} targets={targets} onPicker={Picker && pickers ? openPick : null} onChange={(nc) => upd(d => { d.conds[ci] = nc; })} onDel={() => upd(d => { d.conds.splice(ci, 1); })} />)}
+                    <select className="mc-addcond" value="" onChange={(e) => { const v = e.target.value; if (!v) return; upd(d => { d.conds = d.conds || []; d.conds.push(nmMacroNewCondBase(v, targets)); }); }}>
                       <option value="">+ 조건 추가</option>
-                      {nmMacroCondFields(targets).map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}
+                      {nmMacroCondBases(targets).map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}
                     </select>
                   </div>
                 </div>
@@ -4092,20 +4179,21 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
                   <div className="mc-acts">
                     {(draft.acts || []).map((a, ai) => (
                       <div key={ai} className="mc-act">
-                        <div className="mc-act-h"><em className={a.type === "items" ? "is-items" : "is-fill"}>{a.type === "items" ? "품목 넣기" : "칸 바꾸기"}</em>{a.type === "items" ? <i>빈 줄에 차례로</i> : null}
+                        <div className="mc-act-h"><em className={a.type === "items" ? "is-items" : "is-fill"}>{a.type === "items" ? "품목 넣기" : "칸 바꾸기"}</em>
                           <button type="button" className="mc-del" aria-label="할 일 삭제" onClick={() => upd(d => { d.acts.splice(ai, 1); })}>✕</button></div>
                         {a.type === "items" ? (
                           <div className="mc-items">
-                            <div className="mc-irow mc-ihd"><span>품목</span><span>수량</span><span>단가(비우면 기본)</span><span /></div>
+                            <div className="mc-irow mc-ihd"><span>품목</span><span>수량</span><span>단가</span><span /></div>
                             {(a.items || []).map((x, xi) => (
                               <div key={xi} className="mc-irow">
-                                <NmMcPick kind="item" bad={!x.code} placeholder="품목 이름·코드" value={{ code: x.code, name: x.name }} onPick={(r) => upd(d => { Object.assign(d.acts[ai].items[xi], { code: r.code, name: r.name }); })} />
+                                <NmMcPick kind="item" bad={!x.code} placeholder="품목" value={{ code: x.code, name: x.name }} onPick={(r) => upd(d => { Object.assign(d.acts[ai].items[xi], { code: r.code, name: r.name }); })} onPickMany={(rows) => upd(d => { const its = d.acts[ai].items; Object.assign(its[xi], { code: String(rows[0].code), name: rows[0].name }); rows.slice(1).forEach(r => its.splice(xi + 1, 0, { code: String(r.code), name: r.name, qty: its[xi].qty || "1", price: "" })); })} />
                                 <input className="num" inputMode="decimal" value={x.qty} onChange={(e) => upd(d => { d.acts[ai].items[xi].qty = e.target.value.replace(/[^\d.]/g, ""); })} />
-                                <input className="num" inputMode="numeric" value={x.price || ""} placeholder="기본" onChange={(e) => upd(d => { d.acts[ai].items[xi].price = e.target.value.replace(/[^\d]/g, ""); })} />
+                                <input className="num" inputMode="numeric" value={x.price || ""} placeholder="" onChange={(e) => upd(d => { d.acts[ai].items[xi].price = e.target.value.replace(/[^\d]/g, ""); })} />
                                 <button type="button" className="mc-del" aria-label="품목 빼기" onClick={() => upd(d => { d.acts[ai].items.splice(xi, 1); })}>✕</button>
                               </div>
                             ))}
-                            <button type="button" className="mc-add-sm" onClick={() => upd(d => { d.acts[ai].items.push({ code: "", name: "", qty: "1", price: "" }); })}>+ 품목</button>
+                            <span className="mc-adds-sm"><button type="button" className="mc-add-sm" onClick={() => upd(d => { d.acts[ai].items.push({ code: "", name: "", qty: "1", price: "" }); })}>+ 품목</button>
+                              {Picker && pickers ? <button type="button" className="mc-add-sm" onClick={() => openPick("item", (rows) => upd(d => { const its = d.acts[ai].items.filter(x => x.code || x.name); rows.forEach(r => its.push({ code: String(r.code), name: r.name, qty: "1", price: "" })); d.acts[ai].items = its; }))}>🔍 품목 검색</button> : null}</span>
                           </div>
                         ) : (
                           <NmMcSet a={a} tl={tl} onChange={(na) => upd(d => { d.acts[ai] = na; })} />
@@ -4122,7 +4210,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
                 <div className="mc-f"><span>실행</span>
                   <div className="mc-row2">
                     <div className="seg seg-sm mc-seg">
-                      {[["init", "초기값 (새로 열 때)"], ["auto", "자동 변경 (조건 칸이 바뀔 때)"], ["save", "저장할 때"], ["manual", "버튼"]].map(([v, l]) => <button key={v} type="button" className={"seg-item" + (nmMacroTrigger(draft) === v ? " is-on" : "")} onClick={() => upd(d => { d.trigger = v; delete d.mode; })}>{l}</button>)}
+                      {[["init", "초기값"], ["auto", "자동 변경"], ["save", "저장할 때"], ["manual", "버튼"]].map(([v, l]) => <button key={v} type="button" className={"seg-item" + (nmMacroTrigger(draft) === v ? " is-on" : "")} onClick={() => upd(d => { d.trigger = v; delete d.mode; })}>{l}</button>)}
                     </div>
                     <span className="mc-sub">적용 화면</span>
                     <div className="seg seg-sm mc-seg">
@@ -4130,18 +4218,21 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
                     </div>
                   </div>
                   <div className="mc-row2">
-                    <span className="mc-sub mc-sub0">같은 품목이 이미 있으면</span>
+                    <span className="mc-sub mc-sub0">같은 품목</span>
                     <div className="seg seg-sm mc-seg">
                       <button type="button" className={"seg-item" + (draft.dup !== "new" ? " is-on" : "")} onClick={() => upd(d => { d.dup = "merge"; })}>수량 합치기</button>
                       <button type="button" className={"seg-item" + (draft.dup === "new" ? " is-on" : "")} onClick={() => upd(d => { d.dup = "new"; })}>새 줄로</button>
                     </div>
-                    <label className="mc-chk"><input type="checkbox" checked={!!draft.stop} onChange={(e) => upd(d => { d.stop = e.target.checked || undefined; })} /> 이 매크로가 실행되면 다른 매크로는 실행 안 함</label>
+                    <label className="mc-chk"><input type="checkbox" checked={!!draft.stop} onChange={(e) => upd(d => { d.stop = e.target.checked || undefined; })} /> 단독 실행</label>
                   </div>
                 </div>
               </React.Fragment>
             )}
           </div>
         </div>
+        {pk && Picker && pickers && pickers[pk.kind] ? <div className="mc-pickwrap"><Picker title={pickers[pk.kind].title} items={pickers[pk.kind].items} fields={pickers[pk.kind].fields} columns={pickers[pk.kind].columns} initialQuery={pk.q || ""}
+          onPick={(it) => { const d = pk.done; setPk(null); d([it]); }} onPickMany={(arr) => { const d = pk.done; setPk(null); d(arr); }}
+          onClose={() => setPk(null)} /></div> : null}
         <footer className="mc-foot">
           {draft ? <button type="button" className="mc-delbtn" onClick={del}>삭제</button> : null}
           <span className="mc-err">{err || (draft && bad && (notes.length || draft.id) ? bad : "")}</span>
@@ -4150,6 +4241,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose }) {
           {draft ? <button type="button" className="btn-primary" onClick={save}>저장</button> : null}
         </footer>
       </div>
+      </NmMcSearchCtx.Provider>
     </div>, document.body);
 }
 Object.assign(window, { nmMacroMatchAny, nmMacroSnap, nmMacroTargetLists, nmMacroTrigger, nmMacroActs, nmMacroProps, nmMacroCalc, nmMacroRound, nmMacroPick, nmMacroOverlap, NM_MACRO_KEY, nmMacrosRead, nmMacrosWrite, useNmMacros, nmMacroFor, nmMacroMatch, nmMacroApply, nmMacroParse, nmMacroParseLocal, NmMacroModal });
@@ -4190,6 +4282,22 @@ Object.assign(window, { nmMacroMatchAny, nmMacroSnap, nmMacroTargetLists, nmMacr
 .mc-f > input:focus, .mc-fill input:focus, .mc-irow input:focus{ outline:0; border-color:var(--ink); }
 .mc-cond{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .mc-chip{ font-size:13px; padding:7px 12px; border-radius:8px; background:var(--bg-2); } .mc-eq{ color:var(--ink-3); }
+.mc-multi{ flex:1; min-width:220px; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:36px; padding:3px 4px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+.mc-multi.is-bad{ border-color:#d33; box-shadow:0 0 0 2px rgba(221,51,51,.12); }
+.mc-multi .mc-pick{ flex:1; min-width:120px; } .mc-multi .mc-pick input{ border:0; height:28px; padding:0 6px; }
+.mc-tag{ display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 4px 0 8px; border-radius:6px; background:var(--bg-2); font:500 12.5px Inter,"Noto Sans KR",sans-serif; }
+.mc-tag em{ font-style:normal; font:500 10.5px Inter,sans-serif; color:var(--ink-3); }
+.mc-tag button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-3); width:18px; height:18px; border-radius:4px; font-size:10px; }
+.mc-tag button:hover{ background:var(--card); color:var(--ink); }
+.mc-mag{ appearance:none; cursor:pointer; flex:none; width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink-2); }
+.mc-mag:hover{ border-color:var(--ink-3); color:var(--ink); }
+.mc-adds-sm{ display:flex; gap:12px; align-items:center; }
+.mc-pickwrap .pick-root{ z-index:140; }
+.mc-subsel{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 26px 0 10px; font:500 13px Inter,"Noto Sans KR",sans-serif; background:var(--card); color:var(--ink); max-width:220px; }
+.mc-sbox{ position:relative; } .mc-sbox input, .mc-sbox .mc-pick-val{ padding-right:34px; }
+.mc-sbox-mag{ position:absolute; right:3px; top:50%; transform:translateY(-50%); appearance:none; border:0; background:transparent; cursor:pointer; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; color:var(--ink-3); }
+.mc-sbox-mag:hover{ background:var(--bg-2); color:var(--ink); }
+.mc-multi .mc-sbox input{ padding-right:30px; }
 .mc-conds{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }
 .mc-cond .mc-chip{ min-width:96px; text-align:center; } .mc-cond .mc-del{ margin-left:auto; }
 .mc-cond select, .mc-cond .mc-cval, .mc-addcond, .mc-cond .mc-date{ height:36px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font:500 13px Inter,"Noto Sans KR",sans-serif; background:var(--card); color:var(--ink); }

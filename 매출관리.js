@@ -6532,6 +6532,10 @@ function SalesEntryModal(_ref20) {
     var pc = nmMacroPCond(m);
     var want = pc.code,
       cur = String(form.partnerCode || "");
+    if (!want && pc.codes && pc.codes.length && cur && !pc.codes.includes(cur)) {
+      showToast("이 매크로의 거래처 조건에 맞지 않습니다", "info");
+      return;
+    }
     if (want && cur && want !== cur) {
       showToast("이 매크로는 '" + (pc.name || want) + "' 거래처용입니다", "info");
       return;
@@ -7386,6 +7390,108 @@ function SalesEntryModal(_ref20) {
       };
     }),
     lineTargets: mcLineT,
+    Picker: PickerOverlay,
+    pickers: {
+      partner: {
+        title: "거래처 검색",
+        items: PARTNER_MASTER.map(function (p) {
+          return _objectSpread(_objectSpread({}, p), {}, {
+            _key: p.code
+          });
+        }),
+        fields: ["name", "code", "ceo", "region"],
+        columns: [{
+          key: "code",
+          label: "코드",
+          width: "90px",
+          mono: true
+        }, {
+          key: "name",
+          label: "거래처명",
+          width: "minmax(120px,1.4fr)",
+          strong: true
+        }, {
+          key: "ceo",
+          label: "대표자",
+          width: "90px"
+        }, {
+          key: "phone",
+          label: "전화번호",
+          width: "130px",
+          mono: true
+        }, {
+          key: "region",
+          label: "지역",
+          width: "90px"
+        }]
+      },
+      employee: {
+        title: "담당자 검색",
+        items: MGR_MASTER.map(function (m) {
+          return _objectSpread(_objectSpread({}, m), {}, {
+            _key: m.code
+          });
+        }),
+        fields: ["name", "code", "dept"],
+        columns: [{
+          key: "code",
+          label: "사번",
+          width: "80px",
+          mono: true
+        }, {
+          key: "name",
+          label: "담당자",
+          width: "minmax(100px,1fr)",
+          strong: true
+        }, {
+          key: "dept",
+          label: "부서",
+          width: "100px"
+        }, {
+          key: "phone",
+          label: "연락처",
+          width: "140px",
+          mono: true
+        }]
+      },
+      item: {
+        title: "품목 검색",
+        items: ITEM_MASTER.map(function (it) {
+          return _objectSpread(_objectSpread({}, it), {}, {
+            _key: it.code
+          });
+        }),
+        fields: ["code", "name", "spec"],
+        columns: [{
+          key: "code",
+          label: "품목코드",
+          width: "100px",
+          mono: true
+        }, {
+          key: "name",
+          label: "품목명",
+          width: "minmax(120px,1.4fr)",
+          strong: true
+        }, {
+          key: "spec",
+          label: "규격",
+          width: "80px"
+        }, {
+          key: "unit",
+          label: "단위",
+          width: "60px"
+        }, {
+          key: "price",
+          label: "단가",
+          width: "100px",
+          align: "right",
+          mono: true,
+          fmt: function fmt(v) {
+            return _fmt(v);
+          }
+        }]
+      }
+    },
     onRun: function onRun(m) {
       setMcOpen(false);
       runManual(m);

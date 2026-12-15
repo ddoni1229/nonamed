@@ -2802,6 +2802,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const runManual = (m) => {
     const pc = nmMacroPCond(m);
     const want = pc.code, cur = String(form.partnerCode || "");
+    if (!want && pc.codes && pc.codes.length && cur && !pc.codes.includes(cur)) { showToast("이 매크로의 거래처 조건에 맞지 않습니다", "info"); return; }
     if (want && cur && want !== cur) { showToast("이 매크로는 '" + (pc.name || want) + "' 거래처용입니다", "info"); return; }
     let base = form;
     if (want && !cur) { base = { ...form, partner: pc.name || "", partnerCode: want }; mcState.current.last = want; }
@@ -3161,7 +3162,13 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           </div>
         </header>
         {mcDone ? <div className="mc-done">⚡ 매크로 '{mcDone.names.join("', '")}' 실행<button type="button" onClick={() => { setForm(mcDone.prev); mcState.current = { fills: {}, items: new Set(), last: String(mcDone.prev.partnerCode || ""), ran: mcState.current.ran, stopped: mcState.current.stopped }; setMcDone(null); }}>되돌리기</button></div> : null}
-        {mcOpen ? <NmMacroModal kind={mcKind} targets={hdrFields.map(f => ({ key: f.key, label: f.label }))} lineTargets={mcLineT} onRun={(m) => { setMcOpen(false); runManual(m); }} onClose={() => setMcOpen(false)} /> : null}
+        {mcOpen ? <NmMacroModal kind={mcKind} targets={hdrFields.map(f => ({ key: f.key, label: f.label }))} lineTargets={mcLineT} Picker={PickerOverlay} pickers={{
+          partner: { title: "매입처 검색", items: PARTNER_MASTER.map(p => ({ ...p, _key: p.code })), fields: ["name", "code", "ceo", "region"],
+            columns: [{ key: "code", label: "코드", width: "90px", mono: true }, { key: "name", label: "매입처명", width: "minmax(120px,1.4fr)", strong: true }, { key: "ceo", label: "대표자", width: "90px" }, { key: "phone", label: "전화번호", width: "130px", mono: true }, { key: "region", label: "지역", width: "90px" }] },
+          employee: { title: "담당자 검색", items: MGR_MASTER.map(m => ({ ...m, _key: m.code })), fields: ["name", "code", "dept"],
+            columns: [{ key: "code", label: "사번", width: "80px", mono: true }, { key: "name", label: "담당자", width: "minmax(100px,1fr)", strong: true }, { key: "dept", label: "부서", width: "100px" }, { key: "phone", label: "연락처", width: "140px", mono: true }] },
+          item: { title: "품목 검색", items: ITEM_MASTER.map(it => ({ ...it, _key: it.code })), fields: ["code", "name", "spec"],
+            columns: [{ key: "code", label: "품목코드", width: "100px", mono: true }, { key: "name", label: "품목명", width: "minmax(120px,1.4fr)", strong: true }, { key: "spec", label: "규격", width: "80px" }, { key: "unit", label: "단위", width: "60px" }, { key: "price", label: "단가", width: "100px", align: "right", mono: true, fmt: (v) => fmt(v) }] } }} onRun={(m) => { setMcOpen(false); runManual(m); }} onClose={() => setMcOpen(false)} /> : null}
 
         <div className="entry-body">
           <div className={`entry-grid ${cfgOpen ? "is-cfg" : ""}`}>
