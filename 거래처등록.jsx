@@ -2106,15 +2106,19 @@ const css = `
 
 /* 공통: 다른 화면(매입·매출·활동 등)의 "거래처 검색 › 신규"에서 쓰는 독립 거래처 신규 팝업.
    거래처 화면의 PartnerModal 그대로 렌더하며, 저장 시 공유 저장소(NM_LIST_KEY.거래처)에 즉시 기록하고 onSaved(partner) 로 돌려준다 */
-function PartnerEntryModal({ initialName, onSaved, onClose }) {
-  const [partners, setPartners] = usePersistedList(PM.mode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[PM.mode], INITIAL_PARTNERS);
+function PartnerEntryModal({ initialName, mode, onSaved, onClose }) {
+  /* mode: "거래처"(기본) | "사원" | "계좌" — 담당자 검색 › 신규 는 사원 신규 화면 */
+  const pmode = mode || "거래처";
+  if (PM.mode !== pmode) applyPMode(pmode);
+  const LK = pmode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[pmode];
+  const [partners, setPartners] = usePersistedList(LK, pmode === "거래처" ? INITIAL_PARTNERS : []);
   const initial = useMemo(() => initialName ? { name: initialName, __prefill: true } : null, [initialName]);
   const handleSave = (form) => {
     const nextId = form.code || nmNextCode((PM.ns + ".fldMeta.v1"), partners.map(x => x.code || x.id));
     const rec = stampSaved({ ...form, id: nextId, code: form.code || nextId, name: form.name, ceo: form.ceo, phone: form.phone, addr: [form.addr, form.addrDetail].filter(Boolean).join(" "), mgr: form.mgrName || "—", kind: form.kind, payment: form.payment, biz: form.biz });
-    try { const k = NM_LIST_KEY.거래처; const cur = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify([rec, ...cur.filter(x => x.id !== rec.id)])); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
+    try { const k = LK; const cur = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify([rec, ...cur.filter(x => x.id !== rec.id)])); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setPartners(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);
-    if (onSaved) onSaved({ name: rec.name, code: rec.code, ceo: rec.ceo || "", phone: rec.phone || rec.mobile || "", region: rec.addr || "", biz: rec.biz || "" });
+    if (onSaved) onSaved({ name: rec.name, code: rec.code, ceo: rec.ceo || "", phone: rec.phone || rec.mobile || "", region: rec.addr || "", biz: rec.biz || "", dept: rec.dept || "" });
   };
   return (
     <PartnerModal open initial={initial} existingCodes={[...partners.map(p => p.id), ...nmSharedCodes().filter(c => !partners.some(p => String(p.id) === c))]} formLayout={TWEAK_DEFAULTS.formLayout} afterSave="목록으로" setAfterSave={() => {}} showHelper={false}

@@ -4330,9 +4330,13 @@ var css = "\n.layout{\n  display: grid;\n  grid-template-columns: 88px 1fr;\n  m
 })();
 function PartnerEntryModal(_ref14) {
   var initialName = _ref14.initialName,
+    mode = _ref14.mode,
     onSaved = _ref14.onSaved,
     onClose = _ref14.onClose;
-  var _usePersistedList3 = usePersistedList(PM.mode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[PM.mode], INITIAL_PARTNERS),
+  var pmode = mode || "거래처";
+  if (PM.mode !== pmode) applyPMode(pmode);
+  var LK = pmode === "거래처" ? NM_LIST_KEY.거래처 : NM_LIST_KEY[pmode];
+  var _usePersistedList3 = usePersistedList(LK, pmode === "거래처" ? INITIAL_PARTNERS : []),
     _usePersistedList4 = _slicedToArray(_usePersistedList3, 2),
     partners = _usePersistedList4[0],
     setPartners = _usePersistedList4[1];
@@ -4359,7 +4363,7 @@ function PartnerEntryModal(_ref14) {
       biz: form.biz
     }));
     try {
-      var k = NM_LIST_KEY.거래처;
+      var k = LK;
       var cur = JSON.parse(localStorage.getItem(k)) || [];
       localStorage.setItem(k, JSON.stringify([rec].concat(_toConsumableArray(cur.filter(function (x) {
         return x.id !== rec.id;
@@ -4381,7 +4385,8 @@ function PartnerEntryModal(_ref14) {
       ceo: rec.ceo || "",
       phone: rec.phone || rec.mobile || "",
       region: rec.addr || "",
-      biz: rec.biz || ""
+      biz: rec.biz || "",
+      dept: rec.dept || ""
     });
   };
   return React.createElement(PartnerModal, {

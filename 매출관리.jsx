@@ -2616,6 +2616,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   const renamePanelPrompt = (id, cur) => setPanelNameFor({ mode: "rename", id, name: cur || "" });
   const [newItem, setNewItem] = useState(null); // { row, name }
   const [newPartner, setNewPartner] = useState(null); // { name } — 거래처 검색 › 신규
+  const [newMgr, setNewMgr] = useState(null); // { name } — 담당자 검색 › 신규 (사원 신규 화면)
   const WIN_BASE = COL_STORAGE_KEY.replace(".columns.v5", "");
   const WIDTH_KEY = WIN_BASE + ".entryW";
   const POS_KEY = WIN_BASE + ".entryPos";
@@ -3564,9 +3565,14 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           ]}
           initialQuery={picker.q}
           onPick={(it) => { setF("mgr", it.name); setPicker(null); setTimeout(() => focusCell(0, 0), 20); }}
-          onNew={() => { nmAlert("담당자는 거래처 › 사원 탭에서 등록합니다.", { title: "담당자 신규" }); }}
+          onNew={() => { if (window.PartnerEntryModal) { setNewMgr({ name: picker.q || "" }); setPicker(null); } else window.location.href = "거래처등록.html"; }}
           onClose={() => setPicker(null)}
         />
+      ) : null}
+      {newMgr ? (
+        <window.PartnerEntryModal mode="사원" initialName={newMgr.name}
+          onSaved={(p) => { if (!MGR_MASTER.some(x => String(x.code) === String(p.code))) MGR_MASTER.push({ name: p.name, code: p.code, dept: p.dept || "", phone: p.phone || "" }); setF("mgr", p.name); setNewMgr(null); setTimeout(() => focusCell(0, 0), 20); }}
+          onClose={() => setNewMgr(null)} />
       ) : null}
       {picker?.kind === "item" ? (
         <PickerOverlay
