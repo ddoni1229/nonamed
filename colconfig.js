@@ -1257,6 +1257,43 @@ function ColPickModal(_ref9) {
     }
   }, "\uC801\uC6A9")))));
 }
+function nmVoucherMissing(v, hdrFields) {
+  var out = [];
+  if (!v) return out;
+  if (!String(v.partnerCode || "").trim()) out.push({
+    k: "partner",
+    label: "거래처 코드"
+  });
+  (hdrFields || []).forEach(function (f) {
+    if (f && f.required && !String((v.hdr || {})[f.key] || "").trim()) out.push({
+      k: "hdr",
+      key: f.key,
+      label: f.label
+    });
+  });
+  (v.lines || []).forEach(function (l, r) {
+    if (!String(l.name || "").trim() && !l.code) return;
+    if (!String(l.code || "").trim()) out.push({
+      k: "line",
+      r: r,
+      c: "name",
+      label: r + 1 + "번 줄 품목 코드"
+    });
+    if (String(l.qty == null ? "" : l.qty).trim() === "" || Number(l.qty) === 0) out.push({
+      k: "line",
+      r: r,
+      c: "qty",
+      label: r + 1 + "번 줄 수량"
+    });
+    if (l.price === "" || l.price == null) out.push({
+      k: "line",
+      r: r,
+      c: "price",
+      label: r + 1 + "번 줄 단가"
+    });
+  });
+  return out;
+}
 var NM_ENTRY_SLOTS = {
   text: "문자형",
   money: "숫자형",
@@ -6249,6 +6286,7 @@ function useCcLookup(_ref26) {
   };
 }
 Object.assign(window, {
+  nmVoucherMissing: nmVoucherMissing,
   CcAddColModal: AddColModal,
   NM_ENTRY_SLOTS: NM_ENTRY_SLOTS,
   nmEntrySlotNext: nmEntrySlotNext,
@@ -8502,7 +8540,8 @@ function nmMacroApply(m, form, opt) {
 function nmMacroProps(macros, kind, form) {
   var out = {};
   (macros || []).forEach(function (m) {
-    if (!nmMacroFor(m, kind)) return;
+    if (!nmMacroFor(m, kind) || m.off) return;
+    if (form && form.chk && !m.collected) return;
     if (!nmMacroConds(m).every(function (c) {
       return c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form);
     })) return;
@@ -10880,7 +10919,17 @@ function NmMacroModal(_ref59) {
         });
       }
     }, s === "둘다" ? "둘 다" : s);
-  }))))))), pk && Picker && pickers && pickers[pk.kind] ? React.createElement("div", {
+  })), React.createElement("label", {
+    className: "mc-chk"
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: !!draft.collected,
+    onChange: function onChange(e) {
+      return upd(function (d) {
+        if (e.target.checked) d.collected = true;else delete d.collected;
+      });
+    }
+  }), " \uC218\uC9D1\uB41C \uC804\uD45C\uC5D0\uB3C4 \uC801\uC6A9")))))), pk && Picker && pickers && pickers[pk.kind] ? React.createElement("div", {
     className: "mc-pickwrap"
   }, React.createElement(Picker, {
     title: pickers[pk.kind].title,

@@ -417,6 +417,19 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
   );
 }
 
+/* 전표 필수값 누락 — 수집된(카톡·문자·사진) 전표 확인용: 거래처 코드 · 품목 코드 · 수량 · 단가 · 필수로 정한 상단 항목 */
+function nmVoucherMissing(v, hdrFields) {
+  const out = []; if (!v) return out;
+  if (!String(v.partnerCode || "").trim()) out.push({ k: "partner", label: "거래처 코드" });
+  (hdrFields || []).forEach(f => { if (f && f.required && !String((v.hdr || {})[f.key] || "").trim()) out.push({ k: "hdr", key: f.key, label: f.label }); });
+  (v.lines || []).forEach((l, r) => {
+    if (!String(l.name || "").trim() && !l.code) return;
+    if (!String(l.code || "").trim()) out.push({ k: "line", r, c: "name", label: (r + 1) + "번 줄 품목 코드" });
+    if (String(l.qty == null ? "" : l.qty).trim() === "" || Number(l.qty) === 0) out.push({ k: "line", r, c: "qty", label: (r + 1) + "번 줄 수량" });
+    if (l.price === "" || l.price == null) out.push({ k: "line", r, c: "price", label: (r + 1) + "번 줄 단가" });
+  });
+  return out;
+}
 /* 매출·매입 입력화면 항목 추가 규칙 (입력항목 기준표): 상단 = 문자형·숫자형·일자형·그룹형 각 10개, 품목 줄 열 = 문자형·숫자형 */
 const NM_ENTRY_SLOTS = { text: "문자형", money: "숫자형", date: "일자형", lookup: "그룹형" };
 function nmEntrySlotNext(existing, type) {
@@ -2668,7 +2681,7 @@ function useCcLookup({ fldMeta, setValue, setToast, builtin }) {
   return { lookupFor, setLookupFor, lkSug, setLkSug, newEntry, setNewEntry, lkAll, optionsFor, sugPos, LookupField, UI };
 }
 
-Object.assign(window, { CcAddColModal: AddColModal, NM_ENTRY_SLOTS, nmEntrySlotNext, nmEntryTypes, cashPaymentsFor, useCashPayments, CASH_RECORDS_KEY, nmConfirm, nmUsedDocs, nmDocList, stampSaved, isRecent, usePersistedList, NM_LIST_KEY, readPartnerList, readItemList, partnerLookupOptions, itemLookupOptions, partnerPickerItems, CC_DOC_KEY, publishDocs, readDocs, useDocPublish, useSharedDocs, ccResolveSrc, ccExpandLookup, SearchCondModal, SearchCondChips, CODE_FLD_DEFAULT, useCcLookup, useWinFrame, CommonTopBar, showToast, ConfirmModal, SaveViewModal, ColFieldSettingsModal, ViewPresetMenu, nextViewCode, AddColModal, ColPickModal, CC_I, useColConfig, ColCfgPopover, FlatAddColModal, calcFlatCol, PANEL_FIELD_DEFS, panelFieldValue, PanelFieldPicker, PanelSettingsModal, usePanels, InfoPanelBody, HOTKEYS, useHotkeys, HotkeyBar, CC_HOTKEY_CSS });
+Object.assign(window, { nmVoucherMissing, CcAddColModal: AddColModal, NM_ENTRY_SLOTS, nmEntrySlotNext, nmEntryTypes, cashPaymentsFor, useCashPayments, CASH_RECORDS_KEY, nmConfirm, nmUsedDocs, nmDocList, stampSaved, isRecent, usePersistedList, NM_LIST_KEY, readPartnerList, readItemList, partnerLookupOptions, itemLookupOptions, partnerPickerItems, CC_DOC_KEY, publishDocs, readDocs, useDocPublish, useSharedDocs, ccResolveSrc, ccExpandLookup, SearchCondModal, SearchCondChips, CODE_FLD_DEFAULT, useCcLookup, useWinFrame, CommonTopBar, showToast, ConfirmModal, SaveViewModal, ColFieldSettingsModal, ViewPresetMenu, nextViewCode, AddColModal, ColPickModal, CC_I, useColConfig, ColCfgPopover, FlatAddColModal, calcFlatCol, PANEL_FIELD_DEFS, panelFieldValue, PanelFieldPicker, PanelSettingsModal, usePanels, InfoPanelBody, HOTKEYS, useHotkeys, HotkeyBar, CC_HOTKEY_CSS });
 
 /* F2 → 신규 (전 화면 공통)
    팝업이 열려 있으면 가장 위 팝업의 "+ 신규"(.pick-new) 버튼을, 아니면 페이지의 "신규" 기본 버튼(.page-actions/.page-head .btn-primary)을 누른다.
@@ -3622,7 +3635,8 @@ function nmMacroApply(m, form, opt) {
 function nmMacroProps(macros, kind, form) {
   const out = {};
   (macros || []).forEach(m => {
-    if (!nmMacroFor(m, kind)) return;
+    if (!nmMacroFor(m, kind) || m.off) return;
+    if (form && form.chk && !m.collected) return;   /* 수집된(카톡·사진) 전표에는 '수집된 전표에도 적용' 매크로만 */
     if (!nmMacroConds(m).every(c => c.field === "item" || /^line:/.test(c.field) || nmMacroCondOk(c, form))) return;
     nmMacroActs(m).forEach(a => {
       if (a.type !== "set" || a.how !== "attr" || !a.attr || a.attr.kind !== "prop") return;
@@ -4309,6 +4323,7 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
                     <div className="seg seg-sm mc-seg">
                       {["매출", "매입", "둘다"].map(s => <button key={s} type="button" className={"seg-item" + ((draft.scope || "둘다") === s ? " is-on" : "")} onClick={() => upd(d => { d.scope = s; })}>{s === "둘다" ? "둘 다" : s}</button>)}
                     </div>
+                    <label className="mc-chk"><input type="checkbox" checked={!!draft.collected} onChange={(e) => upd(d => { if (e.target.checked) d.collected = true; else delete d.collected; })} /> 수집된 전표에도 적용</label>
                   </div>
                 </div>
               </React.Fragment>
