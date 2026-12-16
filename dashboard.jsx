@@ -885,7 +885,17 @@ function App() {
   const save = (next) => { setWidgets(next); wWrite(next); };
   const [maker, setMaker] = useState(null); /* null | { spec? } */
   const [menuFor, setMenuFor] = useState(null);
+  const [menuPos, setMenuPos] = useState(null);   /* 위젯 메뉴는 화면 기준(fixed)으로 띄워 위젯 칸에 잘리지 않게 */
+  const openWMenu = (e, id) => {
+    if (menuFor === id) { setMenuFor(null); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+    const up = below < 340 && above > below;
+    setMenuPos({ right: Math.max(8, window.innerWidth - r.right), top: up ? null : r.bottom + 6, bottom: up ? window.innerHeight - r.top + 6 : null, maxH: Math.max(160, (up ? above : below) - 6) });
+    setMenuFor(id);
+  };
   useEffect(() => { if (!menuFor) return; const f = (e) => { if (!e.target.closest(".wg-menu-w")) setMenuFor(null); }; document.addEventListener("mousedown", f); return () => document.removeEventListener("mousedown", f); }, [menuFor]);
+  useEffect(() => { if (!menuFor || menuFor === "__head") return; const f = (e) => { const t = e.target; if (t && t.closest && t.closest(".wg-menu")) return; setMenuFor(null); }; window.addEventListener("scroll", f, true); window.addEventListener("resize", f); return () => { window.removeEventListener("scroll", f, true); window.removeEventListener("resize", f); }; }, [menuFor]);
   const data = useMemo(() => H.filterAll(q), [q]);
   const dataAll = useMemo(() => H.filterAll(""), []);
   const [popup, setPopup] = useState(null);
@@ -989,9 +999,9 @@ function App() {
                 <section key={w.id} data-wid={w.id} onPointerDown={arr ? (e) => startMove(e, w.id) : undefined} style={wgStyle(w)} className={"db-tray wg is-" + (w.size || 2) + (w.w ? " is-free" : "") + (w.h ? " is-freeh" : "") + (drag && drag.id === w.id ? " is-drag" : "") + (movingId === w.id ? " is-moving" : "")} aria-label={w.title}>
                   <WidgetHead spec={w} q={w.link !== false ? data.q : ""}>
                     <div className="wg-menu-w">
-                      <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={() => setMenuFor(menuFor === w.id ? null : w.id)}><NmDots size={16} /></button>
+                      <button type="button" className="wg-dots" aria-label={w.title + " 메뉴"} aria-expanded={menuFor === w.id} onClick={(e) => openWMenu(e, w.id)}><NmDots size={16} /></button>
                       {menuFor === w.id ? (
-                        <div className="wg-menu" role="menu">
+                        <div className="wg-menu is-fixed" role="menu" style={menuPos ? { right: menuPos.right, top: menuPos.top == null ? "auto" : menuPos.top, bottom: menuPos.bottom == null ? "auto" : menuPos.bottom, maxHeight: menuPos.maxH } : undefined}>
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setMaker({ spec: w }); }}>고치기</button>
                           <div className="wg-menu-sz">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === (w.size || 2) && !w.w ? "is-on" : ""} onClick={() => resize(w.id, Number(z))}>{W_SIZES[z]}</button>)}</div>
                           {wLinks(wFix(w)).some(([k]) => k === "입력") ? <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setF8(w.id); }}>{w.f8 ? "F8 기본값 해제" : "입력 버튼을 F8 기본값으로"}</button> : null}
@@ -1353,7 +1363,8 @@ body.wg-resizing{ cursor:nwse-resize; user-select:none; }
 .wg-dots{ width:32px; height:32px; border:0; border-radius:8px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#3A3A3A; }
 .wg-dots:hover{ background:#E2E2E2; }
 .wg-menu{ position:absolute; right:0; top:36px; z-index:20; min-width:170px; background:#fff; border-radius:12px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.16); display:flex; flex-direction:column; gap:2px; }
-.wg-menu > button{ height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; text-align:left; font-size:14px; cursor:pointer; color:#111; }
+.wg-menu.is-fixed{ position:fixed; z-index:60; overflow-y:auto; }
+.wg-menu > button{ flex:none; height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; text-align:left; font-size:14px; cursor:pointer; color:#111; }
 .wg-menu > button:hover:not(:disabled){ background:#F3F3F3; }
 .wg-menu > button:disabled{ opacity:.35; cursor:default; }
 .wg-menu > button.is-danger{ color:#B4501F; }
