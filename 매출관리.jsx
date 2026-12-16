@@ -1979,12 +1979,19 @@ function MonthlyView({ rows }) {
 /* ─────────────────────────────────────────────
    상세 — 품목 라인 단위
    ───────────────────────────────────────────── */
-function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
+/* 상세(품목 줄) 보기에서 줄을 남길지: 품목 조건은 품목으로만, 검색어는 품목 또는 전표(거래처·전표번호·담당자)로 */
+function nmDetailLineOk(s, l, item, q) {
+  const has = (x, k) => String(x || "").toLowerCase().includes(k);
+  const it = String(item || "").trim().toLowerCase(), qq = String(q || "").trim().toLowerCase();
+  if (it && !(has(l.name, it) || has(l.code, it))) return false;
+  if (qq && !(has(l.name, qq) || has(l.code, qq) || has(l.spec, qq) || has(s.partner, qq) || has(s.partnerCode, qq) || has(s.id, qq) || has(s.mgr, qq))) return false;
+  return true;
+}
+function DetailView({ rows, onOpen, kw, q, onEditPrice, onSelCount, cfg }) {
   const lineRows = useMemo(() => {
     const out = [];
-    const key = (kw || "").trim().toLowerCase();
     rows.forEach(s => s.lines.forEach((l, i) => {
-      if (key && !((l.name || "").toLowerCase().includes(key) || (l.code || "").toLowerCase().includes(key))) return;
+      if (!nmDetailLineOk(s, l, kw, q)) return;
       out.push({
         key: s.id + "-" + i, sale: s, li: i,
         date: s.date, id: s.id, partner: s.partner,
@@ -1992,7 +1999,7 @@ function DetailView({ rows, onOpen, kw, onEditPrice, onSelCount, cfg }) {
       });
     }));
     return out;
-  }, [rows, kw]);
+  }, [rows, kw, q]);
 
   const RCOLS = [
     { key: "date", label: "일자", w: "100px", cls: "ck-mono" },
@@ -4858,10 +4865,9 @@ function App() {
   const exportExcel = () => {
     const stamp = TODAY.replace(/-/g, "");
     if (view === "상세") {
-      const key = (cond.item || query).trim().toLowerCase();
       const m = [];
       filtered.forEach(s => s.lines.forEach(l => {
-        if (key && !((l.name || "").toLowerCase().includes(key) || (l.code || "").toLowerCase().includes(key))) return;
+        if (!nmDetailLineOk(s, l, cond.item, query)) return;
         m.push([s.date, s.id, s.partner, l.name, l.spec, l.qty, l.price, l.tax, (l.qty || 0) * (l.price || 0)]);
       }));
       downloadCSV(`매출_상세_${stamp}`, ["일자", "전표번호", "거래처", "품목", "규격", "수량", "단가", "세", "금액"], m);
@@ -5174,7 +5180,7 @@ function App() {
               }}
               checked={checked} toggle={toggle} toggleAll={toggleAll} allChecked={allChecked} />
           ) : view === "상세" ? (
-            <DetailView rows={filtered} onOpen={openSaleEdit} cfg={listCfg} kw={cond.item || query} onSelCount={setDetailSel} onEditPrice={(sid, li, price) => setSalesList(prev => prev.map(s => { if (s.id !== sid) return s; const lines = s.lines.map((l, i) => i === li ? { ...l, price, vat: undefined } : l); const supply = lines.reduce((a, l) => a + (l.qty || 0) * (l.price || 0), 0); const vat = lines.reduce((a, l) => a + nmLineVat(l), 0); return { ...s, lines, supply, vat, total: supply + vat }; }))} />
+            <DetailView rows={filtered} onOpen={openSaleEdit} cfg={listCfg} kw={cond.item} q={query} onSelCount={setDetailSel} onEditPrice={(sid, li, price) => setSalesList(prev => prev.map(s => { if (s.id !== sid) return s; const lines = s.lines.map((l, i) => i === li ? { ...l, price, vat: undefined } : l); const supply = lines.reduce((a, l) => a + (l.qty || 0) * (l.price || 0), 0); const vat = lines.reduce((a, l) => a + nmLineVat(l), 0); return { ...s, lines, supply, vat, total: supply + vat }; }))} />
           ) : view === "기간요약" ? (
             <SummaryView rows={filtered} period={period} range={range} cfg={listCfg} />
           ) : view === "미수금" ? (

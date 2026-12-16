@@ -4017,19 +4017,29 @@ function MonthlyView(_ref14) {
     return a + m.overdue;
   }, 0))))));
 }
+function nmDetailLineOk(s, l, item, q) {
+  var has = function has(x, k) {
+    return String(x || "").toLowerCase().includes(k);
+  };
+  var it = String(item || "").trim().toLowerCase(),
+    qq = String(q || "").trim().toLowerCase();
+  if (it && !(has(l.name, it) || has(l.code, it))) return false;
+  if (qq && !(has(l.name, qq) || has(l.code, qq) || has(l.spec, qq) || has(s.partner, qq) || has(s.partnerCode, qq) || has(s.id, qq) || has(s.mgr, qq))) return false;
+  return true;
+}
 function DetailView(_ref15) {
   var rows = _ref15.rows,
     onOpen = _ref15.onOpen,
     kw = _ref15.kw,
+    q = _ref15.q,
     onEditPrice = _ref15.onEditPrice,
     onSelCount = _ref15.onSelCount,
     cfg = _ref15.cfg;
   var lineRows = useMemo(function () {
     var out = [];
-    var key = (kw || "").trim().toLowerCase();
     rows.forEach(function (s) {
       return s.lines.forEach(function (l, i) {
-        if (key && !((l.name || "").toLowerCase().includes(key) || (l.code || "").toLowerCase().includes(key))) return;
+        if (!nmDetailLineOk(s, l, kw, q)) return;
         out.push({
           key: s.id + "-" + i,
           sale: s,
@@ -4048,7 +4058,7 @@ function DetailView(_ref15) {
       });
     });
     return out;
-  }, [rows, kw]);
+  }, [rows, kw, q]);
   var RCOLS = [{
     key: "date",
     label: "일자",
@@ -13760,11 +13770,10 @@ function App() {
   var exportExcel = function exportExcel() {
     var stamp = TODAY.replace(/-/g, "");
     if (view === "상세") {
-      var key = (cond.item || query).trim().toLowerCase();
       var m = [];
       filtered.forEach(function (s) {
         return s.lines.forEach(function (l) {
-          if (key && !((l.name || "").toLowerCase().includes(key) || (l.code || "").toLowerCase().includes(key))) return;
+          if (!nmDetailLineOk(s, l, cond.item, query)) return;
           m.push([s.date, s.id, s.partner, l.name, l.spec, l.qty, l.price, l.tax, (l.qty || 0) * (l.price || 0)]);
         });
       });
@@ -14530,7 +14539,8 @@ function App() {
     rows: filtered,
     onOpen: openSaleEdit,
     cfg: listCfg,
-    kw: cond.item || query,
+    kw: cond.item,
+    q: query,
     onSelCount: setDetailSel,
     onEditPrice: function onEditPrice(sid, li, price) {
       return setSalesList(function (prev) {
