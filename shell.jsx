@@ -31,6 +31,8 @@
       "font-size:13px;font-weight:600;color:#444;text-transform:none;letter-spacing:0;}" +
     "body .t-row.t-head .tc,body .t-row.t-head .tc-val{font-size:13px!important;font-weight:600;color:#444;text-transform:none;}" +
     "body .t-row.t-head:hover{background:#fff;}" +
+    /* 제목행 세로 구분선 (모든 표 공통, 화면설정 중에는 점선이 대신 보임) */
+    "body .table-card:not(:has(.cfg-hint)) .t-row.t-head > :not(:last-child):not(.tc-check):not(.th-cfg):not(.tc-go){align-self:stretch;margin-right:-6px;padding-right:6px;box-shadow:inset -1px 0 #E6E6E6;}" +
     "body .cbx{border-radius:4px;}" +
     "body .cbx.is-on{background:#111;border-color:#111;}" +
     ".nm-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}" +
