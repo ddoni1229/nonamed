@@ -3154,7 +3154,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             <h2 className="modal-title">{form.editId ? "매출 수정" : "매출 입력"}</h2>
           </div>
           <div className="modal-head-actions">
-            <button type="button" className="mc-btn" title="매크로 — 조건에 맞으면 품목·칸을 자동으로 채움" onClick={() => setMcOpen(true)}>⚡ 매크로{macros.filter(m => nmMacroFor(m, mcKind)).length ? <span className="mc-n">{macros.filter(m => nmMacroFor(m, mcKind)).length}</span> : null}</button>
+            {cfgOpen ? <button type="button" className="mc-btn" title="매크로 — 조건에 맞으면 품목·칸을 자동으로 채움" onClick={() => setMcOpen(true)}>⚡ 매크로{macros.filter(m => nmMacroFor(m, mcKind)).length ? <span className="mc-n">{macros.filter(m => nmMacroFor(m, mcKind)).length}</span> : null}</button> : null}
             <div className="win-tools">
               <button type="button" className={`win-tool ${winLocked ? "is-on" : ""}`} title="드래그로 창 이동 / 모서리로 크기 조절 · 클릭하면 현재 위치·크기 고정(저장)" onMouseDown={onWinBtnDown}>⛶</button>
             </div>

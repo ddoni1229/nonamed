@@ -7390,7 +7390,7 @@ function SalesEntryModal(_ref20) {
     className: "modal-title"
   }, form.editId ? "매입 수정" : "매입 입력")), React.createElement("div", {
     className: "modal-head-actions"
-  }, React.createElement("button", {
+  }, cfgOpen ? React.createElement("button", {
     type: "button",
     className: "mc-btn",
     title: "\uB9E4\uD06C\uB85C \u2014 \uC870\uAC74\uC5D0 \uB9DE\uC73C\uBA74 \uD488\uBAA9\xB7\uCE78\uC744 \uC790\uB3D9\uC73C\uB85C \uCC44\uC6C0",
@@ -7403,7 +7403,7 @@ function SalesEntryModal(_ref20) {
     className: "mc-n"
   }, macros.filter(function (m) {
     return nmMacroFor(m, mcKind);
-  }).length) : null), React.createElement("div", {
+  }).length) : null) : null, React.createElement("div", {
     className: "win-tools"
   }, React.createElement("button", {
     type: "button",
