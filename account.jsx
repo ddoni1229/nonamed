@@ -817,6 +817,30 @@ window.useNmPage = useNmPage; window.NM_PAGE_SIZE = NM_PAGE_SIZE;
   }, true);
 })();
 
+/* ── Esc = 화면 맨 위 팝업 하나만 닫기 — 팝업이 겹쳐 있을 때 아래 창까지 같이 닫히지 않게 (모든 화면 공통) ── */
+(function nmEscTop(){
+  if (window.__nmEscTop) return; window.__nmEscTop = true;
+  var ROOTS = ".modal-root, .pick-root, .ac-root, .mc-root, .nmdlg-root, .wm-root, .me-root, .nmsp-root, .psm-root, .dbp-root, .wg-pop-ov, .imx-root, .cc-pick-root, .mn-modal-root";
+  var CLOSE = ".modal-close, .mc-x, .wm-x, .wg-pop-x, .dbp-x, .nmsp-x, .nm-lt-x, .imx-x, .ac-x, .pick-x, [aria-label='닫기']";
+  function shown(el) { if (!el.getClientRects().length) return false; var cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden"; }
+  function zOf(el) { var z = 0; for (var e = el; e && e !== document.body; e = e.parentElement) { var v = parseInt(getComputedStyle(e).zIndex, 10); if (!isNaN(v)) z = Math.max(z, v); } return z; }
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    var list = Array.prototype.filter.call(document.querySelectorAll(ROOTS), shown);
+    if (list.length < 2) return;                       /* 팝업이 하나면 각 화면의 원래 Esc 그대로 */
+    /* 위에 보이는 순서(높이 → 나중에 열린 것)로 정렬 */
+    var ord = list.map(function (el, i) { return { el: el, z: zOf(el), i: i }; }).sort(function (x, y) { return y.z - x.z || y.i - x.i; });
+    var top = ord[0].el;
+    if (top.classList.contains("nmdlg-root")) return;   /* 확인창은 자체 처리 */
+    var done = function (f) { e.preventDefault(); e.stopImmediatePropagation(); f(); };
+    if (typeof top.__nmEsc === "function") return done(top.__nmEsc);   /* 창 안에 단계가 있는 팝업은 자기 순서대로 닫음 */
+    var btn = Array.prototype.find.call(top.querySelectorAll(CLOSE), function (b) { return shown(b) && !b.disabled && b.closest(ROOTS) === top; });
+    if (btn) return done(function () { btn.click(); });
+    /* 맨 위 작은 창에 닫기 버튼이 없으면, 그 창을 연 팝업(단계 처리 가능)에게 맡김 */
+    for (var k = 1; k < ord.length; k++) { if (typeof ord[k].el.__nmEsc === "function") return done(ord[k].el.__nmEsc); }
+  }, true);
+})();
+
 /* ── 빈 검색칸 더블클릭 = 옆 돋보기(검색 팝업) — 모든 화면 공통 (이미 더블클릭을 처리하는 칸은 그대로) ── */
 (function nmDblSearch(){
   if (window.__nmDblSearch) return; window.__nmDblSearch = true;

@@ -417,7 +417,18 @@ function ColPickModal({ open, scope, baseKeys, srcGroups, activeSlots, existing,
   );
 }
 
-function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, srcGroups, scope, baseKeys, activeSlots, onManageList, onPickValue, onAdd, onClose }) {
+/* 매출·매입 입력화면 항목 추가 규칙 (입력항목 기준표): 상단 = 문자형·숫자형·일자형·그룹형 각 10개, 품목 줄 열 = 문자형·숫자형 */
+const NM_ENTRY_SLOTS = { text: "문자형", money: "숫자형", date: "일자형", lookup: "그룹형" };
+function nmEntrySlotNext(existing, type) {
+  const base = NM_ENTRY_SLOTS[type]; if (!base) return "";
+  const used = new Set((existing || []).map(c => c && (c.slot || c.label)));
+  for (let n = 1; n <= 10; n++) if (!used.has(base + n)) return base + n;
+  return "";
+}
+function nmEntryTypes(kinds, initial) {
+  const t = kinds.slice(); if (initial && initial.type && !t.includes(initial.type)) t.push(initial.type); return t;
+}
+function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, srcGroups, scope, baseKeys, activeSlots, entryMode, onManageList, onPickValue, onAdd, onClose }) {
   const [label, setLabel] = useState(initial ? (initial.label || "") : "");
   const [type, setType] = useState(initial ? (initial.type || (types && types[0]) || "source") : ((types && types[0]) || "source"));
   const [formula, setFormula] = useState(initial ? (initial.formula || "") : "");
@@ -433,13 +444,24 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
     const pick = slot || label.trim();
     const listMode = !!srcGroups;
     const eff = listMode ? (formula.trim() ? "formula" : (type === "source" ? "source" : "dflt")) : type;
+    if (entryMode && type === "lookup" && !srcCat) { openCat(); return; }
+    if (entryMode) { onAdd({ label: label.trim(), type, srcCat: type === "lookup" ? srcCat : undefined, dflt: dflt.trim(), slot: initial ? (initial.slot || null) : (nmEntrySlotNext(existing, type) || null), required, formula: type === "formula" ? formula.trim() : undefined, source: type === "source" ? source : undefined }); return; }
     onAdd({ label: label.trim(), type: eff, formula: formula.trim(), source: listMode ? pick : source, srcCat, dflt: dflt.trim(), fmt, maxLen: maxLen ? Number(maxLen) : null, autoPat: autoPat.trim(), slot: slot || null, required });
   };
   const [fmt, setFmt] = useState(initial && initial.fmt ? initial.fmt : "free");
   const [maxLen, setMaxLen] = useState(initial && initial.maxLen ? String(initial.maxLen) : "");
   const [autoPat, setAutoPat] = useState(initial && initial.autoPat ? initial.autoPat : "00001");
   const FMTS = [["free", "자유"], ["auto", "자동부여"]];
-  const TYPES = [["source","정보불러오기"],["formula","계산식"],["date","일자"],["text","문자"],["money","금액"],["lookup","검색형"],["dflt","고정값"]].filter(t => !types || types.includes(t[0]));
+  const TYPES = entryMode
+    ? [["text","문자"],["money","숫자"],["date","일자"],["lookup","그룹"],["source","정보불러오기"],["formula","계산식"]].filter(t => !types || types.includes(t[0]))
+    : [["source","정보불러오기"],["formula","계산식"],["date","일자"],["text","문자"],["money","금액"],["lookup","검색형"],["dflt","고정값"]].filter(t => !types || types.includes(t[0]));
+  /* 입력화면: 유형을 고르면 이름이 비었거나 자동 이름일 때 다음 칸 이름(문자형1·숫자형1…)을 넣음 */
+  const autoLbl = React.useRef("");
+  React.useEffect(() => {
+    if (!entryMode || initial) return;
+    const nm = nmEntrySlotNext(existing, type);
+    if (!label.trim() || label === autoLbl.current) { setLabel(nm); autoLbl.current = nm; }
+  }, [type]);
   const onlyDflt = !!(types && types.length === 1 && types[0] === "dflt");
   // 기존 테이블 값에서 끌어올 수 있는 소스 — 품목 / 거래처
   const SOURCE_FIELDS = srcGroups || {
@@ -449,7 +471,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
   };
   const FIELDS = Object.keys(SOURCE_FIELDS);
   const LK_DEFAULTS = { "거래처": [], "품목": [], "재고": ["창고A", "창고B", "냉장1", "냉동1"] };
-  const [srcCat, setSrcCat] = useState(initial && initial.srcCat ? initial.srcCat : (srcGroups ? Object.keys(srcGroups)[0] : "품목"));
+  const [srcCat, setSrcCat] = useState(initial && initial.srcCat ? initial.srcCat : (srcGroups ? Object.keys(srcGroups)[0] : entryMode ? (() => { try { return Object.keys(JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}"))[0] || ""; } catch (e) { return ""; } })() : "품목"));
   const [customLists, setCustomLists] = useState(() => { try { return JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}"); } catch { return {}; } });
   const [newListOpen, setNewListOpen] = useState(false);
   const [newListName, setNewListName] = useState("");
@@ -496,8 +518,10 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
   const [forceOpen, setForceOpen] = useState(false);
   const BASE_KEYS = baseKeys || ["거래처코드","거래처명","휴대전화","전화","팩스","이메일","대표","사업자","주소","업태","종목","메모","그룹1","그룹2"];
   const slideOpen = true;
+  const acEsc = () => { if (raOpen) { setRaOpen(false); return; } if (npOpen) { setNpOpen(false); return; } if (editListName) { setEditListName(""); return; } if (catPick) { setCatPick(false); return; } if (slotPick) { setSlotPick(false); return; } if (rowsOpen) { setRowsOpen(false); return; } onClose(); };
+  const acEscRef = React.useRef(acEsc); acEscRef.current = acEsc;
   useEffect(() => {
-    const fn = (e) => { if (e.key === "F2") { if (raOpen) return; e.stopImmediatePropagation(); e.preventDefault();         if (npOpen) { setRaIdx(-1); setRaCode(nextItemCode()); setRaName(""); setRaOpen(true); return; } if (catPick) { if (editListName) { const used = editRows.map(v => parseInt(String(v).trim().split(/\s+/)[0], 10)).filter(n => !isNaN(n)); setRaIdx(-1); setRaCode(String((used.length ? Math.max(...used) : 0) + 1).padStart(5, "0")); setRaName(""); setRaOpen(true); return; } setNpName(""); setNpCode(nextListCode()); setNpRows([""]); setNpOpen(true); return; } return; } if (e.key === "Escape") { if (window.__ccExtLookup) return; e.stopImmediatePropagation(); e.preventDefault(); if (raOpen) { setRaOpen(false); return; } if (npOpen) { setNpOpen(false); return; } if (editListName) { setEditListName(""); return; } if (catPick) { setCatPick(false); return; } if (slotPick) { setSlotPick(false); return; } if (rowsOpen) { setRowsOpen(false); return; } onClose(); } };
+    const fn = (e) => { if (e.key === "F2") { if (raOpen) return; e.stopImmediatePropagation(); e.preventDefault();         if (npOpen) { setRaIdx(-1); setRaCode(nextItemCode()); setRaName(""); setRaOpen(true); return; } if (catPick) { if (editListName) { const used = editRows.map(v => parseInt(String(v).trim().split(/\s+/)[0], 10)).filter(n => !isNaN(n)); setRaIdx(-1); setRaCode(String((used.length ? Math.max(...used) : 0) + 1).padStart(5, "0")); setRaName(""); setRaOpen(true); return; } setNpName(""); setNpCode(nextListCode()); setNpRows([""]); setNpOpen(true); return; } return; } if (e.key === "Escape") { if (window.__ccExtLookup) return; e.stopImmediatePropagation(); e.preventDefault(); acEsc(); } };
     window.addEventListener("keydown", fn, true);
     return () => window.removeEventListener("keydown", fn, true);
   }, [onClose, slotPick, rowsOpen, catPick, editListName, npOpen, raOpen, editRows]);
@@ -521,7 +545,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
     if (!label.trim()) setLabel(first);
   };
   return (
-    <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 80 }}>
+    <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 80 }} ref={(el) => { if (el) el.__nmEsc = () => acEscRef.current(); }}>
       <div className="modal-scrim" onClick={onClose} />
       <form className="modal modal-newitem modal-addcol" onSubmit={submit}>
         <header className="modal-head">
@@ -529,7 +553,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
             <div className="addcol-code-badge">{initial ? (initial.code || "열 설정") : (nextCode || "열 추가")}{(slot || (initial && initial.slot)) ? <span className="addcol-slot-tag">{slot || initial.slot}</span> : null}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <input className="modal-title-input" style={{ flex: "1 1 200px", minWidth: 160 }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="열 이름" />
-              <div className="fld" style={{ flex: "0 0 220px", display: (initial && !initial.slot) ? "none" : undefined }}>
+              <div className="fld" style={{ flex: "0 0 220px", display: (entryMode || (initial && !initial.slot)) ? "none" : undefined }}>
                 <div className="cc-lookup">
                   <input className="fld-input" readOnly disabled={!!initial} value={slot || (initial && initial.slot) || ""} placeholder="추가키 슬롯 선택" onClick={() => { if (initial) return; setPickQ(""); setSlotPick(true); }} style={{ cursor: initial ? "not-allowed" : "pointer", opacity: initial ? .55 : 1 }} />
                   {initial ? null : <button type="button" className="cc-lookup-btn" tabIndex={-1} onClick={() => { setPickQ(""); setSlotPick(true); }}>{CC_I.search}</button>}
@@ -578,7 +602,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
             <span className="fld-label">유형</span>
             <div className="seg seg-sm" style={{ alignSelf: "flex-start", flexWrap: "wrap" }}>
               {TYPES.map(([v, ko]) => (
-                <button key={v} type="button" className={`seg-item ${type === v ? "is-on" : ""}`} onClick={() => setType(v)}>{ko}</button>
+                <button key={v} type="button" disabled={!!(entryMode && !initial && NM_ENTRY_SLOTS[v] && !nmEntrySlotNext(existing, v))} title={entryMode && !initial && NM_ENTRY_SLOTS[v] && !nmEntrySlotNext(existing, v) ? NM_ENTRY_SLOTS[v] + " 10개를 모두 사용했습니다" : undefined} className={`seg-item ${type === v ? "is-on" : ""}`} onClick={() => setType(v)}>{ko}</button>
               ))}
             </div>
           </div>
@@ -613,7 +637,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               <span className="fld-hint" style={{ marginTop: 4 }}>{srcCat} 테이블의 값을 자동으로 불러옵니다.</span>
             </label>
           ) : type === "lookup" ? (
-            <div className="fld" style={{ marginTop: 12 }}><span className="fld-label">검색 대상</span>
+            <div className="fld" style={{ marginTop: 12 }}><span className="fld-label">{entryMode ? "그룹 목록" : "검색 대상"}</span>
               <div className="cc-lookup">
                 <input className="fld-input" readOnly value={newListOpen ? "새 항목리스트" : srcCat} onClick={openCat} style={{ cursor: "pointer" }} />
                 <button type="button" className="cc-lookup-btn" tabIndex={-1} onClick={openCat}>{CC_I.search}</button>
@@ -638,7 +662,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
               )}
             </div>
           ) : null}
-          {type !== "formula" && !noFmt ? (
+          {type !== "formula" && !noFmt && !entryMode ? (
             <div className="fld" style={{ marginTop: 12 }}><span className="fld-label">입력 규칙</span>
               <div className="seg seg-sm" style={{ alignSelf: "flex-start", flexWrap: "wrap" }}>
                 {FMTS.map(([v, ko]) => (
@@ -2644,7 +2668,7 @@ function useCcLookup({ fldMeta, setValue, setToast, builtin }) {
   return { lookupFor, setLookupFor, lkSug, setLkSug, newEntry, setNewEntry, lkAll, optionsFor, sugPos, LookupField, UI };
 }
 
-Object.assign(window, { cashPaymentsFor, useCashPayments, CASH_RECORDS_KEY, nmConfirm, nmUsedDocs, nmDocList, stampSaved, isRecent, usePersistedList, NM_LIST_KEY, readPartnerList, readItemList, partnerLookupOptions, itemLookupOptions, partnerPickerItems, CC_DOC_KEY, publishDocs, readDocs, useDocPublish, useSharedDocs, ccResolveSrc, ccExpandLookup, SearchCondModal, SearchCondChips, CODE_FLD_DEFAULT, useCcLookup, useWinFrame, CommonTopBar, showToast, ConfirmModal, SaveViewModal, ColFieldSettingsModal, ViewPresetMenu, nextViewCode, AddColModal, ColPickModal, CC_I, useColConfig, ColCfgPopover, FlatAddColModal, calcFlatCol, PANEL_FIELD_DEFS, panelFieldValue, PanelFieldPicker, PanelSettingsModal, usePanels, InfoPanelBody, HOTKEYS, useHotkeys, HotkeyBar, CC_HOTKEY_CSS });
+Object.assign(window, { CcAddColModal: AddColModal, NM_ENTRY_SLOTS, nmEntrySlotNext, nmEntryTypes, cashPaymentsFor, useCashPayments, CASH_RECORDS_KEY, nmConfirm, nmUsedDocs, nmDocList, stampSaved, isRecent, usePersistedList, NM_LIST_KEY, readPartnerList, readItemList, partnerLookupOptions, itemLookupOptions, partnerPickerItems, CC_DOC_KEY, publishDocs, readDocs, useDocPublish, useSharedDocs, ccResolveSrc, ccExpandLookup, SearchCondModal, SearchCondChips, CODE_FLD_DEFAULT, useCcLookup, useWinFrame, CommonTopBar, showToast, ConfirmModal, SaveViewModal, ColFieldSettingsModal, ViewPresetMenu, nextViewCode, AddColModal, ColPickModal, CC_I, useColConfig, ColCfgPopover, FlatAddColModal, calcFlatCol, PANEL_FIELD_DEFS, panelFieldValue, PanelFieldPicker, PanelSettingsModal, usePanels, InfoPanelBody, HOTKEYS, useHotkeys, HotkeyBar, CC_HOTKEY_CSS });
 
 /* F2 → 신규 (전 화면 공통)
    팝업이 열려 있으면 가장 위 팝업의 "+ 신규"(.pick-new) 버튼을, 아니면 페이지의 "신규" 기본 버튼(.page-actions/.page-head .btn-primary)을 누른다.
@@ -3948,7 +3972,7 @@ function nmMacroCondBase(field) {
   return field;
 }
 function nmMacroCondBases(targets) {
-  return [["partner", "거래처"], ["date", "거래일자"], ["mgr", "담당자"], ["status", "상태(완료·주문)"], ["item", "품목"], ["line:qty", "수량"], ["line:price", "단가"], ["line:memo", "메모"], ...(targets || []).map(t => ["hdr:" + t.key, t.label])];
+  return [["partner", "거래처"], ["date", "거래일자"], ["mgr", "담당자"], ["status", "상태(완료·주문)"], ["item", "품목"], ["line:qty", "수량"], ["line:price", "단가"], ["line:memo", "메모"], ...(targets || []).map(t => [(t.line ? "line:" : "hdr:") + t.key, t.line ? "품목 줄의 " + t.label : t.label])];
 }
 function nmMacroCondSubs(base) {
   if (base === "partner") return [["partner", "거래처"], ...nmMasterFields("partner").filter(x => !/^(name|code)$/.test(x[0])).map(([k, l]) => ["pf:" + k, "거래처의 " + l])];
@@ -3959,7 +3983,7 @@ function nmMacroCondSubs(base) {
 }
 function nmMacroCondFields(targets) {
   return [["partner", "거래처"], ["item", "품목 (품목 줄)"], ["line:qty", "품목 줄의 수량"], ["line:price", "품목 줄의 단가"], ["line:memo", "품목 줄의 메모"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"],
-    ...(targets || []).map(t => ["hdr:" + t.key, t.label]), ...nmMacroCondSubs("partner").slice(1), ...nmMacroCondSubs("mgr").slice(1), ...nmMacroCondSubs("item").slice(1)];
+    ...(targets || []).map(t => [(t.line ? "line:" : "hdr:") + t.key, t.line ? "품목 줄의 " + t.label : t.label]), ...nmMacroCondSubs("partner").slice(1), ...nmMacroCondSubs("mgr").slice(1), ...nmMacroCondSubs("item").slice(1)];
 }
 function nmMacroNewCondBase(base, targets) { return nmMacroNewCond(base === "date" ? "weekday" : base, targets); }
 function nmMacroNewCond(field, targets) {
@@ -4196,6 +4220,8 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
     showToast(off ? "매크로를 중단했습니다" : "매크로를 다시 사용합니다");
   };
   const tl = nmMacroTargetLists(targets, lineTargets);
+  /* 조건에 쓸 칸 = 위쪽 칸(추가 항목 포함) + 품목 줄에 추가한 열 */
+  const condT = [...(targets || []), ...(lineTargets || []).filter(t => !["qty", "price", "supply", "vat", "spec", "unit", "memo"].includes(t.key)).map(t => ({ key: t.key, label: t.label, line: true }))];
   const tlLabs = {}; [...tl.head, ...tl.line].forEach(t => { tlLabs[t.key] = t.label; });
   const bad = problems(draft);
   return ReactDOM.createPortal(
@@ -4230,10 +4256,10 @@ function NmMacroModal({ kind, targets, lineTargets, onRun, onClose, Picker, pick
               <React.Fragment>
                 <div className="mc-f"><span>조건</span>
                   <div className="mc-conds">
-                    {(draft.conds || []).map((c, ci) => <NmMcCond key={ci} c={c} targets={targets} onPicker={Picker && pickers ? openPick : null} onChange={(nc) => upd(d => { d.conds[ci] = nc; })} onDel={() => upd(d => { d.conds.splice(ci, 1); })} />)}
-                    <select className="mc-addcond" value="" onChange={(e) => { const v = e.target.value; if (!v) return; upd(d => { d.conds = d.conds || []; d.conds.push(nmMacroNewCondBase(v, targets)); }); }}>
+                    {(draft.conds || []).map((c, ci) => <NmMcCond key={ci} c={c} targets={condT} onPicker={Picker && pickers ? openPick : null} onChange={(nc) => upd(d => { d.conds[ci] = nc; })} onDel={() => upd(d => { d.conds.splice(ci, 1); })} />)}
+                    <select className="mc-addcond" value="" onChange={(e) => { const v = e.target.value; if (!v) return; upd(d => { d.conds = d.conds || []; d.conds.push(nmMacroNewCondBase(v, condT)); }); }}>
                       <option value="">+ 조건 추가</option>
-                      {nmMacroCondBases(targets).map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}
+                      {nmMacroCondBases(condT).map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}
                     </select>
                   </div>
                 </div>

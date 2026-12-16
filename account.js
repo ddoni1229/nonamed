@@ -2248,6 +2248,56 @@ window.NM_PAGE_SIZE = NM_PAGE_SIZE;
     btn.click();
   }, true);
 })();
+(function nmEscTop() {
+  if (window.__nmEscTop) return;
+  window.__nmEscTop = true;
+  var ROOTS = ".modal-root, .pick-root, .ac-root, .mc-root, .nmdlg-root, .wm-root, .me-root, .nmsp-root, .psm-root, .dbp-root, .wg-pop-ov, .imx-root, .cc-pick-root, .mn-modal-root";
+  var CLOSE = ".modal-close, .mc-x, .wm-x, .wg-pop-x, .dbp-x, .nmsp-x, .nm-lt-x, .imx-x, .ac-x, .pick-x, [aria-label='닫기']";
+  function shown(el) {
+    if (!el.getClientRects().length) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden";
+  }
+  function zOf(el) {
+    var z = 0;
+    for (var e = el; e && e !== document.body; e = e.parentElement) {
+      var v = parseInt(getComputedStyle(e).zIndex, 10);
+      if (!isNaN(v)) z = Math.max(z, v);
+    }
+    return z;
+  }
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    var list = Array.prototype.filter.call(document.querySelectorAll(ROOTS), shown);
+    if (list.length < 2) return;
+    var ord = list.map(function (el, i) {
+      return {
+        el: el,
+        z: zOf(el),
+        i: i
+      };
+    }).sort(function (x, y) {
+      return y.z - x.z || y.i - x.i;
+    });
+    var top = ord[0].el;
+    if (top.classList.contains("nmdlg-root")) return;
+    var done = function done(f) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      f();
+    };
+    if (typeof top.__nmEsc === "function") return done(top.__nmEsc);
+    var btn = Array.prototype.find.call(top.querySelectorAll(CLOSE), function (b) {
+      return shown(b) && !b.disabled && b.closest(ROOTS) === top;
+    });
+    if (btn) return done(function () {
+      btn.click();
+    });
+    for (var k = 1; k < ord.length; k++) {
+      if (typeof ord[k].el.__nmEsc === "function") return done(ord[k].el.__nmEsc);
+    }
+  }, true);
+})();
 (function nmDblSearch() {
   if (window.__nmDblSearch) return;
   window.__nmDblSearch = true;

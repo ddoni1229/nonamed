@@ -2481,6 +2481,10 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   useEffect(() => { try { localStorage.setItem("nonamed.purchase.hdrFields.v1", JSON.stringify(hdrFields)); } catch (e) {} }, [hdrFields]);
   const [hdrAddOpen, setHdrAddOpen] = useState(false);
   const addHdrField = () => setHdrAddOpen(true);
+  /* 상단 그룹형 칸 = 직접 만든 그룹 목록(cc.customLists)에서 고르기 */
+  const hdrLk = useCcLookup({ fldMeta: Object.fromEntries(hdrFields.filter(f => f.type === "lookup").map(f => [f.key, { srcCat: f.srcCat || f.label }])), setValue: (k, v) => setForm(p => ({ ...p, hdr: { ...(p.hdr || {}), [k]: v } })) });
+  const CcAddCol = window.CcAddColModal;   /* 공통(colconfig) 항목 추가 창 — 이 파일의 AddColModal 과 이름이 겹쳐 따로 받음 */
+  const setHdrVal = (k, v) => setForm(p => ({ ...p, hdr: { ...(p.hdr || {}), [k]: v } }));
   const removeHdrField = (key) => setHdrFields(prev => prev.filter(f => f.key !== key));
   // 상단 입력항목 공통 메뉴(설정 / 항목 추가 / 삭제)
   const [gridMeta, setGridMeta] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.gridMeta.v1")); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } });
@@ -2715,6 +2719,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
   useEffect(() => {
     if (open) {
       const base = { date: TODAY, partner: "", partnerCode: "", mgr: "", status: "완료", lines: makeRows(ENTRY_ROWS) };
+      const hdrD = {}; hdrFields.forEach(f => { if (f.dflt) hdrD[f.key] = f.dflt; }); if (Object.keys(hdrD).length) base.hdr = hdrD;   /* 상단 추가 항목 기본값 */
       if (initial) {
         const lines = (initial.lines && initial.lines.length ? initial.lines : []).map(l => ({ ...blankLine(), ...l }));
         while (lines.length < ENTRY_ROWS) lines.push(blankLine());
@@ -3244,12 +3249,20 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             {hdrFields.map(f => (
               <div className="fld" key={f.key} style={{ order: orderOf(f.key) }} {...fldDrag(f.key)} {...gridCell(f.key, f.label)}>
                 <span className="fld-label">{f.label}</span><GridMenu k={f.key} label={f.label} />
-                <input type="text" className="fld-input"
+                {f.type === "date" ? (
+                  <NmDate className="fld-input" value={(form.hdr && form.hdr[f.key]) || ""} onChange={(e) => setHdrVal(f.key, e.target.value)} />
+                ) : f.type === "lookup" ? (
+                  <div onKeyDown={(e) => { if (e.key === "Enter" && !e.defaultPrevented) { e.preventDefault(); focusField(f.key); } }}>
+                    <hdrLk.LookupField k={f.key} label={f.srcCat || f.label} value={(form.hdr && form.hdr[f.key]) || ""} onChange={(v) => setHdrVal(f.key, v)} />
+                  </div>
+                ) : (
+                <input type="text" className={"fld-input" + (f.type === "money" ? " is-mono is-right" : "")} inputMode={f.type === "money" ? "decimal" : undefined}
                   ref={(el) => { hdrRefs.current[f.key] = el; }}
-                  value={(form.hdr && form.hdr[f.key]) || ""}
-                  onChange={(e) => setForm(p => ({ ...p, hdr: { ...(p.hdr || {}), [f.key]: e.target.value } }))}
+                  value={f.type === "money" ? ((form.hdr && form.hdr[f.key]) ? fmt(form.hdr[f.key]) : "") : ((form.hdr && form.hdr[f.key]) || "")}
+                  onChange={(e) => setHdrVal(f.key, f.type === "money" ? e.target.value.replace(/[^\d.-]/g, "") : e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); focusField(f.key); } }}
-                  placeholder={f.label} />
+                  placeholder={f.type === "money" ? "0" : f.label} />
+                )}
               </div>
             ))}
             {cfgOpen && ["date", "partner", "mgr"].some(gHid) ? (
@@ -3608,17 +3621,18 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
         />
       ) : null}
 
+      {hdrLk.UI()}
       {colModal ? (
-        <AddColModal nextCode={"하단 " + String.fromCharCode(65 + customCols.length)} existing={customCols} onAdd={(c) => { onAddCol(c); setColModal(false); }} onClose={() => setColModal(false)} />
+        <CcAddCol entryMode types={["text", "money"]} nextCode={"품목 줄 열 추가"} existing={customCols} onAdd={(c) => { onAddCol(c); setColModal(false); }} onClose={() => setColModal(false)} />
       ) : null}
-      {editCol ? (
-        <AddColModal initial={editCol} existing={customCols} onAdd={(c) => { if (editCol._base) { setBaseLabels(p => ({ ...p, [editCol.key]: c.label })); } else if (onUpdateCol) onUpdateCol(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} />
-      ) : null}
-      {gridCfgFor ? (
-        <AddColModal nextCode="상단 항목 설정" initial={gridCfgFor.initial} onAdd={(c) => { const k = gridCfgFor.key; if (hdrFields.find(f => f.key === k)) setHdrFields(prev => prev.map(f => f.key === k ? { ...f, ...c } : f)); else setGridMeta(p => ({ ...p, [k]: { ...(p[k] || {}), label: c.label, dflt: c.dflt } })); setGridCfgFor(null); }} onClose={() => setGridCfgFor(null)} />
-      ) : null}
+      {editCol ? (() => { const M = editCol._base ? AddColModal : CcAddCol; return (
+        <M entryMode={!editCol._base} types={editCol._base ? undefined : nmEntryTypes(["text", "money"], editCol)} initial={editCol} existing={customCols} onAdd={(c) => { if (editCol._base) { setBaseLabels(p => ({ ...p, [editCol.key]: c.label })); } else if (onUpdateCol) onUpdateCol(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} />
+      ); })() : null}
+      {gridCfgFor ? (() => { const M = hdrFields.find(f => f.key === gridCfgFor.key) ? CcAddCol : AddColModal; return (
+        <M nextCode="상단 항목 설정" entryMode={!!hdrFields.find(f => f.key === gridCfgFor.key)} types={hdrFields.find(f => f.key === gridCfgFor.key) ? nmEntryTypes(["text", "money", "date", "lookup"], gridCfgFor.initial) : undefined} existing={hdrFields} initial={gridCfgFor.initial} onAdd={(c) => { const k = gridCfgFor.key; if (hdrFields.find(f => f.key === k)) setHdrFields(prev => prev.map(f => f.key === k ? { ...f, ...c } : f)); else setGridMeta(p => ({ ...p, [k]: { ...(p[k] || {}), label: c.label, dflt: c.dflt } })); setGridCfgFor(null); }} onClose={() => setGridCfgFor(null)} />
+      ); })() : null}
       {hdrAddOpen ? (
-        <AddColModal nextCode={"상단 " + String.fromCharCode(65 + hdrFields.length)} onAdd={(c) => { setHdrFields(prev => [...prev, { key: "h" + Date.now().toString(36), label: c.label }]); setHdrAddOpen(false); }} onClose={() => setHdrAddOpen(false)} />
+        <CcAddCol entryMode types={["text", "money", "date", "lookup"]} existing={hdrFields} nextCode={"상단 항목 추가"} onAdd={(c) => { setHdrFields(prev => [...prev, { key: "h" + Date.now().toString(36), label: c.label, type: c.type, srcCat: c.srcCat, slot: c.slot, dflt: c.dflt || undefined, required: c.required || undefined }]); setHdrAddOpen(false); }} onClose={() => setHdrAddOpen(false)} />
       ) : null}
       {entryDonePrompt ? (() => { const av = entryViews.find(v => v.code === activeEntryView); return (
         <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 96 }}>
@@ -6401,6 +6415,10 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 }
 .srch-input input::placeholder{ color: rgba(17,17,17,.3); font-weight: 400; }
 .srch-code{ flex:none; margin: 0 4px 0 10px; padding:2px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent-ink); font:600 11.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
+/* 상단 그룹형 칸 — 거래처·담당자 칸과 같은 돋보기 모양 */
+.modal-entry .fld .cc-lookup-btn{ border:0; background:transparent; right:10px; color:var(--ink-3); }
+.modal-entry .fld .cc-lookup .fld-input{ padding-right:40px; }
+.modal-entry .fld .cc-lookup-btn svg{ width:18px !important; height:18px !important; }
 .srch-btn{
   appearance:none; cursor:pointer; border:0; background:transparent;
   width: 38px; height: 100%; display:grid; place-items:center; color: var(--ink-3); flex:none;

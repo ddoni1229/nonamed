@@ -1257,6 +1257,26 @@ function ColPickModal(_ref9) {
     }
   }, "\uC801\uC6A9")))));
 }
+var NM_ENTRY_SLOTS = {
+  text: "문자형",
+  money: "숫자형",
+  date: "일자형",
+  lookup: "그룹형"
+};
+function nmEntrySlotNext(existing, type) {
+  var base = NM_ENTRY_SLOTS[type];
+  if (!base) return "";
+  var used = new Set((existing || []).map(function (c) {
+    return c && (c.slot || c.label);
+  }));
+  for (var n = 1; n <= 10; n++) if (!used.has(base + n)) return base + n;
+  return "";
+}
+function nmEntryTypes(kinds, initial) {
+  var t = kinds.slice();
+  if (initial && initial.type && !t.includes(initial.type)) t.push(initial.type);
+  return t;
+}
 function AddColModal(_ref0) {
   var nextCode = _ref0.nextCode,
     initial = _ref0.initial,
@@ -1269,6 +1289,7 @@ function AddColModal(_ref0) {
     scope = _ref0.scope,
     baseKeys = _ref0.baseKeys,
     activeSlots = _ref0.activeSlots,
+    entryMode = _ref0.entryMode,
     onManageList = _ref0.onManageList,
     onPickValue = _ref0.onPickValue,
     onAdd = _ref0.onAdd,
@@ -1306,6 +1327,23 @@ function AddColModal(_ref0) {
     var pick = slot || label.trim();
     var listMode = !!srcGroups;
     var eff = listMode ? formula.trim() ? "formula" : type === "source" ? "source" : "dflt" : type;
+    if (entryMode && type === "lookup" && !srcCat) {
+      openCat();
+      return;
+    }
+    if (entryMode) {
+      onAdd({
+        label: label.trim(),
+        type: type,
+        srcCat: type === "lookup" ? srcCat : undefined,
+        dflt: dflt.trim(),
+        slot: initial ? initial.slot || null : nmEntrySlotNext(existing, type) || null,
+        required: required,
+        formula: type === "formula" ? formula.trim() : undefined,
+        source: type === "source" ? source : undefined
+      });
+      return;
+    }
     onAdd({
       label: label.trim(),
       type: eff,
@@ -1333,9 +1371,20 @@ function AddColModal(_ref0) {
     autoPat = _useState38[0],
     setAutoPat = _useState38[1];
   var FMTS = [["free", "자유"], ["auto", "자동부여"]];
-  var TYPES = [["source", "정보불러오기"], ["formula", "계산식"], ["date", "일자"], ["text", "문자"], ["money", "금액"], ["lookup", "검색형"], ["dflt", "고정값"]].filter(function (t) {
+  var TYPES = entryMode ? [["text", "문자"], ["money", "숫자"], ["date", "일자"], ["lookup", "그룹"], ["source", "정보불러오기"], ["formula", "계산식"]].filter(function (t) {
+    return !types || types.includes(t[0]);
+  }) : [["source", "정보불러오기"], ["formula", "계산식"], ["date", "일자"], ["text", "문자"], ["money", "금액"], ["lookup", "검색형"], ["dflt", "고정값"]].filter(function (t) {
     return !types || types.includes(t[0]);
   });
+  var autoLbl = React.useRef("");
+  React.useEffect(function () {
+    if (!entryMode || initial) return;
+    var nm = nmEntrySlotNext(existing, type);
+    if (!label.trim() || label === autoLbl.current) {
+      setLabel(nm);
+      autoLbl.current = nm;
+    }
+  }, [type]);
   var onlyDflt = !!(types && types.length === 1 && types[0] === "dflt");
   var SOURCE_FIELDS = srcGroups || {
     "품목": ["품목코드", "품목명", "규격", "단위", "매입가", "판매가", "재고"],
@@ -1348,7 +1397,13 @@ function AddColModal(_ref0) {
     "품목": [],
     "재고": ["창고A", "창고B", "냉장1", "냉동1"]
   };
-  var _useState39 = useState(initial && initial.srcCat ? initial.srcCat : srcGroups ? Object.keys(srcGroups)[0] : "품목"),
+  var _useState39 = useState(initial && initial.srcCat ? initial.srcCat : srcGroups ? Object.keys(srcGroups)[0] : entryMode ? function () {
+      try {
+        return Object.keys(JSON.parse(localStorage.getItem("cc.customLists.v1") || "{}"))[0] || "";
+      } catch (e) {
+        return "";
+      }
+    }() : "품목"),
     _useState40 = _slicedToArray(_useState39, 2),
     srcCat = _useState40[0],
     setSrcCat = _useState40[1];
@@ -1503,6 +1558,35 @@ function AddColModal(_ref0) {
     setForceOpen = _useState94[1];
   var BASE_KEYS = baseKeys || ["거래처코드", "거래처명", "휴대전화", "전화", "팩스", "이메일", "대표", "사업자", "주소", "업태", "종목", "메모", "그룹1", "그룹2"];
   var slideOpen = true;
+  var acEsc = function acEsc() {
+    if (raOpen) {
+      setRaOpen(false);
+      return;
+    }
+    if (npOpen) {
+      setNpOpen(false);
+      return;
+    }
+    if (editListName) {
+      setEditListName("");
+      return;
+    }
+    if (catPick) {
+      setCatPick(false);
+      return;
+    }
+    if (slotPick) {
+      setSlotPick(false);
+      return;
+    }
+    if (rowsOpen) {
+      setRowsOpen(false);
+      return;
+    }
+    onClose();
+  };
+  var acEscRef = React.useRef(acEsc);
+  acEscRef.current = acEsc;
   useEffect(function () {
     var fn = function fn(e) {
       if (e.key === "F2") {
@@ -1541,31 +1625,7 @@ function AddColModal(_ref0) {
         if (window.__ccExtLookup) return;
         e.stopImmediatePropagation();
         e.preventDefault();
-        if (raOpen) {
-          setRaOpen(false);
-          return;
-        }
-        if (npOpen) {
-          setNpOpen(false);
-          return;
-        }
-        if (editListName) {
-          setEditListName("");
-          return;
-        }
-        if (catPick) {
-          setCatPick(false);
-          return;
-        }
-        if (slotPick) {
-          setSlotPick(false);
-          return;
-        }
-        if (rowsOpen) {
-          setRowsOpen(false);
-          return;
-        }
-        onClose();
+        acEsc();
       }
     };
     window.addEventListener("keydown", fn, true);
@@ -1618,6 +1678,11 @@ function AddColModal(_ref0) {
     "aria-modal": "true",
     style: {
       zIndex: 80
+    },
+    ref: function ref(el) {
+      if (el) el.__nmEsc = function () {
+        return acEscRef.current();
+      };
     }
   }, React.createElement("div", {
     className: "modal-scrim",
@@ -1658,7 +1723,7 @@ function AddColModal(_ref0) {
     className: "fld",
     style: {
       flex: "0 0 220px",
-      display: initial && !initial.slot ? "none" : undefined
+      display: entryMode || initial && !initial.slot ? "none" : undefined
     }
   }, React.createElement("div", {
     className: "cc-lookup"
@@ -1796,6 +1861,8 @@ function AddColModal(_ref0) {
     return React.createElement("button", {
       key: v,
       type: "button",
+      disabled: !!(entryMode && !initial && NM_ENTRY_SLOTS[v] && !nmEntrySlotNext(existing, v)),
+      title: entryMode && !initial && NM_ENTRY_SLOTS[v] && !nmEntrySlotNext(existing, v) ? NM_ENTRY_SLOTS[v] + " 10개를 모두 사용했습니다" : undefined,
       className: "seg-item ".concat(type === v ? "is-on" : ""),
       onClick: function onClick() {
         return setType(v);
@@ -1868,7 +1935,7 @@ function AddColModal(_ref0) {
     }
   }, React.createElement("span", {
     className: "fld-label"
-  }, "\uAC80\uC0C9 \uB300\uC0C1"), React.createElement("div", {
+  }, entryMode ? "그룹 목록" : "검색 대상"), React.createElement("div", {
     className: "cc-lookup"
   }, React.createElement("input", {
     className: "fld-input",
@@ -1941,7 +2008,7 @@ function AddColModal(_ref0) {
     style: {
       marginTop: 4
     }
-  }, customLists[srcCat] ? customLists[srcCat].join(" · ") : null)) : null, type !== "formula" && !noFmt ? React.createElement("div", {
+  }, customLists[srcCat] ? customLists[srcCat].join(" · ") : null)) : null, type !== "formula" && !noFmt && !entryMode ? React.createElement("div", {
     className: "fld",
     style: {
       marginTop: 12
@@ -6182,6 +6249,10 @@ function useCcLookup(_ref26) {
   };
 }
 Object.assign(window, {
+  CcAddColModal: AddColModal,
+  NM_ENTRY_SLOTS: NM_ENTRY_SLOTS,
+  nmEntrySlotNext: nmEntrySlotNext,
+  nmEntryTypes: nmEntryTypes,
   cashPaymentsFor: cashPaymentsFor,
   useCashPayments: useCashPayments,
   CASH_RECORDS_KEY: CASH_RECORDS_KEY,
@@ -9417,7 +9488,7 @@ function nmMacroCondBase(field) {
 }
 function nmMacroCondBases(targets) {
   return [["partner", "거래처"], ["date", "거래일자"], ["mgr", "담당자"], ["status", "상태(완료·주문)"], ["item", "품목"], ["line:qty", "수량"], ["line:price", "단가"], ["line:memo", "메모"]].concat(_toConsumableArray((targets || []).map(function (t) {
-    return ["hdr:" + t.key, t.label];
+    return [(t.line ? "line:" : "hdr:") + t.key, t.line ? "품목 줄의 " + t.label : t.label];
   })));
 }
 function nmMacroCondSubs(base) {
@@ -9450,7 +9521,7 @@ function nmMacroCondSubs(base) {
 }
 function nmMacroCondFields(targets) {
   return [["partner", "거래처"], ["item", "품목 (품목 줄)"], ["line:qty", "품목 줄의 수량"], ["line:price", "품목 줄의 단가"], ["line:memo", "품목 줄의 메모"], ["weekday", "거래일자 · 요일"], ["monthday", "거래일자 · 매월 며칠"], ["date", "거래일자 · 날짜"], ["mgr", "담당자"], ["status", "상태(완료·주문)"]].concat(_toConsumableArray((targets || []).map(function (t) {
-    return ["hdr:" + t.key, t.label];
+    return [(t.line ? "line:" : "hdr:") + t.key, t.line ? "품목 줄의 " + t.label : t.label];
   })), _toConsumableArray(nmMacroCondSubs("partner").slice(1)), _toConsumableArray(nmMacroCondSubs("mgr").slice(1)), _toConsumableArray(nmMacroCondSubs("item").slice(1)));
 }
 function nmMacroNewCondBase(base, targets) {
@@ -10423,6 +10494,15 @@ function NmMacroModal(_ref59) {
     showToast(off ? "매크로를 중단했습니다" : "매크로를 다시 사용합니다");
   };
   var tl = nmMacroTargetLists(targets, lineTargets);
+  var condT = [].concat(_toConsumableArray(targets || []), _toConsumableArray((lineTargets || []).filter(function (t) {
+    return !["qty", "price", "supply", "vat", "spec", "unit", "memo"].includes(t.key);
+  }).map(function (t) {
+    return {
+      key: t.key,
+      label: t.label,
+      line: true
+    };
+  })));
   var tlLabs = {};
   [].concat(_toConsumableArray(tl.head), _toConsumableArray(tl.line)).forEach(function (t) {
     tlLabs[t.key] = t.label;
@@ -10560,7 +10640,7 @@ function NmMacroModal(_ref59) {
     return React.createElement(NmMcCond, {
       key: ci,
       c: c,
-      targets: targets,
+      targets: condT,
       onPicker: Picker && pickers ? openPick : null,
       onChange: function onChange(nc) {
         return upd(function (d) {
@@ -10581,12 +10661,12 @@ function NmMacroModal(_ref59) {
       if (!v) return;
       upd(function (d) {
         d.conds = d.conds || [];
-        d.conds.push(nmMacroNewCondBase(v, targets));
+        d.conds.push(nmMacroNewCondBase(v, condT));
       });
     }
   }, React.createElement("option", {
     value: ""
-  }, "+ \uC870\uAC74 \uCD94\uAC00"), nmMacroCondBases(targets).map(function (o) {
+  }, "+ \uC870\uAC74 \uCD94\uAC00"), nmMacroCondBases(condT).map(function (o) {
     return React.createElement("option", {
       key: o[0],
       value: o[0]
