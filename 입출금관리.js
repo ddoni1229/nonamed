@@ -949,7 +949,8 @@ function parseSms(text) {
       partner: words[words.length - 1] || "미확인",
       amount: amount,
       memo: "문자 자동등록",
-      source: "문자"
+      source: "문자",
+      srcText: t
     });
   });
   return out;
@@ -2876,6 +2877,10 @@ var CASH_COLUMNS = [{
   key: "source",
   label: "출처",
   width: "92px"
+}, {
+  key: "srcText",
+  label: "원문",
+  width: "minmax(160px,1.6fr)"
 }];
 var cashMinPx = function cashMinPx(w) {
   var m = /minmax\((\d+)px/.exec(String(w));
@@ -3012,6 +3017,16 @@ function CashTable(_ref5) {
         return React.createElement("span", {
           className: "tc-val"
         }, r.memo || "");
+      case "srcText":
+        return r.srcText ? React.createElement("span", {
+          className: "tc-val",
+          title: r.srcText,
+          style: {
+            color: "var(--ink-2)"
+          }
+        }, String(r.srcText).replace(/\s*\n\s*/g, " / ")) : React.createElement("span", {
+          className: "tc-val"
+        });
       case "journal":
         return React.createElement("button", {
           type: "button",

@@ -264,8 +264,11 @@ const ALL_COLUMNS = [
   { key:"total",   label:"합계 금액", width:"130px",                kind:"total" },
   { key:"mgr",     label:"담당자",    width:"90px",                 kind:"text" },
   { key:"print",   label:"인쇄",      width:"72px",                 kind:"print" },
+  { key:"srcText", label:"원문",      width:"minmax(160px, 1.6fr)", kind:"text" },   /* 카톡·문자·사진으로 들어온 주문의 원문 */
 ];
-const DEFAULT_VISIBLE_COLS = ["status","date","partner","summary","total","mgr","print"];
+const DEFAULT_VISIBLE_COLS = ["status","date","partner","summary","total","mgr","print","srcText"];
+/* 원문 칸: 첫 줄의 [보낸 사람 번호] 를 빼고 한 줄로 */
+const nmSrcBody = (t) => String(t || "").replace(/^\[[^\]\n]*\]\n/, "").replace(/\s*\n\s*/g, " / ").trim();
 const COL_STORAGE_KEY = "nonamed.sales.columns.v5";
 
 /* ─────────────────────────────────────────────
@@ -1449,6 +1452,8 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
                 </span>
               ) : c.key === "partner" ? (
                 <span className="ln-text">{s.partner}</span>
+              ) : c.key === "srcText" ? (
+                s.srcText ? <span className="ln-text nm-src-cell" title={s.srcText}>{s.src ? <em>{s.src}</em> : null}{nmSrcBody(s.srcText)}</span> : <span className="tc-dim">—</span>
               ) : c.key === "status" && s.chk ? (() => { const ms = nmVoucherMissing(s, hdrFL); return ms.length
                 ? <span className="nm-miss-tag" title={(s.src ? s.src + "로 들어온 주문\n" : "") + ms.map(m => m.label).join("\n")}>누락 {ms.length}</span>
                 : <span className="nm-chk-tag" title={s.src ? s.src + "로 들어온 주문" : undefined}>확인필요</span>; })() : c.key === "status" ? (<React.Fragment>
@@ -4907,8 +4912,8 @@ function App() {
       const m = names.map(p => partnerLedger(p, src, payments)).sort((a, b) => b.bal - a.bal).map(g => [g.key && g.key[0] !== "~" ? g.key : "", g.partner, g.prev, g.sale, g.paid, g.adj, g.bal]);
       downloadCSV(`매출_미수금_${stamp}`, ["거래처코드", "거래처명", "전일잔액", "매출액", "수금액", "조정액", "잔액"], m);
     } else {
-      const m = filtered.map(s => [s.date, s.id, s.partner, summaryText(s.lines), s.supply, s.vat, s.total, s.mgr, s.status]);
-      downloadCSV(`매출_조회_${stamp}`, ["일자", "전표번호", "거래처", "요약", "공급가액", "부가세", "합계", "담당자", "상태"], m);
+      const m = filtered.map(s => [s.date, s.id, s.partner, summaryText(s.lines), s.supply, s.vat, s.total, s.mgr, s.status, s.srcText ? nmSrcBody(s.srcText) : ""]);
+      downloadCSV(`매출_조회_${stamp}`, ["일자", "전표번호", "거래처", "요약", "공급가액", "부가세", "합계", "담당자", "상태", "원문"], m);
     }
   };
 
@@ -5007,6 +5012,44 @@ function App() {
     showToast("확인필요 전표로 등록했습니다");
     openSaleEdit(rec);
   };
+  /* 받은 주문함(nm_inbox) — nonamed 앱이 모은 문자·카톡 주문을 가져와 '확인필요' 전표로 (매크로 없이 원문 그대로)
+     거래처: 문자에 거래처명이 있으면 그 이름, 없으면 보낸 번호를 거래처 전화·휴대전화(뒤 8자리)와 맞춤 */
+  const addInbox = (rows) => {
+    const plist = readPartnerList();
+    const dig = (x) => String(x || "").replace(/\D/g, "");
+    const byPhone = (ph) => { const d = dig(ph); if (d.length < 8) return null; return plist.find(p => [p.phone, p.mobile, p.tel].some(v => { const e = dig(v); return e.length >= 8 && e.slice(-8) === d.slice(-8); })) || null; };
+    const dayOf = (t) => { const d = new Date(t || Date.now()); const k = new Date(d.getTime() + 9 * 3600000); return k.toISOString().slice(0, 10); };
+    const made = rows.map(r => {
+      const parsed = parsePastedOrder(r.body || "") || { partner: "", lines: [] };
+      const ph = !parsed.partner ? byPhone(r.sender) : null;
+      const partner = parsed.partner || (ph ? ph.name : "");
+      const pc = ph ? String(ph.code || ph.id || "") : (partner ? (nmPartnerCode(partner) || "") : "");
+      const lines = applyMappings(partner, parsed.lines || []).filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
+      return { date: dayOf(r.received_at), partner, pc, lines, src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", srcText: (r.sender_name || r.sender ? "[" + [r.sender_name, r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""), inboxId: r.id };
+    });
+    setSalesList(prev => {
+      let n = prev.length;
+      const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines, m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId }));
+      return [...recs.reverse(), ...prev];
+    });
+    showToast("받은 주문 " + rows.length + "건을 확인필요로 가져왔습니다");
+  };
+  useEffect(() => {
+    const A = window.nmAuth; if (!A || !A.on || !A.sb) return;
+    let ses = null; try { ses = JSON.parse(localStorage.getItem("nonamed.session.v1")); } catch (e) {}
+    const cid = ses && ses.companyId; if (!cid || cid === "tpl") return;
+    let dead = false, busy = false;
+    const pull = async () => {
+      if (busy || dead) return; busy = true;
+      try { const r = await A.sb.rpc("nm_inbox_take", { p_cid: cid, p_kind: "sales" }); if (!dead && !r.error && r.data && r.data.length) addInbox(r.data); } catch (e) {}
+      busy = false;
+    };
+    pull();
+    const t = setInterval(pull, 60000);
+    const onVis = () => { if (document.visibilityState === "visible") pull(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { dead = true; clearInterval(t); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
   /* 상태 바꾸기: 확인필요 전표를 '완료'로 — 빠진 값이 있으면 열어서 채우게 */
   const chgStatus = (id, status) => {
     const s0 = salesList.find(s => s.id === id);
@@ -6487,6 +6530,8 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .nm-src-body{ display:flex; gap:12px; margin-top:8px; align-items:flex-start; }
 .nm-src-text{ flex:1; min-width:0; margin:0; max-height:140px; overflow:auto; white-space:pre-wrap; font:13px/1.55 Inter,"Noto Sans KR",sans-serif; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
 .nm-src-img img{ display:block; max-width:180px; max-height:140px; border-radius:8px; border:1px solid var(--line); object-fit:cover; }
+.nm-src-cell{ color:var(--ink-2); font-size:13px; }
+.nm-src-cell em{ font-style:normal; font:600 10.5px Inter,"Noto Sans KR",sans-serif; color:#8A5A00; background:#FFF4DB; border-radius:5px; padding:1px 5px; margin-right:6px; }
 /* 상단 그룹형 칸 — 거래처·담당자 칸과 같은 돋보기 모양 */
 .modal-entry .fld .cc-lookup-btn{ border:0; background:transparent; right:10px; color:var(--ink-3); }
 .modal-entry .fld .cc-lookup .fld-input{ padding-right:40px; }

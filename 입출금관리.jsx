@@ -231,7 +231,7 @@ function parseSms(text) {
     const dm = t.match(/(\d{2})[./-](\d{2})/);
     const date = dm ? ("2026-" + dm[1] + "-" + dm[2]) : TODAY;
     const words = t.replace(/[\d,./:원*\[\]()-]/g, " ").split(/\s+/).filter(w => w.length >= 2 && !/입금|출금|이체|잔액|은행|체크|국민|신한|우리|하나|농협|카카오|토스|님/.test(w));
-    out.push({ date, kind, partner: words[words.length - 1] || "미확인", amount, memo: "문자 자동등록", source: "문자" });
+    out.push({ date, kind, partner: words[words.length - 1] || "미확인", amount, memo: "문자 자동등록", source: "문자", srcText: t });
   });
   return out;
 }
@@ -783,6 +783,7 @@ const CASH_COLUMNS = [
   { key: "memo",    label: "메모",    width: "minmax(110px,1fr)" },
   { key: "journal", label: "분개",    width: "80px" },
   { key: "source",  label: "출처",    width: "92px" },
+  { key: "srcText", label: "원문",    width: "minmax(160px,1.6fr)" },   /* 문자로 들어온 건의 원문 */
 ];
 const cashMinPx = (w) => { const m = /minmax\((\d+)px/.exec(String(w)); if (m) return Number(m[1]); const p = /^(\d+(?:\.\d+)?)px$/.exec(String(w).trim()); return p ? Number(p[1]) : 110; };
 
@@ -820,6 +821,7 @@ function CashTable({ rows, cfg, onDelete, onOpen, cc, checked, setChecked }) {
       case "partner": return <span className="ln-text">{r.partner}</span>;
       case "amount": return <span className="tc-val is-mono" style={{ color: r.kind === "출금" ? "var(--bad)" : r.kind === "대체" ? "var(--ink)" : "oklch(0.42 0.12 150)", fontWeight: 600 }}>{r.kind === "출금" ? "−" : r.kind === "대체" ? "" : "+"}{fmt(r.amount)}</span>;
       case "memo": return <span className="tc-val">{r.memo || ""}</span>;
+      case "srcText": return r.srcText ? <span className="tc-val" title={r.srcText} style={{ color: "var(--ink-2)" }}>{String(r.srcText).replace(/\s*\n\s*/g, " / ")}</span> : <span className="tc-val"></span>;
       case "journal": return <button type="button" className={`jr-btn ${expanded.has(r.id) ? "is-open" : ""}`} title={expanded.has(r.id) ? "분개 닫기" : "분개 보기"} onClick={() => toggleJournal(r.id)}>{expanded.has(r.id) ? "닫기 ▴" : "보기 ▾"}</button>;
       case "source": return <span className={`status-chip ${r.source === "문자" ? "s-주문" : ""}`} style={r.source === "문자" ? undefined : { background: "var(--bg-2)", color: "var(--ink-3)" }}>{r.source === "문자" ? "문자" : "직접 입력"}</span>;
       default: return <span className="tc-val">{(r[c.key] === "—" ? "" : r[c.key]) || ""}</span>;
