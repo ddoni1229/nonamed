@@ -395,7 +395,9 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-menu > button.is-danger{ color:#B5462F; }
 .ac-menu-sep{ height:1px; background:var(--line,rgba(17,17,17,.1)); margin:4px 6px; }
 .ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:Inter,"Noto Sans KR",sans-serif; }
-.ac-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); backdrop-filter:blur(2px); }
+.ac-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); }
+/* 팝업 뒤 배경은 흐리게(블러) 하지 않음 — 모든 화면 공통 */
+.modal-scrim, .pick-scrim, .ac-scrim, .psm-scrim, .wm-root, .mc-root{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 .ac-modal{ position:relative; margin:auto; flex:none; max-width:100%; background:var(--card,#FFFFFF); color:var(--ink,#111111); border-radius:20px; box-shadow:0 30px 80px -20px rgba(17,17,17,.45); display:flex; flex-direction:column; }
 .ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }
 .ac-title{ margin:0; font-size:19px; font-weight:700; letter-spacing:-.01em; }
