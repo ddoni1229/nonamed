@@ -301,6 +301,8 @@ function CashModal({ open, onSave, onClose, initial }) {
   const [dateDflt, setDateDflt] = useState(() => { try { return localStorage.getItem("nonamed.cash.dateDflt") || ""; } catch (e) { return ""; } });
   useEffect(() => { try { localStorage.setItem("nonamed.cash.dateLabel", dateLabel); localStorage.setItem("nonamed.cash.dateDflt", dateDflt); } catch (e) {} }, [dateLabel, dateDflt]);
   const [hdrVals, setHdrVals] = useState({});
+  /* 상단 그룹형 칸 = 직접 만든 그룹 목록에서 고르기 */
+  const hdrLk = useCcLookup({ fldMeta: Object.fromEntries(hdrFields.filter(f => f.type === "lookup").map(f => [f.key, { srcCat: f.srcCat || f.label }])), setValue: (k, v) => setHdrVals(o => ({ ...o, [k]: v })) });
   const [gridOrder, setGridOrder] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.cash.gridOrder.v1")); return Array.isArray(v) ? v : null; } catch (e) { return null; } });
   useEffect(() => { try { localStorage.setItem("nonamed.cash.gridOrder.v1", JSON.stringify(gridOrder)); } catch (e) {} }, [gridOrder]);
   // 우측 정보 패널 (매입입력 공통화)
@@ -430,7 +432,11 @@ function CashModal({ open, onSave, onClose, initial }) {
             {hdrFields.map(f => (
               <div className="fld" key={f.key} style={{ order: orderOf(f.key) }} {...fldDrag(f.key)}>
                 <span className={`fld-label ${ecfg ? "is-cfg-click" : ""}`} onClick={(e) => { if (!ecfg) return; const r = e.currentTarget.getBoundingClientRect(); setHdrPop({ field: f, x: r.right + 8, y: r.top }); }}>{f.label}</span>
-                <input type="text" data-hdr={f.key} className="fld-input" value={hdrVals[f.key] != null && hdrVals[f.key] !== "" ? hdrVals[f.key] : (f.dflt || "")} onChange={(e) => setHdrVals(v => ({ ...v, [f.key]: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); focusField(f.key); } }} />
+                {(() => { const v = hdrVals[f.key] != null && hdrVals[f.key] !== "" ? hdrVals[f.key] : (f.dflt || ""); const setV = (x) => setHdrVals(o => ({ ...o, [f.key]: x }));
+                  return f.type === "date" ? <NmDate className="fld-input" value={v} onChange={(e) => setV(e.target.value)} />
+                    : f.type === "lookup" ? <hdrLk.LookupField k={f.key} label={f.srcCat || f.label} value={v} onChange={(x) => setV(x)} />
+                    : f.type === "money" ? <input type="text" data-hdr={f.key} className="fld-input" inputMode="decimal" style={{ textAlign: "right" }} value={v ? fmt(v) : ""} onChange={(e) => setV(e.target.value.replace(/[^\d.-]/g, ""))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); focusField(f.key); } }} />
+                    : <input type="text" data-hdr={f.key} className="fld-input" value={hdrVals[f.key] != null && hdrVals[f.key] !== "" ? hdrVals[f.key] : (f.dflt || "")} onChange={(e) => setHdrVals(v => ({ ...v, [f.key]: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); focusField(f.key); } }} />; })()}
               </div>
             ))}
             {ecfg ? <button type="button" className="hdr-add" style={{ order: 99, alignSelf: "end", height: 40 }} onClick={() => setHdrAddOpen(true)}>{I.plus} 상단 항목 추가</button> : null}
@@ -682,8 +688,9 @@ function CashModal({ open, onSave, onClose, initial }) {
             onClose={() => { const r = picker.row; setPicker(null); setTimeout(() => focusCell(r, "partner"), 30); }} />
         )) : null}
         <FlatAddColModal open={eAddColOpen} baseColumns={CASH_ENTRY_COLS} onAdd={(c) => { ec.addCustom(c); setEAddColOpen(false); }} onClose={() => setEAddColOpen(false)} />
+        {hdrLk.UI()}
         {hdrAddOpen ? (
-          <AddColModal nextCode={"상단 " + String.fromCharCode(65 + hdrFields.length)} onAdd={(c) => { setHdrFields(prev => [...prev, { key: "h" + Date.now().toString(36), label: c.label }]); setHdrAddOpen(false); }} onClose={() => setHdrAddOpen(false)} />
+          <AddColModal entryMode types={["text", "money", "date", "lookup"]} existing={hdrFields} nextCode={"상단 항목 추가"} onAdd={(c) => { setHdrFields(prev => [...prev, { key: "h" + Date.now().toString(36), label: c.label, type: c.type, srcCat: c.srcCat, slot: c.slot, dflt: c.dflt || undefined }]); setHdrAddOpen(false); }} onClose={() => setHdrAddOpen(false)} />
         ) : null}
         {hdrPop ? (
           <>
@@ -691,12 +698,12 @@ function CashModal({ open, onSave, onClose, initial }) {
             <div className="colpop" style={{ left: hdrPop.x, top: hdrPop.y }}>
               <div className="colpop-head"><span className="colpop-sw" />{hdrPop.field.label}</div>
               <button type="button" className="colpop-item" onClick={() => { setHdrPop(null); setHdrAddOpen(true); }}>새 항목 추가</button>
-              <button type="button" className="colpop-item" onClick={() => { setHdrEdit({ ...hdrPop.field, type: "dflt" }); setHdrPop(null); }}>설정</button>
+              <button type="button" className="colpop-item" onClick={() => { setHdrEdit({ ...hdrPop.field }); setHdrPop(null); }}>설정</button>
               {!hdrPop.field.locked ? <button type="button" className="colpop-item colpop-danger" onClick={() => { setHdrFields(prev => prev.filter(x => x.key !== hdrPop.field.key)); setHdrPop(null); }}>항목 삭제</button> : null}
             </div>
           </>
         ) : null}
-        <FlatAddColModal open={!!hdrEdit} initial={hdrEdit} baseColumns={[]} onAdd={(c) => { if (hdrEdit.key === "__date") { setDateLabel(c.label || "거래일자"); setDateDflt(c.dflt || ""); } else setHdrFields(prev => prev.map(x => x.key === hdrEdit.key ? { ...x, label: c.label, dflt: c.dflt || "" } : x)); setHdrEdit(null); }} onClose={() => setHdrEdit(null)} />
+        {hdrEdit ? <AddColModal entryMode types={hdrEdit.key === "__date" ? ["date"] : nmEntryTypes(["text", "money", "date", "lookup"], hdrEdit)} existing={hdrFields} nextCode="상단 항목 설정" initial={hdrEdit.key === "__date" ? { ...hdrEdit, type: "date" } : { ...hdrEdit, type: hdrEdit.type || "text" }} onAdd={(c) => { if (hdrEdit.key === "__date") { setDateLabel(c.label || "거래일자"); setDateDflt(c.dflt || ""); } else setHdrFields(prev => prev.map(x => x.key === hdrEdit.key ? { ...x, label: c.label, dflt: c.dflt || "", type: c.type, srcCat: c.srcCat } : x)); setHdrEdit(null); }} onClose={() => setHdrEdit(null)} /> : null}
         {panelPickFor ? <PanelFieldPicker open={!!panelPickFor} selected={(panelApi.panels.find(p => p.id === panelPickFor) || {}).fields || []} onToggle={(k) => panelApi.toggleField(panelPickFor, k)} onClose={() => setPanelPickFor(null)} /> : null}
         <PanelSettingsModal open={!!panelNameFor} initialName={(panelNameFor && panelNameFor.name) || ""} initialFields={(panelNameFor && (panelApi.panels.find(p => p.id === panelNameFor.id) || {}).fields) || []} onSave={(n, fields) => { panelApi.renamePanel(panelNameFor.id, n); panelApi.setPanelFields(panelNameFor.id, fields); setPanelNameFor(null); }} onClose={() => setPanelNameFor(null)} />
         <FlatAddColModal open={!!eEditCol} initial={eEditCol} baseColumns={CASH_ENTRY_COLS} onAdd={(c) => { if (eEditCol._base) { ec.renameCol(eEditCol.key, c.label); ec.setColDefault(eEditCol.key, c.dflt); } else ec.updateCustom(eEditCol.key, c); setEEditCol(null); }} onClose={() => setEEditCol(null)} />

@@ -2830,8 +2830,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return setFldCfgFor(null);
       }
     }) : null, addSlotOpen ? React.createElement(AddColModal, {
-      types: ["source", "formula", "date", "text", "money"],
-      nextCode: "열추가 " + String.fromCharCode(65 + xf.length),
+      entryMode: true,
+      types: ["text", "money"],
+      nextCode: "상단 항목 추가",
       existing: xf.map(function (ff, i) {
         return {
           key: ff.key,

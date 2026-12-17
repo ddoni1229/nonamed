@@ -466,7 +466,7 @@ function AddColModal({ nextCode, initial, existing = [], used, types, noFmt, src
   const [autoPat, setAutoPat] = useState(initial && initial.autoPat ? initial.autoPat : "00001");
   const FMTS = [["free", "자유"], ["auto", "자동부여"]];
   const TYPES = entryMode
-    ? [["text","문자"],["money","숫자"],["date","일자"],["lookup","그룹"],["source","정보불러오기"],["formula","계산식"]].filter(t => !types || types.includes(t[0]))
+    ? [["code","코드"],["text","문자"],["money","숫자"],["date","일자"],["lookup","그룹"],["source","정보불러오기"],["formula","계산식"]].filter(t => !types || types.includes(t[0]))
     : [["source","정보불러오기"],["formula","계산식"],["date","일자"],["text","문자"],["money","금액"],["lookup","검색형"],["dflt","고정값"]].filter(t => !types || types.includes(t[0]));
   /* 입력화면: 유형을 고르면 이름이 비었거나 자동 이름일 때 다음 칸 이름(문자형1·숫자형1…)을 넣음 */
   const autoLbl = React.useRef("");

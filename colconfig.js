@@ -1408,7 +1408,7 @@ function AddColModal(_ref0) {
     autoPat = _useState38[0],
     setAutoPat = _useState38[1];
   var FMTS = [["free", "자유"], ["auto", "자동부여"]];
-  var TYPES = entryMode ? [["text", "문자"], ["money", "숫자"], ["date", "일자"], ["lookup", "그룹"], ["source", "정보불러오기"], ["formula", "계산식"]].filter(function (t) {
+  var TYPES = entryMode ? [["code", "코드"], ["text", "문자"], ["money", "숫자"], ["date", "일자"], ["lookup", "그룹"], ["source", "정보불러오기"], ["formula", "계산식"]].filter(function (t) {
     return !types || types.includes(t[0]);
   }) : [["source", "정보불러오기"], ["formula", "계산식"], ["date", "일자"], ["text", "문자"], ["money", "금액"], ["lookup", "검색형"], ["dflt", "고정값"]].filter(function (t) {
     return !types || types.includes(t[0]);

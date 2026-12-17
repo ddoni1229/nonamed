@@ -906,8 +906,8 @@ function ItemModal({ open, initial, items, formLayout, afterSave, setAfterSave, 
       <lk.UI />
       {fldCfgFor ? <AddColModal initial={fldCfgFor} types={["dflt"]} onAdd={(c) => { setFldMeta(p => ({ ...p, [fldCfgFor.key]: { ...(p[fldCfgFor.key] || {}), label: c.label, dflt: c.dflt || "", fmt: c.fmt, maxLen: c.maxLen, autoPat: c.autoPat } })); setFldCfgFor(null); }} onClose={() => setFldCfgFor(null)} /> : null}
       {addSlotOpen ? (
-        <AddColModal types={["source", "formula", "date", "text", "money"]}
-          nextCode={"열추가 " + String.fromCharCode(65 + xf.length)}
+        <AddColModal entryMode types={["text", "money"]}
+          nextCode={"상단 항목 추가"}
           existing={xf.map((ff, i) => ({ key: ff.key, code: "열추가 " + String.fromCharCode(65 + i), label: labelOf(ff.key, ff.label), type: ff.type === "num" ? "금액" : ff.type === "lookup" ? "정보" : "문자" }))}
           onAdd={(c) => {
             const want = (c.type === "money" || c.type === "formula") ? "num" : (c.type === "source" ? "lookup" : "text");

@@ -1179,6 +1179,20 @@ function CashModal(_ref3) {
     _useState46 = _slicedToArray(_useState45, 2),
     hdrVals = _useState46[0],
     setHdrVals = _useState46[1];
+  var hdrLk = useCcLookup({
+    fldMeta: Object.fromEntries(hdrFields.filter(function (f) {
+      return f.type === "lookup";
+    }).map(function (f) {
+      return [f.key, {
+        srcCat: f.srcCat || f.label
+      }];
+    })),
+    setValue: function setValue(k, v) {
+      return setHdrVals(function (o) {
+        return _objectSpread(_objectSpread({}, o), {}, _defineProperty({}, k, v));
+      });
+    }
+  });
   var _useState47 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.gridOrder.v1"));
@@ -1691,23 +1705,62 @@ function CashModal(_ref3) {
           y: r.top
         });
       }
-    }, f.label), React.createElement("input", {
-      type: "text",
-      "data-hdr": f.key,
-      className: "fld-input",
-      value: hdrVals[f.key] != null && hdrVals[f.key] !== "" ? hdrVals[f.key] : f.dflt || "",
-      onChange: function onChange(e) {
-        return setHdrVals(function (v) {
-          return _objectSpread(_objectSpread({}, v), {}, _defineProperty({}, f.key, e.target.value));
+    }, f.label), function () {
+      var v = hdrVals[f.key] != null && hdrVals[f.key] !== "" ? hdrVals[f.key] : f.dflt || "";
+      var setV = function setV(x) {
+        return setHdrVals(function (o) {
+          return _objectSpread(_objectSpread({}, o), {}, _defineProperty({}, f.key, x));
         });
-      },
-      onKeyDown: function onKeyDown(e) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          focusField(f.key);
+      };
+      return f.type === "date" ? React.createElement(NmDate, {
+        className: "fld-input",
+        value: v,
+        onChange: function onChange(e) {
+          return setV(e.target.value);
         }
-      }
-    }));
+      }) : f.type === "lookup" ? React.createElement(hdrLk.LookupField, {
+        k: f.key,
+        label: f.srcCat || f.label,
+        value: v,
+        onChange: function onChange(x) {
+          return setV(x);
+        }
+      }) : f.type === "money" ? React.createElement("input", {
+        type: "text",
+        "data-hdr": f.key,
+        className: "fld-input",
+        inputMode: "decimal",
+        style: {
+          textAlign: "right"
+        },
+        value: v ? fmt(v) : "",
+        onChange: function onChange(e) {
+          return setV(e.target.value.replace(/[^\d.-]/g, ""));
+        },
+        onKeyDown: function onKeyDown(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            focusField(f.key);
+          }
+        }
+      }) : React.createElement("input", {
+        type: "text",
+        "data-hdr": f.key,
+        className: "fld-input",
+        value: hdrVals[f.key] != null && hdrVals[f.key] !== "" ? hdrVals[f.key] : f.dflt || "",
+        onChange: function onChange(e) {
+          return setHdrVals(function (v) {
+            return _objectSpread(_objectSpread({}, v), {}, _defineProperty({}, f.key, e.target.value));
+          });
+        },
+        onKeyDown: function onKeyDown(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            focusField(f.key);
+          }
+        }
+      });
+    }());
   }), ecfg ? React.createElement("button", {
     type: "button",
     className: "hdr-add",
@@ -2531,13 +2584,20 @@ function CashModal(_ref3) {
     onClose: function onClose() {
       return setEAddColOpen(false);
     }
-  }), hdrAddOpen ? React.createElement(AddColModal, {
-    nextCode: "상단 " + String.fromCharCode(65 + hdrFields.length),
+  }), hdrLk.UI(), hdrAddOpen ? React.createElement(AddColModal, {
+    entryMode: true,
+    types: ["text", "money", "date", "lookup"],
+    existing: hdrFields,
+    nextCode: "상단 항목 추가",
     onAdd: function onAdd(c) {
       setHdrFields(function (prev) {
         return [].concat(_toConsumableArray(prev), [{
           key: "h" + Date.now().toString(36),
-          label: c.label
+          label: c.label,
+          type: c.type,
+          srcCat: c.srcCat,
+          slot: c.slot,
+          dflt: c.dflt || undefined
         }]);
       });
       setHdrAddOpen(false);
@@ -2571,9 +2631,7 @@ function CashModal(_ref3) {
     type: "button",
     className: "colpop-item",
     onClick: function onClick() {
-      setHdrEdit(_objectSpread(_objectSpread({}, hdrPop.field), {}, {
-        type: "dflt"
-      }));
+      setHdrEdit(_objectSpread({}, hdrPop.field));
       setHdrPop(null);
     }
   }, "\uC124\uC815"), !hdrPop.field.locked ? React.createElement("button", {
@@ -2587,10 +2645,16 @@ function CashModal(_ref3) {
       });
       setHdrPop(null);
     }
-  }, "\uD56D\uBAA9 \uC0AD\uC81C") : null)) : null, React.createElement(FlatAddColModal, {
-    open: !!hdrEdit,
-    initial: hdrEdit,
-    baseColumns: [],
+  }, "\uD56D\uBAA9 \uC0AD\uC81C") : null)) : null, hdrEdit ? React.createElement(AddColModal, {
+    entryMode: true,
+    types: hdrEdit.key === "__date" ? ["date"] : nmEntryTypes(["text", "money", "date", "lookup"], hdrEdit),
+    existing: hdrFields,
+    nextCode: "\uC0C1\uB2E8 \uD56D\uBAA9 \uC124\uC815",
+    initial: hdrEdit.key === "__date" ? _objectSpread(_objectSpread({}, hdrEdit), {}, {
+      type: "date"
+    }) : _objectSpread(_objectSpread({}, hdrEdit), {}, {
+      type: hdrEdit.type || "text"
+    }),
     onAdd: function onAdd(c) {
       if (hdrEdit.key === "__date") {
         setDateLabel(c.label || "거래일자");
@@ -2599,7 +2663,9 @@ function CashModal(_ref3) {
         return prev.map(function (x) {
           return x.key === hdrEdit.key ? _objectSpread(_objectSpread({}, x), {}, {
             label: c.label,
-            dflt: c.dflt || ""
+            dflt: c.dflt || "",
+            type: c.type,
+            srcCat: c.srcCat
           }) : x;
         });
       });
@@ -2608,7 +2674,7 @@ function CashModal(_ref3) {
     onClose: function onClose() {
       return setHdrEdit(null);
     }
-  }), panelPickFor ? React.createElement(PanelFieldPicker, {
+  }) : null, panelPickFor ? React.createElement(PanelFieldPicker, {
     open: !!panelPickFor,
     selected: (panelApi.panels.find(function (p) {
       return p.id === panelPickFor;

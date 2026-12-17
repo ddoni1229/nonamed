@@ -1028,39 +1028,33 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
         </div>
 
         <div className="map-body">
-          {mappings.length === 0 ? (
-            <div className="map-empty">
-              아직 매핑된 품목이 없습니다
-            </div>
-          ) : groupNames.length === 0 ? (
-            <div className="map-empty">검색 결과가 없습니다</div>
-          ) : (
-            <div className="map-table">
-              <div className="map-trow map-thead">
-                <div>거래처명</div>
-                <div>거래처가 부르는 이름</div>
-                <div>품목명</div>
-                <div>규격</div>
-                <div>단위</div>
-                <div></div>
+          {/* 목록형: 거래처 · 품목명(거래처가 쓰는 이름) · 규격 · 단위 = 연결 품목 */}
+          <div className="table-card nm-maplist" style={{ "--cols-template": "minmax(110px,1fr) minmax(120px,1.2fr) 90px 64px 18px minmax(160px,1.5fr) 30px" }}>
+            <div className="t-scroll">
+              <div className="t-row t-head">
+                <div className="tc">거래처</div>
+                <div className="tc">품목명</div>
+                <div className="tc">규격</div>
+                <div className="tc">단위</div>
+                <div className="tc nm-map-eq"></div>
+                <div className="tc">연결 품목</div>
+                <div className="tc"></div>
               </div>
-              {groupNames.map(g => (
-                <React.Fragment key={g}>
-                  <div className="map-group-row"><span className="mg-partner">{g}</span><span className="mg-cnt">{groups[g].length}개</span></div>
-                  {groups[g].map(m => (
-                    <div key={m.key} className="map-trow">
-                      <div className="mt-partner">{m.partner || "공통"}</div>
-                      <div className="mt-raw">"{m.rawName}"</div>
-                      <div className="mt-name">{m.itemName}</div>
-                      <div className="mt-spec">{m.spec || "—"}</div>
-                      <div className="mt-unit">{m.unit || "—"}</div>
-                      <button type="button" className="map-del" title="매핑 삭제" onClick={() => onRemove(m.key)}>{I.close}</button>
-                    </div>
-                  ))}
-                </React.Fragment>
+              {filtered.length === 0 ? (
+                <div className="t-row nm-map-empty"><div className="tc">{mappings.length === 0 ? "아직 연결된 품목이 없습니다" : "검색 결과가 없습니다"}</div></div>
+              ) : filtered.slice().sort((a, b) => String(a.partner || "").localeCompare(String(b.partner || ""), "ko") || String(a.rawName || "").localeCompare(String(b.rawName || ""), "ko")).map(m => (
+                <div key={m.key} className="t-row">
+                  <div className="tc"><span className="ln-text">{m.partner || "공통"}</span></div>
+                  <div className="tc"><span className="ln-text">{m.rawName}</span></div>
+                  <div className="tc"><span className="tc-val">{m.rawSpec || m.spec || ""}</span></div>
+                  <div className="tc"><span className="tc-val">{m.rawUnit || m.unit || ""}</span></div>
+                  <div className="tc nm-map-eq">=</div>
+                  <div className="tc"><span className="ln-text">{m.code ? <span className="nm-map-code">{m.code}</span> : null}{m.itemName}</span></div>
+                  <div className="tc"><button type="button" className="map-del" title="연결 삭제" onClick={() => onRemove(m.key)}>{I.close}</button></div>
+                </div>
               ))}
             </div>
-          )}
+          </div>
         </div>
 
         <footer className="modal-foot">
@@ -3669,11 +3663,11 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       {colModal ? (
         <CcAddCol entryMode types={["text", "money"]} nextCode={"품목 줄 열 추가"} existing={customCols} onAdd={(c) => { onAddCol(c); setColModal(false); }} onClose={() => setColModal(false)} />
       ) : null}
-      {editCol ? (() => { const M = editCol._base ? AddColModal : CcAddCol; return (
-        <M entryMode={!editCol._base} types={editCol._base ? undefined : nmEntryTypes(["text", "money"], editCol)} initial={editCol} existing={customCols} onAdd={(c) => { if (editCol._base) { setBaseLabels(p => ({ ...p, [editCol.key]: c.label })); } else if (onUpdateCol) onUpdateCol(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} />
+      {editCol ? (() => { const sysT = (k) => (k === "name" || k === "code") ? "code" : ["qty", "price", "supply", "vat"].includes(k) ? "money" : "text";   /* 시스템 항목: 유형 고정, 이름만 */ return (
+        <CcAddCol entryMode types={editCol._base ? [sysT(editCol.key)] : nmEntryTypes(["text", "money"], editCol)} initial={editCol._base ? { ...editCol, type: sysT(editCol.key) } : editCol} existing={customCols} onAdd={(c) => { if (editCol._base) { setBaseLabels(p => ({ ...p, [editCol.key]: c.label })); } else if (onUpdateCol) onUpdateCol(editCol.key, c); setEditCol(null); }} onClose={() => setEditCol(null)} />
       ); })() : null}
-      {gridCfgFor ? (() => { const M = hdrFields.find(f => f.key === gridCfgFor.key) ? CcAddCol : AddColModal; return (
-        <M nextCode="상단 항목 설정" entryMode={!!hdrFields.find(f => f.key === gridCfgFor.key)} types={hdrFields.find(f => f.key === gridCfgFor.key) ? nmEntryTypes(["text", "money", "date", "lookup"], gridCfgFor.initial) : undefined} existing={hdrFields} initial={gridCfgFor.initial} onAdd={(c) => { const k = gridCfgFor.key; if (hdrFields.find(f => f.key === k)) setHdrFields(prev => prev.map(f => f.key === k ? { ...f, ...c } : f)); else setGridMeta(p => ({ ...p, [k]: { ...(p[k] || {}), label: c.label, dflt: c.dflt } })); setGridCfgFor(null); }} onClose={() => setGridCfgFor(null)} />
+      {gridCfgFor ? (() => { const isX = !!hdrFields.find(f => f.key === gridCfgFor.key); const sysT = gridCfgFor.key === "date" ? "date" : (gridCfgFor.key === "partner" || gridCfgFor.key === "mgr") ? "code" : "text"; return (
+        <CcAddCol nextCode="상단 항목 설정" entryMode types={isX ? nmEntryTypes(["text", "money", "date", "lookup"], gridCfgFor.initial) : [sysT]} existing={hdrFields} initial={isX ? gridCfgFor.initial : { ...(gridCfgFor.initial || {}), type: sysT }} onAdd={(c) => { const k = gridCfgFor.key; if (hdrFields.find(f => f.key === k)) setHdrFields(prev => prev.map(f => f.key === k ? { ...f, ...c } : f)); else setGridMeta(p => ({ ...p, [k]: { ...(p[k] || {}), label: c.label, dflt: c.dflt } })); setGridCfgFor(null); }} onClose={() => setGridCfgFor(null)} />
       ); })() : null}
       {hdrAddOpen ? (
         <CcAddCol entryMode types={["text", "money", "date", "lookup"]} existing={hdrFields} nextCode={"상단 항목 추가"} onAdd={(c) => { setHdrFields(prev => [...prev, { key: "h" + Date.now().toString(36), label: c.label, type: c.type, srcCat: c.srcCat, slot: c.slot, dflt: c.dflt || undefined, required: c.required || undefined }]); setHdrAddOpen(false); }} onClose={() => setHdrAddOpen(false)} />
@@ -4369,7 +4363,7 @@ function PaymentListModal({ open, payments, kindLabel, onRemove, onClose }) {
   );
 }
 
-function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePayment }) {
+function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePayment, q }) {
   const [payOpen, setPayOpen] = useState(false);
   const [payListOpen, setPayListOpen] = useState(false);
   const [ledgerPartner, setLedgerPartner] = useState(null);
@@ -4404,8 +4398,11 @@ function ReceivableView({ rows, onOpen, cfg, payments, onAddPayment, onRemovePay
   const displayCols = cfg ? cc.allCols : cc.visibleCols;
   const byPartner = useMemo(() => {
     const names = [...new Set([...rows.filter(s => !s.deleted && s.status !== "주문").map(s => nmPK(s)), ...readBalAdj(BAL_KIND).map(a => String(a.partnerCode))])].filter(Boolean);
-    return names.map(p => partnerLedger(p, rows, payments)).sort((a, b) => b.bal - a.bal);
-  }, [rows, payments, adjVer]);
+    const k = String(q || "").trim().toLowerCase();   /* 검색창: 거래처명·코드로 거르기 */
+    return names.map(p => partnerLedger(p, rows, payments))
+      .filter(g => !k || [g.name, g.partner, g.code, g.key, nmPName(g.code || g.key)].some(v => String(v || "").toLowerCase().includes(k)))
+      .sort((a, b) => b.bal - a.bal);
+  }, [rows, payments, adjVer, q]);
   const sum = byPartner.reduce((a, g) => ({
     prev: a.prev + g.prev, sale: a.sale + g.sale, paid: a.paid + g.paid, adj: a.adj + g.adj, bal: a.bal + g.bal,
   }), { prev: 0, sale: 0, paid: 0, adj: 0, bal: 0 });
@@ -4739,6 +4736,7 @@ function App() {
   useEffect(() => { const fix = () => document.querySelectorAll("input:not([autocomplete])").forEach(el => el.setAttribute("autocomplete", "off")); fix(); const mo = new MutationObserver(fix); mo.observe(document.body, { childList: true, subtree: true }); return () => mo.disconnect(); }, []);
   const [mapOpen, setMapOpen] = useState(false);
   const [pdOpen, setPdOpen] = useState(false); // 기간 드롭다운
+  const [pdDraft, setPdDraft] = useState("기본"); // 기간 팝업에서 고른 값 — [검색]을 눌러야 적용
   /* 엑셀 일괄 등록 — 같은 일자·거래처(·전표묶음) 줄은 전표 하나로 묶음. 거래처·품목은 코드로만 찾음 */
   const [importOpen, setImportOpen] = useState(false);
   const importAdapter = useMemo(() => !importOpen ? null : (() => {
@@ -5168,7 +5166,7 @@ function App() {
           {showFilters ? (
             <div className="period-bar">
               <div className="pd-wrap">
-                <button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} onClick={() => setPdOpen(o => !o)}>
+                <button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} onClick={() => { if (!pdOpen) { setPdDraft(period); setRange(appliedRange); } setPdOpen(o => !o); }}>
                   <svg viewBox="0 0 24 24" fill="none" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
                   <span className="pd-name">{period === "기본" ? "기간" : period}</span>
                   <span className="pd-range">{(() => { const pr = period === "기본" ? [appliedRange.from, appliedRange.to] : (periodRange(period) || ["", ""]); const f2 = (v) => v ? v.slice(5).replace("-", "/") : "…"; return (pr[0] || pr[1]) ? f2(pr[0]) + " ~ " + f2(pr[1]) : "전체 기간"; })()}</span>
@@ -5180,11 +5178,11 @@ function App() {
                     <div className="pd-pop">
               <div className="seg seg-sm period-seg">
                 {PERIOD_OPTIONS.map(p => (
-                  <button key={p} type="button" className={`seg-item ${period === p ? "is-on" : ""}`} onClick={() => setPeriod(p)}>{p}</button>
+                  <button key={p} type="button" className={`seg-item ${pdDraft === p ? "is-on" : ""}`} onClick={() => setPdDraft(p)}>{p}</button>
                 ))}
               </div>
 
-              {period === "기본" ? (() => { const drDirty = (range.from !== appliedRange.from || range.to !== appliedRange.to); const drOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v); const drBad = !drOk(range.from) || !drOk(range.to) || (range.from && range.to && range.to < range.from); const drFix = (v) => { const m = /^(\d{5,})(-\d{2}-\d{2})$/.exec(v); return m ? m[1].slice(0, 4) + m[2] : v; }; return (
+              {pdDraft === "기본" ? (() => { const drDirty = pdDraft !== period || (range.from !== appliedRange.from || range.to !== appliedRange.to); const drOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v); const drBad = !drOk(range.from) || !drOk(range.to) || (range.from && range.to && range.to < range.from); const drFix = (v) => { const m = /^(\d{5,})(-\d{2}-\d{2})$/.exec(v); return m ? m[1].slice(0, 4) + m[2] : v; }; return (
                 <div className="daterange">
                   <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
                   <span className="dr-sep">~</span>
@@ -5192,15 +5190,16 @@ function App() {
                   {(range.from || range.to) ? (
                     <button type="button" className="dr-clear" onClick={() => setRange({ from: "", to: "" })} title="기간 지정 해제">{I.close}</button>
                   ) : null}
-                  <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식(YYYY-MM-DD)이 맞지 않습니다", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
+                  <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식(YYYY-MM-DD)이 맞지 않습니다", "info"); return; } setAppliedRange(range); setPeriod("기본"); setPdOpen(false); }}>{I.search} 검색</button>
                   <button type="button" className="dr-savedef" title="기본 검색 기간 설정" onClick={() => setDefCfgOpen(true)}>기본값 설정</button>
                 </div>
               ); })() : (
-                (() => { const pr = periodRange(period); return pr ? (
+                (() => { const pr = periodRange(pdDraft); return pr ? (
                   <div className="daterange dr-readonly">
                     <span className="dr-val">{pr[0]}</span>
                     <span className="dr-sep">~</span>
                     <span className="dr-val">{pr[1]}</span>
+                    <button type="button" className={"dr-apply" + (pdDraft !== period ? " is-dirty" : "")} onClick={() => { setPeriod(pdDraft); setPdOpen(false); }}>{I.search} 검색</button>
                   </div>
                 ) : null; })()
               )}
@@ -5283,7 +5282,7 @@ function App() {
           ) : view === "기간요약" ? (
             <SummaryView rows={filtered} period={period} range={range} cfg={listCfg} />
           ) : view === "미수금" ? (
-            <ReceivableView rows={salesList.filter(s => inPeriod(s.date, period, appliedRange))} payments={payments} onAddPayment={(p) => setManualPays(prev => [...prev, { ...p, manual: true }])} onRemovePayment={(p) => setManualPays(prev => prev.filter(x => x !== p))} onOpen={openSaleEdit} cfg={listCfg} />
+            <ReceivableView q={query} rows={salesList.filter(s => inPeriod(s.date, period, appliedRange))} payments={payments} onAddPayment={(p) => setManualPays(prev => [...prev, { ...p, manual: true }])} onRemovePayment={(p) => setManualPays(prev => prev.filter(x => x !== p))} onOpen={openSaleEdit} cfg={listCfg} />
           ) : null}
         </div>
       </div>
@@ -5763,6 +5762,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .table-card{
   background: var(--card); border: 1px solid var(--line);
   border-radius: 14px; overflow: hidden;
+  max-width: 100%;   /* 열을 넓혀도 페이지는 그대로, 표 안에서 옆으로 밀어 보기 */
 }
 .t-scroll{ overflow-x: auto; overflow-y: visible; }
 .t-scroll .t-row{ min-width: max(100%, var(--row-min, 0px)); }
@@ -6669,7 +6669,12 @@ input.date-day{ background-color:#F3F3F3; border-color: color-mix(in oklab, var(
 .el-reco-map:hover{ background: var(--accent); color: #fff; border-color: transparent; }
 
 /* 거래처별 자주 쓰는 품목 매핑 모달 */
-.modal-map{ width: min(720px, 100%); }
+.modal-map{ width: min(900px, 100%); }
+.nm-maplist{ border-radius:10px; }
+.nm-maplist .t-row{ cursor:default; }
+.nm-map-eq{ color:var(--ink-3); text-align:center; font-weight:600; }
+.nm-map-code{ font:500 11.5px "JetBrains Mono",monospace; color:var(--ink-2); background:var(--bg-2); border-radius:5px; padding:1px 6px; margin-right:6px; }
+.nm-map-empty .tc{ grid-column:1 / -1; text-align:center; color:var(--ink-3); padding:18px 0; font-size:13px; }
 .map-search{
   margin: 0 26px; display:flex; align-items:center; gap:10px;
   background: var(--bg-2); border: 1px solid transparent; border-radius: 10px;
