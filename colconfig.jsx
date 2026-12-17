@@ -1490,7 +1490,8 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
   const zoneDrop = (e) => { e.preventDefault(); if (drag.current && zone) api.moveToZone(drag.current, zone); drag.current = null; };
   const dragProps = (id) => ({
     draggable: true,
-    onDragStart: () => { drag.current = id; },
+    onDragStart: () => { drag.current = id; document.body.classList.add("nm-wg-drag"); },
+    onDragEnd: () => { document.body.classList.remove("nm-wg-drag"); },
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => { e.preventDefault(); e.stopPropagation(); if (drag.current) api.movePanel(drag.current, id); drag.current = null; },
   });
@@ -1518,7 +1519,7 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
               </>
             ) : null}
             <div className={`rs-col-body ${pn.hidden ? "is-colhidden" : ""}`}>
-              {pn.fields.length === 0 ? <div className="rs-panel-empty">항목을 추가하세요</div> : pn.fields.map(k => { const f = panelFieldValue(k, ctx); return (
+              {pn.fields.length === 0 ? null : pn.fields.map(k => { const f = panelFieldValue(k, ctx); return (
                 <div className="rs-info-row" key={k}><span className="rs-info-k">{f.label}</span><span className="rs-info-v">{f.value || "—"}</span><button type="button" className="rs-info-rm" title="제거" onClick={() => api.toggleField(pn.id, k)}>{CC_I.close}</button></div>
               ); })}
               <div style={{ padding: "6px 10px 10px" }}><button type="button" className="rs-cfg-add" onClick={() => onAddField(pn.id)}>＋ 항목 추가</button></div>
@@ -1529,7 +1530,7 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
           <aside className="recside rs-col rs-col-add">
             <button type="button" className="rs-cfg-add rs-add-panel" onClick={() => (onAddPanel ? onAddPanel() : api.addPanel())}>＋ 위젯 추가</button>
           </aside>
-        ) : <div className="pz-hint">여기로 위젯을 끌어다 놓으세요</div>}
+        ) : <div className="pz-hint" />}
       </div>
     );
   }
@@ -2408,6 +2409,8 @@ function CommonTopBar({ crumb }) {
 .pz-hint{ min-width:150px; border:1px dashed color-mix(in oklab, var(--accent) 35%, var(--line)); border-radius:12px; display:grid; place-items:center; padding:14px; font-size:11.5px; color:var(--ink-3); text-align:center; }
 .entry-zones-top{ margin-bottom:12px; }
 .entry-zones-bottom{ margin-top:12px; }
+body:not(.nm-wg-drag) .pz-hint{ display:none; }
+.pz-hint{ min-height:44px; }
 .rs-panel-grip{ color:var(--ink-3); font-size:13px; letter-spacing:-1px; }
 .rs-panel-t{ flex:1; min-width:0; font:600 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rs-panel-name{ appearance:none; border:0; background:transparent; cursor:pointer; display:flex; align-items:center; gap:4px; text-align:left; }

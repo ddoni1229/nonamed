@@ -1362,7 +1362,7 @@ function PeriodView({ rows, allColumns = [], visibleColumns, onOpen, onChangeSta
     <div className="table-card" style={{ "--cols-template": tmpl, "--row-min": rowMinPx + "px", position: "relative" }}>
       {cfg ? (
         <div className="cfg-hint">
-          <span className="cfg-hint-txt">⚙ 설정 모드</span>
+          
 
           <button type="button" className="cfg-reset" onClick={onResetCols}>{I.reset} 기본값</button>
         </div>
@@ -3349,46 +3349,6 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
                 <button type="button" className="btn-ghost btn-sm" onClick={() => setRowSel(new Set())}>선택 해제</button>
               </div>
             ) : null}
-            {cfgOpen ? (
-              <div className="cfg-hint">⚙ 설정 모드<button type="button" className="cfg-reset" onClick={() => setColWidths({})}>너비 초기화</button>
-              </div>
-            ) : null}
-            {cfgOpen ? (
-              <div className="enter-cfg">
-                <span className="enter-cfg-lbl">⏎ 상단 항목 순서</span>
-                <div className="enter-chips">
-                  {gridKeys.map((k, idx) => {
-                    const label = k === "date" ? "거래일자" : k === "partner" ? "거래처" : k === "mgr" ? "담당자" : ((hdrFields.find(f => f.key === k) || {}).label || k);
-                    return (
-                    <span key={k} className="enter-chip" draggable
-                      onDragStart={() => { gridDrag.current = k; }}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => { e.preventDefault(); moveGrid(gridDrag.current, k); gridDrag.current = null; }}
-                      title="드래그하여 순서 변경">
-                      <span className="enter-num">{idx + 1}</span>{label}
-                    </span>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-            {cfgOpen ? (
-              <div className="enter-cfg">
-                <span className="enter-cfg-lbl">⏎ 품목 열 엔터 순서</span>
-                <div className="enter-chips">
-                  {(() => { let n = 0; return fullSeq.map((k) => { const sk = enterSkip.includes(k) && k !== "name"; if (!sk) n++; return (
-                    <span key={k} className={"enter-chip" + (sk ? " is-skip" : "")} draggable
-                      onDragStart={() => { enterDrag.current = k; }}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => { e.preventDefault(); moveEnter(enterDrag.current, k); enterDrag.current = null; }}
-                      onClick={() => { if (k === "name") return; setEnterSkip(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k]); }}
-                      title={k === "name" ? "드래그하여 순서 변경" : "누르면 건너뛰기 켜기·끄기 · 드래그하여 순서 변경"}>
-                      <span className="enter-num">{sk ? "–" : n}</span>{(navByKey[k] || {}).label || k}
-                    </span>
-                  ); }); })()}
-                </div>
-              </div>
-            ) : null}
             {cfgOpen && colPop ? (
               <>
                 <div className="colpop-scrim" onClick={() => setColPop(null)} />
@@ -3568,6 +3528,42 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           </div>
           {!recHidden ? <div className="entry-zones-bottom">{renderZone("bottom")}</div> : null}
 
+            {cfgOpen ? (
+              <div className="enter-cfg enter-cfg-bottom">
+                <span className="enter-cfg-lbl">상단 항목 순서</span>
+                <div className="enter-chips">
+                  {gridKeys.map((k, idx) => {
+                    const label = k === "date" ? "거래일자" : k === "partner" ? "거래처" : k === "mgr" ? "담당자" : ((hdrFields.find(f => f.key === k) || {}).label || k);
+                    return (
+                    <span key={k} className="enter-chip" draggable
+                      onDragStart={() => { gridDrag.current = k; }}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => { e.preventDefault(); moveGrid(gridDrag.current, k); gridDrag.current = null; }}
+                      title="드래그하여 순서 변경">
+                      <span className="enter-num">{idx + 1}</span>{label}
+                    </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+            {cfgOpen ? (
+              <div className="enter-cfg enter-cfg-bottom">
+                <span className="enter-cfg-lbl">품목 열 엔터 순서</span>
+                <div className="enter-chips">
+                  {(() => { let n = 0; return fullSeq.map((k) => { const sk = enterSkip.includes(k) && k !== "name"; if (!sk) n++; return (
+                    <span key={k} className={"enter-chip" + (sk ? " is-skip" : "")} draggable
+                      onDragStart={() => { enterDrag.current = k; }}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => { e.preventDefault(); moveEnter(enterDrag.current, k); enterDrag.current = null; }}
+                      onClick={() => { if (k === "name") return; setEnterSkip(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k]); }}
+                      title={k === "name" ? "드래그하여 순서 변경" : "누르면 건너뛰기 켜기·끄기 · 드래그하여 순서 변경"}>
+                      <span className="enter-num">{sk ? "–" : n}</span>{(navByKey[k] || {}).label || k}
+                    </span>
+                  ); }); })()}
+                </div>
+              </div>
+            ) : null}
           {err ? <div className="fset-err">{err}</div> : null}
         </div>
 
@@ -4173,7 +4169,7 @@ tfoot td{ background:#eef2f9; font-weight:700; }
           ) : (
           <div className={`ledgdoc ${cc.cfg ? "is-cfg-mode" : ""}`} style={{ position: "relative" }}>
             {cc.cfg ? (
-              <div className="cfg-hint" style={{ marginBottom: 10 }}>⚙ 설정 모드<button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button>
+              <div className="cfg-hint" style={{ marginBottom: 10 }}><button type="button" className="cfg-reset" onClick={cc.resetCols}>↺ 기본값</button>
               </div>
             ) : null}
             {cc.cfg && colPop ? (() => { const pc = cc.allCols.find(c => c.key === colPop.key); return <ColCfgPopover col={pc} x={colPop.x} y={colPop.y} onAddNew={() => setAddColOpen(true)} onRename={cc.renameCol} onToggle={cc.toggleCol} onRemove={cc.removeCol} onEdit={(def) => setEditCol(def)} onClose={() => setColPop(null)} />; })() : null}
@@ -6297,7 +6293,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .entry-grid.is-cfg .fld{ cursor:grab; border:1px dashed color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius:10px; padding:6px 8px; margin:-6px -8px; }
 .entry-grid.is-cfg .fld:active{ cursor:grabbing; }
 .entry-grid .fld{ position:relative; }
-.entry-grid.is-cfg .fld .fld-label::before{ content:"↕ "; color:var(--ink-3); }
+
 .hdr-rm svg{ width:11px; height:11px; }
 .hdr-add{ appearance:none; cursor:pointer; border:1px dashed var(--line); background:transparent; color:var(--ink-2); font:500 12.5px Inter,"Noto Sans KR",sans-serif; border-radius:9px; display:inline-flex; align-items:center; gap:5px; align-self:end; height:40px; padding:0 14px; }
 .hdr-add svg{ width:14px; height:14px; }
@@ -6579,6 +6575,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .modal-entry.is-cfgwin > .modal-head .modal-close, .modal-entry.is-cfgwin > .modal-head .win-tool{ color:#fff; }
 .nm-cfgwin-view{ font:600 12px Inter,"Noto Sans KR",sans-serif; background:rgba(255,255,255,.16); color:#fff; border-radius:7px; padding:3px 9px; }
 .nm-cfgwin-foot{ background:var(--bg-2); }
+.enter-cfg-bottom{ margin-top:12px; }
 .modal-entry.is-cfgwin > .modal-head .win-tool{ background:transparent; border-color:rgba(255,255,255,.35); }
 /* 상단 그룹형 칸 — 거래처·담당자 칸과 같은 돋보기 모양 */
 .modal-entry .fld .cc-lookup-btn{ border:0; background:transparent; right:10px; color:var(--ink-3); }

@@ -397,6 +397,8 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 .ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:Inter,"Noto Sans KR",sans-serif; }
 .ac-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); }
 /* 팝업 뒤 배경은 흐리게(블러) 하지 않음 — 모든 화면 공통 */
+/* 설정 모드 표시줄 — 글자 없이 버튼만 오른쪽에 */
+body .cfg-hint{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:6px !important; display:flex !important; justify-content:flex-end; align-items:center; gap:6px; }
 /* 모든 팝업 제목줄 = 브라우저 탭 높이(40px) */
 body :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head){ min-height:40px; padding-top:4px !important; padding-bottom:4px !important; padding-left:16px !important; padding-right:8px !important; align-items:center !important; box-sizing:border-box; }
 body :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(h1,h2,h3,.modal-title,.ac-title){ font-size:15px !important; line-height:1.3 !important; letter-spacing:-.01em; margin:0; }

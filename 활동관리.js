@@ -1345,7 +1345,7 @@ function App() {
     }
   }, cc.cfg ? React.createElement("div", {
     className: "cfg-hint"
-  }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
+  }, React.createElement("button", {
     type: "button",
     className: "cfg-reset",
     onClick: cc.resetCols

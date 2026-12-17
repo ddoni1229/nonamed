@@ -4021,7 +4021,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var renderExtra = function renderExtra() {
       return React.createElement(React.Fragment, null, cc.cfg ? React.createElement("div", {
         className: "cfg-hint"
-      }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
+      }, React.createElement("button", {
         type: "button",
         className: "cfg-reset",
         onClick: cc.resetCols
@@ -5160,7 +5160,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     }, cc.cfg ? React.createElement("div", {
       className: "cfg-hint"
-    }, "\u2699 \uC124\uC815 \uBAA8\uB4DC", React.createElement("button", {
+    }, React.createElement("button", {
       type: "button",
       className: "cfg-reset",
       onClick: cc.resetCols
