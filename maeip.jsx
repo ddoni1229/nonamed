@@ -4731,10 +4731,12 @@ function App() {
   const [listDonePrompt, setListDonePrompt] = useState(false);
   const listCfgSnap = useRef(null);
   const captureListCfgSnap = () => ({ settings: colSettings.settings.map(s => ({ ...s })), listCols: listCols.map(c => ({ ...c })), listLabels: { ...listLabels }, widths: { ...listWidths } });
+  const [cfgMenu, setCfgMenu] = useState(false);
+  const listCfgNew = useRef(false);
   const enterListCfg = () => { listCfgSnap.current = captureListCfgSnap(); setListCfg(true); };
   const applyListCfg = () => { setListDonePrompt(false); setListCfg(false); setListSaveOpen(true); };
-  const finishListCfg = () => { if (listCfgSnap.current && JSON.stringify(captureListCfgSnap()) === JSON.stringify(listCfgSnap.current)) { setListCfg(false); showToast("바뀐 내용이 없습니다", "info"); } else setListDonePrompt(true); };
-  const cancelListCfg = () => { setListDonePrompt(false); const s = listCfgSnap.current; if (s) { colSettings.replace(s.settings); setListCols(s.listCols.map(c => ({ ...c }))); setListLabels({ ...s.listLabels }); setListWidths({ ...s.widths }); } setListCfg(false); };
+  const finishListCfg = () => { if (listCfgNew.current) { listCfgNew.current = false; setListCfg(false); setListSaveOpen(true); return; } if (listCfgSnap.current && JSON.stringify(captureListCfgSnap()) === JSON.stringify(listCfgSnap.current)) { setListCfg(false); showToast("바뀐 내용이 없습니다", "info"); } else setListDonePrompt(true); };
+  const cancelListCfg = () => { listCfgNew.current = false; setListDonePrompt(false); const s = listCfgSnap.current; if (s) { colSettings.replace(s.settings); setListCols(s.listCols.map(c => ({ ...c }))); setListLabels({ ...s.listLabels }); setListWidths({ ...s.widths }); } setListCfg(false); };
   const [searchOpen, setSearchOpen] = useState(false);
   const [detail, setDetail] = useState(null);
   const [checked, setChecked] = useState(() => new Set());
@@ -5079,39 +5081,26 @@ function App() {
             <div className="page-head-l">
               <h1 className="page-title">매입</h1>
               <button type="button" className="btn-primary title-add" onClick={() => { setEntryInitial(null); setEntryOpen(true); }}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
-              {listViews.length > 0 ? (() => { const av = listViews.find(v => v.code === activeListView); return (
-                <div className="active-view-wrap">
-                  <button type="button" className={`active-view ${av ? "" : "is-none"}`} title="화면 선택" onClick={() => setViewPickOpen(o => !o)}>
-                    <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M4 7l8-3 8 3-8 3-8-3z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M4 12l8 3 8-3M4 17l8 3 8-3" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
-                    {av ? <><span className="active-view-code">{av.code}</span><span className="active-view-name">{av.name}</span></> : <span className="active-view-name">화면 선택</span>}
-                    <span className="active-view-caret">{I.chevron}</span>
-                  </button>
-                  {viewPickOpen ? (
-                    <>
-                      <div className="vpm-scrim" onClick={() => setViewPickOpen(false)} />
-                      <div className="vpm-menu active-view-menu">
-                        <div className="vpm-menu-h">화면 선택</div>
-                        <div className="vpm-list">
-                          {listViews.map(v => (
-                            <button key={v.code} type="button" className={`vpm-item vpm-pick ${v.code === activeListView ? "is-on" : ""}`} onClick={() => { applyListView(v.code); setViewPickOpen(false); }}>
-                              <span className="vpm-code">{v.code}</span>
-                              <span className="vpm-name">{v.name}</span>
-                              {v.code === activeListView ? <span className="vpm-dot" /> : null}
-                            </button>
-                          ))}
-                        </div>
-                        {activeListView ? <button type="button" className="active-view-clear" onClick={() => { setActiveListView(null); setViewPickOpen(false); }}>선택 해제</button> : null}
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-              ); })() : null}
             </div>
             <div className="page-actions">
-              <ViewPresetMenu views={listViews} activeCode={activeListView} enabled={listCfg}
-                onApply={applyListView} onSaveNew={saveNewListView} onOverwrite={overwriteListView} onRename={renameListView} onDelete={deleteListView} />
               {true ? (
-                <button type="button" className={`btn-ghost ${listCfg ? "is-on-cfg" : ""}`} onClick={() => { if (listCfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={listCfg} /></button>
+                <div className="nm-cfgm-wrap">
+                <button type="button" className={`btn-ghost ${listCfg ? "is-on-cfg" : ""}`} onClick={() => { if (listCfg) finishListCfg(); else setCfgMenu(o => !o); }}><CfgLabel on={listCfg} /></button>
+                {cfgMenu && !listCfg ? (
+                  <>
+                    <div className="vpm-scrim" onClick={() => setCfgMenu(false)} />
+                    <div className="vpm-menu nm-cfgm">
+                      <button type="button" className={"nm-cfgm-row" + (!activeListView ? " is-on" : "")} onClick={() => { resetListCols(); setActiveListView(null); setCfgMenu(false); }}><span className="nm-cfgm-ck">{!activeListView ? "✓" : ""}</span>기본 화면</button>
+                      <button type="button" className="nm-cfgm-row nm-cfgm-new" onClick={() => { setCfgMenu(false); listCfgNew.current = true; enterListCfg(); }}><span className="nm-cfgm-ck">＋</span>신규</button>
+                      {listViews.map(v => (
+                        <button key={v.code} type="button" className={"nm-cfgm-row" + (v.code === activeListView ? " is-on" : "")} onClick={() => { applyListView(v.code); setCfgMenu(false); }}><span className="nm-cfgm-ck">{v.code === activeListView ? "✓" : ""}</span>{v.name}</button>
+                      ))}
+                      <div className="nm-cfgm-div" />
+                      <button type="button" className="nm-cfgm-row" onClick={() => { setCfgMenu(false); listCfgNew.current = false; enterListCfg(); }}><span className="nm-cfgm-ck" />화면 설정</button>
+                    </div>
+                  </>
+                ) : null}
+              </div>
               ) : null}
               <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
               <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>
@@ -5473,6 +5462,14 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .page-sub{ font-size:13.5px; color: var(--ink-3); margin-top:4px; }
 .page-sub b{ color: var(--ink); font-weight:600; }
 .page-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.nm-cfgm-wrap{ position:relative; display:inline-block; }
+.nm-cfgm{ right:0; left:auto; min-width:180px; padding:4px; }
+.nm-cfgm-row{ appearance:none; display:flex; align-items:center; gap:6px; width:100%; border:0; background:transparent; border-radius:7px; padding:7px 10px 7px 6px; font:500 13px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; text-align:left; }
+.nm-cfgm-row:hover{ background:var(--card-2); color:var(--ink); }
+.nm-cfgm-row.is-on{ background:var(--accent-soft); color:var(--accent-ink); font-weight:600; }
+.nm-cfgm-ck{ width:16px; flex:none; text-align:center; font-size:12px; }
+.nm-cfgm-new{ color:var(--ink-3); }
+.nm-cfgm-div{ height:1px; background:var(--line); margin:4px 2px; }
 
 /* Buttons */
 .btn-primary{
