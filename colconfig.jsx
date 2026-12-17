@@ -1337,7 +1337,7 @@ function PanelFieldPicker({ open, selected = [], onToggle, onClose }) {
       <div className="modal modal-newitem" style={{ maxWidth: 440 }}>
         <header className="modal-head">
           <div>
-            <h2 className="modal-title">패널 항목 추가</h2>
+            <h2 className="modal-title">위젯 항목 추가</h2>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{CC_I.close}</button>
         </header>
@@ -1386,7 +1386,7 @@ function PanelSettingsModal({ open, initialName = "", initialFields = [], onSave
       <div className="modal modal-newitem modal-addcol">
         <header className="modal-head">
           <div>
-            <div className="addcol-code-badge">패널 설정</div>
+            <div className="addcol-code-badge">위젯 설정</div>
             <input ref={inputRef} className="modal-title-input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") save(); }} placeholder="패널 이름" />
           </div>
           <button type="button" className="modal-close" onClick={onClose}>{CC_I.close}</button>
@@ -1447,38 +1447,44 @@ function usePanels(newKey, legacyKey) {
     return init;
   });
   useEffect(() => { try { localStorage.setItem(newKey, JSON.stringify(panels)); } catch (e) {} }, [panels]);
-  const nextTitle = () => "패널 " + String.fromCharCode(65 + Math.max(0, panels.length - 1));
-  const addPanel = (title) => setPanels(p => [...p, { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title || ("패널 " + String.fromCharCode(65 + p.length)), fields: [], zone: "right" }]);
+  const nextTitle = () => "위젯 " + String.fromCharCode(65 + Math.max(0, panels.length - 1));
+  const addPanel = (title, fields) => setPanels(p => [...p, { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title || ("위젯 " + String.fromCharCode(65 + p.length)), fields: Array.isArray(fields) ? [...fields] : [], zone: "right" }]);
   const removePanel = (id) => setPanels(p => p.filter(x => x.id !== id));
   const renamePanel = (id, title) => setPanels(p => p.map(x => x.id === id ? { ...x, title } : x));
   const toggleField = (id, key) => setPanels(p => p.map(x => x.id === id ? { ...x, fields: x.fields.includes(key) ? x.fields.filter(k => k !== key) : [...x.fields, key] } : x));
   const movePanel = (fromId, toId) => setPanels(p => { if (fromId === toId) return p; const arr = p.slice(); const fi = arr.findIndex(x => x.id === fromId), ti = arr.findIndex(x => x.id === toId); if (fi < 0 || ti < 0) return p; const tz = arr[ti].zone || "right"; const moved = { ...arr[fi], zone: tz }; arr.splice(fi, 1); const ni = arr.findIndex(x => x.id === toId); arr.splice(ni, 0, moved); return arr; });
   const moveToZone = (id, zone) => setPanels(p => { const fi = p.findIndex(x => x.id === id); if (fi < 0) return p; const arr = p.slice(); const moved = { ...arr[fi], zone }; arr.splice(fi, 1); arr.push(moved); return arr; });
   const setPanelWidth = (id, w) => setPanels(p => p.map(x => x.id === id ? { ...x, width: w } : x));
+  const setPanelHeight = (id, h) => setPanels(p => p.map(x => x.id === id ? { ...x, height: h } : x));
   const setPanelFields = (id, fields) => setPanels(p => p.map(x => x.id === id ? { ...x, fields: [...fields] } : x));
   const toggleHidden = (id) => setPanels(p => p.map(x => x.id === id ? { ...x, hidden: !x.hidden } : x));
   const dragRef = useRef(null);
-  return { panels, addPanel, removePanel, renamePanel, toggleField, setPanelFields, toggleHidden, movePanel, moveToZone, setPanelWidth, dragRef, nextTitle };
+  const replacePanels = (arr) => setPanels(Array.isArray(arr) ? arr.map(x => ({ ...x, fields: [...(x.fields || [])] })) : p => p);
+  return { panels, addPanel, removePanel, renamePanel, toggleField, setPanelFields, toggleHidden, movePanel, moveToZone, setPanelWidth, setPanelHeight, replacePanels, dragRef, nextTitle };
 }
 
-// 패널 우측 너비 조절 핸들
-function usePanelResize(onSet) {
+// 위젯 크기 조절 — 오른쪽(너비) · 아래(높이) · 모서리(둘 다), 제한 없이
+function usePanelResize(onSet, onSetH) {
   const st = useRef(null);
   useEffect(() => {
-    const move = (e) => { if (!st.current) return; onSet(st.current.id, Math.max(150, Math.min(520, st.current.w + (e.clientX - st.current.x)))); };
-    const up = () => { st.current = null; document.body.style.cursor = ""; };
+    const move = (e) => {
+      const c = st.current; if (!c) return;
+      if (c.m !== "h") onSet(c.id, Math.max(140, Math.round(c.w + (e.clientX - c.x))));
+      if (c.m !== "w" && onSetH) onSetH(c.id, Math.max(80, Math.round(c.h + (e.clientY - c.y))));
+    };
+    const up = () => { if (!st.current) return; st.current = null; document.body.style.cursor = ""; document.body.style.userSelect = ""; };
     window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
     return () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
-  }, [onSet]);
-  return (id, el) => (e) => { e.preventDefault(); e.stopPropagation(); const aside = el.closest(".recside"); st.current = { id, x: e.clientX, w: aside.getBoundingClientRect().width }; document.body.style.cursor = "col-resize"; };
+  }, [onSet, onSetH]);
+  return (id, el, m) => (e) => { e.preventDefault(); e.stopPropagation(); const aside = el.closest(".recside"); const r = aside.getBoundingClientRect(); st.current = { id, m: m || "w", x: e.clientX, y: e.clientY, w: r.width, h: r.height }; document.body.style.userSelect = "none"; document.body.style.cursor = m === "h" ? "row-resize" : m === "wh" ? "nwse-resize" : "col-resize"; };
 }
 
 // 패널 본문 렌더 — 각 패널을 품목 정보 패널 우측의 별도 컬럼(aside)으로 렌더
 function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, panels, baseId, renderBaseExtra, subFor, zone }) {
-  const startRz = usePanelResize(api.setPanelWidth);
+  const startRz = usePanelResize(api.setPanelWidth, api.setPanelHeight);
   const drag = api.dragRef;
   const [menuFor, setMenuFor] = useState(null); // { id, x, y }
-  const openMenu = (e, id) => { const b = e.currentTarget.getBoundingClientRect(); setMenuFor({ id, x: b.left, y: b.bottom + 4 }); };
+  const openMenu = (e, id) => { const b = e.currentTarget.getBoundingClientRect(); setMenuFor({ id, x: Math.max(8, b.right - 150), y: b.bottom + 4 }); };
   const all = panels || api.panels;
   const list = zone ? all.filter(pn => (pn.zone || "right") === zone) : all;
   const zoneDrop = (e) => { e.preventDefault(); if (drag.current && zone) api.moveToZone(drag.current, zone); drag.current = null; };
@@ -1492,19 +1498,22 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
     return (
       <div className={`pz pz-${zone || "right"}`} onDragOver={(e) => e.preventDefault()} onDrop={zoneDrop}>
         {list.map(pn => (
-          <aside className="recside rs-col" key={pn.id} style={pn.width ? { width: pn.width + "px" } : undefined} {...dragProps(pn.id)}>
-            <span className="rs-col-rz" onMouseDown={(e) => startRz(pn.id, e.currentTarget)(e)} title="너비 조절" />
+          <aside className="recside rs-col" key={pn.id} style={{ ...(pn.width ? { width: pn.width + "px" } : {}), ...(pn.height ? { height: pn.height + "px" } : {}) }} {...dragProps(pn.id)}>
+            <span className="rs-col-rz" onMouseDown={(e) => startRz(pn.id, e.currentTarget, "w")(e)} title="너비 조절" />
+            <span className="rs-col-rzh" onMouseDown={(e) => startRz(pn.id, e.currentTarget, "h")(e)} title="높이 조절" />
+            <span className="rs-col-rzc" onMouseDown={(e) => startRz(pn.id, e.currentTarget, "wh")(e)} title="크기 조절" />
             <div className="rs-col-h" title="드래그로 위치 변경">
               <span className="rs-panel-grip">⠿</span>
-              <button type="button" className="rs-panel-t rs-panel-name" onClick={(e) => openMenu(e, pn.id)} title="패널 메뉴">{pn.title}<span className="rs-panel-caret">{CC_I.chevron}</span></button>
+              <span className="rs-panel-t">{pn.title}</span>
+              <button type="button" className="rs-wg-more" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => openMenu(e, pn.id)} title="위젯 메뉴" aria-label="위젯 메뉴">⋯</button>
             </div>
             {menuFor && menuFor.id === pn.id ? (
               <>
                 <div className="colpop-scrim" onClick={() => setMenuFor(null)} />
                 <div className="colpop" style={{ position: "fixed", left: menuFor.x, top: menuFor.y }}>
+                  <button type="button" className="colpop-item" onClick={() => { onRenamePanel(pn.id, pn.title); setMenuFor(null); }}>위젯 설정</button>
                   <button type="button" className="colpop-item" onClick={() => { onAddField(pn.id); setMenuFor(null); }}>항목 추가</button>
-                  <button type="button" className="colpop-item" onClick={() => { onRenamePanel(pn.id, pn.title); setMenuFor(null); }}>설정</button>
-                  <button type="button" className="colpop-item colpop-danger" onClick={() => { api.removePanel(pn.id); setMenuFor(null); }}>패널 삭제</button>
+                  <button type="button" className="colpop-item colpop-danger" onClick={() => { api.removePanel(pn.id); setMenuFor(null); }}>위젯 삭제</button>
                 </div>
               </>
             ) : null}
@@ -1518,9 +1527,9 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
         ))}
         {(!zone || zone === "right") ? (
           <aside className="recside rs-col rs-col-add">
-            <button type="button" className="rs-cfg-add rs-add-panel" onClick={() => api.addPanel()}>＋ 패널 추가</button>
+            <button type="button" className="rs-cfg-add rs-add-panel" onClick={() => (onAddPanel ? onAddPanel() : api.addPanel())}>＋ 위젯 추가</button>
           </aside>
-        ) : <div className="pz-hint">여기로 패널을 끌어다 놓으세요</div>}
+        ) : <div className="pz-hint">여기로 위젯을 끌어다 놓으세요</div>}
       </div>
     );
   }
@@ -1530,7 +1539,7 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
   return (
     <div className={`pz pz-${zone || "right"}`}>
       {visible.map(pn => (
-        <aside className="recside rs-col" key={pn.id} style={pn.width ? { width: pn.width + "px" } : undefined}>
+        <aside className="recside rs-col" key={pn.id} style={{ ...(pn.width ? { width: pn.width + "px" } : {}), ...(pn.height ? { height: pn.height + "px" } : {}) }}>
           <div className="rs-head"><div className="rs-head-top"><div className="rs-title rs-col-title">{pn.title}</div></div>{subFor ? <div className="rs-sub">{subFor(pn)}</div> : null}</div>
           <div className="rs-col-body">
             {pn.fields.map(k => { const f = panelFieldValue(k, ctx); return (
@@ -2374,6 +2383,16 @@ function CommonTopBar({ crumb }) {
 .rs-panels{ display:flex; flex-direction:row; flex-wrap:nowrap; align-items:flex-start; gap:8px; padding:8px; overflow-x:auto; }
 .rs-col{ width:210px; flex:none; position:relative; }
 .rs-col-rz{ position:absolute; top:0; right:-3px; bottom:0; width:8px; cursor:col-resize; z-index:5; }
+.modal-entry .entry-main > .eltab{ min-width:360px; }
+.modal-entry .entry-main > .pz-right{ min-width:0; flex-shrink:1; }
+.modal-entry .entry-main > .pz-right > .rs-col{ flex-shrink:1; min-width:140px; }
+.rs-wg-more{ appearance:none; border:0; background:transparent; width:24px; height:22px; border-radius:6px; color:var(--ink-3); font:700 14px/1 Inter,sans-serif; cursor:pointer; flex:none; }
+.rs-wg-more:hover{ background:var(--bg-2); color:var(--ink); }
+.rs-col-rzh{ position:absolute; left:0; right:0; bottom:-3px; height:8px; cursor:row-resize; z-index:5; }
+.rs-col-rzc{ position:absolute; right:-4px; bottom:-4px; width:14px; height:14px; cursor:nwse-resize; z-index:6; }
+.rs-col-rzc::after{ content:""; position:absolute; right:5px; bottom:5px; width:7px; height:7px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); border-radius:0 0 2px 0; }
+.recside.rs-col[style*="height"]{ display:flex; flex-direction:column; }
+.recside.rs-col[style*="height"] > .rs-col-body{ flex:1; min-height:0; overflow:auto; }
 .rs-col-rz:hover{ background:color-mix(in oklab, var(--accent) 40%, transparent); }
 .rs-col-h{ display:flex; align-items:center; gap:6px; padding:9px 11px; background:var(--card-2); border-bottom:1px solid var(--line-soft); cursor:grab; }
 .rs-col-h:active{ cursor:grabbing; }

@@ -2707,7 +2707,29 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
     if (form.hdr && Object.values(form.hdr).some(v => (v || "").toString().trim())) return true;
     return (form.lines || []).some(l => (l.name || "").trim() || (l.code || "").trim() || (l.qty || "").toString().trim() || (l.price || "").toString().trim() || (l.memo || "").trim());
   };
-  const requestClose = () => { if (cfgOpen) { setEntryDonePrompt(true); return; } if (isDirty() && !(window.nmDiscardRecent && window.nmDiscardRecent())) setCloseAsk(true); else handleCancel(); };
+  const requestClose = () => { if (cfgOpen) { cfgCancel(); return; } if (isDirty() && !(window.nmDiscardRecent && window.nmDiscardRecent())) setCloseAsk(true); else handleCancel(); };
+  /* 화면 설정 = 별도 창: 들어갈 때 지금 구성을 찍어 두고, [취소]면 되돌림 · [저장]이면 지금 화면(저장된 화면이면 그 화면)에 반영 */
+  const cfgSnap = () => ({ colWidths: { ...colWidths }, colOrder: colOrder ? [...colOrder] : null, hiddenCols: [...hiddenCols], baseLabels: { ...baseLabels }, hdrFields: hdrFields.map(f => ({ ...f })), gridOrder: gridOrder ? [...gridOrder] : null, gridMeta: JSON.parse(JSON.stringify(gridMeta || {})), enterSeq: [...enterSeq], enterSkip: [...enterSkip], customCols: customCols.map(c => ({ ...c })), panels: JSON.parse(JSON.stringify(panelApi.panels || [])) });
+  const cfgSnapRef = useRef(null);
+  // 설정 창은 입력창 위에 새로 뜨는 팝업 — 뒤에는 열기 직전 입력창 모습을 그대로 둠
+  const [cfgGhost, setCfgGhost] = useState(null);
+  const enterCfg = () => {
+    const el = formRef.current;
+    if (el) { const r = el.getBoundingClientRect(); setCfgGhost({ html: el.outerHTML, l: r.left, t: r.top, w: r.width, h: r.height }); }
+    cfgSnapRef.current = cfgSnap(); setCfgOpen(true); setColPop(null);
+  };
+  useEffect(() => { if (!cfgOpen) setCfgGhost(null); }, [cfgOpen]);
+  const cfgCancel = () => {
+    const s = cfgSnapRef.current;
+    if (s) { setColWidths(s.colWidths); setColOrder(s.colOrder); setHiddenCols(s.hiddenCols); setBaseLabels(s.baseLabels); setHdrFields(s.hdrFields); setGridOrder(s.gridOrder); setGridMeta(s.gridMeta); setEnterSeq(s.enterSeq); setEnterSkip(s.enterSkip); if (onRevertEntryCols) onRevertEntryCols(s.customCols); panelApi.replacePanels(s.panels); }
+    cfgSnapRef.current = null; setCfgOpen(false); setColPop(null);
+  };
+  const cfgSave = () => {
+    const av = entryViews.find(v => v.code === activeEntryView);
+    if (av) setEntryViews(prev => prev.map(x => x.code === av.code ? { ...x, config: captureEntryConfig() } : x));
+    cfgSnapRef.current = null; setCfgOpen(false); setColPop(null);
+    showToast(av ? "'" + av.name + "' 화면을 저장했습니다" : "화면 설정을 저장했습니다");
+  };
   // 저장 없이 닫기 — 화면설정 변경(열 너비/순서/숨김/이름/커스텀열)을 진입 시점으로 되돌림
   const handleCancel = () => {
     const s = draftSnap.current;
@@ -2936,7 +2958,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             <div>품목을 입력하거나<br/>행을 선택하면<br/>정보가 표시됩니다.</div>
           </div>
         )}
-        onAddField={(pid) => setPanelPickFor(pid)} onRenamePanel={renamePanelPrompt} onAddPanel={() => panelApi.addPanel()} />
+        onAddField={(pid) => setPanelPickFor(pid)} onRenamePanel={renamePanelPrompt} onAddPanel={() => setPanelNameFor({ mode: "new", id: null, name: panelApi.nextTitle() })} />
     );
   };
   const normalizeDate = () => setForm(p => {
@@ -3173,24 +3195,26 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
       <ConfirmModal open={savePrompt} title="수정사항 저장"
         message="수정한 내용을 저장하시겠습니까? 저장하면 되돌릴 수 없습니다"
         confirmLabel="저장" onConfirm={() => { setSavePrompt(false); doSave(); }} onClose={() => setSavePrompt(false)} />
-      <form className="modal modal-entry" onSubmit={submit} ref={formRef} style={{ width: width, transform: (winPos.x || winPos.y) ? `translate(${winPos.x}px, ${winPos.y}px)` : undefined }}>
+      <form className={"modal modal-entry" + (cfgOpen ? " is-cfgwin" : "")} onSubmit={(e) => { if (cfgOpen) { e.preventDefault(); return; } submit(e); }} ref={formRef} style={{ width: width, transform: cfgOpen ? `translate(${winPos.x + 36}px, ${winPos.y + 30}px)` : (winPos.x || winPos.y) ? `translate(${winPos.x}px, ${winPos.y}px)` : undefined }}>
         <span className="entry-resize" onMouseDown={onResizeDown} title="너비 조절" />
         <header className="modal-head modal-head-drag" onMouseDown={onWinDragDown}>
           <div>
-            <h2 className="modal-title">{form.editId ? "매입 수정" : "매입 입력"}</h2>
+            {cfgOpen
+              ? <h2 className="modal-title">입력화면 설정 <span className="nm-cfgwin-view">{(() => { const av = entryViews.find(v => v.code === activeEntryView); return av ? av.name : "기본 화면"; })()}</span></h2>
+              : <h2 className="modal-title">{form.editId ? "매입 수정" : "매입 입력"}</h2>}
           </div>
           <div className="modal-head-actions">
             {cfgOpen ? <button type="button" className="mc-btn" title="매크로 — 조건에 맞으면 품목·칸을 자동으로 채움" onClick={() => setMcOpen(true)}>⚡ 매크로{macros.filter(m => nmMacroFor(m, mcKind)).length ? <span className="mc-n">{macros.filter(m => nmMacroFor(m, mcKind)).length}</span> : null}</button> : null}
             <div className="win-tools">
               <button type="button" className={`win-tool ${winLocked ? "is-on" : ""}`} title="드래그로 창 이동 / 모서리로 크기 조절 · 클릭하면 현재 위치·크기 고정(저장)" onMouseDown={onWinBtnDown}>⛶</button>
             </div>
-            <ViewPresetMenu views={entryViews} activeCode={activeEntryView} enabled={cfgOpen}
-              onApply={applyEntryView} onSaveNew={saveNewEntryView} onOverwrite={overwriteEntryView} onRename={renameEntryView} onDelete={deleteEntryView} />
-            <div className="cfg-wrap">
-              <button type="button" className={`pin-btn ${cfgOpen ? "is-on" : ""}`} onClick={() => { if (cfgOpen) setEntryDonePrompt(true); else { setCfgOpen(true); setColPop(null); } }} title="화면 설정">
-              <CfgLabel on={cfgOpen} />
+            {cfgOpen ? null : <ViewPresetMenu views={entryViews} activeCode={activeEntryView} enabled={false}
+              onApply={applyEntryView} onSaveNew={saveNewEntryView} onOverwrite={overwriteEntryView} onRename={renameEntryView} onDelete={deleteEntryView} />}
+            {cfgOpen ? null : <div className="cfg-wrap">
+              <button type="button" className="pin-btn" onClick={enterCfg} title="화면 설정">
+              <CfgLabel on={false} />
             </button>
-            </div>
+            </div>}
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
           </div>
         </header>
@@ -3537,16 +3561,26 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
 
           {/* 패널 존: 우측 (엔트리 메인 안) */}
           {!recHidden ? renderZone("right") : (
-            <button type="button" className="recside-show" title="품목 정보 패널 보기" onClick={() => setRecHidden(false)}>‹ 패널</button>
+            <button type="button" className="recside-show" title="품목 정보 위젯 보기" onClick={() => setRecHidden(false)}>‹ 위젯</button>
           )}
           {panelPickFor ? <PanelFieldPicker open={!!panelPickFor} selected={(panelApi.panels.find(p => p.id === panelPickFor) || {}).fields || []} onToggle={(k) => panelApi.toggleField(panelPickFor, k)} onClose={() => setPanelPickFor(null)} /> : null}
-          <PanelSettingsModal open={!!panelNameFor} initialName={(panelNameFor && panelNameFor.name) || ""} initialFields={(panelNameFor && (panelApi.panels.find(p => p.id === panelNameFor.id) || {}).fields) || []} onSave={(n, fields) => { panelApi.renamePanel(panelNameFor.id, n); panelApi.setPanelFields(panelNameFor.id, fields); setPanelNameFor(null); }} onClose={() => setPanelNameFor(null)} />
+          <PanelSettingsModal open={!!panelNameFor} initialName={(panelNameFor && panelNameFor.name) || ""} initialFields={(panelNameFor && (panelApi.panels.find(p => p.id === panelNameFor.id) || {}).fields) || []} onSave={(n, fields) => { if (panelNameFor.mode === "new") panelApi.addPanel(n, fields); else { panelApi.renamePanel(panelNameFor.id, n); panelApi.setPanelFields(panelNameFor.id, fields); } setPanelNameFor(null); }} onClose={() => setPanelNameFor(null)} />
           </div>
           {!recHidden ? <div className="entry-zones-bottom">{renderZone("bottom")}</div> : null}
 
           {err ? <div className="fset-err">{err}</div> : null}
         </div>
 
+        {cfgOpen ? (
+        <footer className="modal-foot nm-cfgwin-foot">
+          <div className="ff-left"></div>
+          <div className="ff-right">
+            <button type="button" className="btn-ghost" onClick={cfgCancel}>취소</button>
+            <button type="button" className="btn-ghost" onClick={() => setEntrySaveOpen(true)}>다른 이름으로 저장</button>
+            <button type="button" className="btn-primary" onClick={cfgSave}>{(() => { const av = entryViews.find(v => v.code === activeEntryView); return av ? "'" + av.name + "' 저장" : "저장"; })()}</button>
+          </div>
+        </footer>
+        ) : (
         <footer className="modal-foot">
           <div className="ff-left">
             <span className="ff-k">합계</span>
@@ -3563,7 +3597,10 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
             {form.editId ? <button type="button" className="btn-ghost btn-danger" onClick={() => setDelPrompt(true)}>삭제</button> : null}
           </div>
         </footer>
+        )}
       </form>
+      {cfgOpen ? <div className="nm-cfgwin-scrim" /> : null}
+      {cfgOpen && cfgGhost ? <div className="nm-cfg-ghost" aria-hidden="true" ref={(el) => { if (el) el.inert = true; }} style={{ left: cfgGhost.l, top: cfgGhost.t, width: cfgGhost.w, height: cfgGhost.h }} dangerouslySetInnerHTML={{ __html: cfgGhost.html }} /> : null}
 
       {delPrompt ? (
         <ConfirmModal
@@ -3691,7 +3728,7 @@ function SalesEntryModal({ open, initial, onSave, onDelete, onMap, resolvePartne
           </div>
         </div>
       ); })() : null}
-      <SaveViewModal open={entrySaveOpen} code={nextViewCode(entryViews)} onSave={(n) => { confirmSaveNewEntry(n); setCfgOpen(false); setColPop(null); }} onClose={() => setEntrySaveOpen(false)} />
+      <SaveViewModal open={entrySaveOpen} code={nextViewCode(entryViews)} onSave={(n) => { confirmSaveNewEntry(n); cfgSnapRef.current = null; setCfgOpen(false); setColPop(null); }} onClose={() => setEntrySaveOpen(false)} />
       <SaveViewModal open={!!entryRenameCode} title="화면 이름 변경" saveLabel="변경" initialName={(entryViews.find(v => v.code === entryRenameCode) || {}).name || ""} onSave={confirmRenameEntry} onClose={() => setEntryRenameCode(null)} />
       <ConfirmModal open={!!entryOverwriteCode} title="화면 덮어쓰기"
         message={(() => { const v = entryViews.find(x => x.code === entryOverwriteCode); return v ? `${v.code} "${v.name}" 화면을 지금 화면 구성으로 덮어쓰시겠습니까?` : ""; })()}
@@ -6495,6 +6532,17 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .nm-src-img img{ display:block; max-width:180px; max-height:140px; border-radius:8px; border:1px solid var(--line); object-fit:cover; }
 .nm-src-cell{ color:var(--ink-2); font-size:13px; }
 .nm-src-cell em{ font-style:normal; font:600 10.5px Inter,"Noto Sans KR",sans-serif; color:#8A5A00; background:#FFF4DB; border-radius:5px; padding:1px 5px; margin-right:6px; }
+/* 화면 설정 = 별도 창 */
+.nm-cfg-ghost{ position:fixed; z-index:0; pointer-events:none; user-select:none; }
+.nm-cfg-ghost > .modal-entry{ transform:none !important; width:100% !important; height:100%; max-height:none; margin:0; }
+.nm-cfgwin-scrim{ position:fixed; inset:0; background:rgba(17,17,17,.22); z-index:1; pointer-events:none; }
+.modal-entry.is-cfgwin{ box-shadow:0 0 0 2px #111, 0 28px 70px rgba(0,0,0,.35); position:relative; z-index:2; }
+.modal-entry.is-cfgwin > .modal-head{ background:#111; color:#fff; border-radius:inherit; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.modal-entry.is-cfgwin > .modal-head .modal-title{ color:#fff; display:flex; align-items:center; gap:10px; }
+.modal-entry.is-cfgwin > .modal-head .modal-close, .modal-entry.is-cfgwin > .modal-head .win-tool{ color:#fff; }
+.nm-cfgwin-view{ font:600 12px Inter,"Noto Sans KR",sans-serif; background:rgba(255,255,255,.16); color:#fff; border-radius:7px; padding:3px 9px; }
+.nm-cfgwin-foot{ background:var(--bg-2); }
+.modal-entry.is-cfgwin > .modal-head .win-tool{ background:transparent; border-color:rgba(255,255,255,.35); }
 /* 상단 그룹형 칸 — 거래처·담당자 칸과 같은 돋보기 모양 */
 .modal-entry .fld .cc-lookup-btn{ border:0; background:transparent; right:10px; color:var(--ink-3); }
 .modal-entry .fld .cc-lookup .fld-input{ padding-right:40px; }
