@@ -4923,27 +4923,30 @@ var CC_DOC_KEY = {
   매입: "nonamed.docs.purchase.v1",
   매출: "nonamed.docs.sales.v1"
 };
+function nmSlimDocs(docs) {
+  return (docs || []).filter(function (d) {
+    return d && !d.deleted;
+  }).map(function (d) {
+    return {
+      id: d.id,
+      date: d.date,
+      partner: d.partner,
+      partnerCode: nmPK(d),
+      status: d.status,
+      lines: (d.lines || []).map(function (l) {
+        return {
+          code: nmIK(l),
+          item: l.item || l.name,
+          spec: l.spec || "",
+          qty: Number(l.qty) || 0
+        };
+      })
+    };
+  });
+}
 function publishDocs(kind, docs) {
   try {
-    var slim = (docs || []).filter(function (d) {
-      return d && !d.deleted;
-    }).map(function (d) {
-      return {
-        id: d.id,
-        date: d.date,
-        partner: d.partner,
-        partnerCode: nmPK(d),
-        status: d.status,
-        lines: (d.lines || []).map(function (l) {
-          return {
-            code: nmIK(l),
-            item: l.item || l.name,
-            spec: l.spec || "",
-            qty: Number(l.qty) || 0
-          };
-        })
-      };
-    });
+    var slim = nmSlimDocs(docs);
     localStorage.setItem(CC_DOC_KEY[kind], JSON.stringify(slim));
     window.dispatchEvent(new CustomEvent("nonamed:docs", {
       detail: {
@@ -4953,6 +4956,10 @@ function publishDocs(kind, docs) {
   } catch (e) {}
 }
 function readDocs(kind) {
+  try {
+    var l = JSON.parse(localStorage.getItem(kind === "매출" ? "nonamed.list.sales.v1" : "nonamed.list.purchase.v1"));
+    if (Array.isArray(l)) return nmSlimDocs(l);
+  } catch (e) {}
   try {
     var v = JSON.parse(localStorage.getItem(CC_DOC_KEY[kind]));
     return Array.isArray(v) ? v : null;

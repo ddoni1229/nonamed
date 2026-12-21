@@ -1645,14 +1645,19 @@ function SearchCondChips({ items = [], onClear }) {
    각 화면이 자기 전표 배열을 localStorage 에 기록하고, 재고관리가 읽어 품목별 입·출고를 집계한다.
    docs: [{ id, date, partner, lines:[{ item, qty }] }] */
 const CC_DOC_KEY = { 매입: "nonamed.docs.purchase.v1", 매출: "nonamed.docs.sales.v1" };
+function nmSlimDocs(docs) {
+  return (docs || []).filter(d => d && !d.deleted).map(d => ({ id: d.id, date: d.date, partner: d.partner, partnerCode: nmPK(d), status: d.status, lines: (d.lines || []).map(l => ({ code: nmIK(l), item: l.item || l.name, spec: l.spec || "", qty: Number(l.qty) || 0 })) }));
+}
 function publishDocs(kind, docs) {
   try {
-    const slim = (docs || []).filter(d => d && !d.deleted).map(d => ({ id: d.id, date: d.date, partner: d.partner, partnerCode: nmPK(d), status: d.status, lines: (d.lines || []).map(l => ({ code: nmIK(l), item: l.item || l.name, spec: l.spec || "", qty: Number(l.qty) || 0 })) }));
+    const slim = nmSlimDocs(docs);
     localStorage.setItem(CC_DOC_KEY[kind], JSON.stringify(slim));
     window.dispatchEvent(new CustomEvent("nonamed:docs", { detail: { kind } }));
   } catch (e) {}
 }
 function readDocs(kind) {
+  /* 전표 목록(서버와 같이 맞춰지는 자료)이 있으면 그걸 기준으로 — 다른 기기에서 입력한 전표도 재고에 바로 반영 */
+  try { const l = JSON.parse(localStorage.getItem(kind === "매출" ? "nonamed.list.sales.v1" : "nonamed.list.purchase.v1")); if (Array.isArray(l)) return nmSlimDocs(l); } catch (e) {}
   try { const v = JSON.parse(localStorage.getItem(CC_DOC_KEY[kind])); return Array.isArray(v) ? v : null; } catch (e) { return null; }
 }
 /* 매입·매출 화면에서: orders 가 바뀜 때마다 공유 */

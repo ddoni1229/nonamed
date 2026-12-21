@@ -240,7 +240,7 @@
   var SET_META = "nonamed.settings.meta.v1";
   function setKind(k) {
     if (!/^(nonamed|cc|nm|purchase|sales)\./.test(k)) return null;
-    if (/^nonamed\.(list|docs|preview|settings|sb|admin)\./.test(k)) return null;                 // 거래 데이터·내부
+    if (/^nonamed\.(list|docs|preview|settings|sb|admin|data)\./.test(k)) return null;            // 거래 데이터·내부(자료 동기화 기록 포함)
     if (/^nonamed\.(session|sessionAlive|users|companies|loginFail|savedId)\.v1$/.test(k)) return null; // 로그인
     if (/^nonamed\.sb\.auth|^nonamed\.admin\.auth/.test(k)) return null;
     if (/^nonamed\.(activity\.docs|activity\.seedPurged|sales\.inbox|purchase\.inbox)\b/.test(k)) return null;
@@ -267,7 +267,7 @@
     setQueue[kind][k] = raw;
     clearTimeout(setTimer); setTimer = setTimeout(setFlush, 1200);
   }
-  Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === window.localStorage) setQueuePush(String(k), String(v)); };
+  Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === window.localStorage) { setQueuePush(String(k), String(v)); dataMark(String(k)); } };
   Storage.prototype.removeItem = function (k) { rawDel.call(this, k); if (this === window.localStorage) setQueuePush(String(k), null); };
 
   async function setFlush() {
@@ -315,6 +315,152 @@
     if (Object.keys(seed.company).length || Object.keys(seed.user).length) { clearTimeout(setTimer); setTimer = setTimeout(setFlush, 300); }
     return changed;
   }
+
+  /* ── 업무 자료(거래처·품목·전표·입출금 …) 서버 저장 ─────────────────
+     nm_records 한 줄 = 기록 하나 (company_id, kind, id). 화면은 지금처럼 localStorage 를 읽고 쓰고,
+     여기서 바뀐 기록만 골라 서버에 올리고(올린 상태는 DATA_SNAP 에 지문으로 기억), 서버에서 바뀐 것만 받아온다.
+     - 이 기기에서 처음 동기화: 서버 자료 + 이 기기에만 있는 기록을 합쳐서 올림 (PC 자료가 첫 자료가 됨)
+     - 그 뒤: 서버 기준. 페이지를 열 때·화면으로 돌아올 때·1분마다 받아옴
+     - 기록을 지우면 서버에는 deleted=true 로 남겨 다른 기기도 지움
+     - localStorage.removeItem(로그아웃 정리 등)은 서버에 아무것도 하지 않음 */
+  var DATA_KIND = {
+    "nonamed.list.partners.v1": "partner", "nonamed.list.items.v1": "item", "nonamed.list.sales.v1": "sales", "nonamed.list.purchase.v1": "purchase",
+    "nonamed.list.tax.v1": "tax", "nonamed.list.accounts.v1": "account", "nonamed.list.employees.v1": "employee",
+    "nonamed.docs.adjust.v1": "adjust", "nonamed.activity.docs.v1": "activity", "hana.cash.records.v1": "cash"
+  };
+  var DATA_KEY_OF = {}; Object.keys(DATA_KIND).forEach(function (k) { DATA_KEY_OF[DATA_KIND[k]] = k; });
+  var DATA_LIVE = { activity: 1, adjust: 1, cash: 1 };  /* 화면이 바뀜 알림을 안 듣는 자료 → 처음 열 때 바뀌었으면 새로고침 */
+  var DATA_META = "nonamed.data.meta.v1", DATA_SNAP = "nonamed.data.snap.v1", DATA_PEND = "nonamed.data.pend.v1";
+  var dataScope = null, dataTimer = null, dataLock = Promise.resolve();
+  /* 올리기·받아오기는 한 번에 하나씩 (지문 기록이 서로 덮어쓰지 않게) */
+  function dataLocked(fn) { var r = dataLock.then(fn, fn); dataLock = r.catch(function () {}); return r; }
+  function dataRd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function dataArr(k) { var v = dataRd(k, null); return Array.isArray(v) ? v : null; }
+  function dataCanon(v) { if (Array.isArray(v)) return v.map(dataCanon); if (v && typeof v === "object") { var o = {}; Object.keys(v).sort().forEach(function (k) { o[k] = dataCanon(v[k]); }); return o; } return v; }
+  function dataSig(r) { return dataHash(JSON.stringify(dataCanon(r))); }
+  function dataHash(str) { var h = 5381, i = str.length; while (i) h = (h * 33) ^ str.charCodeAt(--i); return (h >>> 0).toString(36) + "." + str.length.toString(36); }
+  function dataRid(r) {
+    if (r && r.id != null && r.id !== "") return String(r.id);
+    if (r && r.code != null && r.code !== "") return "c:" + r.code;
+    return "h:" + dataSig(r);
+  }
+  function dataMark(k) {
+    if (!DATA_KIND[k]) return;
+    var pend = dataRd(DATA_PEND, {}); pend[k] = (Number(pend[k]) || 0) + 1; setLocal(DATA_PEND, JSON.stringify(pend));   /* 숫자 = 바뀐 횟수(올리는 중에 또 바뀌었는지 알기 위해) */
+    if (!dataScope) return;                                   /* 서버 자료를 받은 뒤에 올림 */
+    clearTimeout(dataTimer); dataTimer = setTimeout(function () { dataFlush().catch(function () {}); }, 400);
+  }
+  function dataEmit(k) {
+    try {
+      window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } }));
+      var kind = DATA_KIND[k];
+      if (kind === "sales" || kind === "purchase") window.dispatchEvent(new CustomEvent("nonamed:docs", { detail: { kind: kind === "sales" ? "매출" : "매입" } }));
+      if (kind === "cash") window.dispatchEvent(new CustomEvent("nonamed:cash"));
+      if (kind === "activity") window.dispatchEvent(new CustomEvent("nonamed:activity"));
+    } catch (e) {}
+  }
+  /* 이 기기에서 바뀐 기록 → 서버 */
+  function dataFlush() { return dataLocked(dataFlushNow); }
+  async function dataFlushNow() {
+    if (!sb || !dataScope) return false;
+    return (async function () {
+      var pend = dataRd(DATA_PEND, {}), keys = Object.keys(pend).filter(function (k) { return DATA_KIND[k]; }), done = {};
+      if (!keys.length) return true;
+      var cid = dataScope.cid, snapAll = dataRd(DATA_SNAP, {}), ok = true;
+      for (var ki = 0; ki < keys.length; ki++) {
+        var k = keys[ki], kind = DATA_KIND[k], arr = dataArr(k);
+        if (!arr) { done[k] = 1; continue; }                    /* 지워진 키(로그아웃 정리 등)는 서버에 손대지 않음 */
+        var snap = snapAll[k] || {}, seen = {}, ups = [], nextSnap = {};
+        arr.forEach(function (r, i) {
+          if (!r || typeof r !== "object") return;
+          var id = dataRid(r); if (seen[id]) return; seen[id] = 1;
+          var h = dataSig(r); nextSnap[id] = h;
+          if (snap[id] !== h) ups.push({ company_id: cid, kind: kind, id: id, data: r, pos: i, deleted: false });
+        });
+        Object.keys(snap).forEach(function (id) { if (!seen[id]) ups.push({ company_id: cid, kind: kind, id: id, data: {}, deleted: true }); });
+        try {
+          for (var b = 0; b < ups.length; b += 400) chk(await sb.from("nm_records").upsert(ups.slice(b, b + 400), { onConflict: "company_id,kind,id" }));
+          snapAll[k] = nextSnap; done[k] = 1;
+        } catch (e) {
+          ok = false;
+          var m = String((e && (e.message || e.code)) || e);
+          if (/42501|row-level security|permission/i.test(m)) { done[k] = 1; console.warn("[nonamed] 자료 저장 권한 없음 — 이 기기에만 남습니다"); }
+          else console.warn("[nonamed] 자료 저장 실패(다음에 다시 올림):", errMsg(e));
+        }
+      }
+      setLocal(DATA_SNAP, JSON.stringify(snapAll));
+      var cur = dataRd(DATA_PEND, {});                         /* 올리는 동안 또 바뀐 키는 남김 */
+      Object.keys(done).forEach(function (k) { if (cur[k] === pend[k]) delete cur[k]; });
+      setLocal(DATA_PEND, JSON.stringify(cur));
+      return ok;
+    })();
+  }
+  /* 서버 → 이 기기. 처음 열 때 새로고침이 필요한 바뀜 수를 돌려줌 */
+  function dataPull(s, quiet) { return dataLocked(function () { return dataPullNow(s, quiet); }); }
+  async function dataPullNow(s, quiet) {
+    if (!sb || !s || !s.id || !s.companyId) { dataScope = null; return 0; }
+    var cid = s.companyId, meta = dataRd(DATA_META, null);
+    var first = !meta, other = !!(meta && meta.cid !== cid);
+    /* 아직 못 올린 이 기기의 변경은 그대로 두고(받아온 뒤 올림), 서버에서 바뀐 기록만 덮어씀 — 같은 기록이 양쪽에서 바뀌었으면 서버 쪽 */
+    var since = (!first && !other && meta.at) ? new Date(new Date(meta.at).getTime() - 10000).toISOString() : null;
+    var rows = [], from = 0, maxAt = (meta && !other && meta.at) || null;
+    for (;;) {
+      var q = sb.from("nm_records").select("kind,id,data,pos,deleted,updated_at").eq("company_id", cid).order("updated_at", { ascending: true }).range(from, from + 999);
+      if (since) q = q.gte("updated_at", since);
+      var part = chk(await q) || []; rows = rows.concat(part);
+      if (part.length < 1000) break; from += 1000;
+    }
+    rows.forEach(function (r) { if (!maxAt || r.updated_at > maxAt) maxAt = r.updated_at; });
+    var byKey = {}; rows.forEach(function (r) { var k = DATA_KEY_OF[r.kind]; if (k) (byKey[k] = byKey[k] || []).push(r); });
+    var snapAll = (first || other) ? {} : dataRd(DATA_SNAP, {}), pend = other ? {} : dataRd(DATA_PEND, {}), live = 0;
+    Object.keys(DATA_KIND).forEach(function (k) {
+      var list = byKey[k] || [], local = dataArr(k), snap = snapAll[k] || {}, out;
+      if (since) {                                              /* 바뀐 것만 반영 */
+        if (!list.length) return;
+        out = (local || []).slice();
+        list.forEach(function (r) {
+          var at = -1; for (var i = 0; i < out.length; i++) if (dataRid(out[i]) === r.id) { at = i; break; }
+          if (r.deleted) { if (!(r.id in snap)) return; if (at >= 0) out.splice(at, 1); delete snap[r.id]; return; }
+          var h = dataSig(r.data);
+          if (snap[r.id] === h) return;                        /* 이미 받은(또는 내가 올린) 그대로 → 이 기기의 안 올린 변경을 덮지 않음 */
+          snap[r.id] = h;
+          if (at >= 0) out[at] = r.data; else out.splice(Math.max(0, Math.min(out.length, r.pos == null ? 0 : r.pos)), 0, r.data);
+        });
+      } else {                                                  /* 처음·회사가 바뀜: 서버 전체 */
+        var alive = list.filter(function (r) { return !r.deleted; }).sort(function (a, b) {
+          var pa = a.pos == null ? 1e15 : a.pos, pb = b.pos == null ? 1e15 : b.pos;
+          return pa - pb || (a.updated_at < b.updated_at ? 1 : -1);
+        });
+        var gone = {}; list.forEach(function (r) { if (r.deleted) gone[r.id] = 1; });
+        snap = {}; alive.forEach(function (r) { snap[r.id] = dataSig(r.data); });
+        out = alive.map(function (r) { return r.data; });
+        if ((first || pend[k]) && local && local.length) {      /* 처음이거나 아직 못 올린 변경이 있으면: 이 기기에만 있는 기록을 합쳐서 올림 */
+          var mine = local.filter(function (r) { var id = dataRid(r); return r && typeof r === "object" && !snap[id] && !gone[id]; });
+          if (mine.length) { out = alive.length ? out.concat(mine) : local.slice(); pend[k] = (Number(pend[k]) || 0) + 1; }
+        }
+      }
+      snapAll[k] = snap;
+      var raw = JSON.stringify(out), cur = localStorage.getItem(k);
+      if (local == null && !out.length) return;
+      if (cur !== raw) { setLocal(k, raw); dataEmit(k); if (DATA_LIVE[DATA_KIND[k]]) live++; }
+    });
+    setLocal(DATA_SNAP, JSON.stringify(snapAll));
+    setLocal(DATA_PEND, JSON.stringify(pend));
+    setLocal(DATA_META, JSON.stringify({ cid: cid, at: maxAt }));
+    dataScope = { cid: cid, s: s };
+    if (Object.keys(pend).length) { clearTimeout(dataTimer); dataTimer = setTimeout(function () { dataFlush().catch(function () {}); }, 200); }
+    return quiet ? 0 : live;
+  }
+  /* 화면으로 돌아올 때·1분마다 받아오기 (바뀐 것만) */
+  var dataPullBusy = false;
+  function dataTick() {
+    if (!dataScope || dataPullBusy || document.visibilityState === "hidden") return;
+    dataPullBusy = true;
+    dataPull(dataScope.s, true).catch(function (e) { console.warn("[nonamed] 자료 받아오기 실패:", errMsg(e)); }).then(function () { dataPullBusy = false; });
+  }
+  setInterval(dataTick, 60000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") dataTick(); else if (dataScope) dataFlush().catch(function () {}); });
+  window.addEventListener("pagehide", function () { if (dataScope) dataFlush().catch(function () {}); });
   var lastPull = 0;
 
   function need() { if (!sb) throw new Error("Supabase 설정(supabase-config.js)이 비어 있습니다."); }
@@ -353,6 +499,7 @@
     };
     wr(LS_COMP, comps); wr(LS_SESSION, s); emit();
     try { lastPull = await setPull(s); } catch (e) { lastPull = 0; console.warn("[nonamed] 화면 설정 불러오기 실패:", errMsg(e)); }
+    try { lastPull += await dataPull(s); } catch (e) { console.warn("[nonamed] 자료 불러오기 실패:", errMsg(e)); }
     return s;
   }
 
@@ -488,7 +635,7 @@
 
   window.nmAuth = {
     sb: sb, on: !!sb, recovery: recovery, errMsg: errMsg,
-    sync: sync, adopt: adopt, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut, endRecovery: endRecovery,
+    sync: sync, adopt: adopt, dataFlush: dataFlush, dataPull: function () { return dataScope ? dataPull(dataScope.s, true) : Promise.resolve(0); }, signIn: signIn, signUp: signUp, resetPw: resetPw, resend: resend, updatePw: updatePw, signOut: signOut, endRecovery: endRecovery,
     createCompany: createCompany, joinCompany: joinCompany, saveCompany: saveCompany,
     getSession: async function () { if (!sb) return null; return chk(await sb.auth.getSession()).session; }
   };
