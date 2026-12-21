@@ -634,9 +634,13 @@ window.NmTopBar = NmTopBar; window.NmSearchPop = NmSearchPop;
   .dbp-row > span:nth-child(n+4){ display:none; }
   .dbp-row{ grid-template-columns:80px 1fr 80px !important; }
   .dbp-foot > span{ display:none; }
-  .db-top, .topbar.nm-top{ padding:12px 16px; }
+  .db-top, .topbar.nm-top{ padding:12px 16px; gap:8px; flex-wrap:nowrap; }
   .nm-top .db-user .user-name{ display:none; }
+  .nm-top .db-user{ flex:none; }
+  .nm-top .db-search{ flex:1 1 0; min-width:0; max-width:none; padding:0 10px 0 12px; }
+  .nm-top .db-grow{ display:none; }
 }
+@media (max-width:760px), (hover:none){ .db-search kbd{ display:none; } }
 `;
   document.head.appendChild(s);
 })();

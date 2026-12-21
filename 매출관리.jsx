@@ -5508,6 +5508,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .nm-cfgm-ck{ width:16px; flex:none; text-align:center; font-size:12px; }
 .nm-cfgm-new{ color:var(--ink-3); }
 .nm-cfgm-div{ height:1px; background:var(--line); margin:4px 2px; }
+@media (max-width:760px){ .nm-cfgm{ left:0; right:auto; max-width:calc(100vw - 32px); } }
 
 /* Buttons */
 .btn-primary{
