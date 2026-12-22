@@ -576,25 +576,21 @@ var CASH_ENTRY_COLS = [{
   label: "구분",
   width: "56px"
 }, {
+  key: "acode",
+  label: "계정코드",
+  width: "minmax(100px,0.6fr)"
+}, {
   key: "acct",
-  label: "계좌",
+  label: "계정명",
   width: "minmax(110px,1fr)"
 }, {
-  key: "account",
-  label: "계정과목",
-  width: "minmax(110px,1fr)"
+  key: "pcode",
+  label: "거래처코드",
+  width: "minmax(100px,0.6fr)"
 }, {
   key: "partner",
-  label: "거래처",
-  width: "minmax(150px,1.3fr)"
-}, {
-  key: "jrpartner",
-  label: "차대변 거래처",
-  width: "minmax(110px,0.9fr)"
-}, {
-  key: "memo",
-  label: "적요",
-  width: "minmax(100px,1fr)"
+  label: "거래처명",
+  width: "minmax(130px,1.2fr)"
 }, {
   key: "debit",
   label: "차변",
@@ -603,7 +599,20 @@ var CASH_ENTRY_COLS = [{
   key: "credit",
   label: "대변",
   width: "minmax(88px,0.8fr)"
+}, {
+  key: "memo",
+  label: "적요",
+  width: "minmax(100px,1fr)"
+}, {
+  key: "account",
+  label: "계정과목",
+  width: "minmax(110px,1fr)"
+}, {
+  key: "jrpartner",
+  label: "차대변 거래처",
+  width: "minmax(110px,0.9fr)"
 }];
+var CASH_ENTRY_DEFAULT = ["gubun", "acode", "acct", "pcode", "partner", "debit", "credit", "memo"];
 var PARTNER_MASTER = [{
   code: "P-001",
   name: "한양식자재",
@@ -1054,7 +1063,7 @@ function CashModal(_ref3) {
     });
   };
   var setGubun = function setGubun(i, g) {
-    return setLines(function (ls) {
+    setLines(function (ls) {
       return ls.map(function (x, j) {
         return j === i ? _objectSpread(_objectSpread({}, x), {}, {
           gubun: g,
@@ -1062,11 +1071,30 @@ function CashModal(_ref3) {
         }) : x;
       });
     });
+    var cur = lines[i] || {};
+    if ((g === "입금" || g === "지급") && !String(cur.acct || "").trim()) openAcctPick(i);
+  };
+  var openAcctPick = function openAcctPick(i) {
+    if (!ACCT_MASTER.length) {
+      showToast("등록된 계좌가 없습니다 · 거래처 › 계좌에서 먼저 등록해 주세요");
+      return;
+    }
+    setTimeout(function () {
+      return setPicker({
+        row: i,
+        q: "",
+        kind: "acct"
+      });
+    }, 60);
   };
   var _useState15 = useState(null),
     _useState16 = _slicedToArray(_useState15, 2),
     picker = _useState16[0],
     setPicker = _useState16[1];
+  var _useState17 = useState(null),
+    _useState18 = _slicedToArray(_useState17, 2),
+    codeEdit = _useState18[0],
+    setCodeEdit = _useState18[1];
   var gridRef = useRef(null);
   useEffect(function () {
     var g = gridRef.current;
@@ -1081,48 +1109,46 @@ function CashModal(_ref3) {
   });
   var ec = useColConfig({
     allColumns: CASH_ENTRY_COLS,
-    defaultVisible: CASH_ENTRY_COLS.map(function (c) {
-      return c.key;
-    }),
+    defaultVisible: CASH_ENTRY_DEFAULT,
     prefix: "nonamed.cash.entry"
   });
-  var _useState17 = useState(false),
-    _useState18 = _slicedToArray(_useState17, 2),
-    ecfg = _useState18[0],
-    setEcfg = _useState18[1];
+  var _useState19 = useState(false),
+    _useState20 = _slicedToArray(_useState19, 2),
+    ecfg = _useState20[0],
+    setEcfg = _useState20[1];
   useEffect(function () {
     ec.setCfg(!!ecfg);
   }, [ecfg]);
-  var _useState19 = useState(null),
-    _useState20 = _slicedToArray(_useState19, 2),
-    ecolPop = _useState20[0],
-    setEcolPop = _useState20[1];
-  var _useState21 = useState(false),
+  var _useState21 = useState(null),
     _useState22 = _slicedToArray(_useState21, 2),
-    eAddColOpen = _useState22[0],
-    setEAddColOpen = _useState22[1];
-  var _useState23 = useState(null),
+    ecolPop = _useState22[0],
+    setEcolPop = _useState22[1];
+  var _useState23 = useState(false),
     _useState24 = _slicedToArray(_useState23, 2),
-    eEditCol = _useState24[0],
-    setEEditCol = _useState24[1];
-  var _useState25 = useState(false),
+    eAddColOpen = _useState24[0],
+    setEAddColOpen = _useState24[1];
+  var _useState25 = useState(null),
     _useState26 = _slicedToArray(_useState25, 2),
-    eSaveOpen = _useState26[0],
-    setESaveOpen = _useState26[1];
-  var _useState27 = useState(null),
+    eEditCol = _useState26[0],
+    setEEditCol = _useState26[1];
+  var _useState27 = useState(false),
     _useState28 = _slicedToArray(_useState27, 2),
-    eOwCode = _useState28[0],
-    setEOwCode = _useState28[1];
-  var _useState29 = useState(false),
+    eSaveOpen = _useState28[0],
+    setESaveOpen = _useState28[1];
+  var _useState29 = useState(null),
     _useState30 = _slicedToArray(_useState29, 2),
-    eDonePrompt = _useState30[0],
-    setEDonePrompt = _useState30[1];
+    eOwCode = _useState30[0],
+    setEOwCode = _useState30[1];
+  var _useState31 = useState(false),
+    _useState32 = _slicedToArray(_useState31, 2),
+    eDonePrompt = _useState32[0],
+    setEDonePrompt = _useState32[1];
   var wf = useWinFrame("nonamed.cash.entry", 1280, open);
   var edrag = useRef(null);
   var erz = useRef(null);
   var topRef = useRef(null);
   var gridDrag = useRef(null);
-  var _useState31 = useState(function () {
+  var _useState33 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.entryHdr.v1"));
         return Array.isArray(v) ? v : [];
@@ -1130,62 +1156,62 @@ function CashModal(_ref3) {
         return [];
       }
     }),
-    _useState32 = _slicedToArray(_useState31, 2),
-    hdrFields = _useState32[0],
-    setHdrFields = _useState32[1];
+    _useState34 = _slicedToArray(_useState33, 2),
+    hdrFields = _useState34[0],
+    setHdrFields = _useState34[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.entryHdr.v1", JSON.stringify(hdrFields));
     } catch (e) {}
   }, [hdrFields]);
-  var _useState33 = useState(false),
-    _useState34 = _slicedToArray(_useState33, 2),
-    hdrAddOpen = _useState34[0],
-    setHdrAddOpen = _useState34[1];
-  var _useState35 = useState(null),
+  var _useState35 = useState(false),
     _useState36 = _slicedToArray(_useState35, 2),
-    hdrEdit = _useState36[0],
-    setHdrEdit = _useState36[1];
+    hdrAddOpen = _useState36[0],
+    setHdrAddOpen = _useState36[1];
   var _useState37 = useState(null),
     _useState38 = _slicedToArray(_useState37, 2),
-    hdrPop = _useState38[0],
-    setHdrPop = _useState38[1];
-  var _useState39 = useState(function () {
+    hdrEdit = _useState38[0],
+    setHdrEdit = _useState38[1];
+  var _useState39 = useState(null),
+    _useState40 = _slicedToArray(_useState39, 2),
+    hdrPop = _useState40[0],
+    setHdrPop = _useState40[1];
+  var _useState41 = useState(function () {
       return new Set();
     }),
-    _useState40 = _slicedToArray(_useState39, 2),
-    invalid = _useState40[0],
-    setInvalid = _useState40[1];
-  var _useState41 = useState(function () {
+    _useState42 = _slicedToArray(_useState41, 2),
+    invalid = _useState42[0],
+    setInvalid = _useState42[1];
+  var _useState43 = useState(function () {
       try {
         return localStorage.getItem("nonamed.cash.dateLabel") || "거래일자";
       } catch (e) {
         return "거래일자";
       }
     }),
-    _useState42 = _slicedToArray(_useState41, 2),
-    dateLabel = _useState42[0],
-    setDateLabel = _useState42[1];
-  var _useState43 = useState(function () {
+    _useState44 = _slicedToArray(_useState43, 2),
+    dateLabel = _useState44[0],
+    setDateLabel = _useState44[1];
+  var _useState45 = useState(function () {
       try {
         return localStorage.getItem("nonamed.cash.dateDflt") || "";
       } catch (e) {
         return "";
       }
     }),
-    _useState44 = _slicedToArray(_useState43, 2),
-    dateDflt = _useState44[0],
-    setDateDflt = _useState44[1];
+    _useState46 = _slicedToArray(_useState45, 2),
+    dateDflt = _useState46[0],
+    setDateDflt = _useState46[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.dateLabel", dateLabel);
       localStorage.setItem("nonamed.cash.dateDflt", dateDflt);
     } catch (e) {}
   }, [dateLabel, dateDflt]);
-  var _useState45 = useState({}),
-    _useState46 = _slicedToArray(_useState45, 2),
-    hdrVals = _useState46[0],
-    setHdrVals = _useState46[1];
+  var _useState47 = useState({}),
+    _useState48 = _slicedToArray(_useState47, 2),
+    hdrVals = _useState48[0],
+    setHdrVals = _useState48[1];
   var hdrLk = useCcLookup({
     fldMeta: Object.fromEntries(hdrFields.filter(function (f) {
       return f.type === "lookup";
@@ -1200,7 +1226,7 @@ function CashModal(_ref3) {
       });
     }
   });
-  var _useState47 = useState(function () {
+  var _useState49 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.gridOrder.v1"));
         return Array.isArray(v) ? v : null;
@@ -1208,9 +1234,9 @@ function CashModal(_ref3) {
         return null;
       }
     }),
-    _useState48 = _slicedToArray(_useState47, 2),
-    gridOrder = _useState48[0],
-    setGridOrder = _useState48[1];
+    _useState50 = _slicedToArray(_useState49, 2),
+    gridOrder = _useState50[0],
+    setGridOrder = _useState50[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.gridOrder.v1", JSON.stringify(gridOrder));
@@ -1220,18 +1246,18 @@ function CashModal(_ref3) {
   useEffect(function () {
     if (panelApi.panels[0] && panelApi.panels[0].title === "품목 정보") panelApi.renamePanel(panelApi.panels[0].id, "거래처 정보");
   }, []);
-  var _useState49 = useState(null),
-    _useState50 = _slicedToArray(_useState49, 2),
-    panelPickFor = _useState50[0],
-    setPanelPickFor = _useState50[1];
   var _useState51 = useState(null),
     _useState52 = _slicedToArray(_useState51, 2),
-    panelNameFor = _useState52[0],
-    setPanelNameFor = _useState52[1];
+    panelPickFor = _useState52[0],
+    setPanelPickFor = _useState52[1];
   var _useState53 = useState(null),
     _useState54 = _slicedToArray(_useState53, 2),
-    activeRow = _useState54[0],
-    setActiveRow = _useState54[1];
+    panelNameFor = _useState54[0],
+    setPanelNameFor = _useState54[1];
+  var _useState55 = useState(null),
+    _useState56 = _slicedToArray(_useState55, 2),
+    activeRow = _useState56[0],
+    setActiveRow = _useState56[1];
   useEffect(function () {
     if (!ecfg) {
       setEcolPop(null);
@@ -1373,7 +1399,29 @@ function CashModal(_ref3) {
       }) : ls;
     });
   };
-  var displayCols = ecfg ? ec.allCols : ec.visibleCols;
+  var isCashRow = function isCashRow(l) {
+    return l.gubun === "입금" || l.gubun === "지급";
+  };
+  var needAcc = lines.some(function (l) {
+    return isCashRow(l) && lineActive(l) && !String(l.partner || "").trim();
+  });
+  var displayCols = function () {
+    var base = ecfg ? ec.allCols : ec.visibleCols;
+    if (ecfg || !needAcc || base.some(function (c) {
+      return c.key === "account";
+    })) return base;
+    var col = CASH_ENTRY_COLS.find(function (c) {
+        return c.key === "account";
+      }),
+      at = base.findIndex(function (c) {
+        return c.key === "partner";
+      });
+    var out = base.slice();
+    out.splice(at >= 0 ? at + 1 : out.length, 0, _objectSpread(_objectSpread({}, col), {}, {
+      auto: true
+    }));
+    return out;
+  }();
   ecRef.current = ec.allCols;
   var tmpl = "34px " + displayCols.map(function (c) {
     return typeof c.width === "number" ? c.width + "px" : c.isCustom ? "minmax(40px,0.8fr)" : c.width;
@@ -1522,12 +1570,16 @@ function CashModal(_ref3) {
   }, 0);
   var submit = function submit() {
     var valid = lines.filter(function (l) {
-      return l.partner.trim() && numOf(l.amount) > 0;
+      return (l.partner.trim() || isCashRow(l) && String(l.account || "").trim()) && numOf(l.amount) > 0;
     });
     var bad = lines.reduce(function (acc, l, i) {
       if (!lineActive(l)) return acc;
       if (!(l.gubun === "차변" || l.gubun === "대변") && !String(l.acct || "").trim()) acc.push("".concat(i, "-acct"));
-      if (!l.partner.trim()) acc.push("".concat(i, "-partner"));
+      if (!l.partner.trim()) {
+        if (isCashRow(l)) {
+          if (!String(l.account || "").trim()) acc.push("".concat(i, "-partner"), "".concat(i, "-account"));
+        } else acc.push("".concat(i, "-partner"));
+      }
       if (!(numOf(l.amount) > 0)) acc.push("".concat(i, "-amt"));
       return acc;
     }, []);
@@ -1535,7 +1587,9 @@ function CashModal(_ref3) {
       setInvalid(new Set(bad));
       setErr(bad.some(function (k) {
         return /-acct$/.test(k);
-      }) ? ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요");
+      }) ? ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요" : bad.some(function (k) {
+        return /-account$/.test(k);
+      }) ? "거래처나 계정과목 중 하나를 입력해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요");
       return;
     }
     setInvalid(new Set());
@@ -1563,6 +1617,13 @@ function CashModal(_ref3) {
           return a.name === String(o.account || "").trim();
         });
         if (am) o.accountCode = am.code;
+      }
+      if (!o.acctCode) {
+        var src = o.gubun === "차변" || o.gubun === "대변" ? ACCOUNT_MASTER : ACCT_MASTER;
+        var _am = src.find(function (a) {
+          return a.name === String(o.acct || "").trim();
+        });
+        if (_am) o.acctCode = String(_am.code || "");
       }
       return o;
     });
@@ -1983,6 +2044,7 @@ function CashModal(_ref3) {
           if (e.key === "Enter") {
             e.preventDefault();
             focusNext(i, "gubun");
+            if ((l.gubun === "입금" || l.gubun === "지급") && !String(l.acct || "").trim()) openAcctPick(i);
           }
         }
       }), gbPop && gbPop.row === i ? function () {
@@ -2005,8 +2067,153 @@ function CashModal(_ref3) {
           }, g);
         })) : null;
       }() : null);
-      if (c.key === "acct") {
+      if (c.key === "acode") {
         var isJournal = l.gubun === "차변" || l.gubun === "대변";
+        var src = isJournal ? ACCOUNT_MASTER : ACCT_MASTER;
+        var shown = l.acctCode != null && l.acctCode !== "" ? l.acctCode : (src.find(function (a) {
+          return a.name === String(l.acct || "").trim();
+        }) || {}).code || "";
+        return React.createElement("div", {
+          key: "acode",
+          className: "vc vc-in" + hidCls + (invalid.has("".concat(i, "-acct")) ? " vc-bad" : ""),
+          style: {
+            position: "relative"
+          }
+        }, React.createElement("input", {
+          "data-cell": "".concat(i, "-acode"),
+          className: "mono",
+          value: codeEdit && codeEdit.k === "".concat(i, "-acode") ? codeEdit.v : shown,
+          onFocus: function onFocus() {
+            return setCodeEdit({
+              k: "".concat(i, "-acode"),
+              v: shown
+            });
+          },
+          onBlur: function onBlur() {
+            return setCodeEdit(null);
+          },
+          onChange: function onChange(e) {
+            return setCodeEdit({
+              k: "".concat(i, "-acode"),
+              v: e.target.value
+            });
+          },
+          onKeyDown: function onKeyDown(e) {
+            if (e.key === "Enter") {
+              var t = String(codeEdit && codeEdit.v || "").trim();
+              if (t && t !== shown) {
+                var hit = src.find(function (a) {
+                  return String(a.code || "") === t;
+                });
+                e.preventDefault();
+                if (hit) {
+                  upd(i, "acct", hit.name);
+                  upd(i, "acctCode", String(hit.code || ""));
+                  setCodeEdit(null);
+                  setTimeout(function () {
+                    return focusNext(i, "acode");
+                  }, 0);
+                } else setPicker({
+                  row: i,
+                  q: t,
+                  kind: isJournal ? "jracct" : "acct"
+                });
+                return;
+              }
+              if (!t && !shown && l.gubun) {
+                e.preventDefault();
+                setPicker({
+                  row: i,
+                  q: "",
+                  kind: isJournal ? "jracct" : "acct"
+                });
+                return;
+              }
+            }
+            onCellKey(e, i, "acode");
+          }
+        }), React.createElement("button", {
+          type: "button",
+          className: "srch-btn",
+          tabIndex: -1,
+          onClick: function onClick() {
+            return setPicker({
+              row: i,
+              q: "",
+              kind: isJournal ? "jracct" : "acct"
+            });
+          }
+        }, I.search));
+      }
+      if (c.key === "pcode") {
+        var _shown = l.partnerCode || (PARTNER_MASTER.find(function (p) {
+          return p.name === String(l.partner || "").trim();
+        }) || {}).code || "";
+        return React.createElement("div", {
+          key: "pcode",
+          className: "vc vc-in" + hidCls + (invalid.has("".concat(i, "-partner")) ? " vc-bad" : ""),
+          style: {
+            position: "relative"
+          }
+        }, React.createElement("input", {
+          "data-cell": "".concat(i, "-pcode"),
+          className: "mono",
+          value: codeEdit && codeEdit.k === "".concat(i, "-pcode") ? codeEdit.v : _shown,
+          onFocus: function onFocus() {
+            return setCodeEdit({
+              k: "".concat(i, "-pcode"),
+              v: _shown
+            });
+          },
+          onBlur: function onBlur() {
+            return setCodeEdit(null);
+          },
+          onChange: function onChange(e) {
+            return setCodeEdit({
+              k: "".concat(i, "-pcode"),
+              v: e.target.value
+            });
+          },
+          onKeyDown: function onKeyDown(e) {
+            if (e.key === "Enter") {
+              var t = String(codeEdit && codeEdit.v || "").trim();
+              if (t && t !== _shown) {
+                var hit = PARTNER_MASTER.find(function (p) {
+                  return String(p.code || "") === t;
+                });
+                e.preventDefault();
+                if (hit) {
+                  upd(i, "partner", hit.name);
+                  upd(i, "partnerCode", String(hit.code || ""));
+                  setCodeEdit(null);
+                  setTimeout(function () {
+                    return focusNext(i, "pcode");
+                  }, 0);
+                } else setPicker({
+                  row: i,
+                  q: t,
+                  kind: "partner"
+                });
+                return;
+              }
+            }
+            onCellKey(e, i, "pcode");
+          }
+        }), React.createElement("button", {
+          type: "button",
+          className: "srch-btn",
+          tabIndex: -1,
+          onClick: function onClick() {
+            return setPicker({
+              row: i,
+              q: "",
+              kind: "partner"
+            });
+          }
+        }, I.search));
+      }
+      if (c.key === "acct") {
+        var _isJournal = l.gubun === "차변" || l.gubun === "대변";
         return React.createElement("div", {
           key: "acct",
           className: "vc vc-in" + hidCls + (invalid.has("".concat(i, "-acct")) ? " vc-bad" : ""),
@@ -2016,15 +2223,16 @@ function CashModal(_ref3) {
         }, React.createElement("input", {
           "data-cell": "".concat(i, "-acct"),
           value: dv(c, l, "acct"),
-          placeholder: isJournal ? l.gubun + "계정" : "",
+          placeholder: _isJournal ? l.gubun + "계정" : "",
           onChange: function onChange(e) {
-            return upd(i, "acct", e.target.value);
+            upd(i, "acct", e.target.value);
+            upd(i, "acctCode", "");
           },
           onKeyDown: function onKeyDown(e) {
             if (e.key === "Enter") {
               var t = l.acct.trim();
-              var src = isJournal ? ACCOUNT_MASTER : ACCT_MASTER;
-              var exact = src.find(function (a) {
+              var _src = _isJournal ? ACCOUNT_MASTER : ACCT_MASTER;
+              var exact = _src.find(function (a) {
                 return a.name === t;
               });
               if (!exact && t) {
@@ -2032,10 +2240,20 @@ function CashModal(_ref3) {
                 setPicker({
                   row: i,
                   q: t,
-                  kind: isJournal ? "jracct" : "acct"
+                  kind: _isJournal ? "jracct" : "acct"
                 });
                 return;
               }
+              if (!t && l.gubun) {
+                e.preventDefault();
+                setPicker({
+                  row: i,
+                  q: "",
+                  kind: _isJournal ? "jracct" : "acct"
+                });
+                return;
+              }
+              if (exact) upd(i, "acctCode", String(exact.code || ""));
             }
             onCellKey(e, i, "acct");
           }
@@ -2047,14 +2265,24 @@ function CashModal(_ref3) {
             return setPicker({
               row: i,
               q: l.acct,
-              kind: isJournal ? "jracct" : "acct"
+              kind: _isJournal ? "jracct" : "acct"
             });
           }
         }, I.search));
       }
+      if (c.key === "account" && isCashRow(l) && String(l.partner || "").trim() && !String(l.account || "").trim()) return React.createElement("div", {
+        key: "account",
+        className: "vc vc-in vc-blocked" + hidCls,
+        title: "\uAC70\uB798\uCC98\uAC00 \uC788\uB294 \uC785\uAE08\xB7\uC9C0\uAE09\uC740 \uC678\uC0C1\uAC12 \uBC1B\uAE30\xB7\uC8FC\uAE30\uB85C \uBD05\uB2C8\uB2E4"
+      }, React.createElement("input", {
+        "data-cell": "".concat(i, "-account"),
+        value: "",
+        placeholder: l.gubun === "입금" ? "외상매출금" : "외상매입금",
+        disabled: true
+      }));
       if (c.key === "account") return React.createElement("div", {
         key: "account",
-        className: "vc vc-in" + hidCls
+        className: "vc vc-in" + hidCls + (invalid.has("".concat(i, "-account")) ? " vc-bad" : "")
       }, React.createElement("input", {
         "data-cell": "".concat(i, "-account"),
         value: dv(c, l, "account"),
@@ -2098,7 +2326,9 @@ function CashModal(_ref3) {
           display: "flex",
           alignItems: "center"
         }
-      }, function () {
+      }, displayCols.some(function (dc) {
+        return dc.key === "pcode";
+      }) ? null : function () {
         var code = l.partnerCode || (PARTNER_MASTER.find(function (p) {
           return p.name === l.partner.trim();
         }) || {}).code;
@@ -2156,10 +2386,10 @@ function CashModal(_ref3) {
         }
       }, I.search));
       if (c.key === "jrpartner") {
-        var _isJournal = l.gubun === "차변" || l.gubun === "대변";
+        var _isJournal2 = l.gubun === "차변" || l.gubun === "대변";
         return React.createElement("div", {
           key: "jrpartner",
-          className: "vc vc-in" + hidCls + (_isJournal ? "" : " vc-blocked"),
+          className: "vc vc-in" + hidCls + (_isJournal2 ? "" : " vc-blocked"),
           style: {
             display: "flex",
             alignItems: "center"
@@ -2174,9 +2404,9 @@ function CashModal(_ref3) {
           }, code) : null;
         }(), React.createElement("input", {
           "data-cell": "".concat(i, "-jrpartner"),
-          value: _isJournal ? dv(c, l, "jrpartner") : "",
-          disabled: !_isJournal,
-          placeholder: _isJournal ? l.gubun + " 거래처" : "",
+          value: _isJournal2 ? dv(c, l, "jrpartner") : "",
+          disabled: !_isJournal2,
+          placeholder: _isJournal2 ? l.gubun + " 거래처" : "",
           onChange: function onChange(e) {
             upd(i, "jrpartner", e.target.value);
             if (!e.target.value.trim()) upd(i, "jrpartnerCode", "");
@@ -2204,7 +2434,7 @@ function CashModal(_ref3) {
           type: "button",
           className: "srch-btn",
           tabIndex: -1,
-          disabled: !_isJournal,
+          disabled: !_isJournal2,
           onClick: function onClick() {
             return setPicker({
               row: i,
@@ -2410,6 +2640,7 @@ function CashModal(_ref3) {
     initialQuery: picker.q,
     onPick: function onPick(it) {
       upd(picker.row, "acct", it.name);
+      upd(picker.row, "acctCode", String(it.code || ""));
       var r = picker.row;
       setPicker(null);
       setTimeout(function () {
@@ -2440,6 +2671,7 @@ function CashModal(_ref3) {
     initialQuery: picker.q,
     onPick: function onPick(it) {
       upd(picker.row, "acct", it.name);
+      upd(picker.row, "acctCode", String(it.code || ""));
       var r = picker.row;
       setPicker(null);
       setTimeout(function () {
@@ -2810,14 +3042,14 @@ function SmsModal(_ref4) {
     initial = _ref4.initial,
     onSave = _ref4.onSave,
     onClose = _ref4.onClose;
-  var _useState55 = useState(""),
-    _useState56 = _slicedToArray(_useState55, 2),
-    text = _useState56[0],
-    setText = _useState56[1];
-  var _useState57 = useState(null),
+  var _useState57 = useState(""),
     _useState58 = _slicedToArray(_useState57, 2),
-    preview = _useState58[0],
-    setPreview = _useState58[1];
+    text = _useState58[0],
+    setText = _useState58[1];
+  var _useState59 = useState(null),
+    _useState60 = _slicedToArray(_useState59, 2),
+    preview = _useState60[0],
+    setPreview = _useState60[1];
   useEffect(function () {
     if (open) {
       var t = initial || "";
@@ -2977,24 +3209,24 @@ function CashTable(_ref5) {
       locked: c.key === "id"
     };
   });
-  var _useState59 = useState(null),
-    _useState60 = _slicedToArray(_useState59, 2),
-    colPop = _useState60[0],
-    setColPop = _useState60[1];
-  var _useState61 = useState(false),
+  var _useState61 = useState(null),
     _useState62 = _slicedToArray(_useState61, 2),
-    addColOpen = _useState62[0],
-    setAddColOpen = _useState62[1];
-  var _useState63 = useState(null),
+    colPop = _useState62[0],
+    setColPop = _useState62[1];
+  var _useState63 = useState(false),
     _useState64 = _slicedToArray(_useState63, 2),
-    editCol = _useState64[0],
-    setEditCol = _useState64[1];
-  var _useState65 = useState(function () {
+    addColOpen = _useState64[0],
+    setAddColOpen = _useState64[1];
+  var _useState65 = useState(null),
+    _useState66 = _slicedToArray(_useState65, 2),
+    editCol = _useState66[0],
+    setEditCol = _useState66[1];
+  var _useState67 = useState(function () {
       return new Set();
     }),
-    _useState66 = _slicedToArray(_useState65, 2),
-    expanded = _useState66[0],
-    setExpanded = _useState66[1];
+    _useState68 = _slicedToArray(_useState67, 2),
+    expanded = _useState68[0],
+    setExpanded = _useState68[1];
   var toggleJournal = function toggleJournal(id) {
     return setExpanded(function (prev) {
       var n = new Set(prev);
@@ -3332,12 +3564,12 @@ function CashDetail(_ref6) {
     return a.date > b.date ? 1 : a.date < b.date ? -1 : 0;
   });
   var bal = 0;
-  var _useState67 = useState(function () {
+  var _useState69 = useState(function () {
       return new Set();
     }),
-    _useState68 = _slicedToArray(_useState67, 2),
-    collapsed = _useState68[0],
-    setCollapsed = _useState68[1];
+    _useState70 = _slicedToArray(_useState69, 2),
+    collapsed = _useState70[0],
+    setCollapsed = _useState70[1];
   var toggle = function toggle(id) {
     return setCollapsed(function (prev) {
       var n = new Set(prev);
@@ -3570,39 +3802,39 @@ function CashPanel(_ref7) {
   }));
 }
 function App() {
-  var _useState69 = useState(loadCash),
-    _useState70 = _slicedToArray(_useState69, 2),
-    records = _useState70[0],
-    setRecords = _useState70[1];
-  var _useState71 = useState("전체"),
+  var _useState71 = useState(loadCash),
     _useState72 = _slicedToArray(_useState71, 2),
-    filter = _useState72[0],
-    setFilter = _useState72[1];
-  var _useState73 = useState(""),
+    records = _useState72[0],
+    setRecords = _useState72[1];
+  var _useState73 = useState("전체"),
     _useState74 = _slicedToArray(_useState73, 2),
-    q = _useState74[0],
-    setQ = _useState74[1];
-  var qIn = useNmQueryInput(q, setQ);
-  var _useState75 = useState(CASH_DFLT_RANGE),
+    filter = _useState74[0],
+    setFilter = _useState74[1];
+  var _useState75 = useState(""),
     _useState76 = _slicedToArray(_useState75, 2),
-    range = _useState76[0],
-    setRange = _useState76[1];
-  var _useState77 = useState(false),
+    q = _useState76[0],
+    setQ = _useState76[1];
+  var qIn = useNmQueryInput(q, setQ);
+  var _useState77 = useState(CASH_DFLT_RANGE),
     _useState78 = _slicedToArray(_useState77, 2),
-    addOpen = _useState78[0],
-    setAddOpen = _useState78[1];
-  var _useState79 = useState(null),
+    range = _useState78[0],
+    setRange = _useState78[1];
+  var _useState79 = useState(false),
     _useState80 = _slicedToArray(_useState79, 2),
-    editRec = _useState80[0],
-    setEditRec = _useState80[1];
-  var _useState81 = useState(false),
+    addOpen = _useState80[0],
+    setAddOpen = _useState80[1];
+  var _useState81 = useState(null),
     _useState82 = _slicedToArray(_useState81, 2),
-    smsOpen = _useState82[0],
-    setSmsOpen = _useState82[1];
+    editRec = _useState82[0],
+    setEditRec = _useState82[1];
   var _useState83 = useState(false),
     _useState84 = _slicedToArray(_useState83, 2),
-    importOpen = _useState84[0],
-    setImportOpen = _useState84[1];
+    smsOpen = _useState84[0],
+    setSmsOpen = _useState84[1];
+  var _useState85 = useState(false),
+    _useState86 = _slicedToArray(_useState85, 2),
+    importOpen = _useState86[0],
+    setImportOpen = _useState86[1];
   var setRecordsSaved = function setRecordsSaved(fn) {
     return setRecords(function (prev) {
       var next = typeof fn === "function" ? fn(prev) : fn;
@@ -3793,10 +4025,10 @@ function App() {
       };
     }();
   }, [importOpen]);
-  var _useState85 = useState(""),
-    _useState86 = _slicedToArray(_useState85, 2),
-    smsInitial = _useState86[0],
-    setSmsInitial = _useState86[1];
+  var _useState87 = useState(""),
+    _useState88 = _slicedToArray(_useState87, 2),
+    smsInitial = _useState88[0],
+    setSmsInitial = _useState88[1];
   useEffect(function () {
     var fn = function fn(e) {
       if (e.key === "F2" && !addOpen && !smsOpen) {
@@ -3809,53 +4041,53 @@ function App() {
       return window.removeEventListener("keydown", fn);
     };
   }, [addOpen, smsOpen]);
-  var _useState87 = useState(false),
-    _useState88 = _slicedToArray(_useState87, 2),
-    cfg = _useState88[0],
-    setCfg = _useState88[1];
   var _useState89 = useState(false),
     _useState90 = _slicedToArray(_useState89, 2),
-    saveOpen = _useState90[0],
-    setSaveOpen = _useState90[1];
+    cfg = _useState90[0],
+    setCfg = _useState90[1];
   var _useState91 = useState(false),
     _useState92 = _slicedToArray(_useState91, 2),
-    donePrompt = _useState92[0],
-    setDonePrompt = _useState92[1];
-  var _useState93 = useState(null),
+    saveOpen = _useState92[0],
+    setSaveOpen = _useState92[1];
+  var _useState93 = useState(false),
     _useState94 = _slicedToArray(_useState93, 2),
-    owCode = _useState94[0],
-    setOwCode = _useState94[1];
-  var _useState95 = useState(false),
+    donePrompt = _useState94[0],
+    setDonePrompt = _useState94[1];
+  var _useState95 = useState(null),
     _useState96 = _slicedToArray(_useState95, 2),
-    viewPickOpen = _useState96[0],
-    setViewPickOpen = _useState96[1];
-  var _useState97 = useState("조회"),
+    owCode = _useState96[0],
+    setOwCode = _useState96[1];
+  var _useState97 = useState(false),
     _useState98 = _slicedToArray(_useState97, 2),
-    view = _useState98[0],
-    setView = _useState98[1];
-  var _useState99 = useState("기본"),
+    viewPickOpen = _useState98[0],
+    setViewPickOpen = _useState98[1];
+  var _useState99 = useState("조회"),
     _useState100 = _slicedToArray(_useState99, 2),
-    period = _useState100[0],
-    setPeriod = _useState100[1];
-  var _useState101 = useState(false),
+    view = _useState100[0],
+    setView = _useState100[1];
+  var _useState101 = useState("기본"),
     _useState102 = _slicedToArray(_useState101, 2),
-    pdOpen = _useState102[0],
-    setPdOpen = _useState102[1];
-  var _useState103 = useState(function () {
+    period = _useState102[0],
+    setPeriod = _useState102[1];
+  var _useState103 = useState(false),
+    _useState104 = _slicedToArray(_useState103, 2),
+    pdOpen = _useState104[0],
+    setPdOpen = _useState104[1];
+  var _useState105 = useState(function () {
       return new URLSearchParams(window.location.search).get("q") ? {
         from: "",
         to: ""
       } : CASH_DFLT_RANGE;
     }),
-    _useState104 = _slicedToArray(_useState103, 2),
-    appliedRange = _useState104[0],
-    setAppliedRange = _useState104[1];
-  var _useState105 = useState(function () {
+    _useState106 = _slicedToArray(_useState105, 2),
+    appliedRange = _useState106[0],
+    setAppliedRange = _useState106[1];
+  var _useState107 = useState(function () {
       return new Set();
     }),
-    _useState106 = _slicedToArray(_useState105, 2),
-    checked = _useState106[0],
-    setChecked = _useState106[1];
+    _useState108 = _slicedToArray(_useState107, 2),
+    checked = _useState108[0],
+    setChecked = _useState108[1];
   var CASH_RBASE = CASH_COLUMNS.map(function (c) {
     return {
       key: c.key,

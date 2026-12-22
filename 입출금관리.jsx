@@ -101,16 +101,22 @@ const ACCOUNT_MASTER = [
   { code: "831", name: "수수료비용" },
   { code: "901", name: "이자수익" },
 ];
+/* 기본 순서: 구분 | 계정코드 | 계정명 | 거래처코드 | 거래처명 | 차변 | 대변 | 적요
+   계정 = 입금·지급 줄은 등록한 계좌(통장), 차변·대변 줄은 계정과목 (저장 칸 acct·acctCode).
+   계정과목(입금·지급의 상대 계정)·차대변 거래처는 화면 설정에서 켜서 씀 */
 const CASH_ENTRY_COLS = [
   { key: "gubun", label: "구분", width: "56px" },
-  { key: "acct", label: "계좌", width: "minmax(110px,1fr)" },
-  { key: "account", label: "계정과목", width: "minmax(110px,1fr)" },
-  { key: "partner", label: "거래처", width: "minmax(150px,1.3fr)" },
-  { key: "jrpartner", label: "차대변 거래처", width: "minmax(110px,0.9fr)" },
-  { key: "memo", label: "적요", width: "minmax(100px,1fr)" },
+  { key: "acode", label: "계정코드", width: "minmax(100px,0.6fr)" },
+  { key: "acct", label: "계정명", width: "minmax(110px,1fr)" },
+  { key: "pcode", label: "거래처코드", width: "minmax(100px,0.6fr)" },
+  { key: "partner", label: "거래처명", width: "minmax(130px,1.2fr)" },
   { key: "debit", label: "차변", width: "minmax(88px,0.8fr)" },
   { key: "credit", label: "대변", width: "minmax(88px,0.8fr)" },
+  { key: "memo", label: "적요", width: "minmax(100px,1fr)" },
+  { key: "account", label: "계정과목", width: "minmax(110px,1fr)" },
+  { key: "jrpartner", label: "차대변 거래처", width: "minmax(110px,0.9fr)" },
 ];
+const CASH_ENTRY_DEFAULT = ["gubun", "acode", "acct", "pcode", "partner", "debit", "credit", "memo"];
 const PARTNER_MASTER = [
   { code: "P-001", name: "한양식자재", ceo: "이한양", phone: "02-555-1241", region: "강남구", bank: "국민은행 445601-01-2234" },
   { code: "P-002", name: "송파유통", ceo: "김송파", phone: "02-411-3320", region: "송파구", bank: "농협 301-0221-8845-11" },
@@ -271,13 +277,23 @@ function CashModal({ open, onSave, onClose, initial }) {
   const GUBUNS = ["입금", "지급", "차변", "대변"];
   // 구분 목록: 값이 이미 선택된 상태(정확히 일치)에서도 4개 전부 보이고, 태이핑 중에만 압축
   const gbList = (v) => (!v || GUBUNS.includes(v)) ? GUBUNS : GUBUNS.filter(g => g.includes(v));
-  const setGubun = (i, g) => setLines(ls => ls.map((x, j) => j === i ? { ...x, gubun: g, kind: (g === "입금" || g === "차변") ? "입금" : (g === "지급" || g === "대변") ? "출금" : x.kind } : x));
+  const setGubun = (i, g) => {
+    setLines(ls => ls.map((x, j) => j === i ? { ...x, gubun: g, kind: (g === "입금" || g === "차변") ? "입금" : (g === "지급" || g === "대변") ? "출금" : x.kind } : x));
+    /* 입금·지급을 고르면 계정(통장) 검색을 바로 띄움 */
+    const cur = lines[i] || {};
+    if ((g === "입금" || g === "지급") && !String(cur.acct || "").trim()) openAcctPick(i);
+  };
+  const openAcctPick = (i) => {
+    if (!ACCT_MASTER.length) { showToast("등록된 계좌가 없습니다 · 거래처 › 계좌에서 먼저 등록해 주세요"); return; }
+    setTimeout(() => setPicker({ row: i, q: "", kind: "acct" }), 60);
+  };
   const [picker, setPicker] = useState(null); // {row, q}
+  const [codeEdit, setCodeEdit] = useState(null); // 계정코드·거래처코드 칸에 치는 중인 값 {k, v}
   const gridRef = useRef(null);
   // 휴대폰 카드 보기용 칸 이름 (data-l)
   useEffect(() => { const g = gridRef.current; if (!g) return; const cols = (window.__cashEntryCols || []); g.querySelectorAll(".vch-row").forEach(r => Array.from(r.children).forEach((c, j) => { const col = cols[j - 1]; if (j > 0 && col) c.setAttribute("data-l", col.label); })); });
   // 화면설정 (매입입력 공통화)
-  const ec = useColConfig({ allColumns: CASH_ENTRY_COLS, defaultVisible: CASH_ENTRY_COLS.map(c => c.key), prefix: "nonamed.cash.entry" });
+  const ec = useColConfig({ allColumns: CASH_ENTRY_COLS, defaultVisible: CASH_ENTRY_DEFAULT, prefix: "nonamed.cash.entry" });
   const [ecfg, setEcfg] = useState(false);
   useEffect(() => { ec.setCfg(!!ecfg); }, [ecfg]);
   const [ecolPop, setEcolPop] = useState(null);
@@ -339,7 +355,15 @@ function CashModal({ open, onSave, onClose, initial }) {
   const upd = (i, k, v) => { setInvalid(s => { if (!s.has(`${i}-${k}`)) return s; const n = new Set(s); n.delete(`${i}-${k}`); return n; }); setLines(ls => ls.map((l, j) => j === i ? { ...l, [k]: v } : l)); };
   const addLine = () => setLines(ls => [...ls, emptyLine()]);
   const delLine = (i) => setLines(ls => ls.length > 1 ? ls.filter((_, j) => j !== i) : ls);
-  const displayCols = ecfg ? ec.allCols : ec.visibleCols;
+  /* 거래처 없는 입금·지급 줄이 있으면 계정과목 칸을 거래처명 뒤에 잠깐 보여 줌(이자·월세·급여처럼 외상이 아닌 돈) */
+  const isCashRow = (l) => l.gubun === "입금" || l.gubun === "지급";
+  const needAcc = lines.some(l => isCashRow(l) && lineActive(l) && !String(l.partner || "").trim());
+  const displayCols = (() => {
+    const base = ecfg ? ec.allCols : ec.visibleCols;
+    if (ecfg || !needAcc || base.some(c => c.key === "account")) return base;
+    const col = CASH_ENTRY_COLS.find(c => c.key === "account"), at = base.findIndex(c => c.key === "partner");
+    const out = base.slice(); out.splice(at >= 0 ? at + 1 : out.length, 0, { ...col, auto: true }); return out;
+  })();
   ecRef.current = ec.allCols;
   const tmpl = "34px " + displayCols.map(c => (typeof c.width === "number" ? c.width + "px" : (c.isCustom ? "minmax(40px,0.8fr)" : c.width))).join(" ");
   const editKeys = displayCols.map(c => c.key);
@@ -394,15 +418,16 @@ function CashModal({ open, onSave, onClose, initial }) {
   const sumIn = lines.filter(l => l.kind === "입금").reduce((s, l) => s + numOf(l.amount), 0);
   const sumOut = lines.filter(l => l.kind === "출금").reduce((s, l) => s + numOf(l.amount), 0);
   const submit = () => {
-    const valid = lines.filter(l => l.partner.trim() && numOf(l.amount) > 0);
-    const bad = lines.reduce((acc, l, i) => { if (!lineActive(l)) return acc; if (!(l.gubun === "차변" || l.gubun === "대변") && !String(l.acct || "").trim()) acc.push(`${i}-acct`); if (!l.partner.trim()) acc.push(`${i}-partner`); if (!(numOf(l.amount) > 0)) acc.push(`${i}-amt`); return acc; }, []);
-    if (bad.length) { setInvalid(new Set(bad)); setErr(bad.some(k => /-acct$/.test(k)) ? (ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요") : "필수 항목(거래처·금액)을 입력해 주세요"); return; }
+    const valid = lines.filter(l => (l.partner.trim() || (isCashRow(l) && String(l.account || "").trim())) && numOf(l.amount) > 0);
+    const bad = lines.reduce((acc, l, i) => { if (!lineActive(l)) return acc; if (!(l.gubun === "차변" || l.gubun === "대변") && !String(l.acct || "").trim()) acc.push(`${i}-acct`); if (!l.partner.trim()) { if (isCashRow(l)) { if (!String(l.account || "").trim()) acc.push(`${i}-partner`, `${i}-account`); } else acc.push(`${i}-partner`); } if (!(numOf(l.amount) > 0)) acc.push(`${i}-amt`); return acc; }, []);
+    if (bad.length) { setInvalid(new Set(bad)); setErr(bad.some(k => /-acct$/.test(k)) ? (ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요") : bad.some(k => /-account$/.test(k)) ? "거래처나 계정과목 중 하나를 입력해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요"); return; }
     setInvalid(new Set());
     if (!valid.length) { setErr("거래처와 금액을 입력해 주세요."); return; }
     const vl = valid.map(l => { let o = { ...l, kind: l.kind, gubun: l.gubun || (l.kind === "입금" ? "입금" : "지급"), partner: l.partner.trim(), amount: numOf(l.amount), memo: l.memo.trim(), acct: l.acct, account: l.account };
       (ecRef.current || []).forEach(c => { const d = (c.def && (c.def.dflt || c.def.text)) || c.dflt; if (d && (o[c.key] == null || o[c.key] === "")) o[c.key] = d; });
       o = nmWithPCode(nmWithPCode(o), "jrpartner", "jrpartnerCode");
       if (!o.accountCode) { const am = ACCOUNT_MASTER.find(a => a.name === String(o.account || "").trim()); if (am) o.accountCode = am.code; }
+      if (!o.acctCode) { const src = (o.gubun === "차변" || o.gubun === "대변") ? ACCOUNT_MASTER : ACCT_MASTER; const am = src.find(a => a.name === String(o.acct || "").trim()); if (am) o.acctCode = String(am.code || ""); }
       return o; });
     const gset = new Set(vl.map(l => (l.gubun === "차변" || l.gubun === "대변") ? "대체" : (l.gubun === "입금" ? "입금" : "출금")));
     const kind = gset.size === 1 ? [...gset][0] : "대체";
@@ -513,7 +538,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                         if (e.key === "ArrowUp") { e.preventDefault(); setGbPop(p => ({ ...p, hi: Math.max(p.hi - 1, 0) })); return; }
                         if (e.key === "Enter") { e.preventDefault(); setGubun(i, list[gbPop.hi] || list[0]); setGbPop(null); setTimeout(() => focusNext(i, "gubun"), 30); return; }
                       }
-                      if (e.key === "Enter") { e.preventDefault(); focusNext(i, "gubun"); }
+                      if (e.key === "Enter") { e.preventDefault(); focusNext(i, "gubun"); if ((l.gubun === "입금" || l.gubun === "지급") && !String(l.acct || "").trim()) openAcctPick(i); }
                     }} />
                   {gbPop && gbPop.row === i ? (() => { const list = gbList(l.gubun); return list.length ? (
                     <div className="vc-pop">{list.map((g, k) => (
@@ -521,23 +546,74 @@ function CashModal({ open, onSave, onClose, initial }) {
                     ))}</div>
                   ) : null; })() : null}
                 </div>);
+                  if (c.key === "acode") { const isJournal = l.gubun === "차변" || l.gubun === "대변"; const src = isJournal ? ACCOUNT_MASTER : ACCT_MASTER;
+                    const shown = l.acctCode != null && l.acctCode !== "" ? l.acctCode : ((src.find(a => a.name === String(l.acct || "").trim()) || {}).code || "");
+                    return (
+                <div key="acode" className={"vc vc-in" + hidCls + (invalid.has(`${i}-acct`) ? " vc-bad" : "")} style={{ position: "relative" }}>
+                  <input data-cell={`${i}-acode`} className="mono" value={codeEdit && codeEdit.k === `${i}-acode` ? codeEdit.v : shown}
+                    onFocus={() => setCodeEdit({ k: `${i}-acode`, v: shown })} onBlur={() => setCodeEdit(null)}
+                    onChange={(e) => setCodeEdit({ k: `${i}-acode`, v: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        const t = String((codeEdit && codeEdit.v) || "").trim();
+                        if (t && t !== shown) {
+                          const hit = src.find(a => String(a.code || "") === t);
+                          e.preventDefault();
+                          if (hit) { upd(i, "acct", hit.name); upd(i, "acctCode", String(hit.code || "")); setCodeEdit(null); setTimeout(() => focusNext(i, "acode"), 0); }
+                          else setPicker({ row: i, q: t, kind: isJournal ? "jracct" : "acct" });
+                          return;
+                        }
+                        if (!t && !shown && l.gubun) { e.preventDefault(); setPicker({ row: i, q: "", kind: isJournal ? "jracct" : "acct" }); return; }
+                      }
+                      onCellKey(e, i, "acode");
+                    }} />
+                  <button type="button" className="srch-btn" tabIndex={-1} onClick={() => setPicker({ row: i, q: "", kind: isJournal ? "jracct" : "acct" })}>{I.search}</button>
+                </div>); }
+                  if (c.key === "pcode") {
+                    const shown = l.partnerCode || ((PARTNER_MASTER.find(p => p.name === String(l.partner || "").trim()) || {}).code || "");
+                    return (
+                <div key="pcode" className={"vc vc-in" + hidCls + (invalid.has(`${i}-partner`) ? " vc-bad" : "")} style={{ position: "relative" }}>
+                  <input data-cell={`${i}-pcode`} className="mono" value={codeEdit && codeEdit.k === `${i}-pcode` ? codeEdit.v : shown}
+                    onFocus={() => setCodeEdit({ k: `${i}-pcode`, v: shown })} onBlur={() => setCodeEdit(null)}
+                    onChange={(e) => setCodeEdit({ k: `${i}-pcode`, v: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        const t = String((codeEdit && codeEdit.v) || "").trim();
+                        if (t && t !== shown) {
+                          const hit = PARTNER_MASTER.find(p => String(p.code || "") === t);
+                          e.preventDefault();
+                          if (hit) { upd(i, "partner", hit.name); upd(i, "partnerCode", String(hit.code || "")); setCodeEdit(null); setTimeout(() => focusNext(i, "pcode"), 0); }
+                          else setPicker({ row: i, q: t, kind: "partner" });
+                          return;
+                        }
+                      }
+                      onCellKey(e, i, "pcode");
+                    }} />
+                  <button type="button" className="srch-btn" tabIndex={-1} onClick={() => setPicker({ row: i, q: "", kind: "partner" })}>{I.search}</button>
+                </div>); }
                   if (c.key === "acct") { const isJournal = l.gubun === "차변" || l.gubun === "대변"; return (
                 <div key="acct" className={"vc vc-in" + hidCls + (invalid.has(`${i}-acct`) ? " vc-bad" : "")} style={{ position: "relative" }}>
                   <input data-cell={`${i}-acct`} value={dv(c, l, "acct")} placeholder={isJournal ? (l.gubun + "계정") : ""}
-                    onChange={(e) => upd(i, "acct", e.target.value)}
+                    onChange={(e) => { upd(i, "acct", e.target.value); upd(i, "acctCode", ""); }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         const t = l.acct.trim();
                         const src = isJournal ? ACCOUNT_MASTER : ACCT_MASTER;
                         const exact = src.find(a => a.name === t);
                         if (!exact && t) { e.preventDefault(); setPicker({ row: i, q: t, kind: isJournal ? "jracct" : "acct" }); return; }
+                        if (!t && l.gubun) { e.preventDefault(); setPicker({ row: i, q: "", kind: isJournal ? "jracct" : "acct" }); return; }
+                        if (exact) upd(i, "acctCode", String(exact.code || ""));
                       }
                       onCellKey(e, i, "acct");
                     }} />
                   <button type="button" className="srch-btn" tabIndex={-1} onClick={() => setPicker({ row: i, q: l.acct, kind: isJournal ? "jracct" : "acct" })}>{I.search}</button>
                 </div>); }
+                  if (c.key === "account" && isCashRow(l) && String(l.partner || "").trim() && !String(l.account || "").trim()) return (
+                <div key="account" className={"vc vc-in vc-blocked" + hidCls} title="거래처가 있는 입금·지급은 외상값 받기·주기로 봅니다">
+                  <input data-cell={`${i}-account`} value="" placeholder={l.gubun === "입금" ? "외상매출금" : "외상매입금"} disabled />
+                </div>);
                   if (c.key === "account") return (
-                <div key="account" className={"vc vc-in" + hidCls}>
+                <div key="account" className={"vc vc-in" + hidCls + (invalid.has(`${i}-account`) ? " vc-bad" : "")}>
                   <input data-cell={`${i}-account`} value={dv(c, l, "account")}
                     onChange={(e) => upd(i, "account", e.target.value)}
                     onKeyDown={(e) => {
@@ -552,7 +628,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                 </div>);
                   if (c.key === "partner") return (
                 <div key="partner" className={"vc vc-in" + hidCls + (invalid.has(`${i}-partner`) ? " vc-bad" : "")} style={{ display: "flex", alignItems: "center" }}>
-                  {(() => { const code = l.partnerCode || (PARTNER_MASTER.find(p => p.name === l.partner.trim()) || {}).code; return code ? <span className="srch-code" title="거래처 코드">{code}</span> : null; })()}
+                  {displayCols.some(dc => dc.key === "pcode") ? null : (() => { const code = l.partnerCode || (PARTNER_MASTER.find(p => p.name === l.partner.trim()) || {}).code; return code ? <span className="srch-code" title="거래처 코드">{code}</span> : null; })()}
                   <input data-cell={`${i}-partner`} value={dv(c, l, "partner")}
                     onChange={(e) => { upd(i, "partner", e.target.value); if (!e.target.value.trim()) upd(i, "partnerCode", ""); }}
                     onKeyDown={(e) => {
@@ -632,7 +708,7 @@ function CashModal({ open, onSave, onClose, initial }) {
               { key: "bank", label: "은행", width: "110px" },
             ]}
             initialQuery={picker.q}
-            onPick={(it) => { upd(picker.row, "acct", it.name); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "acct"), 30); }}
+            onPick={(it) => { upd(picker.row, "acct", it.name); upd(picker.row, "acctCode", String(it.code || "")); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "acct"), 30); }}
             onClose={() => { const r = picker.row; setPicker(null); setTimeout(() => focusCell(r, "acct"), 30); }} />
         ) : picker.kind === "jracct" ? (
           <PickerOverlay
@@ -641,7 +717,7 @@ function CashModal({ open, onSave, onClose, initial }) {
             fields={["name", "code"]}
             columns={[{ key: "code", label: "코드", width: "90px", mono: true }, { key: "name", label: "계정과목명", strong: true }]}
             initialQuery={picker.q}
-            onPick={(it) => { upd(picker.row, "acct", it.name); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "acct"), 30); }}
+            onPick={(it) => { upd(picker.row, "acct", it.name); upd(picker.row, "acctCode", String(it.code || "")); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "acct"), 30); }}
             onClose={() => { const r = picker.row; setPicker(null); setTimeout(() => focusCell(r, "acct"), 30); }} />
         ) : picker.kind === "jrpartner" ? (
           <PickerOverlay
