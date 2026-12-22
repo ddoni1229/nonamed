@@ -255,7 +255,8 @@ function CashModal({ open, onSave, onClose, initial }) {
     { code: "A04", name: "현금", bank: "-" },
   ];
   const ACCT_REG = nmBankAccounts();
-  const ACCT_MASTER = ACCT_REG ? ACCT_REG.map(a => ({ code: a.code, name: a.name, bank: a.acctType || a.bank || "" })) : ACCT_SAMPLE;
+  /* 검색은 계좌에 등록한 모든 값(계좌명·코드·계정·은행·계좌번호 등 추가항목 포함)으로 */
+  const ACCT_MASTER = ACCT_REG ? ACCT_REG.map(a => ({ code: a.code, name: a.name, bank: a.acctType || a.bank || "", _q: Object.keys(a).filter(k => k !== "id").map(k => a[k]).filter(v => v != null && typeof v !== "object").join(" ") })) : ACCT_SAMPLE;
   const emptyLine = () => ({ kind: "입금", gubun: "", acct: "", account: "", partner: "", amount: "", memo: "" });
   const ecRef = useRef([]);
   const lineActive = (l) => !!(String(l.gubun || "").trim() || String(l.partner || "").trim() || String(l.amount || "").trim());
@@ -624,7 +625,7 @@ function CashModal({ open, onSave, onClose, initial }) {
           <PickerOverlay
             title="계좌 검색"
             items={ACCT_MASTER}
-            fields={["name", "code", "bank"]}
+            fields={["name", "code", "bank", "_q"]}
             columns={[
               { key: "code", label: "코드", width: "90px", mono: true },
               { key: "name", label: "계좌명", strong: true },

@@ -1490,8 +1490,9 @@ function InfoPanelBody({ api, ctx, cfg, onAddField, onRenamePanel, onAddPanel, p
   const zoneDrop = (e) => { e.preventDefault(); if (drag.current && zone) api.moveToZone(drag.current, zone); drag.current = null; };
   const dragProps = (id) => ({
     draggable: true,
-    onDragStart: () => { drag.current = id; document.body.classList.add("nm-wg-drag"); },
-    onDragEnd: () => { document.body.classList.remove("nm-wg-drag"); },
+    /* 놓을 자리 표시는 끌기가 시작된 다음에 — dragstart 안에서 화면이 바뀌면 크롬이 끌기를 바로 취소함 */
+    onDragStart: (e) => { drag.current = id; try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); } catch (er) {} setTimeout(() => document.body.classList.add("nm-wg-drag"), 0); },
+    onDragEnd: () => { setTimeout(() => document.body.classList.remove("nm-wg-drag"), 0); },
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => { e.preventDefault(); e.stopPropagation(); if (drag.current) api.movePanel(drag.current, id); drag.current = null; },
   });
@@ -1668,8 +1669,11 @@ function useDocPublish(kind, docs) {
 function usePersistedList(key, initial) {
   const read = () => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
   const [list, setList] = useState(() => read() || (typeof initial === "function" ? initial() : initial) || []);
-  const skip = useRef(false);
-  useEffect(() => { if (skip.current) { skip.current = false; return; } try { localStorage.setItem(key, JSON.stringify(list)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key } })); } catch (e) {} }, [key, list]);
+  const skip = useRef(false), keyRef = useRef(key);
+  useEffect(() => {
+    /* 같은 화면에서 저장소가 바뀌면(거래처↔계좌↔사원 탭) 새 저장소를 읽음 — 이전 목록을 새 저장소에 덮어쓰지 않게 */
+    if (keyRef.current !== key) { keyRef.current = key; skip.current = true; setList(read() || (typeof initial === "function" ? initial() : initial) || []); return; }
+    if (skip.current) { skip.current = false; return; } try { localStorage.setItem(key, JSON.stringify(list)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key } })); } catch (e) {} }, [key, list]);
   useEffect(() => {
     const fn = (e) => { if (e && e.detail && e.detail.key && e.detail.key !== key) return; if (e && e.key && e.key !== key) return; const v = read(); if (v && JSON.stringify(v) !== JSON.stringify(list)) { skip.current = true; setList(v); } };
     window.addEventListener("nonamed:list", fn); window.addEventListener("storage", fn);

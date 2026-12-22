@@ -52,6 +52,8 @@
 - 예외: 휴대폰에서도 표 그대로 볼 화면(재고 변동표·수불부 등)은 `.table-card` 에 `nm-tbl` 클래스 → 카드 변환 제외, 옆으로 밀어 보기.
 
 ## 미완료 / 다음 작업
+- ★ 출시 전: 전표번호·코드를 서버가 발급(번호표 표 + RPC). 지금은 기기마다 "마지막 번호+1"이라 두 기기가 동시에 만들면 같은 번호 → nm_records 에서 덮어씀. 연도 "S-26" 고정도 같이 정리.
+- 업무 자료 서버 저장(2026-12-21): nm-auth.js `dataPull`/`dataFlush`, nm_records(company_id, kind, id, data, pos, deleted). 키 목록 = nm-auth.js `DATA_KIND`. 새 자료 키를 만들면 여기에 추가.
 - 그룹1·2 (코드)/(값) 분리 검증 (품목·거래처).
 - 대시보드(dashboard.jsx/dashdata.js) 샘플 데이터 → 실데이터 연동(BaaS 예정).
 - 샘플 마스터(PARTNER_MASTER/ITEM_MASTER/MGR_MASTER) 완전 제거는 저장소 연동 후.

@@ -951,13 +951,19 @@ function App() {
   const startMove = (e, id) => {
     if (!arr || e.button > 0) return;
     e.preventDefault(); setMovingId(id);
+    /* 잡은 위젯이 마우스를 따라오게(복제본) — 원래 자리는 흐리게 남아 놓일 곳을 보여 줌 */
+    const src = e.currentTarget, r0 = src.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+    const ghost = src.cloneNode(true); ghost.classList.add("wg-ghost"); ghost.classList.remove("is-moving");
+    Object.assign(ghost.style, { position: "fixed", left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: r0.height + "px", margin: "0", zIndex: "9999", pointerEvents: "none" });
+    document.body.appendChild(ghost);
     const mv = (ev) => {
+      ghost.style.transform = "translate(" + (ev.clientX - sx) + "px," + (ev.clientY - sy) + "px)";
       const el = document.elementFromPoint(ev.clientX, ev.clientY); const t = el && el.closest(".wg[data-wid]");
       if (!t || t.dataset.wid === id) return;
       setArr(prev => { const it = prev.find(w => w.id === id), j = prev.findIndex(w => w.id === t.dataset.wid); if (!it || j < 0) return prev; const a = prev.filter(w => w.id !== id); a.splice(j, 0, it); return a; });
     };
-    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setMovingId(null); };
-    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    const up = () => { ghost.remove(); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setMovingId(null); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   };
   const remove = (id) => { nmAsk({ title: "위젯 삭제", message: "이 위젯을 지우시겠습니까?", confirmLabel: "삭제", danger: true }).then(ok => { if (ok) save(widgets.filter(w => w.id !== id)); }); };
 
@@ -1088,7 +1094,9 @@ function App() {
 .wg-arr .wg > *:not(.wg-rz){ pointer-events:none; }
 .wg-arr .wg-dots{ display:none; }
 .wg-arr .wg-rz{ opacity:1 !important; cursor:nwse-resize; }
-.wg-arr .wg.is-moving{ opacity:.45; cursor:grabbing; }
+.wg-arr .wg.is-moving{ opacity:.25; cursor:grabbing; }
+.wg-ghost{ box-shadow:0 18px 48px rgba(0,0,0,.22); opacity:.95; cursor:grabbing; outline:none !important; }
+.wg-ghost > *{ pointer-events:none; }
 body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .dbp-root{ position:fixed; inset:0; z-index:250; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:12vh 16px 16px; }
 .dbp{ width:840px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }
@@ -1315,7 +1323,8 @@ body.wg-resizing{ cursor:nwse-resize; user-select:none; }
 .wg-tbl th{ font-weight:500 !important; color:#9A9892 !important; font-size:11px !important; }
 .db-when{ font-size:12px; color:#6B6A66; width:100%; }
 .db-title{ flex-direction:column; align-items:flex-start !important; gap:2px !important; }
-.wg-add-btn{ height:34px !important; padding:0 12px !important; background:#fff !important; color:#111 !important; border:1px solid #D9D8D3 !important; border-radius:8px !important; font-size:13px !important; font-weight:500 !important; }
+.wg-add-btn{ height:30px !important; padding:0 10px !important; background:#fff !important; color:#111 !important; border:1px solid #D9D8D3 !important; border-radius:8px !important; font-size:12.5px !important; font-weight:500 !important; gap:4px !important; }
+.wg-add-btn svg{ width:12px; height:12px; }
 .wg-add-btn:hover{ background:#F1F0EC !important; }
 .wg-grid{ gap:12px !important; }
 .wg-cal{ display:flex; flex-direction:column; gap:8px; }

@@ -4543,12 +4543,20 @@ function InfoPanelBody(_ref20) {
   var dragProps = function dragProps(id) {
     return {
       draggable: true,
-      onDragStart: function onDragStart() {
+      onDragStart: function onDragStart(e) {
         drag.current = id;
-        document.body.classList.add("nm-wg-drag");
+        try {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", id);
+        } catch (er) {}
+        setTimeout(function () {
+          return document.body.classList.add("nm-wg-drag");
+        }, 0);
       },
       onDragEnd: function onDragEnd() {
-        document.body.classList.remove("nm-wg-drag");
+        setTimeout(function () {
+          return document.body.classList.remove("nm-wg-drag");
+        }, 0);
       },
       onDragOver: function onDragOver(e) {
         return e.preventDefault();
@@ -4987,8 +4995,15 @@ function usePersistedList(key, initial) {
     _useState146 = _slicedToArray(_useState145, 2),
     list = _useState146[0],
     setList = _useState146[1];
-  var skip = useRef(false);
+  var skip = useRef(false),
+    keyRef = useRef(key);
   useEffect(function () {
+    if (keyRef.current !== key) {
+      keyRef.current = key;
+      skip.current = true;
+      setList(read() || (typeof initial === "function" ? initial() : initial) || []);
+      return;
+    }
     if (skip.current) {
       skip.current = false;
       return;
