@@ -207,6 +207,28 @@
     console.warn("[nonamed] Supabase 설정이 없어 브라우저 저장 모드로 동작합니다.");
   }
 
+  /* 새 버전 확인: 화면(html)은 브라우저·앱이 최대 10분 저장해 둠 → 열 때·다시 볼 때 최신 html 의 버전(?v=)과 비교해 다르면 새로고침 */
+  (function verCheck() {
+    try {
+      var me = document.querySelector('script[src*="nm-auth.js"]'); var m = me && /[?&]v=(\d+)/.exec(me.getAttribute("src") || "");
+      if (!m || !window.fetch || location.protocol === "file:") return;
+      var cur = m[1], busy = false;
+      var run = function () {
+        if (busy) return; busy = true;
+        fetch(location.pathname + "?_=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+          busy = false; var n = /nm-auth\.js\?v=(\d+)/.exec(t || ""); if (!n || n[1] === cur) return;
+          var last = 0; try { last = Number(sessionStorage.getItem("nonamed.verReload") || 0); } catch (e) {}
+          if (Date.now() - last < 60000) return;
+          if (document.querySelector(".modal-root, .me-root, .pick-root, .mc-root")) return;   /* 입력 중이면 다음 기회에 */
+          try { sessionStorage.setItem("nonamed.verReload", String(Date.now())); } catch (e) {}
+          location.reload();
+        }).catch(function () { busy = false; });
+      };
+      setTimeout(run, 2000);
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") run(); });
+    } catch (e) {}
+  })();
+
   /* nonamed 앱(안드로이드): 받은 문자·카톡을 받은 주문함(nm_inbox)에 넣을 수 있게 로그인 정보(토큰·회사)를 앱에 넘김.
      앱은 토큰을 새로 고치지 않음(웹이 새로 고칠 때마다 다시 넘김) → 웹 로그인이 끊기지 않음 */
   function appBridge() {
