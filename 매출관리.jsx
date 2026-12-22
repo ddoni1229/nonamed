@@ -5117,37 +5117,6 @@ function App() {
         <div className={`content ${listCfg ? "is-cfg-mode" : ""}`}>
           <header className="page-head">
             <div className="page-head-l">
-              <h1 className="page-title">매출</h1>
-              <button type="button" className="btn-primary title-add" onClick={() => { setEntryInitial(null); setEntryOpen(true); }}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
-            </div>
-            <div className="page-actions">
-              {true ? (
-                <div className="nm-cfgm-wrap">
-                <button type="button" className={`btn-ghost ${listCfg ? "is-on-cfg" : ""}`} onClick={() => { if (listCfg) finishListCfg(); else setCfgMenu(o => !o); }}><CfgLabel on={listCfg} /></button>
-                {cfgMenu && !listCfg ? (
-                  <>
-                    <div className="vpm-scrim" onClick={() => setCfgMenu(false)} />
-                    <div className="vpm-menu nm-cfgm">
-                      <button type="button" className={"nm-cfgm-row" + (!activeListView ? " is-on" : "")} onClick={() => { resetListCols(); setActiveListView(null); setCfgMenu(false); }}><span className="nm-cfgm-ck">{!activeListView ? "✓" : ""}</span>기본 화면</button>
-                      <button type="button" className="nm-cfgm-row nm-cfgm-new" onClick={() => { setCfgMenu(false); listCfgNew.current = true; enterListCfg(); }}><span className="nm-cfgm-ck">＋</span>신규</button>
-                      {listViews.map(v => (
-                        <button key={v.code} type="button" className={"nm-cfgm-row" + (v.code === activeListView ? " is-on" : "")} onClick={() => { applyListView(v.code); setCfgMenu(false); }}><span className="nm-cfgm-ck">{v.code === activeListView ? "✓" : ""}</span>{v.name}</button>
-                      ))}
-                      <div className="nm-cfgm-div" />
-                      <button type="button" className="nm-cfgm-row" onClick={() => { setCfgMenu(false); listCfgNew.current = false; enterListCfg(); }}><span className="nm-cfgm-ck" />화면 설정</button>
-                    </div>
-                  </>
-                ) : null}
-              </div>
-              ) : null}
-              <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
-              <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>
-              <button type="button" className="btn-ghost" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
-            </div>
-          </header>
-
-
-          {/* primary view tabs */}
           <div className="view-row">
             <div className="view-tabs">
               {VIEW_TABS.map(v => (
@@ -5183,7 +5152,36 @@ function App() {
               </div>
             ) : null}
           </div>
+              <button type="button" className="btn-primary title-add" onClick={() => { setEntryInitial(null); setEntryOpen(true); }}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
+            </div>
+            <div className="page-actions">
+              <button type="button" className="btn-ghost" onClick={() => setMapOpen(true)}>{I.items} 품목 매핑</button>
+              <button type="button" className="btn-ghost" onClick={exportExcel}>{I.download} excel</button>
+              <button type="button" className="btn-ghost" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
+              {true ? (
+                <div className="nm-cfgm-wrap">
+                <button type="button" className={`btn-ghost ${listCfg ? "is-on-cfg" : ""}`} onClick={() => { if (listCfg) finishListCfg(); else setCfgMenu(o => !o); }}><CfgLabel on={listCfg} /></button>
+                {cfgMenu && !listCfg ? (
+                  <>
+                    <div className="vpm-scrim" onClick={() => setCfgMenu(false)} />
+                    <div className="vpm-menu nm-cfgm">
+                      <button type="button" className={"nm-cfgm-row" + (!activeListView ? " is-on" : "")} onClick={() => { resetListCols(); setActiveListView(null); setCfgMenu(false); }}><span className="nm-cfgm-ck">{!activeListView ? "✓" : ""}</span>기본 화면</button>
+                      <button type="button" className="nm-cfgm-row nm-cfgm-new" onClick={() => { setCfgMenu(false); listCfgNew.current = true; enterListCfg(); }}><span className="nm-cfgm-ck">＋</span>신규</button>
+                      {listViews.map(v => (
+                        <button key={v.code} type="button" className={"nm-cfgm-row" + (v.code === activeListView ? " is-on" : "")} onClick={() => { applyListView(v.code); setCfgMenu(false); }}><span className="nm-cfgm-ck">{v.code === activeListView ? "✓" : ""}</span>{v.name}</button>
+                      ))}
+                      <div className="nm-cfgm-div" />
+                      <button type="button" className="nm-cfgm-row" onClick={() => { setCfgMenu(false); listCfgNew.current = false; enterListCfg(); }}><span className="nm-cfgm-ck" />화면 설정</button>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+              ) : null}
+            </div>
+          </header>
 
+
+          {/* primary view tabs */}
           {/* period filter (기간별/상세) */}
           {showFilters ? (
             <div className="period-bar">
@@ -5508,7 +5506,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .nm-cfgm-ck{ width:16px; flex:none; text-align:center; font-size:12px; }
 .nm-cfgm-new{ color:var(--ink-3); }
 .nm-cfgm-div{ height:1px; background:var(--line); margin:4px 2px; }
-@media (max-width:760px){ .nm-cfgm{ left:0; right:auto; max-width:calc(100vw - 32px); } }
+@media (max-width:760px){ .nm-cfgm{ max-width:calc(100vw - 32px); } }
 
 /* Buttons */
 .btn-primary{

@@ -226,6 +226,98 @@ function nextCashId(records) {
   return "C-26-" + String(n + 1).padStart(4, "0");
 }
 // 은행 입출금 문자 간이 파서 — 한 줄당 한 건
+/* 분류 규칙 — "적요(문자 원문)에 이 글자가 있으면 이 계정과목" (거래처 없는 입금·지급 줄에 자동으로) */
+const CASH_RULES_KEY = "nonamed.cash.rules.v1";
+function cashRules() { try { const v = JSON.parse(localStorage.getItem(CASH_RULES_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function cashRuleFor(text, gubun, rules) {
+  const t = String(text || "").toLowerCase(); if (!t) return null;
+  return (rules || cashRules()).find(r => r && !r.off && r.text && r.account && t.includes(String(r.text).toLowerCase()) && (!r.gubun || r.gubun === gubun)) || null;
+}
+/* 분류 규칙 창 — 매출 매크로 창과 같은 구성(왼쪽 목록·오른쪽 조건/할 일·중단/삭제) */
+function cashRuleTitle(r) { return r.name || ((r.text || "…") + " → " + (r.account || "…")); }
+function cashRuleLine(r) { return "적요에 '" + (r.text || "") + "' 포함" + (r.gubun ? " · " + r.gubun : "") + " 이면 계정과목=" + (r.account || ""); }
+function CashRulesModal({ rules, onSave, onClose }) {
+  const [list, setList] = useState(() => (rules || []).map(r => ({ ...r })));
+  const [selId, setSelId] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const commit = (ls) => { setList(ls); onSave(ls); };
+  const select = (r) => { setSelId(r.id); setDraft({ ...r }); };
+  const startNew = () => { const r = { id: "r" + Date.now().toString(36), text: "", gubun: "", account: "", accountCode: "" }; setSelId(r.id); setDraft(r); };
+  const upd = (p) => setDraft(d => ({ ...d, ...p }));
+  const save = () => {
+    if (!draft) return;
+    const r = { ...draft, text: String(draft.text || "").trim() };
+    if (!r.text || !r.account) { showToast("적요 글자와 계정과목을 넣어 주세요"); return; }
+    const ls = list.some(x => x.id === r.id) ? list.map(x => x.id === r.id ? r : x) : [...list, r];
+    commit(ls); setDraft(r); showToast("분류 규칙을 저장했습니다");
+  };
+  const del = (id) => { const ls = list.filter(x => x.id !== id); commit(ls); if (selId === id) { setSelId(null); setDraft(null); } };
+  const toggle = (id) => commit(list.map(x => x.id === id ? { ...x, off: !x.off } : x));
+  useEffect(() => { if (!list.length) startNew(); else select(list[0]); }, []);
+  useEffect(() => { const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }; window.addEventListener("keydown", f, true); return () => window.removeEventListener("keydown", f, true); }, []);
+  return ReactDOM.createPortal(
+    <div className="mc-root" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="mc" role="dialog" aria-modal="true" aria-label="분류 규칙">
+        <header className="mc-head"><h3>분류 규칙</h3><button type="button" className="mc-new" onClick={startNew}>+ 새 규칙</button><button type="button" className="mc-x" aria-label="닫기" onClick={onClose}>✕</button></header>
+        <div className="mc-body">
+          <div className="mc-list">
+            {list.length ? list.map((r, ri) => (
+              <div key={r.id} className={"mc-item" + (selId === r.id ? " is-on" : "") + (r.off ? " is-off" : "")} onClick={() => select(r)}>
+                <b><span className="mc-rank">{ri + 1}</span>{cashRuleTitle(r)}{r.off ? <span className="mc-offtag">중단</span> : null}</b>
+                <span className="mc-line">{cashRuleLine(r)}</span>
+                <span className="mc-ops">
+                  <button type="button" className="mc-op" onClick={(e) => { e.stopPropagation(); toggle(r.id); }}>{r.off ? "다시 사용" : "중단"}</button>
+                  <button type="button" className="mc-op mc-op-del" onClick={(e) => { e.stopPropagation(); del(r.id); }}>삭제</button>
+                </span>
+              </div>
+            )) : <div className="mc-empty">아직 규칙이 없습니다</div>}
+          </div>
+          <div className="mc-edit">
+            {!draft ? <div className="mc-empty mc-empty-lg" /> : (
+              <React.Fragment>
+                <div className="mc-f"><span>조건</span>
+                  <div className="mc-conds">
+                    <div className="mc-cond">
+                      <span className="mc-chip">적요·문자</span>
+                      <select className="mc-subsel" value="has" onChange={() => {}}><option value="has">포함</option></select>
+                      <input className="mc-val" style={{ flex: 1, minWidth: 0, height: 38, border: "1px solid var(--line)", borderRadius: 8, padding: "0 12px", font: "inherit", background: "#fff" }} value={draft.text || ""} autoFocus onChange={(e) => upd({ text: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") save(); }} />
+                    </div>
+                    <div className="mc-cond">
+                      <span className="mc-chip">구분</span>
+                      <select className="mc-subsel" value={draft.gubun || ""} onChange={(e) => upd({ gubun: e.target.value })}>
+                        <option value="">입금·지급</option><option value="입금">입금</option><option value="지급">지급</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div className="mc-f"><span>할 일</span>
+                  <div className="mc-acts">
+                    <div className="mc-act">
+                      <div className="mc-act-h"><em className="is-fill">칸 바꾸기</em></div>
+                      <div className="mc-fill">
+                        <select value="account" onChange={() => {}}><option value="account">계정과목</option></select>
+                        <span className="mc-arrow">←</span>
+                        <select value={draft.account || ""} onChange={(e) => { const a = ACCOUNT_MASTER.find(x => x.name === e.target.value); upd({ account: e.target.value, accountCode: a ? String(a.code) : "" }); }}>
+                          <option value="">계정과목 선택</option>
+                          {ACCOUNT_MASTER.map(a => <option key={a.code} value={a.name}>{a.code} {a.name}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </React.Fragment>
+            )}
+          </div>
+        </div>
+        <footer className="mc-foot">
+          {draft && list.some(x => x.id === draft.id) ? <button type="button" className="mc-delbtn" onClick={() => del(draft.id)}>삭제</button> : null}
+          <span className="mc-err" />
+          <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
+          {draft ? <button type="button" className="btn-primary" onClick={save}>저장</button> : null}
+        </footer>
+      </div>
+    </div>, document.body);
+}
 function parseSms(text) {
   const out = [];
   text.split(/\n+/).forEach(line => {
@@ -237,7 +329,9 @@ function parseSms(text) {
     const dm = t.match(/(\d{2})[./-](\d{2})/);
     const date = dm ? ("2026-" + dm[1] + "-" + dm[2]) : TODAY;
     const words = t.replace(/[\d,./:원*\[\]()-]/g, " ").split(/\s+/).filter(w => w.length >= 2 && !/입금|출금|이체|잔액|은행|체크|국민|신한|우리|하나|농협|카카오|토스|님/.test(w));
-    out.push({ date, kind, partner: words[words.length - 1] || "미확인", amount, memo: "문자 자동등록", source: "문자", srcText: t });
+    const rule = cashRuleFor(t, kind === "입금" ? "입금" : "지급");
+    if (rule) out.push({ date, kind, partner: "", account: rule.account, accountCode: rule.accountCode || "", amount, memo: rule.text, source: "문자", srcText: t });
+    else out.push({ date, kind, partner: words[words.length - 1] || "미확인", amount, memo: "문자 자동등록", source: "문자", srcText: t });
   });
   return out;
 }
@@ -289,6 +383,23 @@ function CashModal({ open, onSave, onClose, initial }) {
   };
   const [picker, setPicker] = useState(null); // {row, q}
   const [codeEdit, setCodeEdit] = useState(null); // 계정코드·거래처코드 칸에 치는 중인 값 {k, v}
+  const [rules, setRules] = usePersistedList(CASH_RULES_KEY, []);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  /* 규칙 자동 적용: 거래처 없는 입금·지급 줄의 적요에 규칙 글자가 있으면 계정과목을 채움(사람이 고른 값은 안 바꿈) */
+  useEffect(() => {
+    if (!open) return;
+    let changed = false;
+    const next = lines.map(l => {
+      const auto = !!l.accAuto, hasAcc = String(l.account || "").trim();
+      if (!(l.gubun === "입금" || l.gubun === "지급") || String(l.partner || "").trim()) { if (auto) { changed = true; return { ...l, account: "", accountCode: "", accAuto: false }; } return l; }
+      if (hasAcc && !auto) return l;
+      const r = cashRuleFor(l.memo, l.gubun, rules);
+      if (r) { if (auto && l.account === r.account) return l; changed = true; return { ...l, account: r.account, accountCode: r.accountCode || "", accAuto: true }; }
+      if (auto) { changed = true; return { ...l, account: "", accountCode: "", accAuto: false }; }
+      return l;
+    });
+    if (changed) setLines(next);
+  }, [lines, rules, open]);
   const gridRef = useRef(null);
   // 휴대폰 카드 보기용 칸 이름 (data-l)
   useEffect(() => { const g = gridRef.current; if (!g) return; const cols = (window.__cashEntryCols || []); g.querySelectorAll(".vch-row").forEach(r => Array.from(r.children).forEach((c, j) => { const col = cols[j - 1]; if (j > 0 && col) c.setAttribute("data-l", col.label); })); });
@@ -328,6 +439,21 @@ function CashModal({ open, onSave, onClose, initial }) {
   const [panelPickFor, setPanelPickFor] = useState(null);
   const [panelNameFor, setPanelNameFor] = useState(null);
   const [activeRow, setActiveRow] = useState(null);
+  const [rowSel, setRowSel] = useState(() => new Set());
+  const rowPaint = useRef(null);
+  const dragLn = useRef(null);
+  useEffect(() => { const up = () => { rowPaint.current = null; }; window.addEventListener("mouseup", up); return () => window.removeEventListener("mouseup", up); }, []);
+  useEffect(() => { if (open) setRowSel(new Set()); }, [open]);
+  const lnFill = (ls) => { const n = [...ls]; while (n.length < 5) n.push(emptyLine()); return n; };
+  const removeSel = () => { setLines(ls => lnFill(ls.filter((_, j) => !rowSel.has(j)))); setRowSel(new Set()); setInvalid(new Set()); };
+  const moveSel = (dir) => {
+    const idx = [...rowSel].sort((a, b) => a - b); if (!idx.length) return;
+    if (dir < 0 && idx[0] === 0) return;
+    if (dir > 0 && idx[idx.length - 1] >= lines.length - 1) return;
+    setLines(ls => { const n = [...ls]; const order = dir < 0 ? idx : [...idx].reverse(); order.forEach(i => { const t = n[i + dir]; n[i + dir] = n[i]; n[i] = t; }); return n; });
+    setRowSel(new Set(idx.map(i => i + dir))); setInvalid(new Set());
+  };
+  const moveLn = (from, to) => { if (from == null || to == null || from === to) return; setLines(ls => { const n = [...ls]; const [m] = n.splice(from, 1); n.splice(to, 0, m); return n; }); setRowSel(new Set()); setInvalid(new Set()); };
   useEffect(() => { if (!ecfg) { setEcolPop(null); setEAddColOpen(false); setEEditCol(null); } }, [ecfg]);
   useEffect(() => {
     const move = (e) => { if (!erz.current) return; const { key, x, w } = erz.current; ec.setWidth(key, Math.max(60, w + (e.clientX - x))); };
@@ -446,6 +572,7 @@ function CashModal({ open, onSave, onClose, initial }) {
           <div><h2 className="modal-title">입·출금 입력</h2></div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <wf.WinTools />
+            {ecfg ? <button type="button" className="btn-ghost btn-sm" onClick={() => setRulesOpen(true)}>⚡ 분류 규칙{rules.length ? " " + rules.length : ""}</button> : null}
             <ViewPresetMenu views={ec.views} activeCode={ec.activeView} enabled={true} onApply={ec.applyView} onSaveNew={() => setESaveOpen(true)} onOverwrite={(c) => setEOwCode(c)} onRename={ec.renameView} onDelete={ec.deleteView} />
             <button type="button" className={`btn-ghost btn-sm ${ecfg ? "is-on-cfg" : ""}`} onClick={() => { if (ecfg) setEDonePrompt(true); else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없습니다. 저장 후 신규 입력화면에서 가능합니다."); else { esnap.current = ec.snapshot(); setEcfg(true); } }}><CfgLabel on={ecfg} /></button>
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
@@ -503,7 +630,16 @@ function CashModal({ open, onSave, onClose, initial }) {
           <div className="entry-main">
           <div ref={gridRef} style={{ flex: 1, minWidth: 0 }}>
           <div className="vch-wrap" style={{ position: "relative" }}>
-          <div className="vch">
+          {rowSel.size > 0 ? (
+            <div className="rowsel-bar">
+              <span className="rowsel-cnt">{rowSel.size}행 선택</span>
+              <button type="button" className="btn-ghost btn-sm" disabled={Math.min(...rowSel) === 0} onClick={() => moveSel(-1)}>▲ 위로</button>
+              <button type="button" className="btn-ghost btn-sm" disabled={Math.max(...rowSel) >= lines.length - 1} onClick={() => moveSel(1)}>▼ 아래로</button>
+              <button type="button" className="btn-ghost btn-sm btn-danger" onClick={removeSel}>{I.trash} 삭제</button>
+              <button type="button" className="btn-ghost btn-sm" onClick={() => setRowSel(new Set())}>선택 해제</button>
+            </div>
+          ) : null}
+          <div className="vch" onDoubleClick={(e) => { const cell = e.target.closest(".vc"); const b = cell && cell.querySelector(".srch-btn"); if (b && !b.disabled) b.click(); }}>
             <div className="vch-grid vch-head" style={{ gridTemplateColumns: tmpl }}>
               <div className="vc c">No</div>
               {(window.__cashEntryCols = displayCols, null)}
@@ -521,16 +657,20 @@ function CashModal({ open, onSave, onClose, initial }) {
               ))}
             </div>
             {lines.map((l, i) => (
-              <div key={i} className="vch-grid vch-row" style={{ gridTemplateColumns: tmpl }} onFocusCapture={() => setActiveRow(i)}>
-                <div className="vc c vc-no">{i + 1}</div>
+              <div key={i} className={"vch-grid vch-row" + (rowSel.has(i) ? " row-sel" : "")} style={{ gridTemplateColumns: tmpl }} onFocusCapture={() => setActiveRow(i)}
+                onDragOver={(e) => { if (dragLn.current != null) e.preventDefault(); }}
+                onDrop={(e) => { if (dragLn.current == null) return; e.preventDefault(); moveLn(dragLn.current, i); dragLn.current = null; }}>
+                <div className="vc c vc-no" draggable onDragStart={() => { dragLn.current = i; rowPaint.current = null; }} onDragEnd={() => { dragLn.current = null; }}
+                  onMouseDown={() => { const val = !rowSel.has(i); rowPaint.current = { val }; setRowSel(prev => { const n = new Set(prev); if (val) n.add(i); else n.delete(i); return n; }); }}
+                  onMouseEnter={() => { const rp = rowPaint.current; if (rp) setRowSel(prev => { const n = new Set(prev); if (rp.val) n.add(i); else n.delete(i); return n; }); }}>{i + 1}</div>
                 {displayCols.map(c => {
                   const hidCls = ecfg && c.hidden ? " is-colhidden" : "";
                   if (c.key === "gubun") return (
                 <div key="gubun" className={"vc vc-in" + hidCls} style={{ position: "relative" }}>
                   <input data-cell={`${i}-gubun`} value={l.gubun} placeholder=""
                     onFocus={() => setGbPop({ row: i, hi: Math.max(0, GUBUNS.indexOf(l.gubun)) })}
-                    onBlur={() => setTimeout(() => setGbPop(p => p && p.row === i ? null : p), 120)}
-                    onChange={(e) => { upd(i, "gubun", e.target.value); setGbPop({ row: i, hi: 0 }); }}
+                    onBlur={() => { const v = String(l.gubun || "").trim(); if (v && !GUBUNS.includes(v)) upd(i, "gubun", ""); setTimeout(() => setGbPop(p => p && p.row === i ? null : p), 120); }}
+                    onChange={(e) => { const v = e.target.value; upd(i, "gubun", v); setGbPop({ row: i, hi: Math.max(0, gbList(v).indexOf(v)) }); }}
                     onKeyDown={(e) => {
                       const list = gbList(l.gubun);
                       if (gbPop && gbPop.row === i && list.length) {
@@ -538,6 +678,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                         if (e.key === "ArrowUp") { e.preventDefault(); setGbPop(p => ({ ...p, hi: Math.max(p.hi - 1, 0) })); return; }
                         if (e.key === "Enter") { e.preventDefault(); setGubun(i, list[gbPop.hi] || list[0]); setGbPop(null); setTimeout(() => focusNext(i, "gubun"), 30); return; }
                       }
+                      if (e.key === "Enter" && l.gubun && !GUBUNS.includes(l.gubun)) { e.preventDefault(); setGubun(i, ""); return; }
                       if (e.key === "Enter") { e.preventDefault(); focusNext(i, "gubun"); if ((l.gubun === "입금" || l.gubun === "지급") && !String(l.acct || "").trim()) openAcctPick(i); }
                     }} />
                   {gbPop && gbPop.row === i ? (() => { const list = gbList(l.gubun); return list.length ? (
@@ -615,7 +756,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                   if (c.key === "account") return (
                 <div key="account" className={"vc vc-in" + hidCls + (invalid.has(`${i}-account`) ? " vc-bad" : "")}>
                   <input data-cell={`${i}-account`} value={dv(c, l, "account")}
-                    onChange={(e) => upd(i, "account", e.target.value)}
+                    onChange={(e) => { upd(i, "account", e.target.value); upd(i, "accAuto", false); }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         const t = l.account.trim();
@@ -697,6 +838,7 @@ function CashModal({ open, onSave, onClose, initial }) {
             <button type="button" className="btn-primary" onClick={submit}>{initial ? "수정저장" : "저장"} <kbd className="btn-kbd">F8</kbd></button>
           </div>
         </footer>
+        {rulesOpen ? <CashRulesModal rules={rules} onClose={() => setRulesOpen(false)} onSave={(v) => setRules(v)} /> : null}
         {picker ? (picker.kind === "acct" ? (
           <PickerOverlay
             title="계좌 검색"
@@ -744,7 +886,7 @@ function CashModal({ open, onSave, onClose, initial }) {
               { key: "name", label: "계정과목명", strong: true },
             ]}
             initialQuery={picker.q}
-            onPick={(it) => { upd(picker.row, "account", it.name); upd(picker.row, "accountCode", String(it.code || "")); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "account"), 30); }}
+            onPick={(it) => { upd(picker.row, "account", it.name); upd(picker.row, "accountCode", String(it.code || "")); upd(picker.row, "accAuto", false); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "account"), 30); }}
             onClose={() => { const r = picker.row; setPicker(null); setTimeout(() => focusCell(r, "account"), 30); }} />
         ) : (
           <PickerOverlay
@@ -1134,7 +1276,8 @@ function App() {
   const [viewPickOpen, setViewPickOpen] = useState(false);
   const [view, setView] = useState("조회");
   const [period, setPeriod] = useState("기본");
-  const [pdOpen, setPdOpen] = useState(false); // 휴대폰: 기간 칸 펼침
+  const [pdOpen, setPdOpen] = useState(false);
+  const [pdDraft, setPdDraft] = useState("기본");
   const [appliedRange, setAppliedRange] = useState(() => new URLSearchParams(window.location.search).get("q") ? { from: "", to: "" } : CASH_DFLT_RANGE);
   const [checked, setChecked] = useState(() => new Set());
   const CASH_RBASE = CASH_COLUMNS.map(c => ({ key: c.key, label: c.label, width: c.width, locked: c.key === "id" }));
@@ -1183,6 +1326,18 @@ function App() {
     const s = q.trim().toLowerCase();
     return [r.partner, r.memo, r.id].some(v => (v || "").toLowerCase().includes(s));
   }).slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  const exportExcel = () => {
+    const base = CASH_COLUMNS.map(c => ({ key: c.key, label: c.label }));
+    const cols = cc.visibleCols.filter(c => c.key !== "journal");
+    const matrix = filtered.map(r => cols.map(c => {
+      if (c.isCustom) return (r[c.key] != null && r[c.key] !== "" ? r[c.key] : calcFlatCol(c.def, r, base)) || "";
+      if (c.key === "amount") return r.kind === "출금" ? -r.amount : r.amount;
+      if (c.key === "source") return r.source === "문자" ? "문자" : "직접 입력";
+      const v = r[c.key]; return v == null || v === "—" ? "" : String(v);
+    }));
+    nmExcel(`입출금_${TODAY}`, cols.map(c => c.label), matrix);
+    showToast(`${filtered.length}건을 내려받았습니다`);
+  };
   const counts = { 전체: records.length, 입금: records.filter(r => r.kind === "입금").length, 출금: records.filter(r => r.kind === "출금").length };
 
   return (
@@ -1193,8 +1348,26 @@ function App() {
         <div className={`content ${cfg ? "is-cfg-mode" : ""}`}>
           <header className="page-head">
             <div className="page-head-l">
-              <h1 className="page-title">입출금</h1>
-              <button type="button" className="btn-primary title-add" onClick={() => setAddOpen(true)}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
+          <div className="view-row">
+            <div className="view-tabs">
+              {["조회", "상세", "패널"].map(v => (
+                <button key={v} type="button" className={`view-tab ${view === v ? "is-on" : ""} ${cfg ? "is-disabled" : ""}`} disabled={cfg} onClick={() => { if (!cfg) setView(v); }}>{v}</button>
+              ))}
+            </div>
+            <div className="hist-strip">
+              <span className="hist-label">최근 전표</span>
+              <div className="hist-items">
+                {records.slice(0, 6).map(r => (
+                  <button key={r.id} type="button" className="hist-chip" onClick={() => setEditRec(r)} title={`${r.partner || r.account} · ${fmt(r.amount)}원`}>
+                    <span className="hc-date">{r.date.slice(5)}</span>
+                    <span className="hc-partner">{r.partner || r.account || r.kind}</span>
+                    <span className="hc-amt">{fmt(r.amount)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+              <button type="button" className="btn-primary title-add" onClick={() => setAddOpen(true)}>신규 <kbd className="btn-kbd">F2</kbd></button>
               {cc.views.length > 0 ? (() => { const av = cc.views.find(v => v.code === cc.activeView); return (
                 <div className="active-view-wrap">
                   <button type="button" className={`active-view ${av ? "" : "is-none"}`} title="화면 선택" onClick={() => setViewPickOpen(o => !o)}>
@@ -1225,93 +1398,75 @@ function App() {
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {view === "조회" ? <React.Fragment>
               {cfg ? <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={cc.renameView} onDelete={cc.deleteView} /> : null}
-              <button type="button" className={`btn-ghost btn-sm ${cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cfg) setDonePrompt(true); else setCfg(true); }}><CfgLabel on={cfg} /></button>
               </React.Fragment> : null}
-              <button type="button" className="btn-ghost btn-sm" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
+              <button type="button" className="btn-ghost" disabled={cfg} onClick={() => { if (!cfg) exportExcel(); }}>{I.download} excel</button>
+              <button type="button" className="btn-ghost" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
+              <button type="button" className={`btn-ghost ${cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cfg) setDonePrompt(true); else setCfg(true); }}><CfgLabel on={cfg} /></button>
             </div>
           </header>
 
-          <div className="view-row">
-            <div className="view-tabs">
-              {["조회", "상세", "패널"].map(v => (
-                <button key={v} type="button" className={`view-tab ${view === v ? "is-on" : ""} ${cfg ? "is-disabled" : ""}`} disabled={cfg} onClick={() => { if (!cfg) setView(v); }}>{v}</button>
-              ))}
-            </div>
-            <div className="hist-strip">
-              <span className="hist-label">최근 전표</span>
-              <div className="hist-items">
-                {records.slice(0, 6).map(r => (
-                  <button key={r.id} type="button" className="hist-chip" onClick={() => setEditRec(r)} title={`${r.partner || r.account} · ${fmt(r.amount)}원`}>
-                    <span className="hc-date">{r.date.slice(5)}</span>
-                    <span className="hc-partner">{r.partner || r.account || r.kind}</span>
-                    <span className="hc-amt">{fmt(r.amount)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className={"nm-tools" + (pdOpen ? " is-pd" : "")}>
           <div className="period-bar">
-            <button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} aria-expanded={pdOpen} aria-label="기간" onClick={() => setPdOpen(o => !o)}>
-              <svg viewBox="0 0 24 24" fill="none" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
-              <span className="pd-range">{(() => { const pr = period === "기본" ? [appliedRange.from, appliedRange.to] : (periodRange(period) || ["", ""]); const f2 = (v) => v ? v.slice(5).replace("-", "/") : "…"; return (pr[0] || pr[1]) ? f2(pr[0]) + " ~ " + f2(pr[1]) : "전체 기간"; })()}</span>
-              <svg viewBox="0 0 24 24" fill="none" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </button>
-            <div className="seg seg-sm period-seg">
-              {PERIOD_OPTIONS.map(p => (
-                <button key={p} type="button" className={`seg-item ${period === p ? "is-on" : ""}`} onClick={() => setPeriod(p)}>{p}</button>
-              ))}
+            <div className="pd-wrap">
+              <button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} onClick={() => { if (!pdOpen) { setPdDraft(period); setRange(appliedRange); } setPdOpen(o => !o); }}>
+                <svg viewBox="0 0 24 24" fill="none" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+                <span className="pd-name">{period === "기본" ? "기간" : period}</span>
+                <span className="pd-range">{(() => { const pr = period === "기본" ? [appliedRange.from, appliedRange.to] : (periodRange(period) || ["", ""]); const f2 = (v) => v ? v.slice(5).replace("-", "/") : "…"; return (pr[0] || pr[1]) ? f2(pr[0]) + " ~ " + f2(pr[1]) : "전체 기간"; })()}</span>
+                <svg viewBox="0 0 24 24" fill="none" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </button>
+              {pdOpen ? (
+                <React.Fragment>
+                  <div className="cfg-scrim" onClick={() => setPdOpen(false)} />
+                  <div className="pd-pop">
+                    <div className="seg seg-sm period-seg">
+                      {PERIOD_OPTIONS.map(p => (
+                        <button key={p} type="button" className={`seg-item ${pdDraft === p ? "is-on" : ""}`} onClick={() => setPdDraft(p)}>{p}</button>
+                      ))}
+                    </div>
+                    {pdDraft === "기본" ? (() => { const drDirty = pdDraft !== period || (range.from !== appliedRange.from || range.to !== appliedRange.to); const drOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v); const drBad = !drOk(range.from) || !drOk(range.to) || (range.from && range.to && range.to < range.from); return (
+                      <div className="daterange">
+                        <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
+                        <span className="dr-sep">~</span>
+                        <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.to} min={range.from || undefined} max="9999-12-31" onChange={(e) => setRange(r => ({ ...r, to: drFix(e.target.value) }))} />
+                        {(range.from || range.to) ? (
+                          <button type="button" className="dr-clear" onClick={() => setRange({ from: "", to: "" })} title="기간 지정 해제">{I.close}</button>
+                        ) : null}
+                        <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않습니다", "info"); return; } setAppliedRange(range); setPeriod("기본"); setPdOpen(false); }}>{I.search} 검색</button>
+                        <button type="button" className="dr-savedef" onClick={() => { const f = range.from ? new Date(range.from) : null; const t = new Date(TODAY); const back = f ? Math.max(0, Math.round((t - f) / (1000 * 60 * 60 * 24 * 30.4))) : 3; try { localStorage.setItem("nonamed.cash.defaultRange.v1", JSON.stringify({ back })); } catch (e) {} showToast(`기본 기간을 최근 ${back}개월로 저장했습니다`); }}>기본값 설정</button>
+                      </div>
+                    ); })() : (
+                      (() => { const pr = periodRange(pdDraft); return pr ? (
+                        <div className="daterange dr-readonly">
+                          <span className="dr-val">{pr[0]}</span>
+                          <span className="dr-sep">~</span>
+                          <span className="dr-val">{pr[1]}</span>
+                          <button type="button" className={"dr-apply" + (pdDraft !== period ? " is-dirty" : "")} onClick={() => { setPeriod(pdDraft); setPdOpen(false); }}>{I.search} 검색</button>
+                        </div>
+                      ) : null; })()
+                    )}
+                  </div>
+                </React.Fragment>
+              ) : null}
             </div>
-            {period === "기본" ? (() => { const drDirty = (range.from !== appliedRange.from || range.to !== appliedRange.to); const drOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v); const drBad = !drOk(range.from) || !drOk(range.to) || (range.from && range.to && range.to < range.from); return (
-              <div className="daterange">
-                <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.from} max={range.to || "9999-12-31"} onChange={(e) => setRange(r => ({ ...r, from: drFix(e.target.value) }))} />
-                <span className="dr-sep">~</span>
-                <NmDate className={"dr-input" + (drDirty ? " is-dirty" : "") + (drBad ? " is-bad" : "")} value={range.to} min={range.from || undefined} max="9999-12-31" onChange={(e) => setRange(r => ({ ...r, to: drFix(e.target.value) }))} />
-                {(range.from || range.to) ? (
-                  <button type="button" className="dr-clear" onClick={() => { setRange({ from: "", to: "" }); setAppliedRange({ from: "", to: "" }); }} title="기간 지정 해제">{I.close}</button>
-                ) : null}
-                <button type="button" className={"dr-apply" + (drDirty ? " is-dirty" : "") + (drBad ? " is-disabled" : "")} onClick={() => { if (drBad) { showToast("끝 일자가 시작 일자보다 빠르거나 형식이 맞지 않습니다", "info"); return; } setAppliedRange(range); }}>{I.search} 검색</button>
-                <button type="button" className="dr-dflt" title="지금 기간 길이를 다음부터 기본 기간으로" onClick={() => { const f = range.from ? new Date(range.from) : null; const t = new Date(TODAY); const back = f ? Math.max(0, Math.round((t - f) / (1000 * 60 * 60 * 24 * 30.4))) : 3; try { localStorage.setItem("nonamed.cash.defaultRange.v1", JSON.stringify({ back })); } catch (e) {} showToast(`기본 기간을 최근 ${back}개월로 저장했습니다`); }}>기본값 설정</button>
-              </div>
-            ); })() : (
-              (() => { const pr = periodRange(period); return pr ? (
-                <div className="daterange dr-readonly">
-                  <span className="dr-val">{pr[0]}</span>
-                  <span className="dr-sep">~</span>
-                  <span className="dr-val">{pr[1]}</span>
-                </div>
-              ) : null; })()
-            )}
-          </div>
-
-          <div className="toolbar">
-            <div className="list-search">
+            <div className="list-search pb-search">
               <span className="ls-icon">{I.search}</span>
               <input type="text" placeholder="거래처·메모·전표번호 검색" value={qIn.value} onChange={qIn.onChange} onKeyDown={qIn.onKeyDown} onPaste={(e) => { const text = (e.clipboardData || window.clipboardData)?.getData("text") || ""; const parsed = parseSms(text); if (parsed.length > 0) { e.preventDefault(); setSmsInitial(text); setSmsOpen(true); setQ(""); } }} />
             </div>
-            <div className="seg seg-sm">
+            <div className="seg seg-sm period-status">
               {FILTER_TABS.map(k => (
                 <button key={k} type="button" className={`seg-item ${filter === k ? "is-on" : ""}`} onClick={() => setFilter(k)}>{k} <span style={{ opacity: .55, fontSize: 11 }}>{counts[k] || 0}</span></button>
               ))}
             </div>
-            <div className="tb-meta">
-              {checked.size > 0 ? (
-                <React.Fragment>
-                  <span className="tb-selcnt">{checked.size}건 선택</span>
-                  <button type="button" className="btn-ghost btn-sm" onClick={copyChecked}>복사</button>
-                  <button type="button" className="btn-ghost btn-sm btn-danger" onClick={deleteChecked}>선택 삭제</button>
-                </React.Fragment>
-              ) : null}
-            </div>
           </div>
 
-          </div>
-          <div className="summary-bar nm-sum-title">
-            <div className="sm-info">
-              <span className="sm-period">입출금 내역</span>
+          {checked.size > 0 ? (
+            <div className="toolbar">
+              <div className="tb-meta">
+                <span className="tb-selcnt">{checked.size}건 선택</span>
+                <button type="button" className="btn-ghost btn-sm" onClick={copyChecked}>복사</button>
+                <button type="button" className="btn-ghost btn-sm btn-danger" onClick={deleteChecked}>선택 삭제</button>
+              </div>
             </div>
-          </div>
+          ) : null}
 
           {view === "조회" ? (
             <CashTable rows={filtered} cfg={cfg} onDelete={removeRecord} onOpen={(r) => setEditRec(r)} cc={cc} checked={checked} setChecked={setChecked} />
@@ -1546,8 +1701,16 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .period-search{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px Inter,"Noto Sans KR",sans-serif; padding:8px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
 .period-search:hover{ background:var(--accent-ink); }
 .period-search svg{ width:15px; height:15px; }
-.pd-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:500 12.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.pd-btn.is-on{ border-color:var(--ink-3); }
+.period-status{ margin-left:0; }
+.period-bar .pb-search{ flex:1; min-width:200px; height:36px; }
+.pd-wrap{ position:relative; }
+.pd-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:500 13px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; }
+.pd-btn:hover, .pd-btn.is-on{ border-color:var(--ink-3); }
+.pd-name{ font-weight:600; }
+.pd-range{ color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.pd-pop{ position:absolute; top:42px; left:0; z-index:41; width:max-content; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 44px -16px rgba(0,0,0,.28); padding:12px; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+.pd-pop .daterange{ flex-wrap:nowrap; }
+.pd-pop .dr-apply, .pd-pop .dr-savedef{ white-space:nowrap; }
 .period-bar{
   display:flex; align-items:center; gap:14px; flex-wrap: wrap;
   background: var(--card); border: 1px solid var(--line);  border-radius: 14px; padding: 10px 14px;
@@ -1737,6 +1900,13 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vc.r{ justify-content:flex-end; text-align:right; font-variant-numeric: tabular-nums; }
 .vch-head .vc{ background: var(--card-2); font: 600 11.5px Inter,"Noto Sans KR",sans-serif; letter-spacing:0; color: var(--ink-2); min-height: 32px; white-space:nowrap; }
 .vch-foot .vc{ background: var(--card-2); font-weight: 600; border-top: 1.5px solid var(--line); min-height: 34px; white-space:nowrap; }
+.vch .srch-btn{ display:none !important; }
+.vch-row .vc-no{ cursor:pointer; user-select:none; }
+.vch-row .vc-no:hover{ color: var(--ink); background: var(--bg-2); }
+.vch-row.row-sel > .vc{ background: var(--accent-soft, #EEF2FF); }
+.vch-row.row-sel > .vc-no{ color: var(--accent-ink, #111); font-weight:700; }
+.rowsel-bar{ position:absolute; left:0; right:0; top:0; z-index:6; height:38px; display:flex; align-items:center; gap:8px; padding:0 12px; background:var(--accent-soft, #F2F2F2); border-radius:8px; box-shadow:0 0 0 1px var(--line); }
+.rowsel-cnt{ font-size:12.5px; font-weight:600; color:var(--accent-ink, #111); margin-right:4px; }
 .vc-no{ color: var(--ink-3); font-family:Inter,"Noto Sans KR",sans-serif; font-size: 12px; }
 .vc-kind{ font-weight: 600; font-size: 12.5px; color: var(--ink-3); white-space:nowrap; }
 .vc-kind.is-in{ color: var(--good); }
@@ -1747,6 +1917,7 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .vc-in input:focus{ background: #fff; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .vc-in input::placeholder{ color: rgba(17,17,17,.28); font-weight: 400; }
 .vc-in.vc-blocked{ background: repeating-linear-gradient(45deg, var(--bg-2), var(--bg-2) 4px, transparent 4px, transparent 9px); }
+.dr-savedef{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink-2); font:500 12px Inter,"Noto Sans KR",sans-serif; padding:7px 12px; border-radius:9px; }
 .dr-dflt{ appearance:none; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:500 12.5px Inter,"Noto Sans KR",sans-serif; color:var(--ink-2); cursor:pointer; margin-left:6px; } .dr-dflt:hover{ background:var(--card-2); }
 .vc-in.vc-bad{ box-shadow: inset 0 0 0 2px var(--bad); background: color-mix(in oklab, var(--bad) 8%, #fff); }
 .vc-in input:disabled{ cursor: not-allowed; background: transparent; }

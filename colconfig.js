@@ -4119,12 +4119,67 @@ function PanelFieldPicker(_ref18) {
     onClick: onClose
   }, "\uC644\uB8CC")))));
 }
+var PW_IDEAS = ["거래처 전화번호 주소", "거래처 전체", "품목 규격 단위 판매가", "품목 전체", "현재고 안전재고 입고예정", "재고 전체"];
+function pwParse(text) {
+  var t = " " + String(text || "") + " ";
+  var out = [];
+  [].concat(PANEL_FIELD_DEFS).sort(function (x, y) {
+    return y.label.length - x.label.length;
+  }).forEach(function (d) {
+    if (t.includes(d.label)) {
+      if (!out.includes(d.key)) out.push(d.key);
+      t = t.split(d.label).join(" ");
+    }
+  });
+  ["거래처", "품목", "재고"].forEach(function (cat) {
+    if (t.includes(cat) && !out.some(function (k) {
+      return (PANEL_FIELD_DEFS.find(function (d) {
+        return d.key === k;
+      }) || {}).cat === cat;
+    })) PANEL_FIELD_DEFS.filter(function (d) {
+      return d.cat === cat;
+    }).forEach(function (d) {
+      if (!out.includes(d.key)) out.push(d.key);
+    });
+  });
+  return out;
+}
+function pwSampleCtx() {
+  var rd = function rd(k) {
+    try {
+      var v = JSON.parse(localStorage.getItem(k) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  var it = rd(NM_LIST_KEY.품목)[0] || null,
+    pt = rd(NM_LIST_KEY.거래처)[0] || null;
+  return {
+    item: it ? {
+      code: it.code,
+      name: it.name,
+      spec: it.spec,
+      unit: it.unit,
+      price: it.cost != null && it.cost !== "" ? Number(it.cost) : null,
+      sell: it.price != null && it.price !== "" ? Number(it.price) : null
+    } : null,
+    partner: pt ? {
+      name: pt.name,
+      ceo: pt.ceo,
+      code: pt.biz || pt.bizNo || "",
+      phone: pt.phone,
+      region: pt.addr || pt.region
+    } : null
+  };
+}
 function PanelSettingsModal(_ref19) {
   var open = _ref19.open,
     _ref19$initialName = _ref19.initialName,
     initialName = _ref19$initialName === void 0 ? "" : _ref19$initialName,
     _ref19$initialFields = _ref19.initialFields,
     initialFields = _ref19$initialFields === void 0 ? [] : _ref19$initialFields,
+    ctx = _ref19.ctx,
     onSave = _ref19.onSave,
     onClose = _ref19.onClose;
   var _useState131 = useState(initialName),
@@ -4135,37 +4190,58 @@ function PanelSettingsModal(_ref19) {
     _useState134 = _slicedToArray(_useState133, 2),
     fields = _useState134[0],
     setFields = _useState134[1];
-  var _useState135 = useState("품목"),
+  var _useState135 = useState(""),
     _useState136 = _slicedToArray(_useState135, 2),
-    srcCat = _useState136[0],
-    setSrcCat = _useState136[1];
-  var inputRef = useRef(null);
+    ask = _useState136[0],
+    setAsk = _useState136[1];
+  var _useState137 = useState(null),
+    _useState138 = _slicedToArray(_useState137, 2),
+    pop = _useState138[0],
+    setPop = _useState138[1];
+  var _useState139 = useState(false),
+    _useState140 = _slicedToArray(_useState139, 2),
+    touched = _useState140[0],
+    setTouched = _useState140[1];
+  var askRef = useRef(null);
   useEffect(function () {
     if (open) {
       setName(initialName);
       setFields(initialFields);
+      setAsk("");
+      setPop(null);
+      setTouched(!!initialName && !/^(위젯|패널)\s*[A-Z0-9]*$/.test(initialName));
       setTimeout(function () {
-        return inputRef.current && inputRef.current.focus();
+        return askRef.current && askRef.current.focus();
       }, 40);
     }
   }, [open]);
+  var save = function save() {
+    var n = name.trim() || "위젯";
+    onSave(n, fields);
+  };
   useEffect(function () {
     if (!open) return;
     var fn = function fn(e) {
       if (e.key === "Escape") {
         e.stopImmediatePropagation();
         e.preventDefault();
-        onClose();
+        if (document.querySelector(".nm-pw .wm-pop")) setPop(null);else onClose();
+      } else if (e.key === "F8") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        save();
       }
     };
     window.addEventListener("keydown", fn, true);
     return function () {
       return window.removeEventListener("keydown", fn, true);
     };
-  }, [open, onClose]);
+  });
+  var sample = useMemo(function () {
+    return open ? ctx || pwSampleCtx() : null;
+  }, [open]);
   if (!open) return null;
-  var cats = ["품목", "거래처", "재고"];
-  var sel = new Set(fields);
+  var cats = ["거래처", "품목", "재고"];
   var toggle = function toggle(k) {
     return setFields(function (prev) {
       return prev.includes(k) ? prev.filter(function (x) {
@@ -4173,126 +4249,208 @@ function PanelSettingsModal(_ref19) {
       }) : [].concat(_toConsumableArray(prev), [k]);
     });
   };
-  var save = function save() {
-    if (!name.trim()) return;
-    onSave(name.trim(), fields);
+  var catOf = function catOf(k) {
+    return (PANEL_FIELD_DEFS.find(function (d) {
+      return d.key === k;
+    }) || {}).cat;
   };
-  return React.createElement("div", {
-    className: "modal-root",
+  var make = function make(txt) {
+    var t = String(txt != null ? txt : ask).trim();
+    if (!t) return;
+    var ks = pwParse(t);
+    if (!ks.length) {
+      showToast("항목을 찾지 못했습니다", "info");
+      return;
+    }
+    setFields(ks);
+    if (!touched) {
+      var cs = cats.filter(function (c) {
+        return ks.some(function (k) {
+          return catOf(k) === c;
+        });
+      });
+      setName(cs.length === 1 ? cs[0] + " 정보" : cs.join("·"));
+    }
+  };
+  return ReactDOM.createPortal(React.createElement("div", {
+    className: "modal-root wm-root nm-pw",
     role: "dialog",
     "aria-modal": "true",
-    style: {
-      zIndex: 93
+    ref: function ref(el) {
+      if (el) el.__nmEsc = function () {
+        if (document.querySelector(".nm-pw .wm-pop")) setPop(null);else onClose();
+      };
     }
-  }, React.createElement("div", {
-    className: "modal-scrim",
+  }, React.createElement("button", {
+    type: "button",
+    className: "wm-scrim",
+    "aria-label": "\uB2EB\uAE30",
     onClick: onClose
   }), React.createElement("div", {
-    className: "modal modal-newitem modal-addcol"
-  }, React.createElement("header", {
-    className: "modal-head"
-  }, React.createElement("div", null, React.createElement("div", {
-    className: "addcol-code-badge"
-  }, "\uC704\uC82F \uC124\uC815"), React.createElement("input", {
-    ref: inputRef,
-    className: "modal-title-input",
+    className: "wm"
+  }, React.createElement("div", {
+    className: "wm-head"
+  }, React.createElement("h2", null, "\uC704\uC82F \uC124\uC815"), React.createElement("button", {
+    type: "button",
+    className: "wm-x",
+    "aria-label": "\uB2EB\uAE30",
+    onClick: onClose
+  }, CC_I.close)), React.createElement("div", {
+    className: "wm-body"
+  }, React.createElement("div", {
+    className: "wm-ask"
+  }, React.createElement("span", {
+    className: "wm-lbl"
+  }, "\uBB34\uC5C7\uC744 \uBCFC\uAE4C\uC694?"), React.createElement("textarea", {
+    ref: askRef,
+    rows: 4,
+    value: ask,
+    onChange: function onChange(e) {
+      return setAsk(e.target.value);
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+        e.preventDefault();
+        make();
+      }
+    }
+  }), React.createElement("button", {
+    type: "button",
+    className: "wm-go",
+    disabled: !ask.trim(),
+    onClick: function onClick() {
+      return make();
+    }
+  }, "\uB9CC\uB4E4\uAE30"), React.createElement("div", {
+    className: "wm-ideas"
+  }, PW_IDEAS.map(function (t) {
+    return React.createElement("button", {
+      key: t,
+      type: "button",
+      onClick: function onClick() {
+        setAsk(t);
+        make(t);
+      }
+    }, t);
+  }))), React.createElement("div", {
+    className: "wm-pv"
+  }, React.createElement("label", {
+    className: "wm-name"
+  }, React.createElement("span", null, "\uC774\uB984"), React.createElement("input", {
     value: name,
     onChange: function onChange(e) {
-      return setName(e.target.value);
+      setName(e.target.value);
+      setTouched(true);
     },
     onKeyDown: function onKeyDown(e) {
       if (e.key === "Enter") save();
-    },
-    placeholder: "\uD328\uB110 \uC774\uB984"
-  })), React.createElement("button", {
-    type: "button",
-    className: "modal-close",
-    onClick: onClose
-  }, CC_I.close)), React.createElement("div", {
-    className: "addcol-cols"
-  }, React.createElement("div", {
-    className: "ni-body"
-  }, React.createElement("div", {
-    className: "fld"
-  }, React.createElement("span", {
-    className: "fld-label"
-  }, "\uAE30\uC874 \uC815\uBCF4\uC5D0\uC11C \uAC00\uC838\uC624\uAE30"), React.createElement("div", {
-    className: "field-chips"
-  }, cats.map(function (c) {
-    return React.createElement("button", {
-      key: c,
-      type: "button",
-      className: "field-chip ".concat(srcCat === c ? "is-on" : ""),
-      onClick: function onClick() {
-        return setSrcCat(c);
-      }
-    }, c);
-  }))), React.createElement("div", {
-    className: "addcol-divider"
-  }, React.createElement("span", null, srcCat, " \uD56D\uBAA9 \uC120\uD0DD")), React.createElement("div", {
-    className: "pfp-chips",
-    style: {
-      marginTop: 4
     }
-  }, PANEL_FIELD_DEFS.filter(function (d) {
-    return d.cat === srcCat;
-  }).map(function (d) {
-    return React.createElement("button", {
-      type: "button",
-      key: d.key,
-      className: "field-chip ".concat(sel.has(d.key) ? "is-on" : ""),
-      onClick: function onClick() {
-        return toggle(d.key);
-      }
-    }, sel.has(d.key) ? "✓ " : "", d.label);
-  }))), React.createElement("aside", {
-    className: "addcol-existing"
-  }, React.createElement("div", {
-    className: "ae-h"
-  }, "\uCD94\uAC00\uB41C \uD56D\uBAA9", fields.length ? " · " + fields.length + "개" : ""), fields.length === 0 ? React.createElement("div", {
-    className: "ae-empty"
-  }, "\uC67C\uCABD\uC5D0\uC11C \uD45C\uC2DC\uD560 \uD56D\uBAA9\uC744 \uC120\uD0DD\uD558\uC138\uC694.") : React.createElement("div", {
-    className: "ae-list"
-  }, fields.map(function (k) {
-    var d = PANEL_FIELD_DEFS.find(function (x) {
-      return x.key === k;
-    });
-    if (!d) return null;
+  })), React.createElement("div", {
+    className: "wm-chips"
+  }, cats.map(function (c) {
+    var n = fields.filter(function (k) {
+      return catOf(k) === c;
+    }).length;
     return React.createElement("div", {
-      key: k,
-      className: "ae-item"
-    }, React.createElement("span", {
-      className: "ae-code"
-    }, d.cat), React.createElement("span", {
-      className: "ae-name"
-    }, d.label), React.createElement("button", {
+      className: "wm-chip-w",
+      key: c
+    }, React.createElement("button", {
       type: "button",
-      className: "rs-info-rm",
-      title: "\uC81C\uAC70",
+      className: "wm-chip" + (pop === c ? " is-open" : ""),
+      onClick: function onClick() {
+        return setPop(function (p) {
+          return p === c ? null : c;
+        });
+      }
+    }, React.createElement("span", null, c), React.createElement("b", null, n ? n + "개" : "없음"), React.createElement("svg", {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      width: "12",
+      height: "12"
+    }, React.createElement("path", {
+      d: "M6 9l6 6 6-6",
+      stroke: "currentColor",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }))), pop === c ? React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "pw-scrim",
+      onClick: function onClick() {
+        return setPop(null);
+      }
+    }), React.createElement("div", {
+      className: "wm-pop"
+    }, PANEL_FIELD_DEFS.filter(function (d) {
+      return d.cat === c;
+    }).map(function (d) {
+      return React.createElement("button", {
+        key: d.key,
+        type: "button",
+        onClick: function onClick() {
+          return toggle(d.key);
+        }
+      }, React.createElement("span", {
+        className: "pw-ck" + (fields.includes(d.key) ? " is-on" : "")
+      }, fields.includes(d.key) ? CC_I.check : null), d.label);
+    }))) : null);
+  })), fields.length ? React.createElement("div", {
+    className: "pw-card"
+  }, React.createElement("div", {
+    className: "pw-card-h"
+  }, name.trim() || "위젯"), fields.map(function (k) {
+    var fv = panelFieldValue(k, sample);
+    return React.createElement("div", {
+      className: "pw-row",
+      key: k
+    }, React.createElement("span", {
+      className: "pw-l"
+    }, fv.label), React.createElement("span", {
+      className: "pw-v"
+    }, fv.value === "" ? "—" : fv.value), React.createElement("button", {
+      type: "button",
+      className: "pw-rm",
+      "aria-label": "\uBE7C\uAE30",
       onClick: function onClick() {
         return toggle(k);
       }
     }, CC_I.close));
-  })))), React.createElement("footer", {
-    className: "modal-foot"
-  }, React.createElement("div", {
-    className: "ff-left"
-  }), React.createElement("div", {
-    className: "ff-right"
-  }, React.createElement("button", {
+  })) : React.createElement("div", {
+    className: "wm-blank"
+  }, React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    width: "28",
+    height: "28"
+  }, React.createElement("path", {
+    d: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    strokeLinejoin: "round"
+  }))), React.createElement("div", {
+    className: "wm-foot"
+  }, React.createElement("span", {
+    style: {
+      flex: 1
+    }
+  }), React.createElement("button", {
     type: "button",
-    className: "btn-ghost",
+    className: "wm-btn",
     onClick: onClose
   }, "\uCDE8\uC18C"), React.createElement("button", {
     type: "button",
-    className: "btn-primary",
+    className: "wm-btn is-main",
     onClick: save
-  }, "\uC800\uC7A5 ", React.createElement("kbd", {
-    className: "btn-kbd"
-  }, "F8"))))));
+  }, "\uC800\uC7A5")))))), document.body);
 }
+(function injectPwCss() {
+  if (document.getElementById("nm-pw-css")) return;
+  var s = document.createElement("style");
+  s.id = "nm-pw-css";
+  s.textContent = "\n.nm-pw.wm-root{ position:fixed; inset:0; z-index:95; display:grid; place-items:center; padding:24px; }\n.nm-pw .wm-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }\n.nm-pw .wm{ position:relative; width:min(880px,100%); max-height:calc(100dvh - 48px); overflow:auto; background:#fff; border-radius:18px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; color:#111; }\n.nm-pw .wm-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 24px 14px; border-bottom:1px solid #F0F0F0; position:sticky; top:0; background:#fff; z-index:6; }\n.nm-pw .wm-head h2{ margin:0; font-size:20px; font-weight:700; }\n.nm-pw .wm-x{ width:36px; height:36px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; }\n.nm-pw .wm-x svg{ width:18px; height:18px; }\n.nm-pw .wm-x:hover{ background:#F3F3F3; }\n.nm-pw .wm-body{ display:grid; grid-template-columns:300px 1fr; min-height:440px; }\n.nm-pw .wm-ask{ padding:20px 24px; border-right:1px solid #F0F0F0; display:flex; flex-direction:column; gap:12px; }\n.nm-pw .wm-lbl{ font-size:13px; font-weight:600; color:#444; }\n.nm-pw .wm-ask textarea{ border:2px solid #111; border-radius:12px; padding:12px 14px; font:15px/1.5 Inter,\"Noto Sans KR\",sans-serif; resize:none; outline:none; color:#111; }\n.nm-pw .wm-go{ height:46px; border:0; border-radius:12px; background:#111; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }\n.nm-pw .wm-go:disabled{ opacity:.35; cursor:default; }\n.nm-pw .wm-ideas{ display:flex; flex-wrap:wrap; gap:6px; }\n.nm-pw .wm-ideas button{ height:32px; padding:0 12px; border:1px solid #E2E2E2; border-radius:999px; background:#fff; font-size:13px; color:#111; cursor:pointer; }\n.nm-pw .wm-ideas button:hover{ border-color:#111; }\n.nm-pw .wm-pv{ padding:20px 24px; display:flex; flex-direction:column; gap:14px; background:#FBFBFB; min-width:0; }\n.nm-pw .wm-name{ display:flex; align-items:center; gap:10px; height:44px; border-radius:10px; background:#fff; border:1px solid #E2E2E2; padding:0 12px; color:#6B6B6B; }\n.nm-pw .wm-name span{ font-size:13px; flex:none; }\n.nm-pw .wm-name input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:15px; font-weight:600; color:#111; }\n.nm-pw .wm-name:focus-within{ border-color:#111; }\n.nm-pw .wm-chips{ display:flex; flex-wrap:wrap; gap:6px; }\n.nm-pw .wm-chip-w{ position:relative; }\n.nm-pw .wm-chip{ height:36px; padding:0 12px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:13px; color:#111; display:flex; align-items:center; gap:6px; cursor:pointer; }\n.nm-pw .wm-chip span{ color:#6B6B6B; } .nm-pw .wm-chip b{ font-weight:600; }\n.nm-pw .wm-chip.is-open, .nm-pw .wm-chip:hover{ border-color:#111; }\n.nm-pw .pw-scrim{ position:fixed; inset:0; z-index:4; }\n.nm-pw .wm-pop{ position:absolute; left:0; top:42px; z-index:5; min-width:170px; max-height:320px; overflow:auto; background:#fff; border-radius:12px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.16); display:flex; flex-direction:column; gap:2px; }\n.nm-pw .wm-pop button{ height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; font-size:14px; text-align:left; cursor:pointer; color:#111; display:flex; align-items:center; gap:8px; white-space:nowrap; }\n.nm-pw .wm-pop button:hover{ background:#F6F6F6; }\n.nm-pw .pw-ck{ width:16px; height:16px; border-radius:5px; border:1.5px solid #CFCFCF; display:grid; place-items:center; flex:none; }\n.nm-pw .pw-ck.is-on{ background:#111; border-color:#111; color:#fff; }\n.nm-pw .pw-ck svg{ width:11px; height:11px; }\n.nm-pw .wm-blank{ flex:1; display:grid; place-items:center; color:#CFCFCF; border:2px dashed #E6E6E6; border-radius:14px; min-height:220px; }\n.nm-pw .pw-card{ flex:1; background:#fff; border:1px solid #E8E8E8; border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:2px; max-width:360px; }\n.nm-pw .pw-card-h{ font-size:14px; font-weight:700; margin-bottom:6px; }\n.nm-pw .pw-row{ display:flex; align-items:center; gap:10px; min-height:32px; border-top:1px solid #F3F3F3; font-size:13px; }\n.nm-pw .pw-l{ color:#6B6B6B; flex:none; min-width:76px; }\n.nm-pw .pw-v{ flex:1; min-width:0; text-align:right; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.nm-pw .pw-rm{ width:22px; height:22px; border:0; border-radius:6px; background:transparent; color:#9A9A9A; display:grid; place-items:center; cursor:pointer; flex:none; }\n.nm-pw .pw-rm:hover{ background:#F0F0F0; color:#111; }\n.nm-pw .pw-rm svg{ width:12px; height:12px; }\n.nm-pw .wm-foot{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }\n.nm-pw .wm-btn{ height:44px; padding:0 18px; border:1px solid #DADADA; border-radius:12px; background:#fff; font-size:14px; cursor:pointer; color:#111; }\n.nm-pw .wm-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; padding:0 20px; }\n@media (max-width:760px){\n  .nm-pw.wm-root{ padding:0; place-items:end stretch; }\n  .nm-pw .wm{ border-radius:18px 18px 0 0; max-height:92dvh; }\n  .nm-pw .wm-body{ grid-template-columns:1fr; min-height:0; }\n  .nm-pw .wm-ask{ border-right:0; border-bottom:1px solid #F0F0F0; }\n  .nm-pw .pw-card{ max-width:none; }\n}\n";
+  document.head.appendChild(s);
+})();
 function usePanels(newKey, legacyKey) {
-  var _useState137 = useState(function () {
+  var _useState141 = useState(function () {
       var init = null;
       try {
         var v = JSON.parse(localStorage.getItem(newKey));
@@ -4315,9 +4473,9 @@ function usePanels(newKey, legacyKey) {
       }];
       return init;
     }),
-    _useState138 = _slicedToArray(_useState137, 2),
-    panels = _useState138[0],
-    setPanels = _useState138[1];
+    _useState142 = _slicedToArray(_useState141, 2),
+    panels = _useState142[0],
+    setPanels = _useState142[1];
   useEffect(function () {
     try {
       localStorage.setItem(newKey, JSON.stringify(panels));
@@ -4519,10 +4677,10 @@ function InfoPanelBody(_ref20) {
     zone = _ref20.zone;
   var startRz = usePanelResize(api.setPanelWidth, api.setPanelHeight);
   var drag = api.dragRef;
-  var _useState139 = useState(null),
-    _useState140 = _slicedToArray(_useState139, 2),
-    menuFor = _useState140[0],
-    setMenuFor = _useState140[1];
+  var _useState143 = useState(null),
+    _useState144 = _slicedToArray(_useState143, 2),
+    menuFor = _useState144[0],
+    setMenuFor = _useState144[1];
   var openMenu = function openMenu(e, id) {
     var b = e.currentTarget.getBoundingClientRect();
     setMenuFor({
@@ -4750,14 +4908,14 @@ function SearchCondModal(_ref21) {
     onSearch = _ref21.onSearch,
     onClose = _ref21.onClose;
   var K = "nm.searchcfg." + prefix;
-  var _useState141 = useState([]),
-    _useState142 = _slicedToArray(_useState141, 2),
-    hidden = _useState142[0],
-    setHidden = _useState142[1];
-  var _useState143 = useState(false),
-    _useState144 = _slicedToArray(_useState143, 2),
-    cfg = _useState144[0],
-    setCfg = _useState144[1];
+  var _useState145 = useState([]),
+    _useState146 = _slicedToArray(_useState145, 2),
+    hidden = _useState146[0],
+    setHidden = _useState146[1];
+  var _useState147 = useState(false),
+    _useState148 = _slicedToArray(_useState147, 2),
+    cfg = _useState148[0],
+    setCfg = _useState148[1];
   useEffect(function () {
     try {
       var v = JSON.parse(localStorage.getItem(K));
@@ -4989,12 +5147,12 @@ function usePersistedList(key, initial) {
       return null;
     }
   };
-  var _useState145 = useState(function () {
+  var _useState149 = useState(function () {
       return read() || (typeof initial === "function" ? initial() : initial) || [];
     }),
-    _useState146 = _slicedToArray(_useState145, 2),
-    list = _useState146[0],
-    setList = _useState146[1];
+    _useState150 = _slicedToArray(_useState149, 2),
+    list = _useState150[0],
+    setList = _useState150[1];
   var skip = useRef(false),
     keyRef = useRef(key);
   useEffect(function () {
@@ -5713,12 +5871,12 @@ function cashPaymentsFor(kind) {
   });
 }
 function useCashPayments(kind) {
-  var _useState147 = useState(function () {
+  var _useState151 = useState(function () {
       return cashPaymentsFor(kind);
     }),
-    _useState148 = _slicedToArray(_useState147, 2),
-    v = _useState148[0],
-    setV = _useState148[1];
+    _useState152 = _slicedToArray(_useState151, 2),
+    v = _useState152[0],
+    setV = _useState152[1];
   useEffect(function () {
     var fn = function fn() {
       return setV(cashPaymentsFor(kind));
@@ -5741,10 +5899,10 @@ function useSharedDocs() {
       매출: readDocs("매출")
     };
   };
-  var _useState149 = useState(load),
-    _useState150 = _slicedToArray(_useState149, 2),
-    docs = _useState150[0],
-    setDocs = _useState150[1];
+  var _useState153 = useState(load),
+    _useState154 = _slicedToArray(_useState153, 2),
+    docs = _useState154[0],
+    setDocs = _useState154[1];
   useEffect(function () {
     var fn = function fn() {
       return setDocs(load());
@@ -5970,22 +6128,22 @@ function useCcLookup(_ref26) {
     useState = _React2.useState,
     useEffect = _React2.useEffect,
     useRef = _React2.useRef;
-  var _useState151 = useState(null),
-    _useState152 = _slicedToArray(_useState151, 2),
-    lookupFor = _useState152[0],
-    setLookupFor = _useState152[1];
-  var _useState153 = useState(null),
-    _useState154 = _slicedToArray(_useState153, 2),
-    lkSug = _useState154[0],
-    setLkSug = _useState154[1];
   var _useState155 = useState(null),
     _useState156 = _slicedToArray(_useState155, 2),
-    newEntry = _useState156[0],
-    setNewEntry = _useState156[1];
-  var _useState157 = useState(false),
+    lookupFor = _useState156[0],
+    setLookupFor = _useState156[1];
+  var _useState157 = useState(null),
     _useState158 = _slicedToArray(_useState157, 2),
-    editMode = _useState158[0],
-    setEditMode = _useState158[1];
+    lkSug = _useState158[0],
+    setLkSug = _useState158[1];
+  var _useState159 = useState(null),
+    _useState160 = _slicedToArray(_useState159, 2),
+    newEntry = _useState160[0],
+    setNewEntry = _useState160[1];
+  var _useState161 = useState(false),
+    _useState162 = _slicedToArray(_useState161, 2),
+    editMode = _useState162[0],
+    setEditMode = _useState162[1];
   var LK_BUILTIN = builtin || {};
   var readLists = function readLists() {
     try {
@@ -7534,12 +7692,12 @@ var NmDate = React.forwardRef(function NmDate(props, ref) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
     return m ? [m[1], m[2], m[3]] : ["", "", ""];
   };
-  var _useState159 = useState(function () {
+  var _useState163 = useState(function () {
       return split(value);
     }),
-    _useState160 = _slicedToArray(_useState159, 2),
-    p = _useState160[0],
-    setP = _useState160[1];
+    _useState164 = _slicedToArray(_useState163, 2),
+    p = _useState164[0],
+    setP = _useState164[1];
   var yR = useRef(null),
     mR = useRef(null),
     dR = useRef(null),
@@ -7725,10 +7883,10 @@ function NmTime(props) {
     className = props.className,
     style = props.style,
     disabled = props.disabled;
-  var _useState161 = useState(value || ""),
-    _useState162 = _slicedToArray(_useState161, 2),
-    t = _useState162[0],
-    setT = _useState162[1];
+  var _useState165 = useState(value || ""),
+    _useState166 = _slicedToArray(_useState165, 2),
+    t = _useState166[0],
+    setT = _useState166[1];
   useEffect(function () {
     setT(value || "");
   }, [value]);

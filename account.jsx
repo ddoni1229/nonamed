@@ -399,6 +399,20 @@ Object.assign(window, { AccountMenu, OnboardModal, CompanyModal, PaymentModal, a
 /* 팝업 뒤 배경은 흐리게(블러) 하지 않음 — 모든 화면 공통 */
 /* 설정 모드 표시줄 — 글자 없이 버튼만 오른쪽에 */
 body .cfg-hint{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:6px !important; display:flex !important; justify-content:flex-end; align-items:center; gap:6px; }
+/* 메뉴 윗줄: [탭][+ 신규] ……… [excel][엑셀 일괄 등록][⋯] — 메뉴 이름은 아래 메뉴바에 있으니 제목 없음 */
+body .page-head{ align-items:center; }
+body .page-head .page-head-l{ display:flex; align-items:center; gap:10px; min-width:0; flex-wrap:wrap; }
+body .page-head .view-row{ display:contents; }
+body .page-head .page-head-l > *{ order:5; }
+body .page-head .page-head-l .view-tabs{ order:1; }
+body .page-head .page-head-l .title-add{ order:2; }
+body .page-head .page-head-l .hist-strip{ order:3; margin-left:6px; }
+body .page-head .hist-strip{ min-width:0; overflow:hidden; }
+body .page-head .title-add{ height:28px !important; min-height:0 !important; padding:0 10px !important; font-size:12.5px !important; border-radius:8px !important; gap:4px; }
+body .page-head .title-add svg{ display:none; }
+body .page-head .btn-ghost{ height:28px !important; min-height:0 !important; padding:0 10px !important; font-size:12.5px !important; border-radius:8px !important; gap:5px; }
+body .page-head .btn-ghost svg{ width:13px; height:13px; }
+body .page-head .title-add .btn-kbd{ font-size:10px; padding:1px 4px; }
 /* 모든 팝업 제목줄 = 브라우저 탭 높이(40px) */
 body :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head){ min-height:40px; padding-top:4px !important; padding-bottom:4px !important; padding-left:16px !important; padding-right:8px !important; align-items:center !important; box-sizing:border-box; }
 body :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(h1,h2,h3,.modal-title,.ac-title){ font-size:15px !important; line-height:1.3 !important; letter-spacing:-.01em; margin:0; }

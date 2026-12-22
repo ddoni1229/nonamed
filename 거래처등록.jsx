@@ -1236,7 +1236,11 @@ function App(props) {
         <div className={`content ${cc.cfg ? "is-cfg-mode" : ""}`}>
           <header className="page-head">
             <div className="page-head-l">
-              <h1 className="page-title">거래처</h1>
+          {window.ActivityApp ? (
+            <div className="view-row"><div className="view-tabs">
+              {PARTNER_TABS.map(v => <button key={v} type="button" className={`view-tab ${tab === v ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg) setTab(v); }}>{v}</button>)}
+            </div></div>
+          ) : null}
               <button type="button" className="btn-primary title-add" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; openNew(); }}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
               {cc.views.length > 0 ? (() => { const av = cc.views.find(v => v.code === cc.activeView); return (
                 <div className="active-view-wrap">
@@ -1269,17 +1273,11 @@ function App(props) {
             <div className="page-actions">
               <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cc.cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} />
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
-              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) setImportOpen(true); }}>{I.upload} 엑셀 일괄 등록</button>
+              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
             </div>
           </header>
-
-          {window.ActivityApp ? (
-            <div className="view-row"><div className="view-tabs">
-              {PARTNER_TABS.map(v => <button key={v} type="button" className={`view-tab ${tab === v ? "is-on" : ""} ${cc.cfg ? "is-disabled" : ""}`} disabled={cc.cfg} onClick={() => { if (!cc.cfg) setTab(v); }}>{v}</button>)}
-            </div></div>
-          ) : null}
 
           {/* toolbar */}
 

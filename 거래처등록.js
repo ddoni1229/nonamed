@@ -3679,9 +3679,21 @@ function App(props) {
     className: "page-head"
   }, React.createElement("div", {
     className: "page-head-l"
-  }, React.createElement("h1", {
-    className: "page-title"
-  }, "\uAC70\uB798\uCC98"), React.createElement("button", {
+  }, window.ActivityApp ? React.createElement("div", {
+    className: "view-row"
+  }, React.createElement("div", {
+    className: "view-tabs"
+  }, PARTNER_TABS.map(function (v) {
+    return React.createElement("button", {
+      key: v,
+      type: "button",
+      className: "view-tab ".concat(tab === v ? "is-on" : "", " ").concat(cc.cfg ? "is-disabled" : ""),
+      disabled: cc.cfg,
+      onClick: function onClick() {
+        if (!cc.cfg) setTab(v);
+      }
+    }, v);
+  }))) : null, React.createElement("button", {
     type: "button",
     className: "btn-primary title-add",
     disabled: cc.cfg,
@@ -3786,14 +3798,6 @@ function App(props) {
     }
   }, "\uCD08\uAE30\uD654") : null, React.createElement("button", {
     type: "button",
-    className: "btn-ghost ".concat(cc.cfg ? "is-on-cfg" : ""),
-    onClick: function onClick() {
-      if (cc.cfg) finishListCfg();else enterListCfg();
-    }
-  }, React.createElement(CfgLabel, {
-    on: cc.cfg
-  })), React.createElement("button", {
-    type: "button",
     className: "btn-ghost",
     disabled: cc.cfg,
     onClick: function onClick() {
@@ -3806,21 +3810,15 @@ function App(props) {
     onClick: function onClick() {
       if (!cc.cfg) setImportOpen(true);
     }
-  }, I.upload, " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"))), window.ActivityApp ? React.createElement("div", {
-    className: "view-row"
-  }, React.createElement("div", {
-    className: "view-tabs"
-  }, PARTNER_TABS.map(function (v) {
-    return React.createElement("button", {
-      key: v,
-      type: "button",
-      className: "view-tab ".concat(tab === v ? "is-on" : "", " ").concat(cc.cfg ? "is-disabled" : ""),
-      disabled: cc.cfg,
-      onClick: function onClick() {
-        if (!cc.cfg) setTab(v);
-      }
-    }, v);
-  }))) : null, React.createElement("div", {
+  }, I.upload, " \uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D"), React.createElement("button", {
+    type: "button",
+    className: "btn-ghost ".concat(cc.cfg ? "is-on-cfg" : ""),
+    onClick: function onClick() {
+      if (cc.cfg) finishListCfg();else enterListCfg();
+    }
+  }, React.createElement(CfgLabel, {
+    on: cc.cfg
+  })))), React.createElement("div", {
     className: "toolbar tb-one"
   }, React.createElement("div", {
     className: "list-search"

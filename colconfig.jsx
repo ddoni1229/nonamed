@@ -1362,80 +1362,191 @@ function PanelFieldPicker({ open, selected = [], onToggle, onClose }) {
   );
 }
 
-// 패널 설정 모달 — 이름 + 표시 항목 선택 통합 (입력항목 설정과 동일한 형태)
-function PanelSettingsModal({ open, initialName = "", initialFields = [], onSave, onClose }) {
+// 위젯 설정 — 대시보드 "위젯 만들기"와 같은 화면 (왼쪽: 말로 만들기 / 오른쪽: 이름·항목·미리보기)
+const PW_IDEAS = ["거래처 전화번호 주소", "거래처 전체", "품목 규격 단위 판매가", "품목 전체", "현재고 안전재고 입고예정", "재고 전체"];
+function pwParse(text) {
+  let t = " " + String(text || "") + " ";
+  const out = [];
+  [...PANEL_FIELD_DEFS].sort((x, y) => y.label.length - x.label.length).forEach(d => {
+    if (t.includes(d.label)) { if (!out.includes(d.key)) out.push(d.key); t = t.split(d.label).join(" "); }
+  });
+  ["거래처", "품목", "재고"].forEach(cat => {
+    if (t.includes(cat) && !out.some(k => (PANEL_FIELD_DEFS.find(d => d.key === k) || {}).cat === cat))
+      PANEL_FIELD_DEFS.filter(d => d.cat === cat).forEach(d => { if (!out.includes(d.key)) out.push(d.key); });
+  });
+  return out;
+}
+function pwSampleCtx() {
+  const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const it = rd(NM_LIST_KEY.품목)[0] || null, pt = rd(NM_LIST_KEY.거래처)[0] || null;
+  return {
+    item: it ? { code: it.code, name: it.name, spec: it.spec, unit: it.unit, price: it.cost != null && it.cost !== "" ? Number(it.cost) : null, sell: it.price != null && it.price !== "" ? Number(it.price) : null } : null,
+    partner: pt ? { name: pt.name, ceo: pt.ceo, code: pt.biz || pt.bizNo || "", phone: pt.phone, region: pt.addr || pt.region } : null,
+  };
+}
+function PanelSettingsModal({ open, initialName = "", initialFields = [], ctx, onSave, onClose }) {
   const [name, setName] = useState(initialName);
   const [fields, setFields] = useState(initialFields);
-  const [srcCat, setSrcCat] = useState("품목");
-  const inputRef = useRef(null);
-  useEffect(() => { if (open) { setName(initialName); setFields(initialFields); setTimeout(() => inputRef.current && inputRef.current.focus(), 40); } }, [open]);
+  const [ask, setAsk] = useState("");
+  const [pop, setPop] = useState(null);
+  const [touched, setTouched] = useState(false);
+  const askRef = useRef(null);
+  useEffect(() => { if (open) { setName(initialName); setFields(initialFields); setAsk(""); setPop(null); setTouched(!!initialName && !/^(위젯|패널)\s*[A-Z0-9]*$/.test(initialName)); setTimeout(() => askRef.current && askRef.current.focus(), 40); } }, [open]);
+  const save = () => { const n = name.trim() || "위젯"; onSave(n, fields); };
   useEffect(() => {
     if (!open) return;
-    const fn = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); onClose(); } };
+    const fn = (e) => {
+      if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); if (document.querySelector(".nm-pw .wm-pop")) setPop(null); else onClose(); }
+      else if (e.key === "F8") { e.stopImmediatePropagation(); e.preventDefault(); save(); }
+    };
     window.addEventListener("keydown", fn, true);
     return () => window.removeEventListener("keydown", fn, true);
-  }, [open, onClose]);
+  });
+  const sample = useMemo(() => (open ? (ctx || pwSampleCtx()) : null), [open]);
   if (!open) return null;
-  const cats = ["품목", "거래처", "재고"];
-  const sel = new Set(fields);
+  const cats = ["거래처", "품목", "재고"];
   const toggle = (k) => setFields(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k]);
-  const save = () => { if (!name.trim()) return; onSave(name.trim(), fields); };
-  return (
-    <div className="modal-root" role="dialog" aria-modal="true" style={{ zIndex: 93 }}>
-      <div className="modal-scrim" onClick={onClose} />
-      <div className="modal modal-newitem modal-addcol">
-        <header className="modal-head">
-          <div>
-            <div className="addcol-code-badge">위젯 설정</div>
-            <input ref={inputRef} className="modal-title-input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") save(); }} placeholder="패널 이름" />
-          </div>
-          <button type="button" className="modal-close" onClick={onClose}>{CC_I.close}</button>
-        </header>
-        <div className="addcol-cols">
-          <div className="ni-body">
-            <div className="fld">
-              <span className="fld-label">기존 정보에서 가져오기</span>
-              <div className="field-chips">
-                {cats.map(c => (
-                  <button key={c} type="button" className={`field-chip ${srcCat === c ? "is-on" : ""}`} onClick={() => setSrcCat(c)}>{c}</button>
-                ))}
-              </div>
-            </div>
-            <div className="addcol-divider"><span>{srcCat} 항목 선택</span></div>
-            <div className="pfp-chips" style={{ marginTop: 4 }}>
-              {PANEL_FIELD_DEFS.filter(d => d.cat === srcCat).map(d => (
-                <button type="button" key={d.key} className={`field-chip ${sel.has(d.key) ? "is-on" : ""}`} onClick={() => toggle(d.key)}>{sel.has(d.key) ? "✓ " : ""}{d.label}</button>
-              ))}
+  const catOf = (k) => (PANEL_FIELD_DEFS.find(d => d.key === k) || {}).cat;
+  const make = (txt) => {
+    const t = String(txt != null ? txt : ask).trim(); if (!t) return;
+    const ks = pwParse(t);
+    if (!ks.length) { showToast("항목을 찾지 못했습니다", "info"); return; }
+    setFields(ks);
+    if (!touched) { const cs = cats.filter(c => ks.some(k => catOf(k) === c)); setName(cs.length === 1 ? cs[0] + " 정보" : cs.join("·")); }
+  };
+  return ReactDOM.createPortal(
+    <div className="modal-root wm-root nm-pw" role="dialog" aria-modal="true" ref={(el) => { if (el) el.__nmEsc = () => { if (document.querySelector(".nm-pw .wm-pop")) setPop(null); else onClose(); }; }}>
+      <button type="button" className="wm-scrim" aria-label="닫기" onClick={onClose} />
+      <div className="wm">
+        <div className="wm-head">
+          <h2>위젯 설정</h2>
+          <button type="button" className="wm-x" aria-label="닫기" onClick={onClose}>{CC_I.close}</button>
+        </div>
+        <div className="wm-body">
+          <div className="wm-ask">
+            <span className="wm-lbl">무엇을 볼까요?</span>
+            <textarea ref={askRef} rows={4} value={ask} onChange={(e) => setAsk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); make(); } }} />
+            <button type="button" className="wm-go" disabled={!ask.trim()} onClick={() => make()}>만들기</button>
+            <div className="wm-ideas">
+              {PW_IDEAS.map(t => <button key={t} type="button" onClick={() => { setAsk(t); make(t); }}>{t}</button>)}
             </div>
           </div>
-          <aside className="addcol-existing">
-            <div className="ae-h">추가된 항목{fields.length ? " · " + fields.length + "개" : ""}</div>
-            {fields.length === 0 ? (
-              <div className="ae-empty">왼쪽에서 표시할 항목을 선택하세요.</div>
-            ) : (
-              <div className="ae-list">
-                {fields.map(k => { const d = PANEL_FIELD_DEFS.find(x => x.key === k); if (!d) return null; return (
-                  <div key={k} className="ae-item">
-                    <span className="ae-code">{d.cat}</span>
-                    <span className="ae-name">{d.label}</span>
-                    <button type="button" className="rs-info-rm" title="제거" onClick={() => toggle(k)}>{CC_I.close}</button>
+          <div className="wm-pv">
+            <label className="wm-name">
+              <span>이름</span>
+              <input value={name} onChange={(e) => { setName(e.target.value); setTouched(true); }} onKeyDown={(e) => { if (e.key === "Enter") save(); }} />
+            </label>
+            <div className="wm-chips">
+              {cats.map(c => { const n = fields.filter(k => catOf(k) === c).length; return (
+                <div className="wm-chip-w" key={c}>
+                  <button type="button" className={"wm-chip" + (pop === c ? " is-open" : "")} onClick={() => setPop(p => p === c ? null : c)}>
+                    <span>{c}</span><b>{n ? n + "개" : "없음"}</b>
+                    <svg viewBox="0 0 24 24" fill="none" width="12" height="12"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </button>
+                  {pop === c ? (
+                    <React.Fragment>
+                      <div className="pw-scrim" onClick={() => setPop(null)} />
+                      <div className="wm-pop">
+                        {PANEL_FIELD_DEFS.filter(d => d.cat === c).map(d => (
+                          <button key={d.key} type="button" onClick={() => toggle(d.key)}>
+                            <span className={"pw-ck" + (fields.includes(d.key) ? " is-on" : "")}>{fields.includes(d.key) ? CC_I.check : null}</span>{d.label}
+                          </button>
+                        ))}
+                      </div>
+                    </React.Fragment>
+                  ) : null}
+                </div>
+              ); })}
+            </div>
+            {fields.length ? (
+              <div className="pw-card">
+                <div className="pw-card-h">{name.trim() || "위젯"}</div>
+                {fields.map(k => { const fv = panelFieldValue(k, sample); return (
+                  <div className="pw-row" key={k}>
+                    <span className="pw-l">{fv.label}</span>
+                    <span className="pw-v">{fv.value === "" ? "—" : fv.value}</span>
+                    <button type="button" className="pw-rm" aria-label="빼기" onClick={() => toggle(k)}>{CC_I.close}</button>
                   </div>
                 ); })}
               </div>
+            ) : (
+              <div className="wm-blank">
+                <svg viewBox="0 0 24 24" fill="none" width="28" height="28"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+              </div>
             )}
-          </aside>
-        </div>
-        <footer className="modal-foot">
-          <div className="ff-left" />
-          <div className="ff-right">
-            <button type="button" className="btn-ghost" onClick={onClose}>취소</button>
-            <button type="button" className="btn-primary" onClick={save}>저장 <kbd className="btn-kbd">F8</kbd></button>
+            <div className="wm-foot">
+              <span style={{ flex: 1 }} />
+              <button type="button" className="wm-btn" onClick={onClose}>취소</button>
+              <button type="button" className="wm-btn is-main" onClick={save}>저장</button>
+            </div>
           </div>
-        </footer>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
+(function injectPwCss(){
+  if (document.getElementById("nm-pw-css")) return;
+  const s = document.createElement("style"); s.id = "nm-pw-css";
+  s.textContent = `
+.nm-pw.wm-root{ position:fixed; inset:0; z-index:95; display:grid; place-items:center; padding:24px; }
+.nm-pw .wm-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); cursor:default; }
+.nm-pw .wm{ position:relative; width:min(880px,100%); max-height:calc(100dvh - 48px); overflow:auto; background:#fff; border-radius:18px; box-shadow:0 30px 80px rgba(0,0,0,.25); display:flex; flex-direction:column; font-family:Inter,"Noto Sans KR",system-ui,sans-serif; color:#111; }
+.nm-pw .wm-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 24px 14px; border-bottom:1px solid #F0F0F0; position:sticky; top:0; background:#fff; z-index:6; }
+.nm-pw .wm-head h2{ margin:0; font-size:20px; font-weight:700; }
+.nm-pw .wm-x{ width:36px; height:36px; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; cursor:pointer; color:#111; }
+.nm-pw .wm-x svg{ width:18px; height:18px; }
+.nm-pw .wm-x:hover{ background:#F3F3F3; }
+.nm-pw .wm-body{ display:grid; grid-template-columns:300px 1fr; min-height:440px; }
+.nm-pw .wm-ask{ padding:20px 24px; border-right:1px solid #F0F0F0; display:flex; flex-direction:column; gap:12px; }
+.nm-pw .wm-lbl{ font-size:13px; font-weight:600; color:#444; }
+.nm-pw .wm-ask textarea{ border:2px solid #111; border-radius:12px; padding:12px 14px; font:15px/1.5 Inter,"Noto Sans KR",sans-serif; resize:none; outline:none; color:#111; }
+.nm-pw .wm-go{ height:46px; border:0; border-radius:12px; background:#111; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+.nm-pw .wm-go:disabled{ opacity:.35; cursor:default; }
+.nm-pw .wm-ideas{ display:flex; flex-wrap:wrap; gap:6px; }
+.nm-pw .wm-ideas button{ height:32px; padding:0 12px; border:1px solid #E2E2E2; border-radius:999px; background:#fff; font-size:13px; color:#111; cursor:pointer; }
+.nm-pw .wm-ideas button:hover{ border-color:#111; }
+.nm-pw .wm-pv{ padding:20px 24px; display:flex; flex-direction:column; gap:14px; background:#FBFBFB; min-width:0; }
+.nm-pw .wm-name{ display:flex; align-items:center; gap:10px; height:44px; border-radius:10px; background:#fff; border:1px solid #E2E2E2; padding:0 12px; color:#6B6B6B; }
+.nm-pw .wm-name span{ font-size:13px; flex:none; }
+.nm-pw .wm-name input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:15px; font-weight:600; color:#111; }
+.nm-pw .wm-name:focus-within{ border-color:#111; }
+.nm-pw .wm-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.nm-pw .wm-chip-w{ position:relative; }
+.nm-pw .wm-chip{ height:36px; padding:0 12px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:13px; color:#111; display:flex; align-items:center; gap:6px; cursor:pointer; }
+.nm-pw .wm-chip span{ color:#6B6B6B; } .nm-pw .wm-chip b{ font-weight:600; }
+.nm-pw .wm-chip.is-open, .nm-pw .wm-chip:hover{ border-color:#111; }
+.nm-pw .pw-scrim{ position:fixed; inset:0; z-index:4; }
+.nm-pw .wm-pop{ position:absolute; left:0; top:42px; z-index:5; min-width:170px; max-height:320px; overflow:auto; background:#fff; border-radius:12px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.16); display:flex; flex-direction:column; gap:2px; }
+.nm-pw .wm-pop button{ height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; font-size:14px; text-align:left; cursor:pointer; color:#111; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.nm-pw .wm-pop button:hover{ background:#F6F6F6; }
+.nm-pw .pw-ck{ width:16px; height:16px; border-radius:5px; border:1.5px solid #CFCFCF; display:grid; place-items:center; flex:none; }
+.nm-pw .pw-ck.is-on{ background:#111; border-color:#111; color:#fff; }
+.nm-pw .pw-ck svg{ width:11px; height:11px; }
+.nm-pw .wm-blank{ flex:1; display:grid; place-items:center; color:#CFCFCF; border:2px dashed #E6E6E6; border-radius:14px; min-height:220px; }
+.nm-pw .pw-card{ flex:1; background:#fff; border:1px solid #E8E8E8; border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:2px; max-width:360px; }
+.nm-pw .pw-card-h{ font-size:14px; font-weight:700; margin-bottom:6px; }
+.nm-pw .pw-row{ display:flex; align-items:center; gap:10px; min-height:32px; border-top:1px solid #F3F3F3; font-size:13px; }
+.nm-pw .pw-l{ color:#6B6B6B; flex:none; min-width:76px; }
+.nm-pw .pw-v{ flex:1; min-width:0; text-align:right; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nm-pw .pw-rm{ width:22px; height:22px; border:0; border-radius:6px; background:transparent; color:#9A9A9A; display:grid; place-items:center; cursor:pointer; flex:none; }
+.nm-pw .pw-rm:hover{ background:#F0F0F0; color:#111; }
+.nm-pw .pw-rm svg{ width:12px; height:12px; }
+.nm-pw .wm-foot{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.nm-pw .wm-btn{ height:44px; padding:0 18px; border:1px solid #DADADA; border-radius:12px; background:#fff; font-size:14px; cursor:pointer; color:#111; }
+.nm-pw .wm-btn.is-main{ border:0; background:#111; color:#fff; font-weight:600; padding:0 20px; }
+@media (max-width:760px){
+  .nm-pw.wm-root{ padding:0; place-items:end stretch; }
+  .nm-pw .wm{ border-radius:18px 18px 0 0; max-height:92dvh; }
+  .nm-pw .wm-body{ grid-template-columns:1fr; min-height:0; }
+  .nm-pw .wm-ask{ border-right:0; border-bottom:1px solid #F0F0F0; }
+  .nm-pw .pw-card{ max-width:none; }
+}
+`;
+  document.head.appendChild(s);
+})();
+
 
 // 다중 패널 상태 훅 (패널 A/B… 추가·삭제·순서변경, 각 패널이 필드 목록 보유)
 function usePanels(newKey, legacyKey) {

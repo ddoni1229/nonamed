@@ -1033,8 +1033,7 @@ function App() {
         <div className={`content ${cc.cfg ? "is-cfg-mode" : ""}`}>
           <header className="page-head">
             <div className="page-head-l">
-              <h1 className="page-title">세금</h1>
-              <button type="button" className="btn-primary title-add" onClick={openNew}>{I.plus} 신규 <kbd className="btn-kbd">F2</kbd></button>
+              <button type="button" className="btn-primary title-add" onClick={openNew}>신규 <kbd className="btn-kbd">F2</kbd></button>
               {cc.views.length > 0 ? (() => { const av = cc.views.find(v => v.code === cc.activeView); return (
                 <div className="active-view-wrap">
                   <button type="button" className={`active-view ${av ? "" : "is-none"}`} title="화면 선택" onClick={() => setViewPickOpen(o => !o)}>
@@ -1066,21 +1065,14 @@ function App() {
             <div className="page-actions">
               <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cc.cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={(c) => setRenameCode(c)} onDelete={(c) => setDelCode(c)} />
               {cc.cfg ? <button type="button" className="btn-ghost" title="기본 열·순서·너비로 되돌리기" onClick={() => setListResetAsk(true)}>초기화</button> : null}
-              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
               <button type="button" className="btn-ghost" disabled={cc.cfg} onClick={() => { if (!cc.cfg) exportExcel(); }}>{I.download} excel</button>
               <button type="button" className="btn-ghost" disabled={cc.cfg}>{I.upload} 엑셀 일괄 등록</button>
+              <button type="button" className={`btn-ghost ${cc.cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cc.cfg) finishListCfg(); else enterListCfg(); }}><CfgLabel on={cc.cfg} /></button>
             </div>
           </header>
 
           {/* toolbar */}
-          <div className="nm-tools">
-          <div className="period-bar">
-            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
-            <SearchCondChips items={[{ key: "code", label: "전표번호", value: cond.code }, { key: "name", label: "거래처", value: cond.name }, { key: "spec", label: "작성일자", value: cond.spec }, { key: "unit", label: "증빙유형", value: cond.unit }, { key: "tax", label: "구분", value: cond.tax }]}
-              onClear={() => { const z = { code: "", name: "", spec: "", unit: "", tax: "전체" }; setCond(z); setDcond(z); }} />
-          </div>
-
-          <div className="toolbar">
+          <div className="toolbar tb-one">
             <div className="list-search">
               <span className="ls-icon">{I.search}</span>
               <input
@@ -1090,17 +1082,17 @@ function App() {
                 placeholder={nmSearchHint(cc.visibleCols)}
               />
             </div>
-
-            <div className="tb-meta">
-              {checked.size > 0 ? (
-                <>
-                  <span className="tb-sel">{checked.size}개 선택됨</span>
-                  <button type="button" className="btn-ghost btn-sm" onClick={() => setBulkOpen(true)}>{I.price} 가격 일괄수정</button>
-                  <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{I.trash} 선택 삭제</button>
-                </>
-              ) : null}
-            </div>
-          </div>
+            {checked.size > 0 ? (
+              <div className="tb-meta">
+                <span className="tb-sel">{checked.size}개 선택됨</span>
+                <button type="button" className="btn-ghost btn-sm" onClick={() => setBulkOpen(true)}>{I.price} 가격 일괄수정</button>
+                <button type="button" className="btn-ghost btn-danger btn-sm" onClick={handleBulkDelete}>{I.trash} 선택 삭제</button>
+              </div>
+            ) : null}
+            <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
+            <div className="tb-break" />
+            <SearchCondChips items={[{ key: "code", label: "전표번호", value: cond.code }, { key: "name", label: "거래처", value: cond.name }, { key: "spec", label: "작성일자", value: cond.spec }, { key: "unit", label: "증빙유형", value: cond.unit }, { key: "tax", label: "구분", value: cond.tax }]}
+              onClear={() => { const z = { code: "", name: "", spec: "", unit: "", tax: "전체" }; setCond(z); setDcond(z); }} />
           </div>
 
           <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
@@ -1440,6 +1432,11 @@ const css = `
 .ni-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
 
 /* Toolbar */
+.tb-one{ flex-wrap:wrap; }
+.tb-one .list-search{ flex:1; min-width:200px; }
+.tb-one .period-search{ margin-left:0; }
+.tb-break{ flex-basis:100%; height:0; margin:-5px 0; }
+.tb-one .sc-chips{ font-size:12px; }
 .toolbar{
   display:flex; align-items:center; gap:12px; flex-wrap: wrap;
   background: var(--card); border: 1px solid var(--line);
