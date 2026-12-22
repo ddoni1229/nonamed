@@ -46,7 +46,7 @@ const I = {
 
 
 
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const CASH_DFLT_RANGE = (() => { var back = 3; try { const v = JSON.parse(localStorage.getItem("nonamed.cash.defaultRange.v1")); if (v && v.back != null) back = v.back; } catch (e) {} const d = new Date(TODAY); d.setMonth(d.getMonth() - back); return { from: d.toISOString().slice(0, 10), to: TODAY }; })();
 const PERIOD_OPTIONS = ["기본", "금일", "전일", "다음일", "이번주", "다음주"];
 function shiftDate(base, days) { const d = new Date(base); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }

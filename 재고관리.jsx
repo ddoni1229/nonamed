@@ -77,7 +77,7 @@ const STOCK_VIEW_TABS = ["현황", "변동표", "수불부", "조정"];
 
 /* 기간 프리셋 (매입관리 조회와 동일) */
 const STOCK_PERIODS = ["오늘", "이번 주", "이번 달", "지난 달", "올해", "기본"];
-const STOCK_TODAY = new Date().toISOString().slice(0, 10);
+const STOCK_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 function clampDateStr(v){ if(!v) return v; const p = v.split("-"); if(p[0] && p[0].length > 4) p[0] = p[0].slice(0, 4); return p.join("-"); }
 function stockPeriodRange(period, custom) {
   const d = new Date(STOCK_TODAY + "T00:00:00");
@@ -1509,7 +1509,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    nmExcel(`재고목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
+    nmExcel(`재고목록_${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`${filtered.length}건을 내려받았습니다`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });
@@ -1521,7 +1521,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
   }, [searchOpen]);
   const openCopy = (p, e) => {
     e?.stopPropagation();
-    const copy = { ...p, id: undefined, name: p.name + " (복사본)", code: "", stock: 0, updated: new Date().toISOString().slice(0, 10) };
+    const copy = { ...p, id: undefined, name: p.name + " (복사본)", code: "", stock: 0, updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
     setEditing(null);
     // pre-fill via initial flow: temporarily set form initial then open
     setEditing(copy);
@@ -1530,7 +1530,7 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
     showToast(`「${p.name}」을(를) 복사해 새 품목으로 등록합니다`);
   };
 
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   const handleSave = (form, isEdit) => {
     if (isEdit) {

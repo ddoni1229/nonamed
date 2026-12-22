@@ -958,7 +958,7 @@ function App() {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    nmExcel(`세금목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
+    nmExcel(`세금목록_${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`${filtered.length}건을 내려받았습니다`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });
@@ -970,7 +970,7 @@ function App() {
   }, [searchOpen]);
   const openCopy = (p, e) => {
     e?.stopPropagation();
-    const copy = { ...p, id: undefined, name: p.name + " (복사본)", code: "", stock: 0, updated: new Date().toISOString().slice(0, 10) };
+    const copy = { ...p, id: undefined, name: p.name + " (복사본)", code: "", stock: 0, updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
     setEditing(null);
     // pre-fill via initial flow: temporarily set form initial then open
     setEditing(copy);
@@ -979,7 +979,7 @@ function App() {
     showToast(`「${p.name}」을(를) 복사해 새 품목으로 등록합니다`);
   };
 
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   const toNum = (v) => { const n = Number(String(v == null ? "" : v).replace(/[^0-9.-]/g, "")); return isNaN(n) ? 0 : n; };
   const withTotal = (f) => ({ ...f, total: toNum(f.supply) + toNum(f.vat) });

@@ -240,9 +240,11 @@ function parsePastedOrder(text) {
     }
     let name = line, qty = 1;
     const m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
+    let hasQty = false;
     if (m && m[1].trim()) {
       name = m[1].trim();
       qty = parseFloat(m[2]) || 1;
+      hasQty = true;
     }
     name = name.replace(/[-·•:：]\s*$/, "").trim();
     if (!name) return;
@@ -262,8 +264,8 @@ function parsePastedOrder(text) {
     }
     if (!it) it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "").toLowerCase() === key);
     lines.push(it
-      ? { code: it.code, name: it.name, spec: it.spec, qty: String(qty), price: it.price, tax: it.tax, memo: "", raw: name }
-      : { code: "", name, spec, qty: String(qty), price: "", tax: "과세", memo: "", raw: name });
+      ? { code: it.code, name: it.name, spec: it.spec, qty: String(qty), price: it.price, tax: it.tax, memo: "", raw: name, hasQty }
+      : { code: "", name, spec, qty: String(qty), price: "", tax: "과세", memo: "", raw: name, hasQty });
   });
 
   if (lines.length === 0 && !partner) return null;
@@ -663,7 +665,7 @@ function printList(rows, total) {
 }
 
 // 오늘 (실제 날짜)
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const PERIOD_OPTIONS = ["기본", "금일", "전일", "다음일", "이번주", "다음주"];
 function monthsAgo(base, m) { const d = new Date(base); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10); }
 function monthsAfter(base, m) { const d = new Date(base); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); }
@@ -894,7 +896,7 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
     // 품목 저장소에도 등록 → 품목 화면·재고에 반영, syncMasters 재동기화 시에도 유지
     try {
       const k = NM_LIST_KEY.품목; const list = JSON.parse(localStorage.getItem(k)) || [];
-      if (!list.some(x => (x.code || x.id) === code)) { list.push({ id: code, code, name: item.name, spec: item.spec, unit: item.unit, cost: item.price, price: item.price, tax: item.tax, stock: 0, safety: 0, status: "판매중", updated: new Date().toISOString().slice(0, 10) }); localStorage.setItem(k, JSON.stringify(list)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); }
+      if (!list.some(x => (x.code || x.id) === code)) { list.push({ id: code, code, name: item.name, spec: item.spec, unit: item.unit, cost: item.price, price: item.price, tax: item.tax, stock: 0, safety: 0, status: "판매중", updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) }); localStorage.setItem(k, JSON.stringify(list)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); }
     } catch (e) {}
     onSave(item);
   };
@@ -4735,12 +4737,12 @@ function App() {
   const qIn = useNmQueryInput(query, setQuery);
   const [period, setPeriod] = useState("기본");
   const [range, setRange] = useState(() => {
-    try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1")); if (v && (v.from || v.to)) return v; } catch (e) {}
+    try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1")); if (v && v.back != null) return { ...v, from: monthsAgo(TODAY, v.back), to: monthsAfter(TODAY, v.fwd || 0) }; if (v && (v.from || v.to)) return v; } catch (e) {}
     return { from: monthsAgo(TODAY, 3), to: TODAY };
   });
   const [appliedRange, setAppliedRange] = useState(() => {
     if (new URLSearchParams(window.location.search).get("q")) return { from: "", to: "" }; // 전표 열기 링크 → 기간 제한 없이
-    try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1")); if (v && (v.from || v.to)) return v; } catch (e) {}
+    try { const v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1")); if (v && v.back != null) return { ...v, from: monthsAgo(TODAY, v.back), to: monthsAfter(TODAY, v.fwd || 0) }; if (v && (v.from || v.to)) return v; } catch (e) {}
     return { from: monthsAgo(TODAY, 3), to: TODAY };
   });
   const [statusFilter, setStatusFilter] = useState("전체");
@@ -4936,7 +4938,7 @@ function App() {
   const filtered = useMemo(() => {
     return salesList.filter(s => {
       if (s.deleted) return false;
-      if (!inPeriod(s.date, period, appliedRange)) return false;
+      if (statusFilter !== "확인필요" && !inPeriod(s.date, period, appliedRange)) return false;   /* 확인필요는 기간과 상관없이 다 */
       if (statusFilter === "확인필요" ? !s.chk : (statusFilter !== "전체" && s.status !== statusFilter)) return false;
       if (cond.partner && !((s.partner || "") + " " + nmPName(nmPK(s), "") + " " + (s.partnerCode || "")).toLowerCase().includes(cond.partner.toLowerCase())) return false;
       if (cond.mgr && !(s.mgr || "").toLowerCase().includes(cond.mgr.toLowerCase())) return false;

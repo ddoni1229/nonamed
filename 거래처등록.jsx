@@ -1096,7 +1096,7 @@ function App(props) {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    nmExcel(`${PM.noun}목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
+    nmExcel(`${PM.noun}목록_${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`${PM.noun} ${filtered.length}건을 내려받았습니다`);
   };
 

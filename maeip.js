@@ -1028,9 +1028,11 @@ function parsePastedOrder(text) {
     var name = line,
       qty = 1;
     var m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
+    var hasQty = false;
     if (m && m[1].trim()) {
       name = m[1].trim();
       qty = parseFloat(m[2]) || 1;
+      hasQty = true;
     }
     name = name.replace(/[-·•:：]\s*$/, "").trim();
     if (!name) return;
@@ -1059,7 +1061,8 @@ function parsePastedOrder(text) {
       price: it.price,
       tax: it.tax,
       memo: "",
-      raw: name
+      raw: name,
+      hasQty: hasQty
     } : {
       code: "",
       name: name,
@@ -1068,7 +1071,8 @@ function parsePastedOrder(text) {
       price: "",
       tax: "과세",
       memo: "",
-      raw: name
+      raw: name,
+      hasQty: hasQty
     });
   });
   if (lines.length === 0 && !partner) return null;
@@ -1634,7 +1638,7 @@ function printList(rows, total) {
     return w.print();
   }, 300);
 }
-var TODAY = new Date().toISOString().slice(0, 10);
+var TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 var PERIOD_OPTIONS = ["기본", "금일", "전일", "다음일", "이번주", "다음주"];
 function monthsAgo(base, m) {
   var d = new Date(base);
@@ -2098,7 +2102,7 @@ function NewItemModalLegacy(_ref8) {
           stock: 0,
           safety: 0,
           status: "판매중",
-          updated: new Date().toISOString().slice(0, 10)
+          updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
         });
         localStorage.setItem(k, JSON.stringify(list));
         window.dispatchEvent(new CustomEvent("nonamed:list", {
@@ -13411,6 +13415,10 @@ function App() {
   var _useState281 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1"));
+        if (v && v.back != null) return _objectSpread(_objectSpread({}, v), {}, {
+          from: monthsAgo(TODAY, v.back),
+          to: monthsAfter(TODAY, v.fwd || 0)
+        });
         if (v && (v.from || v.to)) return v;
       } catch (e) {}
       return {
@@ -13428,6 +13436,10 @@ function App() {
       };
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.purchase.defaultRange.v1"));
+        if (v && v.back != null) return _objectSpread(_objectSpread({}, v), {}, {
+          from: monthsAgo(TODAY, v.back),
+          to: monthsAfter(TODAY, v.fwd || 0)
+        });
         if (v && (v.from || v.to)) return v;
       } catch (e) {}
       return {
@@ -14088,7 +14100,7 @@ function App() {
   var filtered = useMemo(function () {
     return salesList.filter(function (s) {
       if (s.deleted) return false;
-      if (!inPeriod(s.date, period, appliedRange)) return false;
+      if (statusFilter !== "확인필요" && !inPeriod(s.date, period, appliedRange)) return false;
       if (statusFilter === "확인필요" ? !s.chk : statusFilter !== "전체" && s.status !== statusFilter) return false;
       if (cond.partner && !((s.partner || "") + " " + nmPName(nmPK(s), "") + " " + (s.partnerCode || "")).toLowerCase().includes(cond.partner.toLowerCase())) return false;
       if (cond.mgr && !(s.mgr || "").toLowerCase().includes(cond.mgr.toLowerCase())) return false;

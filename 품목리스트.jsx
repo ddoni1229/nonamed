@@ -1106,7 +1106,7 @@ function App() {
     match: ["code"],
     makeCode: window.imxCodeGen("nonamed.item.fldMeta.v1", "I-0001", 4),
     toRecord: (v, prev) => {
-      const day = new Date().toISOString().slice(0, 10);
+      const day = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       if (prev) { const { stock, ...rest } = v; return stampSaved({ ...prev, ...rest, ...(rest.status ? { stopped: rest.status === "사용중지" || undefined } : {}), updated: day }); }  /* 기존 품목 재고는 조정으로만 */
       return stampSaved({ unit: "개", tax: "과세", status: "사용중", stock: 0, safety: 0, ...v, stopped: v.status === "사용중지" || undefined, id: "I-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), updated: day });
     },
@@ -1224,7 +1224,7 @@ function App() {
       const v = p[c.key] ?? (c.key === "code" ? p.id : "");
       return v == null ? "" : String(v);
     }));
-    nmExcel(`품목목록_${new Date().toISOString().slice(0, 10)}`, headers, matrix);
+    nmExcel(`품목목록_${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, headers, matrix);
     showToast(`품목 ${filtered.length}건을 내려받았습니다`);
   };
   useHotkeys({ F9: () => { if (!cc.cfg) setSearchOpen(true); }, F10: () => { if (cc.cfg) finishListCfg(); else enterListCfg(); } });
@@ -1236,7 +1236,7 @@ function App() {
   }, [searchOpen]);
   const openCopy = (p, e) => {
     e?.stopPropagation();
-    const copy = { ...p, id: undefined, name: p.name + " (복사본)", code: "", stock: 0, updated: new Date().toISOString().slice(0, 10) };
+    const copy = { ...p, id: undefined, name: p.name + " (복사본)", code: "", stock: 0, updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
     setEditing(null);
     // pre-fill via initial flow: temporarily set form initial then open
     setEditing(copy);
@@ -1245,7 +1245,7 @@ function App() {
     showToast(`「${p.name}」을(를) 복사해 새 품목으로 등록합니다`);
   };
 
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   const handleSave = (form, isEdit) => {
     try { nmBackfillCodes(); } catch (e) {}
@@ -2168,7 +2168,7 @@ function ItemEntryModal({ initialName, onSaved, onClose }) {
   const handleSave = (form) => {
     const nextId = "I-" + Date.now().toString(36).toUpperCase();
     const code = String(form.code || "").trim() || nmNextCode("nonamed.item.fldMeta.v1", items.map(x => x.code || ""));
-    const rec = stampSaved({ id: nextId, ...form, code, stock: Number(form.stock) || 0, updated: new Date().toISOString().slice(0, 10) });
+    const rec = stampSaved({ id: nextId, ...form, code, stock: Number(form.stock) || 0, updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) });
     // 팝업이 곧 닫히므로 공유 품목 저장소에 즉시 기록 (품목 화면 목록에 그대로 보관)
     try { const k = NM_LIST_KEY.품목; const cur = JSON.parse(localStorage.getItem(k)) || []; const next = [rec, ...cur.filter(x => x.id !== rec.id)]; localStorage.setItem(k, JSON.stringify(next)); window.dispatchEvent(new CustomEvent("nonamed:list", { detail: { key: k } })); } catch (e) {}
     setItems(prev => [rec, ...prev.filter(x => x.id !== rec.id)]);

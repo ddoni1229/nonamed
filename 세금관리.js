@@ -2549,7 +2549,7 @@ function App() {
         return v == null ? "" : String(v);
       });
     });
-    nmExcel("\uC138\uAE08\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
+    nmExcel("\uC138\uAE08\uBAA9\uB85D_".concat(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)), headers, matrix);
     showToast("".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
   };
   useHotkeys({
@@ -2580,7 +2580,7 @@ function App() {
       name: p.name + " (복사본)",
       code: "",
       stock: 0,
-      updated: new Date().toISOString().slice(0, 10)
+      updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
     });
     setEditing(null);
     setEditing(copy);
@@ -2593,7 +2593,7 @@ function App() {
     showToast("\u300C".concat(p.name, "\u300D\uC744(\uB97C) \uBCF5\uC0AC\uD574 \uC0C8 \uD488\uBAA9\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4"));
   };
   var today = function today() {
-    return new Date().toISOString().slice(0, 10);
+    return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   };
   var toNum = function toNum(v) {
     var n = Number(String(v == null ? "" : v).replace(/[^0-9.-]/g, ""));

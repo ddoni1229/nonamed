@@ -649,7 +649,7 @@ function CompanyCard({ who, onDone, onHelp }) {
               {row("ceo", "대표자", inp("ceo", { placeholder: "대표자 이름" }), true)}</>, false, true)}
           {panel("2", "사업자", "선택", <input className="hb-big hb-bigin is-mono is-sm" value={co.biz} onChange={up("biz", cgBiz)} inputMode="numeric" aria-label="사업자등록번호 (크게 입력)" autoComplete="off" />, "is-paper",
             <>{row("biz", "등록번호", inp("biz", { inputMode: "numeric", fmt: cgBiz }))}
-              {row("founded", "설립일자", inp("founded", { type: "date", max: new Date().toISOString().slice(0, 10) }))}</>, false, true)}
+              {row("founded", "설립일자", inp("founded", { type: "date", max: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) }))}</>, false, true)}
           {panel("3", "업태 / 종목", kind ? kind.title : "직접 입력", <input className="hb-big hb-bigin is-sm" value={co.type} onChange={up("type")} list="cg-types" placeholder={kind ? kind.mark : "업태"} aria-label="업태 (크게 입력)" autoComplete="off" />, kind ? kind.art : "is-line",
             <>{row("type", "업태", inp("type", { list: "cg-types", }))}
               {row("item", "종목", inp("item", { placeholder: kind ? "예: " + kind.ex.split("·")[0] : "예: 금형" }))}</>, false, true)}

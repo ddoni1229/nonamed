@@ -408,7 +408,7 @@ var I = {
     strokeLinejoin: "round"
   }))
 };
-var TODAY = new Date().toISOString().slice(0, 10);
+var TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 var CASH_DFLT_RANGE = function () {
   var back = 3;
   try {

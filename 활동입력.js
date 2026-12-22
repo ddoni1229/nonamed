@@ -17,7 +17,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
 var AE_TYPES = ["통화", "방문", "미팅", "메모", "이메일"];
 var AE_RESULTS = ["진행중", "완료", "재연락", "보류"];
 var AE_MGRS = ["박지영", "최영민", "이수진", "강마포", "문호철"];
-var AE_TODAY = new Date().toISOString().slice(0, 10);
+var AE_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 var AE_I = {
   close: React.createElement("svg", {
     viewBox: "0 0 24 24",

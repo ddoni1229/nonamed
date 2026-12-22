@@ -3,7 +3,7 @@
    입력창은 매입 입력창처럼 이동·너비조절·고정(⛶) 가능한 창(useWinFrame). */
 const { useState, useEffect, useMemo, useRef } = React;
 
-const ACT_TODAY = new Date().toISOString().slice(0, 10);
+const ACT_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const ACT_TYPES = ["통화", "방문", "미팅", "메모", "이메일"];
 const ACT_RESULTS = ["진행중", "완료", "재연락", "보류"];
 const ACT_MGRS = ["박지영", "최영민", "이수진", "강마포", "문호철"];

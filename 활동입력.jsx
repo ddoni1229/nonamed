@@ -3,7 +3,7 @@
 const AE_TYPES = ["통화", "방문", "미팅", "메모", "이메일"];
 const AE_RESULTS = ["진행중", "완료", "재연락", "보류"];
 const AE_MGRS = ["박지영", "최영민", "이수진", "강마포", "문호철"];
-const AE_TODAY = new Date().toISOString().slice(0, 10);
+const AE_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const AE_I = {
   close: <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>,
   back: <svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,

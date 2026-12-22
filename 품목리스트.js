@@ -3335,7 +3335,7 @@ function App() {
       match: ["code"],
       makeCode: window.imxCodeGen("nonamed.item.fldMeta.v1", "I-0001", 4),
       toRecord: function toRecord(v, prev) {
-        var day = new Date().toISOString().slice(0, 10);
+        var day = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         if (prev) {
           var stock = v.stock,
             rest = _objectWithoutProperties(v, _excluded2);
@@ -3623,7 +3623,7 @@ function App() {
         return v == null ? "" : String(v);
       });
     });
-    nmExcel("\uD488\uBAA9\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
+    nmExcel("\uD488\uBAA9\uBAA9\uB85D_".concat(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)), headers, matrix);
     showToast("\uD488\uBAA9 ".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
   };
   useHotkeys({
@@ -3654,7 +3654,7 @@ function App() {
       name: p.name + " (복사본)",
       code: "",
       stock: 0,
-      updated: new Date().toISOString().slice(0, 10)
+      updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
     });
     setEditing(null);
     setEditing(copy);
@@ -3667,7 +3667,7 @@ function App() {
     showToast("\u300C".concat(p.name, "\u300D\uC744(\uB97C) \uBCF5\uC0AC\uD574 \uC0C8 \uD488\uBAA9\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4"));
   };
   var today = function today() {
-    return new Date().toISOString().slice(0, 10);
+    return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   };
   var handleSave = function handleSave(form, isEdit) {
     try {
@@ -4575,7 +4575,7 @@ function ItemEntryModal(_ref17) {
     }, form), {}, {
       code: code,
       stock: Number(form.stock) || 0,
-      updated: new Date().toISOString().slice(0, 10)
+      updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
     }));
     try {
       var k = NM_LIST_KEY.품목;

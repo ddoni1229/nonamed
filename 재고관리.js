@@ -497,7 +497,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var AFTER_SAVE_OPTIONS = ["목록으로", "계속 등록"];
   var STOCK_VIEW_TABS = ["현황", "변동표", "수불부", "조정"];
   var STOCK_PERIODS = ["오늘", "이번 주", "이번 달", "지난 달", "올해", "기본"];
-  var STOCK_TODAY = new Date().toISOString().slice(0, 10);
+  var STOCK_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   function clampDateStr(v) {
     if (!v) return v;
     var p = v.split("-");
@@ -4548,7 +4548,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return v == null ? "" : String(v);
         });
       });
-      nmExcel("\uC7AC\uACE0\uBAA9\uB85D_".concat(new Date().toISOString().slice(0, 10)), headers, matrix);
+      nmExcel("\uC7AC\uACE0\uBAA9\uB85D_".concat(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)), headers, matrix);
       showToast("".concat(filtered.length, "\uAC74\uC744 \uB0B4\uB824\uBC1B\uC558\uC2B5\uB2C8\uB2E4"));
     };
     useHotkeys({
@@ -4579,7 +4579,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         name: p.name + " (복사본)",
         code: "",
         stock: 0,
-        updated: new Date().toISOString().slice(0, 10)
+        updated: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
       });
       setEditing(null);
       setEditing(copy);
@@ -4592,7 +4592,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       showToast("\u300C".concat(p.name, "\u300D\uC744(\uB97C) \uBCF5\uC0AC\uD574 \uC0C8 \uD488\uBAA9\uC73C\uB85C \uB4F1\uB85D\uD569\uB2C8\uB2E4"));
     };
     var today = function today() {
-      return new Date().toISOString().slice(0, 10);
+      return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     };
     var handleSave = function handleSave(form, isEdit) {
       if (isEdit) {
