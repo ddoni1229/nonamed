@@ -196,8 +196,18 @@ const ITEM_MASTER = [
 /* 카톡/문자 붙여넣기 → 전표 라인 파싱
    지원 형식: "양배추 1", "양배추 1박스", "양배추 x2", "양배추 2개", "양배추\t3" 등
    품목명만 있는 줄은 수량 1로 처리. 첫 줄이 매입처명과 일치하면 매입처로 인식. */
+/* 수량 단위: 업종 공통 단위 + 우리 회사 품목에 등록된 단위 (농산·식자재·전기·건설·문구 …) */
+const NM_UNITS = ["개", "박스", "box", "bx", "상자", "봉", "봉지", "팩", "kg", "키로", "킬로", "g", "그램", "l", "리터", "ml", "병", "캔", "포", "단", "마리", "입", "ea", "m", "미터", "cm", "mm", "롤", "본", "대", "식", "세트", "set", "타", "권", "매", "장", "족", "켤레", "평", "루베", "㎥", "톤", "통", "판", "말", "짝", "망", "자루", "묶음", "줄", "알", "인분", "구", "조"];
+function nmUnitAlt() {
+  const set = new Set(NM_UNITS.map(u => u.toLowerCase()));
+  try { ITEM_MASTER.forEach(x => { const u = String(x.unit || "").trim().toLowerCase(); if (u && u.length <= 6 && !/\d/.test(u)) set.add(u); }); } catch (e) {}
+  return [...set].sort((a, b) => b.length - a.length).map(u => u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+}
+/* 주문 문장 끝 말투(요·주세요·부탁드립니다 …) 떼기 */
+function nmTrimAsk(s) { return String(s || "").replace(/\s*(이요|요|주세요|보내\s*주세요|넣어\s*주세요|부탁(?:드립니다|드려요|해요|합니다)?|입니다|이요)\s*[.!~^]*\s*$/, "").trim(); }
 function parsePastedOrder(text) {
   const rawLines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const UA = nmUnitAlt();
   if (rawLines.length === 0) return null;
 
   let partner = "";
@@ -217,29 +227,40 @@ function parsePastedOrder(text) {
     }
 
     // 수량 추출: 끝쪽 숫자 (단위/x 포함)
-    let name = raw, qty = 1;
-    const m = raw.match(/^(.*?)[\s\t]*(?:x|×|\*)?\s*(\d+)\s*(개|박스|봉|팩|kg|g|병|캔|포|단|마리|입|ea)?\.?$/i);
+    let line = nmTrimAsk(raw);
+    /* 한 줄에 "매입처 품목 수량" 으로 온 경우: 앞머리의 매입처명을 떼어 매입처로 */
+    if (!partner) {
+      const hp = PARTNER_MASTER.filter(p => p.name && line.replace(/\s/g, "").startsWith(p.name.replace(/\s/g, ""))).sort((a, b) => b.name.length - a.name.length)[0];
+      if (hp) {
+        let k = 0, cut = 0; const pn = hp.name.replace(/\s/g, "");
+        while (cut < line.length && k < pn.length) { if (!/\s/.test(line[cut])) k++; cut++; }
+        const rest = line.slice(cut).trim();
+        if (rest) { partner = hp.name; line = rest; }
+      }
+    }
+    let name = line, qty = 1;
+    const m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
     if (m && m[1].trim()) {
       name = m[1].trim();
-      qty = parseInt(m[2], 10) || 1;
+      qty = parseFloat(m[2]) || 1;
     }
     name = name.replace(/[-·•:：]\s*$/, "").trim();
     if (!name) return;
 
     // 규격 추출: 품목명에 "1kg, 500g, 1.8L, 5입" 같은 토큰이 붙어있으면 분리
     let spec = "";
-    const sm = name.match(/\s*(\d+(?:\.\d+)?\s?(?:kg|g|l|ml|입|개|box|박스|병|캔|포))\s*$/i);
+    const sm = name.match(new RegExp("\\s*(\\d+(?:\\.\\d+)?\\s?(?:" + UA + "))\\s*$", "i"));
     if (sm) { spec = sm[1].replace(/\s/g, ""); name = name.slice(0, sm.index).trim(); }
 
     // 품목 마스터 매칭: 명칭+규격 동일, 또는 명칭 완전 일치만 자동 매핑.
     // (부분 일치는 자동 매핑하지 않고 행의 '추천'으로 넘김)
-    const key = name.replace(/\s/g, "");
+    const key = name.replace(/\s/g, "").toLowerCase();
     const specKey = spec.replace(/\s/g, "").toLowerCase();
     let it = null;
     if (specKey) {
-      it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "") === key && (x.spec || "").replace(/\s/g, "").toLowerCase() === specKey);
+      it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "").toLowerCase() === key && (x.spec || "").replace(/\s/g, "").toLowerCase() === specKey);
     }
-    if (!it) it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "") === key);
+    if (!it) it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "").toLowerCase() === key);
     lines.push(it
       ? { code: it.code, name: it.name, spec: it.spec, qty: String(qty), price: it.price, tax: it.tax, memo: "", raw: name }
       : { code: "", name, spec, qty: String(qty), price: "", tax: "과세", memo: "", raw: name });

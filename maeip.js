@@ -959,10 +959,31 @@ var ITEM_MASTER = [{
   window.addEventListener("storage", apply);
   window.addEventListener("focus", apply);
 })();
+var NM_UNITS = ["개", "박스", "box", "bx", "상자", "봉", "봉지", "팩", "kg", "키로", "킬로", "g", "그램", "l", "리터", "ml", "병", "캔", "포", "단", "마리", "입", "ea", "m", "미터", "cm", "mm", "롤", "본", "대", "식", "세트", "set", "타", "권", "매", "장", "족", "켤레", "평", "루베", "㎥", "톤", "통", "판", "말", "짝", "망", "자루", "묶음", "줄", "알", "인분", "구", "조"];
+function nmUnitAlt() {
+  var set = new Set(NM_UNITS.map(function (u) {
+    return u.toLowerCase();
+  }));
+  try {
+    ITEM_MASTER.forEach(function (x) {
+      var u = String(x.unit || "").trim().toLowerCase();
+      if (u && u.length <= 6 && !/\d/.test(u)) set.add(u);
+    });
+  } catch (e) {}
+  return _toConsumableArray(set).sort(function (a, b) {
+    return b.length - a.length;
+  }).map(function (u) {
+    return u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("|");
+}
+function nmTrimAsk(s) {
+  return String(s || "").replace(/\s*(이요|요|주세요|보내\s*주세요|넣어\s*주세요|부탁(?:드립니다|드려요|해요|합니다)?|입니다|이요)\s*[.!~^]*\s*$/, "").trim();
+}
 function parsePastedOrder(text) {
   var rawLines = text.split(/\r?\n/).map(function (s) {
     return s.trim();
   }).filter(Boolean);
+  var UA = nmUnitAlt();
   if (rawLines.length === 0) return null;
   var partner = "";
   var lines = [];
@@ -982,31 +1003,53 @@ function parsePastedOrder(text) {
       if (v) partner = v;
       return;
     }
-    var name = raw,
+    var line = nmTrimAsk(raw);
+    if (!partner) {
+      var hp = PARTNER_MASTER.filter(function (p) {
+        return p.name && line.replace(/\s/g, "").startsWith(p.name.replace(/\s/g, ""));
+      }).sort(function (a, b) {
+        return b.name.length - a.name.length;
+      })[0];
+      if (hp) {
+        var k = 0,
+          cut = 0;
+        var pn = hp.name.replace(/\s/g, "");
+        while (cut < line.length && k < pn.length) {
+          if (!/\s/.test(line[cut])) k++;
+          cut++;
+        }
+        var rest = line.slice(cut).trim();
+        if (rest) {
+          partner = hp.name;
+          line = rest;
+        }
+      }
+    }
+    var name = line,
       qty = 1;
-    var m = raw.match(/^(.*?)[\s\t]*(?:x|×|\*)?\s*(\d+)\s*(개|박스|봉|팩|kg|g|병|캔|포|단|마리|입|ea)?\.?$/i);
+    var m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
     if (m && m[1].trim()) {
       name = m[1].trim();
-      qty = parseInt(m[2], 10) || 1;
+      qty = parseFloat(m[2]) || 1;
     }
     name = name.replace(/[-·•:：]\s*$/, "").trim();
     if (!name) return;
     var spec = "";
-    var sm = name.match(/\s*(\d+(?:\.\d+)?\s?(?:kg|g|l|ml|입|개|box|박스|병|캔|포))\s*$/i);
+    var sm = name.match(new RegExp("\\s*(\\d+(?:\\.\\d+)?\\s?(?:" + UA + "))\\s*$", "i"));
     if (sm) {
       spec = sm[1].replace(/\s/g, "");
       name = name.slice(0, sm.index).trim();
     }
-    var key = name.replace(/\s/g, "");
+    var key = name.replace(/\s/g, "").toLowerCase();
     var specKey = spec.replace(/\s/g, "").toLowerCase();
     var it = null;
     if (specKey) {
       it = ITEM_MASTER.find(function (x) {
-        return x.name.replace(/\s/g, "") === key && (x.spec || "").replace(/\s/g, "").toLowerCase() === specKey;
+        return x.name.replace(/\s/g, "").toLowerCase() === key && (x.spec || "").replace(/\s/g, "").toLowerCase() === specKey;
       });
     }
     if (!it) it = ITEM_MASTER.find(function (x) {
-      return x.name.replace(/\s/g, "") === key;
+      return x.name.replace(/\s/g, "").toLowerCase() === key;
     });
     lines.push(it ? {
       code: it.code,

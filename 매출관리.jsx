@@ -197,8 +197,18 @@ const ITEM_MASTER = [
 /* 카톡/문자 붙여넣기 → 전표 라인 파싱
    지원 형식: "양배추 1", "양배추 1박스", "양배추 x2", "양배추 2개", "양배추\t3" 등
    품목명만 있는 줄은 수량 1로 처리. 첫 줄이 거래처명과 일치하면 거래처로 인식. */
+/* 수량 단위: 업종 공통 단위 + 우리 회사 품목에 등록된 단위 (농산·식자재·전기·건설·문구 …) */
+const NM_UNITS = ["개", "박스", "box", "bx", "상자", "봉", "봉지", "팩", "kg", "키로", "킬로", "g", "그램", "l", "리터", "ml", "병", "캔", "포", "단", "마리", "입", "ea", "m", "미터", "cm", "mm", "롤", "본", "대", "식", "세트", "set", "타", "권", "매", "장", "족", "켤레", "평", "루베", "㎥", "톤", "통", "판", "말", "짝", "망", "자루", "묶음", "줄", "알", "인분", "구", "조"];
+function nmUnitAlt() {
+  const set = new Set(NM_UNITS.map(u => u.toLowerCase()));
+  try { ITEM_MASTER.forEach(x => { const u = String(x.unit || "").trim().toLowerCase(); if (u && u.length <= 6 && !/\d/.test(u)) set.add(u); }); } catch (e) {}
+  return [...set].sort((a, b) => b.length - a.length).map(u => u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+}
+/* 주문 문장 끝 말투(요·주세요·부탁드립니다 …) 떼기 */
+function nmTrimAsk(s) { return String(s || "").replace(/\s*(이요|요|주세요|보내\s*주세요|넣어\s*주세요|부탁(?:드립니다|드려요|해요|합니다)?|입니다|이요)\s*[.!~^]*\s*$/, "").trim(); }
 function parsePastedOrder(text) {
   const rawLines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const UA = nmUnitAlt();
   if (rawLines.length === 0) return null;
 
   let partner = "";
@@ -218,29 +228,40 @@ function parsePastedOrder(text) {
     }
 
     // 수량 추출: 끝쪽 숫자 (단위/x 포함)
-    let name = raw, qty = 1;
-    const m = raw.match(/^(.*?)[\s\t]*(?:x|×|\*)?\s*(\d+)\s*(개|박스|봉|팩|kg|g|병|캔|포|단|마리|입|ea)?\.?$/i);
+    let line = nmTrimAsk(raw);
+    /* 한 줄에 "거래처 품목 수량" 으로 온 경우: 앞머리의 거래처명을 떼어 거래처로 */
+    if (!partner) {
+      const hp = PARTNER_MASTER.filter(p => p.name && line.replace(/\s/g, "").startsWith(p.name.replace(/\s/g, ""))).sort((a, b) => b.name.length - a.name.length)[0];
+      if (hp) {
+        let k = 0, cut = 0; const pn = hp.name.replace(/\s/g, "");
+        while (cut < line.length && k < pn.length) { if (!/\s/.test(line[cut])) k++; cut++; }
+        const rest = line.slice(cut).trim();
+        if (rest) { partner = hp.name; line = rest; }
+      }
+    }
+    let name = line, qty = 1;
+    const m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
     if (m && m[1].trim()) {
       name = m[1].trim();
-      qty = parseInt(m[2], 10) || 1;
+      qty = parseFloat(m[2]) || 1;
     }
     name = name.replace(/[-·•:：]\s*$/, "").trim();
     if (!name) return;
 
     // 규격 추출: 품목명에 "1kg, 500g, 1.8L, 5입" 같은 토큰이 붙어있으면 분리
     let spec = "";
-    const sm = name.match(/\s*(\d+(?:\.\d+)?\s?(?:kg|g|l|ml|입|개|box|박스|병|캔|포))\s*$/i);
+    const sm = name.match(new RegExp("\\s*(\\d+(?:\\.\\d+)?\\s?(?:" + UA + "))\\s*$", "i"));
     if (sm) { spec = sm[1].replace(/\s/g, ""); name = name.slice(0, sm.index).trim(); }
 
     // 품목 마스터 매칭: 명칭+규격 동일, 또는 명칭 완전 일치만 자동 매핑.
     // (부분 일치는 자동 매핑하지 않고 행의 '추천'으로 넘김)
-    const key = name.replace(/\s/g, "");
+    const key = name.replace(/\s/g, "").toLowerCase();
     const specKey = spec.replace(/\s/g, "").toLowerCase();
     let it = null;
     if (specKey) {
-      it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "") === key && (x.spec || "").replace(/\s/g, "").toLowerCase() === specKey);
+      it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "").toLowerCase() === key && (x.spec || "").replace(/\s/g, "").toLowerCase() === specKey);
     }
-    if (!it) it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "") === key);
+    if (!it) it = ITEM_MASTER.find(x => x.name.replace(/\s/g, "").toLowerCase() === key);
     lines.push(it
       ? { code: it.code, name: it.name, spec: it.spec, qty: String(qty), price: it.price, tax: it.tax, memo: "", raw: name }
       : { code: "", name, spec, qty: String(qty), price: "", tax: "과세", memo: "", raw: name });
@@ -5054,19 +5075,21 @@ function App() {
     const dayOf = (t) => { const d = new Date(t || Date.now()); const k = new Date(d.getTime() + 9 * 3600000); return k.toISOString().slice(0, 10); };
     const made0 = rows.map(r => {
       const parsed = parsePastedOrder(r.body || "") || { partner: "", lines: [] };
-      const nmOf = (n) => { const t = String(n || "").split(" · ").pop().trim(); return t ? (plist.find(p => String(p.name || "").trim() === t) || null) : null; };
+      const nmOf = (n) => { const t = String(n || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").split(" · ").pop().trim(); return t ? (plist.find(p => String(p.name || "").trim() === t) || null) : null; };
       const ph = !parsed.partner ? (byPhone(r.sender) || nmOf(r.sender_name)) : null;
       const partner = parsed.partner || (ph ? ph.name : "");
       const pc = ph ? String(ph.code || ph.id || "") : (partner ? (nmPartnerCode(partner) || "") : "");
       const lines = applyMappings(partner, parsed.lines || []).filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
-      return { date: dayOf(r.received_at), partner, pc, lines, src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", srcText: (r.sender_name || r.sender ? "[" + [r.sender_name, r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""), inboxId: r.id };
+      return { date: dayOf(r.received_at), partner, pc, lines, src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", srcText: (r.sender_name || r.sender ? "[" + [String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, ""), r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""), inboxId: r.id };
     });
-    /* 주문으로 안 보이는 글(거래처도 품목도 못 찾음 — 은행·광고 문자 등)은 버림 */
-    const made = made0.filter(m => m.pc || m.lines.length);
+    const junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|택배|배송|명세서|청구/;
+    const orderish = new RegExp("\\d+(?:\\.\\d+)?\\s*(" + nmUnitAlt() + ")", "i");
+    /* 전표로 만드는 글 = 은행·인증·광고·택배가 아니고, 등록 품목(또는 품목 매핑)을 찾았거나 "숫자+단위"가 있는 글 */
+    const made = made0.filter((m, i) => { const b = rows[i].body || ""; return !junk.test(b) && (m.lines.some(l => l.code) || orderish.test(b)); });
     if (!made.length) return;
     setSalesList(prev => {
       let n = prev.length;
-      const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines, m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId }));
+      const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{ code: "", name: "", spec: "", qty: "", price: "", tax: "과세" }], m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId }));
       return [...recs.reverse(), ...prev];
     });
     showToast("받은 주문 " + made.length + "건을 확인필요로 가져왔습니다");
