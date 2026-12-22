@@ -1003,7 +1003,7 @@ function App() {
                   <button type="button" className="wg-add-btn wg-head-dots" aria-label="대시보드 메뉴" aria-expanded={menuFor === "__head"} onClick={() => setMenuFor(menuFor === "__head" ? null : "__head")}><NmDots size={16} /></button>
                   {menuFor === "__head" ? (
                     <div className="wg-menu" role="menu">
-                      <button type="button" role="menuitem" disabled={widgets.length < 2} onClick={startArrange}>위치 변경</button>
+                      <button type="button" role="menuitem" disabled={!widgets.length} onClick={startArrange}>위치 변경</button>
                     </div>
                   ) : null}
                 </div>
@@ -1028,8 +1028,7 @@ function App() {
                           <div className="wg-menu-sz">{Object.keys(W_SIZES).map(z => <button key={z} type="button" className={Number(z) === (w.size || 2) && !w.w ? "is-on" : ""} onClick={() => resize(w.id, Number(z))}>{W_SIZES[z]}</button>)}</div>
                           {wLinks(wFix(w)).some(([k]) => k === "입력") ? <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setF8(w.id); }}>{w.f8 ? "F8 기본값 해제" : "입력 버튼을 F8 기본값으로"}</button> : null}
                           <button type="button" role="menuitem" onClick={() => { setMenuFor(null); toggleLink(w.id); }}>{w.link === false ? "검색창과 묶기" : "검색창과 따로 (독립)"}</button>
-                          <button type="button" role="menuitem" disabled={i === 0} onClick={() => { setMenuFor(null); move(w.id, -1); }}>앞으로</button>
-                          <button type="button" role="menuitem" disabled={i === widgets.length - 1} onClick={() => { setMenuFor(null); move(w.id, 1); }}>뒤로</button>
+                          <button type="button" role="menuitem" onClick={startArrange}>위치 변경</button>
                           <button type="button" role="menuitem" className="is-danger" onClick={() => { setMenuFor(null); remove(w.id); }}>지우기</button>
                         </div>
                       ) : null}

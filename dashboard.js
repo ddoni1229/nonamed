@@ -3167,7 +3167,7 @@ function App() {
   }, React.createElement("button", {
     type: "button",
     role: "menuitem",
-    disabled: widgets.length < 2,
+    disabled: !widgets.length,
     onClick: startArrange
   }, "\uC704\uCE58 \uBCC0\uACBD")) : null))), !widgets.length ? React.createElement("button", {
     type: "button",
@@ -3260,20 +3260,8 @@ function App() {
     }, w.link === false ? "검색창과 묶기" : "검색창과 따로 (독립)"), React.createElement("button", {
       type: "button",
       role: "menuitem",
-      disabled: i === 0,
-      onClick: function onClick() {
-        setMenuFor(null);
-        move(w.id, -1);
-      }
-    }, "\uC55E\uC73C\uB85C"), React.createElement("button", {
-      type: "button",
-      role: "menuitem",
-      disabled: i === widgets.length - 1,
-      onClick: function onClick() {
-        setMenuFor(null);
-        move(w.id, 1);
-      }
-    }, "\uB4A4\uB85C"), React.createElement("button", {
+      onClick: startArrange
+    }, "\uC704\uCE58 \uBCC0\uACBD"), React.createElement("button", {
       type: "button",
       role: "menuitem",
       className: "is-danger",
