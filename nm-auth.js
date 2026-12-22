@@ -331,7 +331,7 @@
   var DATA_KEY_OF = {}; Object.keys(DATA_KIND).forEach(function (k) { DATA_KEY_OF[DATA_KIND[k]] = k; });
   var DATA_LIVE = { activity: 1, adjust: 1, cash: 1 };  /* 화면이 바뀜 알림을 안 듣는 자료 → 처음 열 때 바뀌었으면 새로고침 */
   var DATA_META = "nonamed.data.meta.v1", DATA_SNAP = "nonamed.data.snap.v1", DATA_PEND = "nonamed.data.pend.v1";
-  var dataScope = null, dataTimer = null, dataLock = Promise.resolve();
+  var dataScope = null, dataTimer = null, dataLock = Promise.resolve(), dataWarned = false;
   /* 올리기·받아오기는 한 번에 하나씩 (지문 기록이 서로 덮어쓰지 않게) */
   function dataLocked(fn) { var r = dataLock.then(fn, fn); dataLock = r.catch(function () {}); return r; }
   function dataRd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -384,8 +384,10 @@
         } catch (e) {
           ok = false;
           var m = String((e && (e.message || e.code)) || e);
-          if (/42501|row-level security|permission/i.test(m)) { done[k] = 1; console.warn("[nonamed] 자료 저장 권한 없음 — 이 기기에만 남습니다"); }
-          else console.warn("[nonamed] 자료 저장 실패(다음에 다시 올림):", errMsg(e));
+          /* 실패해도 이 기기 자료는 지우지 않고 대기 목록에 남겨 다음에 다시 올림 */
+          var denied = /42501|row-level security|permission/i.test(m);
+          console.warn("[nonamed] 자료 저장 실패(다음에 다시 올림):", errMsg(e));
+          if (!dataWarned) { dataWarned = true; try { if (window.showToast) window.showToast(denied ? "서버 저장이 막혀 있습니다(권한·이용 기간). 이 기기에만 저장됩니다" : "서버 저장 실패 — 잠시 뒤 다시 올립니다"); } catch (er) {} }
         }
       }
       setLocal(DATA_SNAP, JSON.stringify(snapAll));
@@ -412,6 +414,7 @@
     }
     rows.forEach(function (r) { if (!maxAt || r.updated_at > maxAt) maxAt = r.updated_at; });
     var byKey = {}; rows.forEach(function (r) { var k = DATA_KEY_OF[r.kind]; if (k) (byKey[k] = byKey[k] || []).push(r); });
+    var prevSnapAll = (first || other) ? {} : dataRd(DATA_SNAP, {});
     var snapAll = (first || other) ? {} : dataRd(DATA_SNAP, {}), pend = other ? {} : dataRd(DATA_PEND, {}), live = 0;
     Object.keys(DATA_KIND).forEach(function (k) {
       var list = byKey[k] || [], local = dataArr(k), snap = snapAll[k] || {}, out;
@@ -434,9 +437,17 @@
         var gone = {}; list.forEach(function (r) { if (r.deleted) gone[r.id] = 1; });
         snap = {}; alive.forEach(function (r) { snap[r.id] = dataSig(r.data); });
         out = alive.map(function (r) { return r.data; });
-        if ((first || pend[k]) && local && local.length) {      /* 처음이거나 아직 못 올린 변경이 있으면: 이 기기에만 있는 기록을 합쳐서 올림 */
-          var mine = local.filter(function (r) { var id = dataRid(r); return r && typeof r === "object" && !snap[id] && !gone[id]; });
-          if (mine.length) { out = alive.length ? out.concat(mine) : local.slice(); pend[k] = (Number(pend[k]) || 0) + 1; }
+        if (!other && local && local.length) {
+          /* 서버에 없는 이 기기 기록: 처음이면 전부, 그 뒤로는 '서버에 올라간 적 없는 것'(지난 지문에 없음)만 남겨 다시 올림.
+             지난 지문에 있었는데 서버에 없으면 다른 기기에서 지운 것 → 지움 */
+          var prev = prevSnapAll[k] || {};
+          var mine = local.filter(function (r) { if (!r || typeof r !== "object") return false; var id = dataRid(r); return !snap[id] && !gone[id] && (first || !(id in prev)); });
+          if (mine.length) { out = alive.length ? out.concat(mine) : mine.slice(); pend[k] = (Number(pend[k]) || 0) + 1; }
+          /* 서버는 그대로인데 이 기기에서 고친 기록(아직 못 올림)은 이 기기 쪽을 남김 */
+          if (pend[k] && !first) {
+            var lmap = {}; local.forEach(function (r) { if (r && typeof r === "object") lmap[dataRid(r)] = r; });
+            out = out.map(function (r) { var id = dataRid(r), l = lmap[id]; if (!l || !(id in prev)) return r; var ls = dataSig(l); return (ls !== prev[id] && snap[id] === prev[id]) ? l : r; });
+          }
         }
       }
       snapAll[k] = snap;

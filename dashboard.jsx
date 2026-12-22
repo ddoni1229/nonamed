@@ -915,12 +915,14 @@ function App() {
     document.body.classList.add("wg-resizing"); setDrag({ id: w.id, ...cur });
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
   };
-  const wgStyle = (w) => { const d = drag && drag.id === w.id ? drag : null; const W = d ? d.w : w.w, Hh = d ? d.h : w.h; return { ...(W ? { width: W + "px" } : null), ...(Hh ? { height: Hh + "px" } : null) }; };
+  const wgStyle = (w) => { const d = drag && drag.id === w.id ? drag : null; const W = d ? d.w : w.w, Hh = d ? d.h : w.h; return { ...(W ? { width: W + "px" } : null), ...(Hh ? { height: Hh + "px" } : null), ...(freeLay && w.x != null ? { left: w.x + "px", top: w.y + "px" } : null) }; };
   const anchor = useMemo(() => { const ds = H.SALES.concat(H.PURCH).map(d => d.date).sort(); return ds.length ? dParse(ds[ds.length - 1]) : new Date(); }, []);
   const put = (sp) => {
     const base = sp.f8 ? widgets.map(w => w.id === sp.id ? w : { ...w, f8: false }) : widgets;
     const i = base.findIndex(w => w.id === sp.id);
-    save(i >= 0 ? base.map(w => w.id === sp.id ? sp : w) : [...base, sp]); setMaker(null);
+    let sp2 = sp;
+    if (i < 0 && base.some(w => w.x != null)) { const g = gridRef.current; let h = 0; if (g) g.querySelectorAll(".wg[data-wid]").forEach(el => { h = Math.max(h, el.offsetTop + el.offsetHeight); }); sp2 = { ...sp, x: 0, y: Math.round((h + 16) / 8) * 8 }; }
+    save(i >= 0 ? base.map(w => w.id === sp.id ? sp : w) : [...base, sp2]); setMaker(null);
   };
   const setF8 = (id) => save(widgets.map(w => ({ ...w, f8: w.id === id ? !w.f8 : false })));
   /* F8 = 기본값으로 정한 위젯의 [입력] (대시보드 위에 바로) */
@@ -942,27 +944,41 @@ function App() {
   /* 위치 변경: ⋯ › 위치 변경 → 위젯을 끌어 순서 바꾸기 → 저장 */
   const [arr, setArr] = useState(null);
   const [movingId, setMovingId] = useState(null);
-  const list = arr || widgets;
+  const list0 = arr || widgets;
+  const freeLay = list0.some(w => w.x != null);
+  /* 자유 배치일 때 휴대폰·읽기 순서는 위→아래, 왼쪽→오른쪽 */
+  const list = freeLay ? list0.slice().sort((a, b) => ((a.y || 0) - (b.y || 0)) || ((a.x || 0) - (b.x || 0))) : list0;
+  const [gridH, setGridH] = useState(0);
+  React.useLayoutEffect(() => {
+    const g = gridRef.current; if (!g || !freeLay) { if (gridH) setGridH(0); return; }
+    let h = 0; g.querySelectorAll(".wg[data-wid]").forEach(el => { h = Math.max(h, el.offsetTop + el.offsetHeight); });
+    if (h + 24 !== gridH) setGridH(h + 24);
+  });
   const arrRef = useRef(null); arrRef.current = arr;
-  const startArrange = () => { setMenuFor(null); setArr(widgets.slice()); };
+  /* 자유 배치: 위치 변경에서 위젯을 원하는 곳에 끌어다 둠(x·y 픽셀, 8px 단위). 한 번 옮기면 그 뒤로는 저장한 자리 그대로 */
+  const measurePos = () => {
+    const g = gridRef.current, out = {}; if (!g) return out;
+    const gr = g.getBoundingClientRect();
+    g.querySelectorAll(".wg[data-wid]").forEach(el => { const r = el.getBoundingClientRect(); out[el.dataset.wid] = { x: Math.round(r.left - gr.left), y: Math.round(r.top - gr.top) }; });
+    return out;
+  };
+  const startArrange = () => {
+    setMenuFor(null);
+    const pos = widgets.some(w => w.x != null) ? {} : measurePos();
+    let bottom = 0; widgets.forEach(w => { if (w.y != null) bottom = Math.max(bottom, w.y + 200); });
+    setArr(widgets.map(w => w.x != null ? w : pos[w.id] ? { ...w, ...pos[w.id] } : { ...w, x: 0, y: (bottom += 16) }));
+  };
   const saveArrange = () => { if (arr) save(arr); setArr(null); };
   const cancelArrange = () => setArr(null);
   useEffect(() => { if (!arr) return; const f = (e) => { if (e.key === "Escape") { e.preventDefault(); setArr(null); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [!!arr]);
   const startMove = (e, id) => {
     if (!arr || e.button > 0) return;
+    if (e.target.closest && e.target.closest(".wg-rz")) return;
     e.preventDefault(); setMovingId(id);
-    /* 잡은 위젯이 마우스를 따라오게(복제본) — 원래 자리는 흐리게 남아 놓일 곳을 보여 줌 */
-    const src = e.currentTarget, r0 = src.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
-    const ghost = src.cloneNode(true); ghost.classList.add("wg-ghost"); ghost.classList.remove("is-moving");
-    Object.assign(ghost.style, { position: "fixed", left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: r0.height + "px", margin: "0", zIndex: "9999", pointerEvents: "none" });
-    document.body.appendChild(ghost);
-    const mv = (ev) => {
-      ghost.style.transform = "translate(" + (ev.clientX - sx) + "px," + (ev.clientY - sy) + "px)";
-      const el = document.elementFromPoint(ev.clientX, ev.clientY); const t = el && el.closest(".wg[data-wid]");
-      if (!t || t.dataset.wid === id) return;
-      setArr(prev => { const it = prev.find(w => w.id === id), j = prev.findIndex(w => w.id === t.dataset.wid); if (!it || j < 0) return prev; const a = prev.filter(w => w.id !== id); a.splice(j, 0, it); return a; });
-    };
-    const up = () => { ghost.remove(); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setMovingId(null); };
+    const it = (arrRef.current || []).find(w => w.id === id); if (!it) return;
+    const x0 = it.x || 0, y0 = it.y || 0, sx = e.clientX, sy = e.clientY, snap = (v) => Math.max(0, Math.round(v / 8) * 8);
+    const mv = (ev) => { const nx = snap(x0 + ev.clientX - sx), ny = snap(y0 + ev.clientY - sy); setArr(prev => prev.map(w => w.id === id ? { ...w, x: nx, y: ny } : w)); };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setMovingId(null); };
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   };
   const remove = (id) => { nmAsk({ title: "위젯 삭제", message: "이 위젯을 지우시겠습니까?", confirmLabel: "삭제", danger: true }).then(ok => { if (ok) save(widgets.filter(w => w.id !== id)); }); };
@@ -1000,7 +1016,7 @@ function App() {
               <b>위젯</b>
             </button>
           ) : (
-            <div className={"wg-scroll" + (arr ? " wg-arr" : "")}><div className="wg-grid" ref={gridRef}>
+            <div className={"wg-scroll" + (arr ? " wg-arr" : "")}><div className={"wg-grid" + (freeLay ? " wg-freelay" : "")} ref={gridRef} style={freeLay && gridH ? { height: gridH + "px" } : undefined}>
               {list.map((w, i) => (
                 <section key={w.id} data-wid={w.id} onPointerDown={arr ? (e) => startMove(e, w.id) : undefined} style={wgStyle(w)} className={"db-tray wg is-" + (w.size || 2) + (w.w ? " is-free" : "") + (w.h ? " is-freeh" : "") + (drag && drag.id === w.id ? " is-drag" : "") + (movingId === w.id ? " is-moving" : "")} aria-label={w.title}>
                   <WidgetHead spec={w} q={w.link !== false ? data.q : ""}>
@@ -1094,9 +1110,10 @@ function App() {
 .wg-arr .wg > *:not(.wg-rz){ pointer-events:none; }
 .wg-arr .wg-dots{ display:none; }
 .wg-arr .wg-rz{ opacity:1 !important; cursor:nwse-resize; }
-.wg-arr .wg.is-moving{ opacity:.25; cursor:grabbing; }
-.wg-ghost{ box-shadow:0 18px 48px rgba(0,0,0,.22); opacity:.95; cursor:grabbing; outline:none !important; }
-.wg-ghost > *{ pointer-events:none; }
+.wg-arr .wg.is-moving{ cursor:grabbing; box-shadow:0 18px 48px rgba(0,0,0,.22); z-index:5; outline-color:#111; }
+.wg-grid.wg-freelay{ position:relative; display:block; }
+.wg-grid.wg-freelay > .wg{ position:absolute; }
+.wg-arr .wg-grid.wg-freelay{ background-image:radial-gradient(#DADADA 1px, transparent 1px); background-size:16px 16px; border-radius:12px; min-height:60vh; }
 body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .dbp-root{ position:fixed; inset:0; z-index:250; background:rgba(17,17,17,.32); display:grid; place-items:start center; padding:12vh 16px 16px; }
 .dbp{ width:840px; max-width:100%; max-height:76vh; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:flex; flex-direction:column; overflow:hidden; }
@@ -1255,7 +1272,7 @@ body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .wg{ flex:0 0 auto; box-sizing:border-box; } .wg:not(.is-free){ max-width:100%; }
 .wg.is-1{ width:320px; } .wg.is-2{ width:656px; } .wg.is-3{ width:992px; } .wg.is-4{ width:1328px; }
 .wg.is-freeh{ display:flex; flex-direction:column; overflow:hidden; } .wg.is-freeh .wg-body{ flex:1; min-height:0; overflow:auto; }
-@media (max-width:760px){ .wg-scroll{ overflow:visible; } .wg-grid{ flex-direction:column; align-items:stretch; } .wg, .wg.is-1, .wg.is-2, .wg.is-3, .wg.is-4{ width:auto !important; height:auto !important; } .wg-rz{ display:none; } }
+@media (max-width:760px){ .wg-scroll{ overflow:visible; } .wg-grid{ flex-direction:column; align-items:stretch; } .wg-grid.wg-freelay{ display:flex; height:auto !important; } .wg-grid.wg-freelay > .wg{ position:static; } .wg, .wg.is-1, .wg.is-2, .wg.is-3, .wg.is-4{ width:auto !important; height:auto !important; } .wg-rz{ display:none; } }
 .wg{ position:relative; }
 .wg.is-drag{ box-shadow:0 0 0 2px #111; }
 .wg-rz{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; cursor:nwse-resize; touch-action:none; border-radius:4px; opacity:0; transition:opacity .15s;
