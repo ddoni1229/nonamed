@@ -1057,6 +1057,7 @@ function App() {
   const [viewPickOpen, setViewPickOpen] = useState(false);
   const [view, setView] = useState("조회");
   const [period, setPeriod] = useState("기본");
+  const [pdOpen, setPdOpen] = useState(false); // 휴대폰: 기간 칸 펼침
   const [appliedRange, setAppliedRange] = useState(() => new URLSearchParams(window.location.search).get("q") ? { from: "", to: "" } : CASH_DFLT_RANGE);
   const [checked, setChecked] = useState(() => new Set());
   const CASH_RBASE = CASH_COLUMNS.map(c => ({ key: c.key, label: c.label, width: c.width, locked: c.key === "id" }));
@@ -1173,7 +1174,13 @@ function App() {
             </div>
           </div>
 
+          <div className={"nm-tools" + (pdOpen ? " is-pd" : "")}>
           <div className="period-bar">
+            <button type="button" className={"pd-btn" + (pdOpen ? " is-on" : "")} aria-expanded={pdOpen} aria-label="기간" onClick={() => setPdOpen(o => !o)}>
+              <svg viewBox="0 0 24 24" fill="none" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+              <span className="pd-range">{(() => { const pr = period === "기본" ? [appliedRange.from, appliedRange.to] : (periodRange(period) || ["", ""]); const f2 = (v) => v ? v.slice(5).replace("-", "/") : "…"; return (pr[0] || pr[1]) ? f2(pr[0]) + " ~ " + f2(pr[1]) : "전체 기간"; })()}</span>
+              <svg viewBox="0 0 24 24" fill="none" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
             <div className="seg seg-sm period-seg">
               {PERIOD_OPTIONS.map(p => (
                 <button key={p} type="button" className={`seg-item ${period === p ? "is-on" : ""}`} onClick={() => setPeriod(p)}>{p}</button>
@@ -1222,7 +1229,8 @@ function App() {
             </div>
           </div>
 
-          <div className="summary-bar">
+          </div>
+          <div className="summary-bar nm-sum-title">
             <div className="sm-info">
               <span className="sm-period">입출금 내역</span>
             </div>
@@ -1461,6 +1469,8 @@ input.seg-item.seg-edit{ border: 1.5px solid var(--accent); background: var(--ca
 .period-search{ margin-left:auto; appearance:none; cursor:pointer; border:0; background:var(--accent); color:#fff; font:600 13px Inter,"Noto Sans KR",sans-serif; padding:8px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; }
 .period-search:hover{ background:var(--accent-ink); }
 .period-search svg{ width:15px; height:15px; }
+.pd-btn{ appearance:none; cursor:pointer; display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:500 12.5px Inter,"Noto Sans KR",sans-serif; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pd-btn.is-on{ border-color:var(--ink-3); }
 .period-bar{
   display:flex; align-items:center; gap:14px; flex-wrap: wrap;
   background: var(--card); border: 1px solid var(--line);  border-radius: 14px; padding: 10px 14px;

@@ -634,6 +634,57 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
       '.nsb-item{justify-content:center;padding:0;}.nsb-lab,.nsb-chev,.nsb-co,.nsb-subs{display:none;}' +
       '.nsb-foot{flex-direction:column;padding:8px 4px;gap:6px;}' +
     '}' +
+    /* 휴대폰: 윗부분을 낮게 — 제목·신규·아이콘 버튼 한 줄, 탭·검색 칸 낮춤 (전 화면 공통) */
+    '@media (max-width:760px){' +
+      'body .topbar.nm-top,body .db-top{padding:8px 12px 4px!important;}' +
+      'body .nm-top .db-search,body .db-top .db-search{height:36px!important;min-height:0!important;}' +
+      'body .content{gap:8px!important;padding-top:6px!important;}' +
+      'body .page-head{gap:6px 8px!important;align-items:center!important;}' +
+      'body .page-head-l{gap:8px!important;}' +
+      'body .page-title{font-size:20px!important;line-height:32px;}' +
+      'body .page-head .btn-primary,body .page-head .btn-ghost{height:32px!important;padding:0 10px!important;font-size:13px!important;border-radius:8px;gap:4px;}' +
+      'body .page-head .title-add{padding:0 10px 0 7px!important;gap:3px!important;font-size:12.5px!important;}' +
+      'body .page-head .title-add svg{width:13px;height:13px;}' +
+      'body .page-actions{gap:6px!important;margin-left:auto;}' +
+      /* 그림이 있는 보조 버튼(엑셀 받기·올리기 등)은 그림만 */
+      'body .page-actions > .btn-ghost:has(> svg):not(.is-on-cfg){width:34px;padding:0!important;gap:0;justify-content:center;font-size:0!important;}' +
+      'body .view-tabs{padding:3px!important;}' +
+      'body .view-tab{padding:5px 14px!important;font-size:13px!important;}' +
+      'body .toolbar{padding:6px 8px!important;gap:6px!important;}' +
+      'body .toolbar .list-search{height:34px!important;}' +
+      'body .toolbar .period-search{height:30px;padding:0 10px;font-size:12.5px;}' +
+      'body .toolbar .use-seg{margin-left:0;}' +
+      'body .tb-break,body .period-break{order:8;margin:-6px 0 0!important;}' +
+      'body .sc-chips{order:9;}' +
+      /* 검색 칸: 흰 상자 없이 한 줄 — [기간] 검색 [사용 여부] [조건] */
+      'body .content > .toolbar,body .content > .period-bar,body .nm-tools{padding:0!important;gap:6px!important;background:transparent!important;border:0!important;}' +
+      'body .content .list-search{background:#fff;height:34px!important;min-width:130px!important;flex:1 1 130px;padding:0 10px!important;gap:6px;box-sizing:border-box;}' +
+      'body .content .list-search input{min-width:0;}' +
+      'body .toolbar .use-seg{background:#EEEEEE;}' +
+      'body .toolbar .use-seg button{height:30px;padding:0 8px;font-size:12.5px;}' +
+      'body .toolbar .use-seg button:not(.is-on) .num{display:none;}' +
+      'body .toolbar .tb-meta{margin-left:0;}' +
+      'body .content .period-search{width:34px;height:34px!important;padding:0!important;gap:0;justify-content:center;font-size:0!important;border-radius:9px;margin-left:0!important;flex:none;}' +
+      'body .content .period-search svg{display:none;}' +
+      'body .content .period-search::before{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:var(--nm-filter) center/contain no-repeat;mask:var(--nm-filter) center/contain no-repeat;}' +
+      'body .pd-btn{height:34px;padding:0 9px;gap:5px;font-size:12.5px;}body .pd-btn .pd-name{display:none;}' +
+      'body .period-status{order:2;}' +
+      'body .period-status .seg-item,body .nm-tools .seg-item{padding:5px 12px;}' +
+      'body .content .t-row.t-head{min-height:34px;}' +
+      /* 입출금·세금: 기간 칸 + 검색 칸을 한 줄로 */
+      'body .nm-tools{display:flex;flex-wrap:wrap;align-items:center;}' +
+      'body .nm-tools > .period-bar,body .nm-tools > .toolbar{display:contents;}' +
+      'body .nm-tools .pd-btn{display:inline-flex;}' +
+      'body .nm-tools .period-search{order:1;}' +
+      'body .nm-tools .toolbar > .seg{order:2;}body .nm-tools .tb-meta{order:3;}' +
+      'body .nm-tools.is-pd .period-seg,body .nm-tools.is-pd .daterange{order:1;flex:1 1 100%;}' +
+      'body .nm-tools.is-pd .period-seg{overflow-x:auto;}' +
+      'body .nm-tools:not(.is-pd) .period-seg,body .nm-tools:not(.is-pd) .daterange{display:none;}' +
+      'body .nm-sum-title{display:none;}' +
+    '}' +
+    /* 입출금·세금 검색 묶음: PC 는 예전 그대로 두 칸, 기간 버튼은 휴대폰에서만 */
+    ':root{--nm-filter:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M4 7h9M19 7h1M4 17h1M11 17h9%27/%3E%3Ccircle cx=%2716%27 cy=%277%27 r=%272.6%27/%3E%3Ccircle cx=%278%27 cy=%2717%27 r=%272.6%27/%3E%3C/svg%3E");}' +
+    '@media (min-width:761px){.nm-tools{display:contents;}.nm-tools .pd-btn{display:none;}}' +
     '.btn-primary,.btn-ghost{flex:none;}' +
     '.sb-cfg{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;margin:0 14px 8px;border-radius:12px;color:var(--ink-3,#6B6B6B);font:500 10.5px Inter,"Noto Sans KR",sans-serif;}' +
     '.sb-cfg:hover{background:var(--card-2,#FAFAFA);color:var(--ink,#111111);}.sb-cfg svg{width:18px;height:18px;}' +

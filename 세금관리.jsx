@@ -1073,6 +1073,7 @@ function App() {
           </header>
 
           {/* toolbar */}
+          <div className="nm-tools">
           <div className="period-bar">
             <button type="button" className="period-search" disabled={cc.cfg} title={cc.cfg ? "화면 설정 중에는 사용할 수 없습니다" : undefined} onClick={() => { if (cc.cfg) return; setSearchOpen(true); }}>{I.search} 조건 검색</button>
             <SearchCondChips items={[{ key: "code", label: "전표번호", value: cond.code }, { key: "name", label: "거래처", value: cond.name }, { key: "spec", label: "작성일자", value: cond.spec }, { key: "unit", label: "증빙유형", value: cond.unit }, { key: "tax", label: "구분", value: cond.tax }]}
@@ -1099,6 +1100,7 @@ function App() {
                 </>
               ) : null}
             </div>
+          </div>
           </div>
 
           <NmPager page={pg.page} count={pg.count} onPage={pg.setPage} pos="is-top" />
