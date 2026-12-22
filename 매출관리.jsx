@@ -5052,20 +5052,24 @@ function App() {
     const dig = (x) => String(x || "").replace(/\D/g, "");
     const byPhone = (ph) => { const d = dig(ph); if (d.length < 8) return null; return plist.find(p => [p.phone, p.mobile, p.tel].some(v => { const e = dig(v); return e.length >= 8 && e.slice(-8) === d.slice(-8); })) || null; };
     const dayOf = (t) => { const d = new Date(t || Date.now()); const k = new Date(d.getTime() + 9 * 3600000); return k.toISOString().slice(0, 10); };
-    const made = rows.map(r => {
+    const made0 = rows.map(r => {
       const parsed = parsePastedOrder(r.body || "") || { partner: "", lines: [] };
-      const ph = !parsed.partner ? byPhone(r.sender) : null;
+      const nmOf = (n) => { const t = String(n || "").split(" · ").pop().trim(); return t ? (plist.find(p => String(p.name || "").trim() === t) || null) : null; };
+      const ph = !parsed.partner ? (byPhone(r.sender) || nmOf(r.sender_name)) : null;
       const partner = parsed.partner || (ph ? ph.name : "");
       const pc = ph ? String(ph.code || ph.id || "") : (partner ? (nmPartnerCode(partner) || "") : "");
       const lines = applyMappings(partner, parsed.lines || []).filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
       return { date: dayOf(r.received_at), partner, pc, lines, src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", srcText: (r.sender_name || r.sender ? "[" + [r.sender_name, r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""), inboxId: r.id };
     });
+    /* 주문으로 안 보이는 글(거래처도 품목도 못 찾음 — 은행·광고 문자 등)은 버림 */
+    const made = made0.filter(m => m.pc || m.lines.length);
+    if (!made.length) return;
     setSalesList(prev => {
       let n = prev.length;
       const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines, m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId }));
       return [...recs.reverse(), ...prev];
     });
-    showToast("받은 주문 " + rows.length + "건을 확인필요로 가져왔습니다");
+    showToast("받은 주문 " + made.length + "건을 확인필요로 가져왔습니다");
   };
   useEffect(() => {
     const A = window.nmAuth; if (!A || !A.on || !A.sb) return;

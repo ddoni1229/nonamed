@@ -207,6 +207,25 @@
     console.warn("[nonamed] Supabase 설정이 없어 브라우저 저장 모드로 동작합니다.");
   }
 
+  /* nonamed 앱(안드로이드): 받은 문자·카톡을 받은 주문함(nm_inbox)에 넣을 수 있게 로그인 정보(토큰·회사)를 앱에 넘김.
+     앱은 토큰을 새로 고치지 않음(웹이 새로 고칠 때마다 다시 넘김) → 웹 로그인이 끊기지 않음 */
+  function appBridge() {
+    try {
+      if (!window.NmApp || !window.NmApp.setSession || !sb) return;
+      sb.auth.getSession().then(function (r) {
+        var ss = r && r.data && r.data.session; var s = rd(LS_SESSION, null);
+        window.NmApp.setSession(JSON.stringify({ url: cfg.url, key: cfg.anonKey, token: ss ? ss.access_token : "", exp: ss ? ss.expires_at : 0, uid: ss && ss.user ? ss.user.id : "", cid: (s && s.companyId && s.companyId !== "tpl") ? s.companyId : "" }));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  if (sb && window.NmApp) {
+    try { sb.auth.onAuthStateChange(function () { setTimeout(appBridge, 0); }); } catch (e) {}
+    window.addEventListener("nonamed:account", appBridge);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") appBridge(); });
+    setInterval(appBridge, 5 * 60 * 1000);
+    setTimeout(appBridge, 1500);
+  }
+
   function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function emit() { window.dispatchEvent(new CustomEvent("nonamed:account")); }

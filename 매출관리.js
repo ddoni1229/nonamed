@@ -14334,12 +14334,18 @@ function App() {
       var k = new Date(d.getTime() + 9 * 3600000);
       return k.toISOString().slice(0, 10);
     };
-    var made = rows.map(function (r) {
+    var made0 = rows.map(function (r) {
       var parsed = parsePastedOrder(r.body || "") || {
         partner: "",
         lines: []
       };
-      var ph = !parsed.partner ? byPhone(r.sender) : null;
+      var nmOf = function nmOf(n) {
+        var t = String(n || "").split(" · ").pop().trim();
+        return t ? plist.find(function (p) {
+          return String(p.name || "").trim() === t;
+        }) || null : null;
+      };
+      var ph = !parsed.partner ? byPhone(r.sender) || nmOf(r.sender_name) : null;
       var partner = parsed.partner || (ph ? ph.name : "");
       var pc = ph ? String(ph.code || ph.id || "") : partner ? nmPartnerCode(partner) || "" : "";
       var lines = applyMappings(partner, parsed.lines || []).filter(function (l) {
@@ -14366,6 +14372,10 @@ function App() {
         inboxId: r.id
       };
     });
+    var made = made0.filter(function (m) {
+      return m.pc || m.lines.length;
+    });
+    if (!made.length) return;
     setSalesList(function (prev) {
       var n = prev.length;
       var recs = made.map(function (m) {
@@ -14378,7 +14388,7 @@ function App() {
       });
       return [].concat(_toConsumableArray(recs.reverse()), _toConsumableArray(prev));
     });
-    showToast("받은 주문 " + rows.length + "건을 확인필요로 가져왔습니다");
+    showToast("받은 주문 " + made.length + "건을 확인필요로 가져왔습니다");
   };
   useEffect(function () {
     var A = window.nmAuth;

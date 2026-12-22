@@ -937,295 +937,66 @@ function nextCashId(records) {
   }, 0);
   return "C-26-" + String(n + 1).padStart(4, "0");
 }
-var CASH_RULES_KEY = "nonamed.cash.rules.v1";
-function cashRules() {
-  try {
-    var v = JSON.parse(localStorage.getItem(CASH_RULES_KEY));
-    return Array.isArray(v) ? v : [];
-  } catch (e) {
-    return [];
+var CASH_MC_DIRECT = ["account", "acct", "memo", "gubun"];
+function cashMcCodes(l, prev) {
+  var o = l;
+  if (o.account !== (prev || {}).account) {
+    var am = ACCOUNT_MASTER.find(function (a) {
+      return a.name === String(o.account || "").trim();
+    });
+    o = _objectSpread(_objectSpread({}, o), {}, {
+      accountCode: am ? String(am.code || "") : ""
+    });
   }
-}
-function cashRuleFor(text, gubun, rules) {
-  var t = String(text || "").toLowerCase();
-  if (!t) return null;
-  return (rules || cashRules()).find(function (r) {
-    return r && !r.off && r.text && r.account && t.includes(String(r.text).toLowerCase()) && (!r.gubun || r.gubun === gubun);
-  }) || null;
-}
-function cashRuleTitle(r) {
-  return r.name || (r.text || "…") + " → " + (r.account || "…");
-}
-function cashRuleLine(r) {
-  return "적요에 '" + (r.text || "") + "' 포함" + (r.gubun ? " · " + r.gubun : "") + " 이면 계정과목=" + (r.account || "");
-}
-function CashRulesModal(_ref3) {
-  var rules = _ref3.rules,
-    onSave = _ref3.onSave,
-    onClose = _ref3.onClose;
-  var _useState7 = useState(function () {
-      return (rules || []).map(function (r) {
-        return _objectSpread({}, r);
-      });
-    }),
-    _useState8 = _slicedToArray(_useState7, 2),
-    list = _useState8[0],
-    setList = _useState8[1];
-  var _useState9 = useState(null),
-    _useState0 = _slicedToArray(_useState9, 2),
-    selId = _useState0[0],
-    setSelId = _useState0[1];
-  var _useState1 = useState(null),
-    _useState10 = _slicedToArray(_useState1, 2),
-    draft = _useState10[0],
-    setDraft = _useState10[1];
-  var commit = function commit(ls) {
-    setList(ls);
-    onSave(ls);
-  };
-  var select = function select(r) {
-    setSelId(r.id);
-    setDraft(_objectSpread({}, r));
-  };
-  var startNew = function startNew() {
-    var r = {
-      id: "r" + Date.now().toString(36),
-      text: "",
-      gubun: "",
-      account: "",
-      accountCode: ""
-    };
-    setSelId(r.id);
-    setDraft(r);
-  };
-  var upd = function upd(p) {
-    return setDraft(function (d) {
-      return _objectSpread(_objectSpread({}, d), p);
+  if (o.acct !== (prev || {}).acct) {
+    var reg = [];
+    try {
+      reg = JSON.parse(localStorage.getItem("nonamed.list.accounts.v1")) || [];
+    } catch (e) {}
+    var _am = reg.find(function (a) {
+      return a.name === String(o.acct || "").trim();
     });
-  };
-  var save = function save() {
-    if (!draft) return;
-    var r = _objectSpread(_objectSpread({}, draft), {}, {
-      text: String(draft.text || "").trim()
+    o = _objectSpread(_objectSpread({}, o), {}, {
+      acctCode: _am ? String(_am.code || "") : ""
     });
-    if (!r.text || !r.account) {
-      showToast("적요 글자와 계정과목을 넣어 주세요");
-      return;
+  }
+  return o;
+}
+function cashMcRun(trig, form, st, extra) {
+  var all = nmMacrosRead();
+  var ms = nmMacroPick(all.filter(function (m) {
+    return nmMacroTrigger(m) === trig && nmMacroLive(m, "입출금") && nmMacroMatchAny(m, form);
+  }), all);
+  var f = form;
+  var names = [];
+  ms.forEach(function (m) {
+    var nf = nmMacroApply(m, f, Object.assign({
+      state: st,
+      rank: all.findIndex(function (x) {
+        return x.id === m.id;
+      }),
+      lineOk: function lineOk(l) {
+        return !!(String(l.gubun || "").trim() || String(l.partner || "").trim() || String(l.amount || "").trim() || String(l.memo || "").trim());
+      },
+      lineSig: function lineSig(l) {
+        return [l.gubun, l.memo, l.partner, l.acct, l.amount].join("|");
+      },
+      lineDirect: CASH_MC_DIRECT
+    }, extra || {}));
+    if (nmMacroSnap(nf) !== nmMacroSnap(f)) {
+      f = nf;
+      names.push(nmMacroTitle(m));
     }
-    var ls = list.some(function (x) {
-      return x.id === r.id;
-    }) ? list.map(function (x) {
-      return x.id === r.id ? r : x;
-    }) : [].concat(_toConsumableArray(list), [r]);
-    commit(ls);
-    setDraft(r);
-    showToast("분류 규칙을 저장했습니다");
+  });
+  if (f !== form) f = _objectSpread(_objectSpread({}, f), {}, {
+    lines: f.lines.map(function (l, i) {
+      return cashMcCodes(l, form.lines[i]);
+    })
+  });
+  return {
+    f: f,
+    names: names
   };
-  var del = function del(id) {
-    var ls = list.filter(function (x) {
-      return x.id !== id;
-    });
-    commit(ls);
-    if (selId === id) {
-      setSelId(null);
-      setDraft(null);
-    }
-  };
-  var toggle = function toggle(id) {
-    return commit(list.map(function (x) {
-      return x.id === id ? _objectSpread(_objectSpread({}, x), {}, {
-        off: !x.off
-      }) : x;
-    }));
-  };
-  useEffect(function () {
-    if (!list.length) startNew();else select(list[0]);
-  }, []);
-  useEffect(function () {
-    var f = function f(e) {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", f, true);
-    return function () {
-      return window.removeEventListener("keydown", f, true);
-    };
-  }, []);
-  return ReactDOM.createPortal(React.createElement("div", {
-    className: "mc-root",
-    onMouseDown: function onMouseDown(e) {
-      if (e.target === e.currentTarget) onClose();
-    }
-  }, React.createElement("div", {
-    className: "mc",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": "\uBD84\uB958 \uADDC\uCE59"
-  }, React.createElement("header", {
-    className: "mc-head"
-  }, React.createElement("h3", null, "\uBD84\uB958 \uADDC\uCE59"), React.createElement("button", {
-    type: "button",
-    className: "mc-new",
-    onClick: startNew
-  }, "+ \uC0C8 \uADDC\uCE59"), React.createElement("button", {
-    type: "button",
-    className: "mc-x",
-    "aria-label": "\uB2EB\uAE30",
-    onClick: onClose
-  }, "\u2715")), React.createElement("div", {
-    className: "mc-body"
-  }, React.createElement("div", {
-    className: "mc-list"
-  }, list.length ? list.map(function (r, ri) {
-    return React.createElement("div", {
-      key: r.id,
-      className: "mc-item" + (selId === r.id ? " is-on" : "") + (r.off ? " is-off" : ""),
-      onClick: function onClick() {
-        return select(r);
-      }
-    }, React.createElement("b", null, React.createElement("span", {
-      className: "mc-rank"
-    }, ri + 1), cashRuleTitle(r), r.off ? React.createElement("span", {
-      className: "mc-offtag"
-    }, "\uC911\uB2E8") : null), React.createElement("span", {
-      className: "mc-line"
-    }, cashRuleLine(r)), React.createElement("span", {
-      className: "mc-ops"
-    }, React.createElement("button", {
-      type: "button",
-      className: "mc-op",
-      onClick: function onClick(e) {
-        e.stopPropagation();
-        toggle(r.id);
-      }
-    }, r.off ? "다시 사용" : "중단"), React.createElement("button", {
-      type: "button",
-      className: "mc-op mc-op-del",
-      onClick: function onClick(e) {
-        e.stopPropagation();
-        del(r.id);
-      }
-    }, "\uC0AD\uC81C")));
-  }) : React.createElement("div", {
-    className: "mc-empty"
-  }, "\uC544\uC9C1 \uADDC\uCE59\uC774 \uC5C6\uC2B5\uB2C8\uB2E4")), React.createElement("div", {
-    className: "mc-edit"
-  }, !draft ? React.createElement("div", {
-    className: "mc-empty mc-empty-lg"
-  }) : React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "mc-f"
-  }, React.createElement("span", null, "\uC870\uAC74"), React.createElement("div", {
-    className: "mc-conds"
-  }, React.createElement("div", {
-    className: "mc-cond"
-  }, React.createElement("span", {
-    className: "mc-chip"
-  }, "\uC801\uC694\xB7\uBB38\uC790"), React.createElement("select", {
-    className: "mc-subsel",
-    value: "has",
-    onChange: function onChange() {}
-  }, React.createElement("option", {
-    value: "has"
-  }, "\uD3EC\uD568")), React.createElement("input", {
-    className: "mc-val",
-    style: {
-      flex: 1,
-      minWidth: 0,
-      height: 38,
-      border: "1px solid var(--line)",
-      borderRadius: 8,
-      padding: "0 12px",
-      font: "inherit",
-      background: "#fff"
-    },
-    value: draft.text || "",
-    autoFocus: true,
-    onChange: function onChange(e) {
-      return upd({
-        text: e.target.value
-      });
-    },
-    onKeyDown: function onKeyDown(e) {
-      if (e.key === "Enter") save();
-    }
-  })), React.createElement("div", {
-    className: "mc-cond"
-  }, React.createElement("span", {
-    className: "mc-chip"
-  }, "\uAD6C\uBD84"), React.createElement("select", {
-    className: "mc-subsel",
-    value: draft.gubun || "",
-    onChange: function onChange(e) {
-      return upd({
-        gubun: e.target.value
-      });
-    }
-  }, React.createElement("option", {
-    value: ""
-  }, "\uC785\uAE08\xB7\uC9C0\uAE09"), React.createElement("option", {
-    value: "\uC785\uAE08"
-  }, "\uC785\uAE08"), React.createElement("option", {
-    value: "\uC9C0\uAE09"
-  }, "\uC9C0\uAE09"))))), React.createElement("div", {
-    className: "mc-f"
-  }, React.createElement("span", null, "\uD560 \uC77C"), React.createElement("div", {
-    className: "mc-acts"
-  }, React.createElement("div", {
-    className: "mc-act"
-  }, React.createElement("div", {
-    className: "mc-act-h"
-  }, React.createElement("em", {
-    className: "is-fill"
-  }, "\uCE78 \uBC14\uAFB8\uAE30")), React.createElement("div", {
-    className: "mc-fill"
-  }, React.createElement("select", {
-    value: "account",
-    onChange: function onChange() {}
-  }, React.createElement("option", {
-    value: "account"
-  }, "\uACC4\uC815\uACFC\uBAA9")), React.createElement("span", {
-    className: "mc-arrow"
-  }, "\u2190"), React.createElement("select", {
-    value: draft.account || "",
-    onChange: function onChange(e) {
-      var a = ACCOUNT_MASTER.find(function (x) {
-        return x.name === e.target.value;
-      });
-      upd({
-        account: e.target.value,
-        accountCode: a ? String(a.code) : ""
-      });
-    }
-  }, React.createElement("option", {
-    value: ""
-  }, "\uACC4\uC815\uACFC\uBAA9 \uC120\uD0DD"), ACCOUNT_MASTER.map(function (a) {
-    return React.createElement("option", {
-      key: a.code,
-      value: a.name
-    }, a.code, " ", a.name);
-  }))))))))), React.createElement("footer", {
-    className: "mc-foot"
-  }, draft && list.some(function (x) {
-    return x.id === draft.id;
-  }) ? React.createElement("button", {
-    type: "button",
-    className: "mc-delbtn",
-    onClick: function onClick() {
-      return del(draft.id);
-    }
-  }, "\uC0AD\uC81C") : null, React.createElement("span", {
-    className: "mc-err"
-  }), React.createElement("button", {
-    type: "button",
-    className: "btn-ghost",
-    onClick: onClose
-  }, "\uB2EB\uAE30"), draft ? React.createElement("button", {
-    type: "button",
-    className: "btn-primary",
-    onClick: save
-  }, "\uC800\uC7A5") : null))), document.body);
 }
 function parseSms(text) {
   var out = [];
@@ -1242,15 +1013,30 @@ function parseSms(text) {
     var words = t.replace(/[\d,./:원*\[\]()-]/g, " ").split(/\s+/).filter(function (w) {
       return w.length >= 2 && !/입금|출금|이체|잔액|은행|체크|국민|신한|우리|하나|농협|카카오|토스|님/.test(w);
     });
-    var rule = cashRuleFor(t, kind === "입금" ? "입금" : "지급");
-    if (rule) out.push({
+    var ml = {
+      gubun: kind === "입금" ? "입금" : "지급",
+      memo: t,
+      partner: "",
+      acct: "",
+      account: "",
+      amount: String(amount)
+    };
+    var mr = cashMcRun("auto", {
+      date: date,
+      hdr: {},
+      lines: [ml]
+    }, {
+      fills: {},
+      items: new Set()
+    }).f.lines[0];
+    if (String(mr.account || "").trim()) out.push({
       date: date,
       kind: kind,
       partner: "",
-      account: rule.account,
-      accountCode: rule.accountCode || "",
+      account: mr.account,
+      accountCode: mr.accountCode || "",
       amount: amount,
-      memo: rule.text,
+      memo: mr.memo !== t ? mr.memo : "문자 자동등록",
       source: "문자",
       srcText: t
     });else out.push({
@@ -1270,11 +1056,11 @@ function TopBar() {
     crumb: "\uC785\uCD9C\uAE08"
   });
 }
-function CashModal(_ref4) {
-  var open = _ref4.open,
-    onSave = _ref4.onSave,
-    onClose = _ref4.onClose,
-    initial = _ref4.initial;
+function CashModal(_ref3) {
+  var open = _ref3.open,
+    onSave = _ref3.onSave,
+    onClose = _ref3.onClose,
+    initial = _ref3.initial;
   var ACCTS = ["국민 1234", "농협 5678", "기업 9012", "현금"];
   var ACCT_SAMPLE = [{
     code: "A01",
@@ -1337,26 +1123,26 @@ function CashModal(_ref4) {
     }
     onClose();
   };
-  var _useState11 = useState(TODAY),
+  var _useState7 = useState(TODAY),
+    _useState8 = _slicedToArray(_useState7, 2),
+    date = _useState8[0],
+    setDate = _useState8[1];
+  var _useState9 = useState([emptyLine()]),
+    _useState0 = _slicedToArray(_useState9, 2),
+    lines = _useState0[0],
+    setLines = _useState0[1];
+  var _useState1 = useState(""),
+    _useState10 = _slicedToArray(_useState1, 2),
+    err = _useState10[0],
+    setErr = _useState10[1];
+  var _useState11 = useState(null),
     _useState12 = _slicedToArray(_useState11, 2),
-    date = _useState12[0],
-    setDate = _useState12[1];
-  var _useState13 = useState([emptyLine()]),
+    acctPop = _useState12[0],
+    setAcctPop = _useState12[1];
+  var _useState13 = useState(null),
     _useState14 = _slicedToArray(_useState13, 2),
-    lines = _useState14[0],
-    setLines = _useState14[1];
-  var _useState15 = useState(""),
-    _useState16 = _slicedToArray(_useState15, 2),
-    err = _useState16[0],
-    setErr = _useState16[1];
-  var _useState17 = useState(null),
-    _useState18 = _slicedToArray(_useState17, 2),
-    acctPop = _useState18[0],
-    setAcctPop = _useState18[1];
-  var _useState19 = useState(null),
-    _useState20 = _slicedToArray(_useState19, 2),
-    gbPop = _useState20[0],
-    setGbPop = _useState20[1];
+    gbPop = _useState14[0],
+    setGbPop = _useState14[1];
   var GUBUNS = ["입금", "지급", "차변", "대변"];
   var gbList = function gbList(v) {
     return !v || GUBUNS.includes(v) ? GUBUNS : GUBUNS.filter(function (g) {
@@ -1388,62 +1174,14 @@ function CashModal(_ref4) {
       });
     }, 60);
   };
-  var _useState21 = useState(null),
-    _useState22 = _slicedToArray(_useState21, 2),
-    picker = _useState22[0],
-    setPicker = _useState22[1];
-  var _useState23 = useState(null),
-    _useState24 = _slicedToArray(_useState23, 2),
-    codeEdit = _useState24[0],
-    setCodeEdit = _useState24[1];
-  var _usePersistedList = usePersistedList(CASH_RULES_KEY, []),
-    _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
-    rules = _usePersistedList2[0],
-    setRules = _usePersistedList2[1];
-  var _useState25 = useState(false),
-    _useState26 = _slicedToArray(_useState25, 2),
-    rulesOpen = _useState26[0],
-    setRulesOpen = _useState26[1];
-  useEffect(function () {
-    if (!open) return;
-    var changed = false;
-    var next = lines.map(function (l) {
-      var auto = !!l.accAuto,
-        hasAcc = String(l.account || "").trim();
-      if (!(l.gubun === "입금" || l.gubun === "지급") || String(l.partner || "").trim()) {
-        if (auto) {
-          changed = true;
-          return _objectSpread(_objectSpread({}, l), {}, {
-            account: "",
-            accountCode: "",
-            accAuto: false
-          });
-        }
-        return l;
-      }
-      if (hasAcc && !auto) return l;
-      var r = cashRuleFor(l.memo, l.gubun, rules);
-      if (r) {
-        if (auto && l.account === r.account) return l;
-        changed = true;
-        return _objectSpread(_objectSpread({}, l), {}, {
-          account: r.account,
-          accountCode: r.accountCode || "",
-          accAuto: true
-        });
-      }
-      if (auto) {
-        changed = true;
-        return _objectSpread(_objectSpread({}, l), {}, {
-          account: "",
-          accountCode: "",
-          accAuto: false
-        });
-      }
-      return l;
-    });
-    if (changed) setLines(next);
-  }, [lines, rules, open]);
+  var _useState15 = useState(null),
+    _useState16 = _slicedToArray(_useState15, 2),
+    picker = _useState16[0],
+    setPicker = _useState16[1];
+  var _useState17 = useState(null),
+    _useState18 = _slicedToArray(_useState17, 2),
+    codeEdit = _useState18[0],
+    setCodeEdit = _useState18[1];
   var gridRef = useRef(null);
   useEffect(function () {
     var g = gridRef.current;
@@ -1461,43 +1199,43 @@ function CashModal(_ref4) {
     defaultVisible: CASH_ENTRY_DEFAULT,
     prefix: "nonamed.cash.entry"
   });
-  var _useState27 = useState(false),
-    _useState28 = _slicedToArray(_useState27, 2),
-    ecfg = _useState28[0],
-    setEcfg = _useState28[1];
+  var _useState19 = useState(false),
+    _useState20 = _slicedToArray(_useState19, 2),
+    ecfg = _useState20[0],
+    setEcfg = _useState20[1];
   useEffect(function () {
     ec.setCfg(!!ecfg);
   }, [ecfg]);
+  var _useState21 = useState(null),
+    _useState22 = _slicedToArray(_useState21, 2),
+    ecolPop = _useState22[0],
+    setEcolPop = _useState22[1];
+  var _useState23 = useState(false),
+    _useState24 = _slicedToArray(_useState23, 2),
+    eAddColOpen = _useState24[0],
+    setEAddColOpen = _useState24[1];
+  var _useState25 = useState(null),
+    _useState26 = _slicedToArray(_useState25, 2),
+    eEditCol = _useState26[0],
+    setEEditCol = _useState26[1];
+  var _useState27 = useState(false),
+    _useState28 = _slicedToArray(_useState27, 2),
+    eSaveOpen = _useState28[0],
+    setESaveOpen = _useState28[1];
   var _useState29 = useState(null),
     _useState30 = _slicedToArray(_useState29, 2),
-    ecolPop = _useState30[0],
-    setEcolPop = _useState30[1];
+    eOwCode = _useState30[0],
+    setEOwCode = _useState30[1];
   var _useState31 = useState(false),
     _useState32 = _slicedToArray(_useState31, 2),
-    eAddColOpen = _useState32[0],
-    setEAddColOpen = _useState32[1];
-  var _useState33 = useState(null),
-    _useState34 = _slicedToArray(_useState33, 2),
-    eEditCol = _useState34[0],
-    setEEditCol = _useState34[1];
-  var _useState35 = useState(false),
-    _useState36 = _slicedToArray(_useState35, 2),
-    eSaveOpen = _useState36[0],
-    setESaveOpen = _useState36[1];
-  var _useState37 = useState(null),
-    _useState38 = _slicedToArray(_useState37, 2),
-    eOwCode = _useState38[0],
-    setEOwCode = _useState38[1];
-  var _useState39 = useState(false),
-    _useState40 = _slicedToArray(_useState39, 2),
-    eDonePrompt = _useState40[0],
-    setEDonePrompt = _useState40[1];
+    eDonePrompt = _useState32[0],
+    setEDonePrompt = _useState32[1];
   var wf = useWinFrame("nonamed.cash.entry", 1280, open);
   var edrag = useRef(null);
   var erz = useRef(null);
   var topRef = useRef(null);
   var gridDrag = useRef(null);
-  var _useState41 = useState(function () {
+  var _useState33 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.entryHdr.v1"));
         return Array.isArray(v) ? v : [];
@@ -1505,62 +1243,148 @@ function CashModal(_ref4) {
         return [];
       }
     }),
-    _useState42 = _slicedToArray(_useState41, 2),
-    hdrFields = _useState42[0],
-    setHdrFields = _useState42[1];
+    _useState34 = _slicedToArray(_useState33, 2),
+    hdrFields = _useState34[0],
+    setHdrFields = _useState34[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.entryHdr.v1", JSON.stringify(hdrFields));
     } catch (e) {}
   }, [hdrFields]);
-  var _useState43 = useState(false),
-    _useState44 = _slicedToArray(_useState43, 2),
-    hdrAddOpen = _useState44[0],
-    setHdrAddOpen = _useState44[1];
-  var _useState45 = useState(null),
-    _useState46 = _slicedToArray(_useState45, 2),
-    hdrEdit = _useState46[0],
-    setHdrEdit = _useState46[1];
-  var _useState47 = useState(null),
-    _useState48 = _slicedToArray(_useState47, 2),
-    hdrPop = _useState48[0],
-    setHdrPop = _useState48[1];
-  var _useState49 = useState(function () {
+  var _useState35 = useState(false),
+    _useState36 = _slicedToArray(_useState35, 2),
+    hdrAddOpen = _useState36[0],
+    setHdrAddOpen = _useState36[1];
+  var _useState37 = useState(null),
+    _useState38 = _slicedToArray(_useState37, 2),
+    hdrEdit = _useState38[0],
+    setHdrEdit = _useState38[1];
+  var _useState39 = useState(null),
+    _useState40 = _slicedToArray(_useState39, 2),
+    hdrPop = _useState40[0],
+    setHdrPop = _useState40[1];
+  var _useState41 = useState(function () {
       return new Set();
     }),
-    _useState50 = _slicedToArray(_useState49, 2),
-    invalid = _useState50[0],
-    setInvalid = _useState50[1];
-  var _useState51 = useState(function () {
+    _useState42 = _slicedToArray(_useState41, 2),
+    invalid = _useState42[0],
+    setInvalid = _useState42[1];
+  var _useState43 = useState(function () {
       try {
         return localStorage.getItem("nonamed.cash.dateLabel") || "거래일자";
       } catch (e) {
         return "거래일자";
       }
     }),
-    _useState52 = _slicedToArray(_useState51, 2),
-    dateLabel = _useState52[0],
-    setDateLabel = _useState52[1];
-  var _useState53 = useState(function () {
+    _useState44 = _slicedToArray(_useState43, 2),
+    dateLabel = _useState44[0],
+    setDateLabel = _useState44[1];
+  var _useState45 = useState(function () {
       try {
         return localStorage.getItem("nonamed.cash.dateDflt") || "";
       } catch (e) {
         return "";
       }
     }),
-    _useState54 = _slicedToArray(_useState53, 2),
-    dateDflt = _useState54[0],
-    setDateDflt = _useState54[1];
+    _useState46 = _slicedToArray(_useState45, 2),
+    dateDflt = _useState46[0],
+    setDateDflt = _useState46[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.dateLabel", dateLabel);
       localStorage.setItem("nonamed.cash.dateDflt", dateDflt);
     } catch (e) {}
   }, [dateLabel, dateDflt]);
-  var _useState55 = useState({}),
-    _useState56 = _slicedToArray(_useState55, 2),
-    hdrVals = _useState56[0],
-    setHdrVals = _useState56[1];
+  var _useState47 = useState({}),
+    _useState48 = _slicedToArray(_useState47, 2),
+    hdrVals = _useState48[0],
+    setHdrVals = _useState48[1];
+  var macros = useNmMacros();
+  var mcCnt = macros.filter(function (m) {
+    return nmMacroFor(m, "입출금");
+  }).length;
+  var _useState49 = useState(false),
+    _useState50 = _slicedToArray(_useState49, 2),
+    mcOpen = _useState50[0],
+    setMcOpen = _useState50[1];
+  var _useState51 = useState(null),
+    _useState52 = _slicedToArray(_useState51, 2),
+    mcDone = _useState52[0],
+    setMcDone = _useState52[1];
+  useEffect(function () {
+    window.__nmMacroOpen = mcOpen;
+    return function () {
+      window.__nmMacroOpen = false;
+    };
+  }, [mcOpen]);
+  var mcState = useRef({
+    fills: {},
+    items: new Set()
+  });
+  var mcInit = useRef(false);
+  useEffect(function () {
+    mcState.current = {
+      fills: {},
+      items: new Set()
+    };
+    setMcDone(null);
+    mcInit.current = !!open && !initial;
+  }, [open, initial]);
+  useEffect(function () {
+    if (!mcDone) return;
+    var t = setTimeout(function () {
+      return setMcDone(null);
+    }, 10000);
+    return function () {
+      return clearTimeout(t);
+    };
+  }, [mcDone]);
+  var ecLab = function ecLab(k, d) {
+    return (ec.allCols.find(function (c) {
+      return c.key === k;
+    }) || {}).label || d;
+  };
+  var mcForm = function mcForm() {
+    return {
+      date: date,
+      hdr: _objectSpread({}, hdrVals),
+      lines: lines,
+      partnerCode: "",
+      mgr: "",
+      status: ""
+    };
+  };
+  var mcPut = function mcPut(f, prev) {
+    if (f.date !== prev.date) setDate(f.date);
+    if (JSON.stringify(f.hdr) !== JSON.stringify(prev.hdr)) setHdrVals(f.hdr);
+    if (f.lines !== prev.lines) setLines(f.lines);
+  };
+  var mcSig = lines.map(function (l) {
+    return [l.gubun, l.memo, l.partner, l.acct, l.amount].join("|");
+  }).join("~");
+  useEffect(function () {
+    if (!open || initial) return;
+    var prev = mcForm();
+    var f = prev;
+    var names = [];
+    if (mcInit.current) {
+      mcInit.current = false;
+      var r = cashMcRun("init", f, mcState.current);
+      f = r.f;
+      _callSpread(names.push, names, _toConsumableArray(r.names));
+    }
+    var r2 = cashMcRun("auto", f, mcState.current, {
+      lineOnce: true
+    });
+    f = r2.f;
+    _callSpread(names.push, names, _toConsumableArray(r2.names));
+    if (f === prev) return;
+    mcPut(f, prev);
+    setMcDone({
+      names: names,
+      prev: prev
+    });
+  }, [open, mcSig, date, JSON.stringify(hdrVals)]);
   var hdrLk = useCcLookup({
     fldMeta: Object.fromEntries(hdrFields.filter(function (f) {
       return f.type === "lookup";
@@ -1575,7 +1399,7 @@ function CashModal(_ref4) {
       });
     }
   });
-  var _useState57 = useState(function () {
+  var _useState53 = useState(function () {
       try {
         var v = JSON.parse(localStorage.getItem("nonamed.cash.gridOrder.v1"));
         return Array.isArray(v) ? v : null;
@@ -1583,9 +1407,9 @@ function CashModal(_ref4) {
         return null;
       }
     }),
-    _useState58 = _slicedToArray(_useState57, 2),
-    gridOrder = _useState58[0],
-    setGridOrder = _useState58[1];
+    _useState54 = _slicedToArray(_useState53, 2),
+    gridOrder = _useState54[0],
+    setGridOrder = _useState54[1];
   useEffect(function () {
     try {
       localStorage.setItem("nonamed.cash.gridOrder.v1", JSON.stringify(gridOrder));
@@ -1595,24 +1419,24 @@ function CashModal(_ref4) {
   useEffect(function () {
     if (panelApi.panels[0] && panelApi.panels[0].title === "품목 정보") panelApi.renamePanel(panelApi.panels[0].id, "거래처 정보");
   }, []);
+  var _useState55 = useState(null),
+    _useState56 = _slicedToArray(_useState55, 2),
+    panelPickFor = _useState56[0],
+    setPanelPickFor = _useState56[1];
+  var _useState57 = useState(null),
+    _useState58 = _slicedToArray(_useState57, 2),
+    panelNameFor = _useState58[0],
+    setPanelNameFor = _useState58[1];
   var _useState59 = useState(null),
     _useState60 = _slicedToArray(_useState59, 2),
-    panelPickFor = _useState60[0],
-    setPanelPickFor = _useState60[1];
-  var _useState61 = useState(null),
-    _useState62 = _slicedToArray(_useState61, 2),
-    panelNameFor = _useState62[0],
-    setPanelNameFor = _useState62[1];
-  var _useState63 = useState(null),
-    _useState64 = _slicedToArray(_useState63, 2),
-    activeRow = _useState64[0],
-    setActiveRow = _useState64[1];
-  var _useState65 = useState(function () {
+    activeRow = _useState60[0],
+    setActiveRow = _useState60[1];
+  var _useState61 = useState(function () {
       return new Set();
     }),
-    _useState66 = _slicedToArray(_useState65, 2),
-    rowSel = _useState66[0],
-    setRowSel = _useState66[1];
+    _useState62 = _slicedToArray(_useState61, 2),
+    rowSel = _useState62[0],
+    setRowSel = _useState62[1];
   var rowPaint = useRef(null);
   var dragLn = useRef(null);
   useEffect(function () {
@@ -1987,6 +1811,20 @@ function CashModal(_ref4) {
     return s + numOf(l.amount);
   }, 0);
   var submit = function submit() {
+    var prev = mcForm();
+    var r = cashMcRun("save", prev, mcState.current, {
+      force: true
+    });
+    if (r.f !== prev) {
+      mcPut(r.f, prev);
+      setMcDone({
+        names: r.names,
+        prev: prev
+      });
+    }
+    return submitCore(r.f.lines, r.f.date);
+  };
+  var submitCore = function submitCore(lines, date) {
     var valid = lines.filter(function (l) {
       return (l.partner.trim() || isCashRow(l) && String(l.account || "").trim()) && numOf(l.amount) > 0;
     });
@@ -2038,10 +1876,10 @@ function CashModal(_ref4) {
       }
       if (!o.acctCode) {
         var src = o.gubun === "차변" || o.gubun === "대변" ? ACCOUNT_MASTER : ACCT_MASTER;
-        var _am = src.find(function (a) {
+        var _am2 = src.find(function (a) {
           return a.name === String(o.acct || "").trim();
         });
-        if (_am) o.acctCode = String(_am.code || "");
+        if (_am2) o.acctCode = String(_am2.code || "");
       }
       return o;
     });
@@ -2099,11 +1937,13 @@ function CashModal(_ref4) {
     }
   }, React.createElement(wf.WinTools, null), ecfg ? React.createElement("button", {
     type: "button",
-    className: "btn-ghost btn-sm",
+    className: "mc-btn",
     onClick: function onClick() {
-      return setRulesOpen(true);
+      return setMcOpen(true);
     }
-  }, "\u26A1 \uBD84\uB958 \uADDC\uCE59", rules.length ? " " + rules.length : "") : null, React.createElement(ViewPresetMenu, {
+  }, "\u26A1 \uB9E4\uD06C\uB85C", mcCnt ? React.createElement("span", {
+    className: "mc-n"
+  }, mcCnt) : null) : null, React.createElement(ViewPresetMenu, {
     views: ec.views,
     activeCode: ec.activeView,
     enabled: true,
@@ -2131,7 +1971,18 @@ function CashModal(_ref4) {
     type: "button",
     className: "modal-close",
     onClick: requestClose
-  }, I.close))), React.createElement("div", {
+  }, I.close))), mcDone && mcDone.names.length ? React.createElement("div", {
+    className: "mc-done",
+    style: {
+      margin: "8px 26px 0"
+    }
+  }, "\u26A1 \uB9E4\uD06C\uB85C '", mcDone.names.join("', '"), "' \uC2E4\uD589", React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      mcPut(mcDone.prev, mcForm());
+      setMcDone(null);
+    }
+  }, "\uB418\uB3CC\uB9AC\uAE30")) : null, React.createElement("div", {
     ref: topRef,
     style: {
       padding: "16px 26px 0",
@@ -2788,8 +2639,7 @@ function CashModal(_ref4) {
         "data-cell": "".concat(i, "-account"),
         value: dv(c, l, "account"),
         onChange: function onChange(e) {
-          upd(i, "account", e.target.value);
-          upd(i, "accAuto", false);
+          return upd(i, "account", e.target.value);
         },
         onKeyDown: function onKeyDown(e) {
           if (e.key === "Enter") {
@@ -3121,13 +2971,72 @@ function CashModal(_ref4) {
     onClick: submit
   }, initial ? "수정저장" : "저장", " ", React.createElement("kbd", {
     className: "btn-kbd"
-  }, "F8")))), rulesOpen ? React.createElement(CashRulesModal, {
-    rules: rules,
-    onClose: function onClose() {
-      return setRulesOpen(false);
+  }, "F8")))), mcOpen ? React.createElement(NmMacroModal, {
+    kind: "\uC785\uCD9C\uAE08",
+    targets: hdrFields.map(function (f) {
+      return {
+        key: f.key,
+        label: f.label
+      };
+    }),
+    lineTargets: [{
+      key: "gubun",
+      label: ecLab("gubun", "구분"),
+      options: ["입금", "지급", "차변", "대변"],
+      act: false
+    }, {
+      key: "memo",
+      label: ecLab("memo", "적요")
+    }, {
+      key: "partner",
+      label: ecLab("partner", "거래처명"),
+      act: false
+    }, {
+      key: "acct",
+      label: ecLab("acct", "계정명"),
+      options: ACCT_MASTER.map(function (a) {
+        return a.name;
+      }).filter(Boolean)
+    }, {
+      key: "account",
+      label: ecLab("account", "계정과목"),
+      options: ACCOUNT_MASTER.map(function (a) {
+        return a.name;
+      })
+    }, {
+      key: "amount",
+      label: "금액",
+      act: false
+    }],
+    onRun: function onRun(m) {
+      setMcOpen(false);
+      var prev = mcForm();
+      var all = nmMacrosRead();
+      var nf = nmMacroApply(m, prev, {
+        state: {
+          fills: {},
+          items: new Set()
+        },
+        rank: 0,
+        force: true,
+        lineOk: function lineOk(l) {
+          return lineActive(l);
+        },
+        lineDirect: CASH_MC_DIRECT
+      });
+      var f = _objectSpread(_objectSpread({}, nf), {}, {
+        lines: nf.lines.map(function (l, i) {
+          return cashMcCodes(l, prev.lines[i]);
+        })
+      });
+      mcPut(f, prev);
+      setMcDone({
+        names: [nmMacroTitle(m)],
+        prev: prev
+      });
     },
-    onSave: function onSave(v) {
-      return setRules(v);
+    onClose: function onClose() {
+      return setMcOpen(false);
     }
   }) : null, picker ? picker.kind === "acct" ? React.createElement(PickerOverlay, {
     title: "\uACC4\uC88C \uAC80\uC0C9",
@@ -3257,7 +3166,6 @@ function CashModal(_ref4) {
     onPick: function onPick(it) {
       upd(picker.row, "account", it.name);
       upd(picker.row, "accountCode", String(it.code || ""));
-      upd(picker.row, "accAuto", false);
       var r = picker.row;
       setPicker(null);
       setTimeout(function () {
@@ -3548,19 +3456,19 @@ function CashModal(_ref4) {
     }, "\uC2E0\uADDC \uC800\uC7A5")))));
   }() : null));
 }
-function SmsModal(_ref5) {
-  var open = _ref5.open,
-    initial = _ref5.initial,
-    onSave = _ref5.onSave,
-    onClose = _ref5.onClose;
-  var _useState67 = useState(""),
-    _useState68 = _slicedToArray(_useState67, 2),
-    text = _useState68[0],
-    setText = _useState68[1];
-  var _useState69 = useState(null),
-    _useState70 = _slicedToArray(_useState69, 2),
-    preview = _useState70[0],
-    setPreview = _useState70[1];
+function SmsModal(_ref4) {
+  var open = _ref4.open,
+    initial = _ref4.initial,
+    onSave = _ref4.onSave,
+    onClose = _ref4.onClose;
+  var _useState63 = useState(""),
+    _useState64 = _slicedToArray(_useState63, 2),
+    text = _useState64[0],
+    setText = _useState64[1];
+  var _useState65 = useState(null),
+    _useState66 = _slicedToArray(_useState65, 2),
+    preview = _useState66[0],
+    setPreview = _useState66[1];
   useEffect(function () {
     if (open) {
       var t = initial || "";
@@ -3704,14 +3612,14 @@ var cashMinPx = function cashMinPx(w) {
   var p = /^(\d+(?:\.\d+)?)px$/.exec(String(w).trim());
   return p ? Number(p[1]) : 110;
 };
-function CashTable(_ref6) {
-  var rows = _ref6.rows,
-    cfg = _ref6.cfg,
-    onDelete = _ref6.onDelete,
-    onOpen = _ref6.onOpen,
-    cc = _ref6.cc,
-    checked = _ref6.checked,
-    setChecked = _ref6.setChecked;
+function CashTable(_ref5) {
+  var rows = _ref5.rows,
+    cfg = _ref5.cfg,
+    onDelete = _ref5.onDelete,
+    onOpen = _ref5.onOpen,
+    cc = _ref5.cc,
+    checked = _ref5.checked,
+    setChecked = _ref5.setChecked;
   var RBASE = CASH_COLUMNS.map(function (c) {
     return {
       key: c.key,
@@ -3720,24 +3628,24 @@ function CashTable(_ref6) {
       locked: c.key === "id"
     };
   });
+  var _useState67 = useState(null),
+    _useState68 = _slicedToArray(_useState67, 2),
+    colPop = _useState68[0],
+    setColPop = _useState68[1];
+  var _useState69 = useState(false),
+    _useState70 = _slicedToArray(_useState69, 2),
+    addColOpen = _useState70[0],
+    setAddColOpen = _useState70[1];
   var _useState71 = useState(null),
     _useState72 = _slicedToArray(_useState71, 2),
-    colPop = _useState72[0],
-    setColPop = _useState72[1];
-  var _useState73 = useState(false),
-    _useState74 = _slicedToArray(_useState73, 2),
-    addColOpen = _useState74[0],
-    setAddColOpen = _useState74[1];
-  var _useState75 = useState(null),
-    _useState76 = _slicedToArray(_useState75, 2),
-    editCol = _useState76[0],
-    setEditCol = _useState76[1];
-  var _useState77 = useState(function () {
+    editCol = _useState72[0],
+    setEditCol = _useState72[1];
+  var _useState73 = useState(function () {
       return new Set();
     }),
-    _useState78 = _slicedToArray(_useState77, 2),
-    expanded = _useState78[0],
-    setExpanded = _useState78[1];
+    _useState74 = _slicedToArray(_useState73, 2),
+    expanded = _useState74[0],
+    setExpanded = _useState74[1];
   var toggleJournal = function toggleJournal(id) {
     return setExpanded(function (prev) {
       var n = new Set(prev);
@@ -4068,19 +3976,19 @@ function CashTable(_ref6) {
     pos: "is-bot"
   }));
 }
-function CashDetail(_ref7) {
-  var rows = _ref7.rows,
-    onOpen = _ref7.onOpen;
+function CashDetail(_ref6) {
+  var rows = _ref6.rows,
+    onOpen = _ref6.onOpen;
   var asc = rows.slice().sort(function (a, b) {
     return a.date > b.date ? 1 : a.date < b.date ? -1 : 0;
   });
   var bal = 0;
-  var _useState79 = useState(function () {
+  var _useState75 = useState(function () {
       return new Set();
     }),
-    _useState80 = _slicedToArray(_useState79, 2),
-    collapsed = _useState80[0],
-    setCollapsed = _useState80[1];
+    _useState76 = _slicedToArray(_useState75, 2),
+    collapsed = _useState76[0],
+    setCollapsed = _useState76[1];
   var toggle = function toggle(id) {
     return setCollapsed(function (prev) {
       var n = new Set(prev);
@@ -4227,8 +4135,8 @@ function CashDetail(_ref7) {
     className: "tc-val is-mono total-val"
   }, fmt(bal))))));
 }
-function CashPanel(_ref8) {
-  var rows = _ref8.rows;
+function CashPanel(_ref7) {
+  var rows = _ref7.rows;
   var byDate = {};
   rows.forEach(function (r) {
     (byDate[r.date] = byDate[r.date] || []).push(r);
@@ -4313,39 +4221,39 @@ function CashPanel(_ref8) {
   }));
 }
 function App() {
-  var _useState81 = useState(loadCash),
+  var _useState77 = useState(loadCash),
+    _useState78 = _slicedToArray(_useState77, 2),
+    records = _useState78[0],
+    setRecords = _useState78[1];
+  var _useState79 = useState("전체"),
+    _useState80 = _slicedToArray(_useState79, 2),
+    filter = _useState80[0],
+    setFilter = _useState80[1];
+  var _useState81 = useState(""),
     _useState82 = _slicedToArray(_useState81, 2),
-    records = _useState82[0],
-    setRecords = _useState82[1];
-  var _useState83 = useState("전체"),
-    _useState84 = _slicedToArray(_useState83, 2),
-    filter = _useState84[0],
-    setFilter = _useState84[1];
-  var _useState85 = useState(""),
-    _useState86 = _slicedToArray(_useState85, 2),
-    q = _useState86[0],
-    setQ = _useState86[1];
+    q = _useState82[0],
+    setQ = _useState82[1];
   var qIn = useNmQueryInput(q, setQ);
-  var _useState87 = useState(CASH_DFLT_RANGE),
+  var _useState83 = useState(CASH_DFLT_RANGE),
+    _useState84 = _slicedToArray(_useState83, 2),
+    range = _useState84[0],
+    setRange = _useState84[1];
+  var _useState85 = useState(false),
+    _useState86 = _slicedToArray(_useState85, 2),
+    addOpen = _useState86[0],
+    setAddOpen = _useState86[1];
+  var _useState87 = useState(null),
     _useState88 = _slicedToArray(_useState87, 2),
-    range = _useState88[0],
-    setRange = _useState88[1];
+    editRec = _useState88[0],
+    setEditRec = _useState88[1];
   var _useState89 = useState(false),
     _useState90 = _slicedToArray(_useState89, 2),
-    addOpen = _useState90[0],
-    setAddOpen = _useState90[1];
-  var _useState91 = useState(null),
+    smsOpen = _useState90[0],
+    setSmsOpen = _useState90[1];
+  var _useState91 = useState(false),
     _useState92 = _slicedToArray(_useState91, 2),
-    editRec = _useState92[0],
-    setEditRec = _useState92[1];
-  var _useState93 = useState(false),
-    _useState94 = _slicedToArray(_useState93, 2),
-    smsOpen = _useState94[0],
-    setSmsOpen = _useState94[1];
-  var _useState95 = useState(false),
-    _useState96 = _slicedToArray(_useState95, 2),
-    importOpen = _useState96[0],
-    setImportOpen = _useState96[1];
+    importOpen = _useState92[0],
+    setImportOpen = _useState92[1];
   var setRecordsSaved = function setRecordsSaved(fn) {
     return setRecords(function (prev) {
       var next = typeof fn === "function" ? fn(prev) : fn;
@@ -4536,10 +4444,10 @@ function App() {
       };
     }();
   }, [importOpen]);
-  var _useState97 = useState(""),
-    _useState98 = _slicedToArray(_useState97, 2),
-    smsInitial = _useState98[0],
-    setSmsInitial = _useState98[1];
+  var _useState93 = useState(""),
+    _useState94 = _slicedToArray(_useState93, 2),
+    smsInitial = _useState94[0],
+    setSmsInitial = _useState94[1];
   useEffect(function () {
     var fn = function fn(e) {
       if (e.key === "F2" && !addOpen && !smsOpen) {
@@ -4552,57 +4460,57 @@ function App() {
       return window.removeEventListener("keydown", fn);
     };
   }, [addOpen, smsOpen]);
+  var _useState95 = useState(false),
+    _useState96 = _slicedToArray(_useState95, 2),
+    cfg = _useState96[0],
+    setCfg = _useState96[1];
+  var _useState97 = useState(false),
+    _useState98 = _slicedToArray(_useState97, 2),
+    saveOpen = _useState98[0],
+    setSaveOpen = _useState98[1];
   var _useState99 = useState(false),
     _useState100 = _slicedToArray(_useState99, 2),
-    cfg = _useState100[0],
-    setCfg = _useState100[1];
-  var _useState101 = useState(false),
+    donePrompt = _useState100[0],
+    setDonePrompt = _useState100[1];
+  var _useState101 = useState(null),
     _useState102 = _slicedToArray(_useState101, 2),
-    saveOpen = _useState102[0],
-    setSaveOpen = _useState102[1];
+    owCode = _useState102[0],
+    setOwCode = _useState102[1];
   var _useState103 = useState(false),
     _useState104 = _slicedToArray(_useState103, 2),
-    donePrompt = _useState104[0],
-    setDonePrompt = _useState104[1];
-  var _useState105 = useState(null),
+    viewPickOpen = _useState104[0],
+    setViewPickOpen = _useState104[1];
+  var _useState105 = useState("조회"),
     _useState106 = _slicedToArray(_useState105, 2),
-    owCode = _useState106[0],
-    setOwCode = _useState106[1];
-  var _useState107 = useState(false),
+    view = _useState106[0],
+    setView = _useState106[1];
+  var _useState107 = useState("기본"),
     _useState108 = _slicedToArray(_useState107, 2),
-    viewPickOpen = _useState108[0],
-    setViewPickOpen = _useState108[1];
-  var _useState109 = useState("조회"),
+    period = _useState108[0],
+    setPeriod = _useState108[1];
+  var _useState109 = useState(false),
     _useState110 = _slicedToArray(_useState109, 2),
-    view = _useState110[0],
-    setView = _useState110[1];
+    pdOpen = _useState110[0],
+    setPdOpen = _useState110[1];
   var _useState111 = useState("기본"),
     _useState112 = _slicedToArray(_useState111, 2),
-    period = _useState112[0],
-    setPeriod = _useState112[1];
-  var _useState113 = useState(false),
-    _useState114 = _slicedToArray(_useState113, 2),
-    pdOpen = _useState114[0],
-    setPdOpen = _useState114[1];
-  var _useState115 = useState("기본"),
-    _useState116 = _slicedToArray(_useState115, 2),
-    pdDraft = _useState116[0],
-    setPdDraft = _useState116[1];
-  var _useState117 = useState(function () {
+    pdDraft = _useState112[0],
+    setPdDraft = _useState112[1];
+  var _useState113 = useState(function () {
       return new URLSearchParams(window.location.search).get("q") ? {
         from: "",
         to: ""
       } : CASH_DFLT_RANGE;
     }),
-    _useState118 = _slicedToArray(_useState117, 2),
-    appliedRange = _useState118[0],
-    setAppliedRange = _useState118[1];
-  var _useState119 = useState(function () {
+    _useState114 = _slicedToArray(_useState113, 2),
+    appliedRange = _useState114[0],
+    setAppliedRange = _useState114[1];
+  var _useState115 = useState(function () {
       return new Set();
     }),
-    _useState120 = _slicedToArray(_useState119, 2),
-    checked = _useState120[0],
-    setChecked = _useState120[1];
+    _useState116 = _slicedToArray(_useState115, 2),
+    checked = _useState116[0],
+    setChecked = _useState116[1];
   var CASH_RBASE = CASH_COLUMNS.map(function (c) {
     return {
       key: c.key,
@@ -5089,8 +4997,8 @@ function App() {
     onChange: qIn.onChange,
     onKeyDown: qIn.onKeyDown,
     onPaste: function onPaste(e) {
-      var _ref9;
-      var text = ((_ref9 = e.clipboardData || window.clipboardData) === null || _ref9 === void 0 ? void 0 : _ref9.getData("text")) || "";
+      var _ref8;
+      var text = ((_ref8 = e.clipboardData || window.clipboardData) === null || _ref8 === void 0 ? void 0 : _ref8.getData("text")) || "";
       var parsed = parseSms(text);
       if (parsed.length > 0) {
         e.preventDefault();

@@ -226,97 +226,22 @@ function nextCashId(records) {
   return "C-26-" + String(n + 1).padStart(4, "0");
 }
 // 은행 입출금 문자 간이 파서 — 한 줄당 한 건
-/* 분류 규칙 — "적요(문자 원문)에 이 글자가 있으면 이 계정과목" (거래처 없는 입금·지급 줄에 자동으로) */
-const CASH_RULES_KEY = "nonamed.cash.rules.v1";
-function cashRules() { try { const v = JSON.parse(localStorage.getItem(CASH_RULES_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-function cashRuleFor(text, gubun, rules) {
-  const t = String(text || "").toLowerCase(); if (!t) return null;
-  return (rules || cashRules()).find(r => r && !r.off && r.text && r.account && t.includes(String(r.text).toLowerCase()) && (!r.gubun || r.gubun === gubun)) || null;
+/* 입출금 매크로 — 매출·매입과 같은 매크로(nonamed.macros.v1, scope "입출금"). 조건 = 거래일자·위쪽 항목·줄의 구분·적요·거래처명·계정명·금액, 할 일 = 줄의 계정과목·계정명·적요 */
+const CASH_MC_DIRECT = ["account", "acct", "memo", "gubun"];
+function cashMcCodes(l, prev) {
+  let o = l;
+  if (o.account !== (prev || {}).account) { const am = ACCOUNT_MASTER.find(a => a.name === String(o.account || "").trim()); o = { ...o, accountCode: am ? String(am.code || "") : "" }; }
+  if (o.acct !== (prev || {}).acct) { let reg = []; try { reg = JSON.parse(localStorage.getItem("nonamed.list.accounts.v1")) || []; } catch (e) {} const am = reg.find(a => a.name === String(o.acct || "").trim()); o = { ...o, acctCode: am ? String(am.code || "") : "" }; }
+  return o;
 }
-/* 분류 규칙 창 — 매출 매크로 창과 같은 구성(왼쪽 목록·오른쪽 조건/할 일·중단/삭제) */
-function cashRuleTitle(r) { return r.name || ((r.text || "…") + " → " + (r.account || "…")); }
-function cashRuleLine(r) { return "적요에 '" + (r.text || "") + "' 포함" + (r.gubun ? " · " + r.gubun : "") + " 이면 계정과목=" + (r.account || ""); }
-function CashRulesModal({ rules, onSave, onClose }) {
-  const [list, setList] = useState(() => (rules || []).map(r => ({ ...r })));
-  const [selId, setSelId] = useState(null);
-  const [draft, setDraft] = useState(null);
-  const commit = (ls) => { setList(ls); onSave(ls); };
-  const select = (r) => { setSelId(r.id); setDraft({ ...r }); };
-  const startNew = () => { const r = { id: "r" + Date.now().toString(36), text: "", gubun: "", account: "", accountCode: "" }; setSelId(r.id); setDraft(r); };
-  const upd = (p) => setDraft(d => ({ ...d, ...p }));
-  const save = () => {
-    if (!draft) return;
-    const r = { ...draft, text: String(draft.text || "").trim() };
-    if (!r.text || !r.account) { showToast("적요 글자와 계정과목을 넣어 주세요"); return; }
-    const ls = list.some(x => x.id === r.id) ? list.map(x => x.id === r.id ? r : x) : [...list, r];
-    commit(ls); setDraft(r); showToast("분류 규칙을 저장했습니다");
-  };
-  const del = (id) => { const ls = list.filter(x => x.id !== id); commit(ls); if (selId === id) { setSelId(null); setDraft(null); } };
-  const toggle = (id) => commit(list.map(x => x.id === id ? { ...x, off: !x.off } : x));
-  useEffect(() => { if (!list.length) startNew(); else select(list[0]); }, []);
-  useEffect(() => { const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }; window.addEventListener("keydown", f, true); return () => window.removeEventListener("keydown", f, true); }, []);
-  return ReactDOM.createPortal(
-    <div className="mc-root" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="mc" role="dialog" aria-modal="true" aria-label="분류 규칙">
-        <header className="mc-head"><h3>분류 규칙</h3><button type="button" className="mc-new" onClick={startNew}>+ 새 규칙</button><button type="button" className="mc-x" aria-label="닫기" onClick={onClose}>✕</button></header>
-        <div className="mc-body">
-          <div className="mc-list">
-            {list.length ? list.map((r, ri) => (
-              <div key={r.id} className={"mc-item" + (selId === r.id ? " is-on" : "") + (r.off ? " is-off" : "")} onClick={() => select(r)}>
-                <b><span className="mc-rank">{ri + 1}</span>{cashRuleTitle(r)}{r.off ? <span className="mc-offtag">중단</span> : null}</b>
-                <span className="mc-line">{cashRuleLine(r)}</span>
-                <span className="mc-ops">
-                  <button type="button" className="mc-op" onClick={(e) => { e.stopPropagation(); toggle(r.id); }}>{r.off ? "다시 사용" : "중단"}</button>
-                  <button type="button" className="mc-op mc-op-del" onClick={(e) => { e.stopPropagation(); del(r.id); }}>삭제</button>
-                </span>
-              </div>
-            )) : <div className="mc-empty">아직 규칙이 없습니다</div>}
-          </div>
-          <div className="mc-edit">
-            {!draft ? <div className="mc-empty mc-empty-lg" /> : (
-              <React.Fragment>
-                <div className="mc-f"><span>조건</span>
-                  <div className="mc-conds">
-                    <div className="mc-cond">
-                      <span className="mc-chip">적요·문자</span>
-                      <select className="mc-subsel" value="has" onChange={() => {}}><option value="has">포함</option></select>
-                      <input className="mc-val" style={{ flex: 1, minWidth: 0, height: 38, border: "1px solid var(--line)", borderRadius: 8, padding: "0 12px", font: "inherit", background: "#fff" }} value={draft.text || ""} autoFocus onChange={(e) => upd({ text: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") save(); }} />
-                    </div>
-                    <div className="mc-cond">
-                      <span className="mc-chip">구분</span>
-                      <select className="mc-subsel" value={draft.gubun || ""} onChange={(e) => upd({ gubun: e.target.value })}>
-                        <option value="">입금·지급</option><option value="입금">입금</option><option value="지급">지급</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div className="mc-f"><span>할 일</span>
-                  <div className="mc-acts">
-                    <div className="mc-act">
-                      <div className="mc-act-h"><em className="is-fill">칸 바꾸기</em></div>
-                      <div className="mc-fill">
-                        <select value="account" onChange={() => {}}><option value="account">계정과목</option></select>
-                        <span className="mc-arrow">←</span>
-                        <select value={draft.account || ""} onChange={(e) => { const a = ACCOUNT_MASTER.find(x => x.name === e.target.value); upd({ account: e.target.value, accountCode: a ? String(a.code) : "" }); }}>
-                          <option value="">계정과목 선택</option>
-                          {ACCOUNT_MASTER.map(a => <option key={a.code} value={a.name}>{a.code} {a.name}</option>)}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </React.Fragment>
-            )}
-          </div>
-        </div>
-        <footer className="mc-foot">
-          {draft && list.some(x => x.id === draft.id) ? <button type="button" className="mc-delbtn" onClick={() => del(draft.id)}>삭제</button> : null}
-          <span className="mc-err" />
-          <button type="button" className="btn-ghost" onClick={onClose}>닫기</button>
-          {draft ? <button type="button" className="btn-primary" onClick={save}>저장</button> : null}
-        </footer>
-      </div>
-    </div>, document.body);
+function cashMcRun(trig, form, st, extra) {
+  const all = nmMacrosRead();
+  const ms = nmMacroPick(all.filter(m => nmMacroTrigger(m) === trig && nmMacroLive(m, "입출금") && nmMacroMatchAny(m, form)), all);
+  let f = form; const names = [];
+  ms.forEach(m => { const nf = nmMacroApply(m, f, Object.assign({ state: st, rank: all.findIndex(x => x.id === m.id), lineOk: (l) => !!(String(l.gubun || "").trim() || String(l.partner || "").trim() || String(l.amount || "").trim() || String(l.memo || "").trim()), lineSig: (l) => [l.gubun, l.memo, l.partner, l.acct, l.amount].join("|"), lineDirect: CASH_MC_DIRECT }, extra || {}));
+    if (nmMacroSnap(nf) !== nmMacroSnap(f)) { f = nf; names.push(nmMacroTitle(m)); } });
+  if (f !== form) f = { ...f, lines: f.lines.map((l, i) => cashMcCodes(l, form.lines[i])) };
+  return { f, names };
 }
 function parseSms(text) {
   const out = [];
@@ -329,8 +254,9 @@ function parseSms(text) {
     const dm = t.match(/(\d{2})[./-](\d{2})/);
     const date = dm ? ("2026-" + dm[1] + "-" + dm[2]) : TODAY;
     const words = t.replace(/[\d,./:원*\[\]()-]/g, " ").split(/\s+/).filter(w => w.length >= 2 && !/입금|출금|이체|잔액|은행|체크|국민|신한|우리|하나|농협|카카오|토스|님/.test(w));
-    const rule = cashRuleFor(t, kind === "입금" ? "입금" : "지급");
-    if (rule) out.push({ date, kind, partner: "", account: rule.account, accountCode: rule.accountCode || "", amount, memo: rule.text, source: "문자", srcText: t });
+    const ml = { gubun: kind === "입금" ? "입금" : "지급", memo: t, partner: "", acct: "", account: "", amount: String(amount) };
+    const mr = cashMcRun("auto", { date, hdr: {}, lines: [ml] }, { fills: {}, items: new Set() }).f.lines[0];
+    if (String(mr.account || "").trim()) out.push({ date, kind, partner: "", account: mr.account, accountCode: mr.accountCode || "", amount, memo: mr.memo !== t ? mr.memo : "문자 자동등록", source: "문자", srcText: t });
     else out.push({ date, kind, partner: words[words.length - 1] || "미확인", amount, memo: "문자 자동등록", source: "문자", srcText: t });
   });
   return out;
@@ -383,23 +309,6 @@ function CashModal({ open, onSave, onClose, initial }) {
   };
   const [picker, setPicker] = useState(null); // {row, q}
   const [codeEdit, setCodeEdit] = useState(null); // 계정코드·거래처코드 칸에 치는 중인 값 {k, v}
-  const [rules, setRules] = usePersistedList(CASH_RULES_KEY, []);
-  const [rulesOpen, setRulesOpen] = useState(false);
-  /* 규칙 자동 적용: 거래처 없는 입금·지급 줄의 적요에 규칙 글자가 있으면 계정과목을 채움(사람이 고른 값은 안 바꿈) */
-  useEffect(() => {
-    if (!open) return;
-    let changed = false;
-    const next = lines.map(l => {
-      const auto = !!l.accAuto, hasAcc = String(l.account || "").trim();
-      if (!(l.gubun === "입금" || l.gubun === "지급") || String(l.partner || "").trim()) { if (auto) { changed = true; return { ...l, account: "", accountCode: "", accAuto: false }; } return l; }
-      if (hasAcc && !auto) return l;
-      const r = cashRuleFor(l.memo, l.gubun, rules);
-      if (r) { if (auto && l.account === r.account) return l; changed = true; return { ...l, account: r.account, accountCode: r.accountCode || "", accAuto: true }; }
-      if (auto) { changed = true; return { ...l, account: "", accountCode: "", accAuto: false }; }
-      return l;
-    });
-    if (changed) setLines(next);
-  }, [lines, rules, open]);
   const gridRef = useRef(null);
   // 휴대폰 카드 보기용 칸 이름 (data-l)
   useEffect(() => { const g = gridRef.current; if (!g) return; const cols = (window.__cashEntryCols || []); g.querySelectorAll(".vch-row").forEach(r => Array.from(r.children).forEach((c, j) => { const col = cols[j - 1]; if (j > 0 && col) c.setAttribute("data-l", col.label); })); });
@@ -429,6 +338,28 @@ function CashModal({ open, onSave, onClose, initial }) {
   const [dateDflt, setDateDflt] = useState(() => { try { return localStorage.getItem("nonamed.cash.dateDflt") || ""; } catch (e) { return ""; } });
   useEffect(() => { try { localStorage.setItem("nonamed.cash.dateLabel", dateLabel); localStorage.setItem("nonamed.cash.dateDflt", dateDflt); } catch (e) {} }, [dateLabel, dateDflt]);
   const [hdrVals, setHdrVals] = useState({});
+  /* 매크로 (매출·매입과 같은 매크로 창·엔진) */
+  const macros = useNmMacros();
+  const mcCnt = macros.filter(m => nmMacroFor(m, "입출금")).length;
+  const [mcOpen, setMcOpen] = useState(false);
+  const [mcDone, setMcDone] = useState(null);
+  useEffect(() => { window.__nmMacroOpen = mcOpen; return () => { window.__nmMacroOpen = false; }; }, [mcOpen]);
+  const mcState = useRef({ fills: {}, items: new Set() });
+  const mcInit = useRef(false);
+  useEffect(() => { mcState.current = { fills: {}, items: new Set() }; setMcDone(null); mcInit.current = !!open && !initial; }, [open, initial]);
+  useEffect(() => { if (!mcDone) return; const t = setTimeout(() => setMcDone(null), 10000); return () => clearTimeout(t); }, [mcDone]);
+  const ecLab = (k, d) => (ec.allCols.find(c => c.key === k) || {}).label || d;
+  const mcForm = () => ({ date, hdr: { ...hdrVals }, lines, partnerCode: "", mgr: "", status: "" });
+  const mcPut = (f, prev) => { if (f.date !== prev.date) setDate(f.date); if (JSON.stringify(f.hdr) !== JSON.stringify(prev.hdr)) setHdrVals(f.hdr); if (f.lines !== prev.lines) setLines(f.lines); };
+  const mcSig = lines.map(l => [l.gubun, l.memo, l.partner, l.acct, l.amount].join("|")).join("~");
+  useEffect(() => {
+    if (!open || initial) return;
+    const prev = mcForm(); let f = prev; const names = [];
+    if (mcInit.current) { mcInit.current = false; const r = cashMcRun("init", f, mcState.current); f = r.f; names.push(...r.names); }
+    const r2 = cashMcRun("auto", f, mcState.current, { lineOnce: true }); f = r2.f; names.push(...r2.names);
+    if (f === prev) return;
+    mcPut(f, prev); setMcDone({ names, prev });
+  }, [open, mcSig, date, JSON.stringify(hdrVals)]);
   /* 상단 그룹형 칸 = 직접 만든 그룹 목록에서 고르기 */
   const hdrLk = useCcLookup({ fldMeta: Object.fromEntries(hdrFields.filter(f => f.type === "lookup").map(f => [f.key, { srcCat: f.srcCat || f.label }])), setValue: (k, v) => setHdrVals(o => ({ ...o, [k]: v })) });
   const [gridOrder, setGridOrder] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nonamed.cash.gridOrder.v1")); return Array.isArray(v) ? v : null; } catch (e) { return null; } });
@@ -544,6 +475,12 @@ function CashModal({ open, onSave, onClose, initial }) {
   const sumIn = lines.filter(l => l.kind === "입금").reduce((s, l) => s + numOf(l.amount), 0);
   const sumOut = lines.filter(l => l.kind === "출금").reduce((s, l) => s + numOf(l.amount), 0);
   const submit = () => {
+    /* 저장할 때 매크로: 사람이 고친 값도 규칙대로 */
+    const prev = mcForm(); const r = cashMcRun("save", prev, mcState.current, { force: true });
+    if (r.f !== prev) { mcPut(r.f, prev); setMcDone({ names: r.names, prev }); }
+    return submitCore(r.f.lines, r.f.date);
+  };
+  const submitCore = (lines, date) => {
     const valid = lines.filter(l => (l.partner.trim() || (isCashRow(l) && String(l.account || "").trim())) && numOf(l.amount) > 0);
     const bad = lines.reduce((acc, l, i) => { if (!lineActive(l)) return acc; if (!(l.gubun === "차변" || l.gubun === "대변") && !String(l.acct || "").trim()) acc.push(`${i}-acct`); if (!l.partner.trim()) { if (isCashRow(l)) { if (!String(l.account || "").trim()) acc.push(`${i}-partner`, `${i}-account`); } else acc.push(`${i}-partner`); } if (!(numOf(l.amount) > 0)) acc.push(`${i}-amt`); return acc; }, []);
     if (bad.length) { setInvalid(new Set(bad)); setErr(bad.some(k => /-acct$/.test(k)) ? (ACCT_MASTER.length ? "입금·지급은 계좌를 입력해 주세요" : "등록된 계좌가 없습니다. 거래처 › 계좌에서 먼저 등록해 주세요") : bad.some(k => /-account$/.test(k)) ? "거래처나 계정과목 중 하나를 입력해 주세요" : "필수 항목(거래처·금액)을 입력해 주세요"); return; }
@@ -572,12 +509,13 @@ function CashModal({ open, onSave, onClose, initial }) {
           <div><h2 className="modal-title">입·출금 입력</h2></div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <wf.WinTools />
-            {ecfg ? <button type="button" className="btn-ghost btn-sm" onClick={() => setRulesOpen(true)}>⚡ 분류 규칙{rules.length ? " " + rules.length : ""}</button> : null}
+            {ecfg ? <button type="button" className="mc-btn" onClick={() => setMcOpen(true)}>⚡ 매크로{mcCnt ? <span className="mc-n">{mcCnt}</span> : null}</button> : null}
             <ViewPresetMenu views={ec.views} activeCode={ec.activeView} enabled={true} onApply={ec.applyView} onSaveNew={() => setESaveOpen(true)} onOverwrite={(c) => setEOwCode(c)} onRename={ec.renameView} onDelete={ec.deleteView} />
             <button type="button" className={`btn-ghost btn-sm ${ecfg ? "is-on-cfg" : ""}`} onClick={() => { if (ecfg) setEDonePrompt(true); else if (lines.some(lineActive)) setErr("전표에 입력된 값이 있어 화면 설정을 열 수 없습니다. 저장 후 신규 입력화면에서 가능합니다."); else { esnap.current = ec.snapshot(); setEcfg(true); } }}><CfgLabel on={ecfg} /></button>
             <button type="button" className="modal-close" onClick={requestClose}>{I.close}</button>
           </div>
         </header>
+        {mcDone && mcDone.names.length ? <div className="mc-done" style={{ margin: "8px 26px 0" }}>⚡ 매크로 '{mcDone.names.join("', '")}' 실행<button type="button" onClick={() => { mcPut(mcDone.prev, mcForm()); setMcDone(null); }}>되돌리기</button></div> : null}
         <div ref={topRef} style={{ padding: "16px 26px 0", display: "flex", flexDirection: "column", gap: 12 }}>
           <div className={`entry-grid ${ecfg ? "is-cfg" : ""}`}>
             <div className="fld" style={{ order: orderOf("date") }} {...fldDrag("date")}><span className={`fld-label ${ecfg ? "is-cfg-click" : ""}`} onClick={(e) => { if (!ecfg) return; const r = e.currentTarget.getBoundingClientRect(); setHdrPop({ field: { key: "__date", label: dateLabel, dflt: dateDflt, locked: true }, x: r.right + 8, y: r.top }); }}>{dateLabel}</span>
@@ -756,7 +694,7 @@ function CashModal({ open, onSave, onClose, initial }) {
                   if (c.key === "account") return (
                 <div key="account" className={"vc vc-in" + hidCls + (invalid.has(`${i}-account`) ? " vc-bad" : "")}>
                   <input data-cell={`${i}-account`} value={dv(c, l, "account")}
-                    onChange={(e) => { upd(i, "account", e.target.value); upd(i, "accAuto", false); }}
+                    onChange={(e) => upd(i, "account", e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         const t = l.account.trim();
@@ -838,7 +776,17 @@ function CashModal({ open, onSave, onClose, initial }) {
             <button type="button" className="btn-primary" onClick={submit}>{initial ? "수정저장" : "저장"} <kbd className="btn-kbd">F8</kbd></button>
           </div>
         </footer>
-        {rulesOpen ? <CashRulesModal rules={rules} onClose={() => setRulesOpen(false)} onSave={(v) => setRules(v)} /> : null}
+        {mcOpen ? <NmMacroModal kind="입출금" targets={hdrFields.map(f => ({ key: f.key, label: f.label }))}
+          lineTargets={[
+            { key: "gubun", label: ecLab("gubun", "구분"), options: ["입금", "지급", "차변", "대변"], act: false },
+            { key: "memo", label: ecLab("memo", "적요") },
+            { key: "partner", label: ecLab("partner", "거래처명"), act: false },
+            { key: "acct", label: ecLab("acct", "계정명"), options: ACCT_MASTER.map(a => a.name).filter(Boolean) },
+            { key: "account", label: ecLab("account", "계정과목"), options: ACCOUNT_MASTER.map(a => a.name) },
+            { key: "amount", label: "금액", act: false },
+          ]}
+          onRun={(m) => { setMcOpen(false); const prev = mcForm(); const all = nmMacrosRead(); const nf = nmMacroApply(m, prev, { state: { fills: {}, items: new Set() }, rank: 0, force: true, lineOk: (l) => lineActive(l), lineDirect: CASH_MC_DIRECT }); const f = { ...nf, lines: nf.lines.map((l, i) => cashMcCodes(l, prev.lines[i])) }; mcPut(f, prev); setMcDone({ names: [nmMacroTitle(m)], prev }); }}
+          onClose={() => setMcOpen(false)} /> : null}
         {picker ? (picker.kind === "acct" ? (
           <PickerOverlay
             title="계좌 검색"
@@ -886,7 +834,7 @@ function CashModal({ open, onSave, onClose, initial }) {
               { key: "name", label: "계정과목명", strong: true },
             ]}
             initialQuery={picker.q}
-            onPick={(it) => { upd(picker.row, "account", it.name); upd(picker.row, "accountCode", String(it.code || "")); upd(picker.row, "accAuto", false); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "account"), 30); }}
+            onPick={(it) => { upd(picker.row, "account", it.name); upd(picker.row, "accountCode", String(it.code || "")); const r = picker.row; setPicker(null); setTimeout(() => focusNext(r, "account"), 30); }}
             onClose={() => { const r = picker.row; setPicker(null); setTimeout(() => focusCell(r, "account"), 30); }} />
         ) : (
           <PickerOverlay
