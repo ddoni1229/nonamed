@@ -53,6 +53,7 @@
 
 ## 미완료 / 다음 작업
 - ★ 출시 전: 전표번호·코드를 서버가 발급(번호표 표 + RPC). 지금은 기기마다 "마지막 번호+1"이라 두 기기가 동시에 만들면 같은 번호 → nm_records 에서 덮어씀. 연도 "S-26" 고정도 같이 정리.
+- 앱 문자·카톡 → 받은 주문함(2026-12-23): android/(GitHub Actions 가 APK 빌드 → 릴리스 android-latest). 앱 NmNotiService 가 알림을 읽어 nm_inbox 에 넣고, 매출 화면이 1분마다 nm_inbox_take 로 가져가 '확인필요' 전표로. 보내기 = 기기 출입증(nm_devices, step10_devices.sql, rpc nm_inbox_push — 앱이 꺼져 있어도) 우선, 없으면 웹이 넘긴 로그인 토큰. 웹↔앱 다리 = nm-auth.js appBridge/appDevice ↔ window.NmApp.
 - 업무 자료 서버 저장(2026-12-21): nm-auth.js `dataPull`/`dataFlush`, nm_records(company_id, kind, id, data, pos, deleted). 키 목록 = nm-auth.js `DATA_KIND`. 새 자료 키를 만들면 여기에 추가.
 - 그룹1·2 (코드)/(값) 분리 검증 (품목·거래처).
 - 대시보드(dashboard.jsx/dashdata.js) 샘플 데이터 → 실데이터 연동(BaaS 예정).

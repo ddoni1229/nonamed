@@ -12,13 +12,15 @@ import java.util.TimeZone
 
 /**
  * 받은 주문함(nm_inbox) 보내기
- *  - 웹이 넘겨준 로그인 정보(주소·공개키·토큰·회사)를 저장
- *  - 알림에서 받은 글을 대기열에 쌓고, 토큰이 살아 있으면 서버로 보냄
- *  - 토큰은 앱이 새로 고치지 않음(웹이 새로 고칠 때마다 다시 넘겨줌) → 토큰이 끝났으면 다음 기회에 보냄
+ *  1순위: 기기 출입증(이 폰 전용 비밀값) → rpc/nm_inbox_push — 앱이 꺼져 있어도, 로그인 토큰이 끝나도 바로 보냄
+ *  2순위: 웹이 넘겨준 로그인 토큰 → rest/v1/nm_inbox (출입증이 아직 없을 때)
+ *  둘 다 안 되면 폰에 쌓아 두고 다음 기회에 보냄 (최근 500건)
+ *  출입증은 웹이 로그인·회사가 정해질 때 발급해서 넘겨주고, 로그아웃·회사 바뀜이면 폐기함
  */
 object NmInbox {
     private const val PREF = "nm_inbox"
     private const val K_SESSION = "session"
+    private const val K_DEVICE = "device"
     private const val K_QUEUE = "queue"
     private val lock = Any()
     @Volatile private var sending = false
@@ -31,6 +33,36 @@ object NmInbox {
     }
 
     fun clearSession(ctx: Context) { prefs(ctx).edit().remove(K_SESSION).apply() }
+
+    // ── 기기 출입증 ──
+    fun setDevice(ctx: Context, json: String) {
+        try { JSONObject(json) } catch (_: Exception) { return }
+        prefs(ctx).edit().putString(K_DEVICE, json).apply()
+        flush(ctx)
+    }
+
+    /** 웹에 알려줄 정보 (비밀값은 빼고) */
+    fun deviceInfo(ctx: Context): String {
+        val d = device(ctx) ?: return "{\"has\":false}"
+        return JSONObject().apply { put("has", true); put("cid", d.optString("cid")); put("uid", d.optString("uid")) }.toString()
+    }
+
+    /** 출입증 폐기: 서버에 알리고 폰에서 지움 */
+    fun revokeDevice(ctx: Context) {
+        val d = device(ctx) ?: return
+        prefs(ctx).edit().remove(K_DEVICE).apply()
+        Thread {
+            try {
+                post(d.optString("url") + "/rest/v1/rpc/nm_device_revoke", d.optString("key"), null,
+                    JSONObject().put("p_secret", d.optString("secret")).toString())
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    private fun device(ctx: Context): JSONObject? = try {
+        val s = prefs(ctx).getString(K_DEVICE, null)
+        if (s == null) null else JSONObject(s).takeIf { it.optString("secret").isNotBlank() && it.optString("url").isNotBlank() }
+    } catch (_: Exception) { null }
 
     fun pendingCount(ctx: Context): Int = synchronized(lock) { readQueue(ctx).length() }
 
@@ -47,7 +79,6 @@ object NmInbox {
                 put("received_at", iso(postTime))
                 put("dedup_key", dedup)
             })
-            // 너무 오래 못 보낸 경우 최근 500건만
             while (q.length() > 500) q.remove(0)
             prefs(ctx).edit().putString(K_QUEUE, q.toString()).apply()
         }
@@ -63,41 +94,71 @@ object NmInbox {
     }
 
     private fun flushNow(ctx: Context) {
-        val s = try { JSONObject(prefs(ctx).getString(K_SESSION, null) ?: return) } catch (_: Exception) { return }
-        val url = s.optString("url"); val key = s.optString("key"); val token = s.optString("token"); val cid = s.optString("cid")
-        if (url.isBlank() || key.isBlank() || token.isBlank() || cid.isBlank()) return
-        val exp = s.optLong("exp", 0)
-        if (exp > 0 && exp * 1000 < System.currentTimeMillis() + 30_000) return   // 토큰 끝남 → 웹이 새 토큰을 줄 때까지 대기
         while (true) {
             val item = synchronized(lock) { readQueue(ctx).optJSONObject(0) } ?: return
-            val row = JSONObject(item.toString()).apply { put("company_id", cid); put("kind", "sales") }
-            val code = post("$url/rest/v1/nm_inbox", key, token, row.toString())
-            if (code in 200..299 || code == 409) {
+            val r = sendOne(ctx, item)
+            if (r == Result.DONE || r == Result.DROP) {
                 synchronized(lock) {
                     val q = readQueue(ctx)
                     if (q.length() > 0 && q.optJSONObject(0)?.optString("dedup_key") == item.optString("dedup_key")) q.remove(0)
                     prefs(ctx).edit().putString(K_QUEUE, q.toString()).apply()
                 }
-            } else if (code == 400 || code == 422) {
-                // 형식 오류 → 다시 보내도 안 됨, 버림
-                synchronized(lock) { val q = readQueue(ctx); if (q.length() > 0) q.remove(0); prefs(ctx).edit().putString(K_QUEUE, q.toString()).apply() }
-            } else return   // 401·403(토큰·권한)·네트워크 → 나중에
+            } else return   // 나중에
         }
     }
 
-    private fun post(endpoint: String, key: String, token: String, body: String): Int {
+    private enum class Result { DONE, DROP, LATER }
+
+    private fun sendOne(ctx: Context, item: JSONObject): Result {
+        // 1) 기기 출입증
+        val d = device(ctx)
+        if (d != null) {
+            val body = JSONObject().apply {
+                put("p_secret", d.optString("secret"))
+                put("p_source", item.optString("source"))
+                put("p_sender", item.optString("sender"))
+                put("p_sender_name", item.optString("sender_name"))
+                put("p_body", item.optString("body"))
+                put("p_received_at", item.optString("received_at"))
+                put("p_dedup", item.optString("dedup_key"))
+            }
+            val (code, text) = post(d.optString("url") + "/rest/v1/rpc/nm_inbox_push", d.optString("key"), null, body.toString())
+            if (code in 200..299) {
+                if (text.contains("revoked")) prefs(ctx).edit().remove(K_DEVICE).apply()   // 폐기된 출입증 → 토큰 방식으로
+                else return Result.DONE
+            } else if (code == 400 || code == 422) return Result.DROP
+            else if (code != 401 && code != 403 && code != 404) return Result.LATER
+        }
+        // 2) 로그인 토큰
+        val s = try { JSONObject(prefs(ctx).getString(K_SESSION, null) ?: return Result.LATER) } catch (_: Exception) { return Result.LATER }
+        val url = s.optString("url"); val key = s.optString("key"); val token = s.optString("token"); val cid = s.optString("cid")
+        if (url.isBlank() || key.isBlank() || token.isBlank() || cid.isBlank()) return Result.LATER
+        val exp = s.optLong("exp", 0)
+        if (exp > 0 && exp * 1000 < System.currentTimeMillis() + 30_000) return Result.LATER
+        val row = JSONObject(item.toString()).apply { put("company_id", cid); put("kind", "sales") }
+        val (code, _) = post("$url/rest/v1/nm_inbox", key, token, row.toString())
+        return when {
+            code in 200..299 || code == 409 -> Result.DONE
+            code == 400 || code == 422 -> Result.DROP
+            else -> Result.LATER
+        }
+    }
+
+    private fun post(endpoint: String, key: String, token: String?, body: String): Pair<Int, String> {
         val c = URL(endpoint).openConnection() as HttpURLConnection
         return try {
             c.requestMethod = "POST"
             c.connectTimeout = 15_000; c.readTimeout = 15_000
             c.doOutput = true
             c.setRequestProperty("apikey", key)
-            c.setRequestProperty("Authorization", "Bearer $token")
+            if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("Prefer", "return=minimal")
             c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-            c.responseCode
-        } catch (_: Exception) { -1 } finally { c.disconnect() }
+            val code = c.responseCode
+            val text = try { (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: "" } catch (_: Exception) { "" }
+            Pair(code, text)
+        } catch (_: Exception) { Pair(-1, "") } finally { c.disconnect() }
     }
 
     private fun readQueue(ctx: Context): JSONArray =

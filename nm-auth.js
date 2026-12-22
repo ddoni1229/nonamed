@@ -231,12 +231,32 @@
 
   /* nonamed 앱(안드로이드): 받은 문자·카톡을 받은 주문함(nm_inbox)에 넣을 수 있게 로그인 정보(토큰·회사)를 앱에 넘김.
      앱은 토큰을 새로 고치지 않음(웹이 새로 고칠 때마다 다시 넘김) → 웹 로그인이 끊기지 않음 */
+  /* 기기 출입증: 이 폰 전용 비밀값 — 앱이 꺼져 있어도 받은 주문함에 바로 넣을 수 있음 (step10_devices.sql)
+     로그인·회사가 정해지면 발급, 로그아웃·회사 바뀜이면 폐기 */
+  var devBusy = false;
+  function appDevice(who) {
+    try {
+      var A = window.NmApp; if (!A || !A.deviceInfo || !A.setDevice || !A.revokeDevice || who == null || devBusy) return;
+      var info = {}; try { info = JSON.parse(A.deviceInfo() || "{}") || {}; } catch (e) {}
+      if (who === false) { if (info.has) A.revokeDevice(); return; }          /* 로그아웃 */
+      if (!who.cid || !who.uid) return;
+      if (info.has && info.cid === who.cid && info.uid === who.uid) return;   /* 이미 있음 */
+      if (info.has) A.revokeDevice();                                       /* 다른 회사·사람 → 폐기 후 새로 */
+      devBusy = true;
+      sb.rpc("nm_device_register", { p_cid: who.cid, p_label: "android" }).then(function (r) {
+        devBusy = false;
+        if (r && !r.error && r.data) A.setDevice(JSON.stringify({ secret: r.data, cid: who.cid, uid: who.uid, url: cfg.url, key: cfg.anonKey }));
+      }, function () { devBusy = false; });
+    } catch (e) { devBusy = false; }
+  }
   function appBridge() {
     try {
       if (!window.NmApp || !window.NmApp.setSession || !sb) return;
       sb.auth.getSession().then(function (r) {
         var ss = r && r.data && r.data.session; var s = rd(LS_SESSION, null);
-        window.NmApp.setSession(JSON.stringify({ url: cfg.url, key: cfg.anonKey, token: ss ? ss.access_token : "", exp: ss ? ss.expires_at : 0, uid: ss && ss.user ? ss.user.id : "", cid: (s && s.companyId && s.companyId !== "tpl") ? s.companyId : "" }));
+        var cid = (s && s.companyId && s.companyId !== "tpl") ? s.companyId : "", uid = ss && ss.user ? ss.user.id : "";
+        window.NmApp.setSession(JSON.stringify({ url: cfg.url, key: cfg.anonKey, token: ss ? ss.access_token : "", exp: ss ? ss.expires_at : 0, uid: uid, cid: cid }));
+        appDevice(r && r.error ? null : (ss ? { cid: cid, uid: uid } : false));
       }).catch(function () {});
     } catch (e) {}
   }
@@ -633,6 +653,7 @@
 
   async function signOut() {
     // scope:"local" — 이 브라우저만 로그아웃 (같은 계정의 trade-system 로그인은 유지)
+    try { if (window.NmApp && window.NmApp.revokeDevice) window.NmApp.revokeDevice(); } catch (e) {}   /* 앱: 이 폰 출입증 폐기 */
     try { if (sb) await sb.auth.signOut({ scope: "local" }); } catch (e) {}
     clearLocal();
     location.href = "login.html";

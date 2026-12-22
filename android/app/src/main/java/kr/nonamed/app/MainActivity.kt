@@ -170,6 +170,9 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun notiEnabled(): Boolean = notiAllowed()
         @JavascriptInterface fun openNotiSettings() { runOnUiThread { openNotiAccess() } }
         @JavascriptInterface fun pending(): Int = NmInbox.pendingCount(applicationContext)
+        @JavascriptInterface fun deviceInfo(): String = NmInbox.deviceInfo(applicationContext)
+        @JavascriptInterface fun setDevice(json: String) { NmInbox.setDevice(applicationContext, json) }
+        @JavascriptInterface fun revokeDevice() { NmInbox.revokeDevice(applicationContext) }
     }
 
     private fun notiAllowed(): Boolean {
