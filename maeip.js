@@ -15098,6 +15098,7 @@ function App() {
   }), entryOpen && narrow ? React.createElement(MobileEntry, {
     ns: "purchase",
     kind: "\uB9E4\uC785",
+    onMap: addMapping,
     partners: PARTNER_MASTER,
     items: ITEM_MASTER,
     mgrs: MGR_MASTER,

@@ -5310,7 +5310,7 @@ function App() {
         setRange(r); setAppliedRange(r); setPeriod("기본"); setDefCfgOpen(false);
       }} onClose={() => setDefCfgOpen(false)} />
 
-      {entryOpen && narrow ? <MobileEntry ns="purchase" kind="매입" partners={PARTNER_MASTER} items={ITEM_MASTER} mgrs={MGR_MASTER} records={salesList} customCols={entryCols} calcCustom={calcUnifiedCustom} initial={entryInitial} onSave={handleEntrySave} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} /> : null}
+      {entryOpen && narrow ? <MobileEntry ns="purchase" kind="매입" onMap={addMapping} partners={PARTNER_MASTER} items={ITEM_MASTER} mgrs={MGR_MASTER} records={salesList} customCols={entryCols} calcCustom={calcUnifiedCustom} initial={entryInitial} onSave={handleEntrySave} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} /> : null}
       <SalesEntryModal open={entryOpen && !narrow} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했습니다 · 최근 전표에서 되돌릴 수 있습니다`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
 
       {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={salesList} setList={setSalesList} onClose={() => setImportOpen(false)} /> : null}

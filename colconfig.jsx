@@ -2986,14 +2986,14 @@ function meConfig(ns, customCols) {
   return { cols, head, partnerLabel: gLabel("partner", "거래처") };
 }
 
-function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = [], mgrs = [], records = [], customCols = [], calcCustom, initial, onSave, onClose }) {
+function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = [], mgrs = [], records = [], customCols = [], calcCustom, initial, onSave, onClose, onMap }) {
   const cfg = React.useMemo(() => meConfig(ns, customCols), [ns, customCols]);
   const editing = !!(initial && initial.editId);
   const [step, setStep] = React.useState(editing ? 3 : 1);
   const [partner, setPartner] = React.useState((initial && initial.partner) || "");
   const [lines, setLines] = React.useState(() => ((initial && initial.lines) || []).filter(l => l && String(l.name || "").trim()).map(l => {
     const it = items.find(x => x.code === l.code) || {};
-    return { code: l.code || "", name: l.name, spec: l.spec || it.spec || "", unit: l.unit || it.unit || "", tax: l.tax || it.tax || "과세", qty: meNum(l.qty), price: meNum(l.price), memo: l.memo || "" };
+    return { code: l.code || "", name: l.name, spec: l.spec || it.spec || "", unit: l.unit || it.unit || "", tax: l.tax || it.tax || "과세", qty: meNum(l.qty), price: meNum(l.price), memo: l.memo || "", raw: l.raw || "" };
   }));
   const [head, setHead] = React.useState(() => ({ date: (initial && initial.date) || meToday(), mgr: (initial && initial.mgr && initial.mgr !== "—") ? initial.mgr : "", status: (initial && initial.status) || "완료", hdr: { ...((initial && initial.hdr) || {}) } }));
   const [q, setQ] = React.useState("");
@@ -3042,8 +3042,12 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   const putLine = () => {
     const l = sheet.line; if (!(l.qty > 0)) { setErr("수량을 넣어 주세요."); return; }
     setLines(p => sheet.idx == null ? [...p, l] : p.map((x, i) => i === sheet.idx ? l : x)); setSheet(null); setErr("");
+    if (sheet.mapFrom && l.code && onMap) { try { onMap(partner, sheet.mapFrom, items.find(x => x.code === l.code) || l); } catch (e) {} }
   };
   const dropLine = () => { setLines(p => p.filter((_, i) => i !== sheet.idx)); setSheet(null); };
+  /* 코드 없는 줄(문자·카톡으로 들어온 글) → 등록 품목 고르기. 고르면 다음부터 같은 글은 자동으로 (품목 매핑) */
+  const recoFor = (l) => { const k = String(l.raw || l.name || "").replace(/\s/g, "").toLowerCase(); if (!k) return []; return items.filter(it => { const n = String(it.name || "").replace(/\s/g, "").toLowerCase(); return n && (k.includes(n) || n.includes(k)); }).sort((a, b) => b.name.length - a.name.length).slice(0, 6); };
+  const pickFor = (it) => setSheet(s => { const h = hist[it.code] || hist[it.name] || {}; return { ...s, pick: false, pq: "", mapFrom: s.line.code ? s.mapFrom : (s.line.raw || s.line.name), line: { ...s.line, code: it.code, name: it.name, spec: it.spec || "", unit: it.unit || "", tax: it.tax || "과세", price: s.line.price || (h.price != null ? h.price : meNum(kind === "매출" ? (it.sell != null ? it.sell : it.price) : it.price)) } }; });
   const calcOf = (c, l) => {
     if (c.key === "supply") return meWon(lineSupply(l)); if (c.key === "vat") return l.tax === "과세" ? meWon(lineVat(l)) : "면세";
     if (c.custom && calcCustom) { try { return calcCustom(c.custom, { 수량: l.qty, 단가: l.price, 금액: lineSupply(l), 공급가액: lineSupply(l), 부가세: lineVat(l) }, { partner, itemName: l.name, itemCode: l.code, itemSpec: l.spec }) || ""; } catch (e) { return ""; } }
@@ -3116,6 +3120,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
         {step === 3 ? (
           <>
             <h1 className="me-h">확인하고 저장</h1>
+            {initial && initial.srcText ? <div className="me-src"><span>{initial.src || "원문"}</span><p>{String(initial.srcText).replace(/[\u2066-\u2069]/g, "")}</p></div> : null}
             <div className="me-tray">
               <button type="button" className="me-card" onClick={() => setStep(1)}>
                 <span className="me-av">{(partner || "?").slice(0, 1)}</span>
@@ -3123,7 +3128,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
               </button>
               {lines.map((l, i) => (
                 <button key={i} type="button" className="me-card is-line" onClick={() => setSheet({ idx: i, line: { ...l } })}>
-                  <span className="me-c-main"><b>{l.name}</b><em className="num">{meWon(l.qty)}{l.unit} × {meWon(l.price)}{l.memo ? " · " + l.memo : ""}</em>{lineInfo(l) ? <em className="num">{lineInfo(l)}</em> : null}</span>
+                  <span className="me-c-main"><b>{l.code ? null : <i className="me-nocode">품목 고르기</i>}{l.name}</b><em className="num">{meWon(l.qty)}{l.unit} × {meWon(l.price)}{l.memo ? " · " + l.memo : ""}</em>{lineInfo(l) ? <em className="num">{lineInfo(l)}</em> : null}</span>
                   <b className="num">{meWon(lineSupply(l))}</b>
                 </button>
               ))}
@@ -3171,9 +3176,29 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
           <section className="me-sheet" role="dialog" aria-label={sheet.line.name + " 담기"}>
             <span className="me-grip" aria-hidden="true" />
             <div className="me-sh-head">
-              <div><h2>{sheet.line.name}</h2><span>{[sheet.line.code, sheet.line.spec, sheet.line.unit, sheet.line.tax].filter(Boolean).join(" · ")}</span></div>
+              <div><h2>{sheet.line.name}</h2><span>{[sheet.line.code || "코드 없음", sheet.line.spec, sheet.line.unit, sheet.line.tax].filter(Boolean).join(" · ")}{sheet.line.code && !sheet.pick ? <button type="button" className="me-relink" onClick={() => setSheet(s => ({ ...s, pick: true, pq: "" }))}>바꾸기</button> : null}</span></div>
               <button type="button" className="me-ico is-soft" onClick={() => setSheet(null)} aria-label="닫기">{meIc(ME_I.x, 14)}</button>
             </div>
+            {!sheet.line.code || sheet.pick ? (
+              <div className="me-pick">
+                <span className="me-pick-h">{sheet.line.code ? "품목 바꾸기" : "등록된 품목으로 고르기"}</span>
+                {!sheet.pick ? (
+                  <div className="me-pick-chips">
+                    {recoFor(sheet.line).map(it => <button key={it.code} type="button" onClick={() => pickFor(it)}><b>{it.name}</b>{it.spec ? <em>{it.spec}</em> : null}</button>)}
+                    <button type="button" className="is-all" onClick={() => setSheet(s => ({ ...s, pick: true, pq: "" }))}>{meIc(ME_I.search, 13)} 전체에서 찾기</button>
+                  </div>
+                ) : (
+                  <React.Fragment>
+                    <label className="me-search is-sm">{meIc(ME_I.search)}<input autoFocus value={sheet.pq || ""} onChange={(e) => { const v = e.target.value; setSheet(s => ({ ...s, pq: v })); }} placeholder="품목명 · 코드 · 규격" aria-label="품목 검색" /></label>
+                    <div className="me-pick-list">
+                      {items.filter(it => { const t = String(sheet.pq || "").trim().toLowerCase(); return !t || [it.name, it.code, it.spec].join(" ").toLowerCase().includes(t); }).slice(0, 40).map(it => (
+                        <button key={it.code} type="button" onClick={() => pickFor(it)}><b>{it.name}{it.spec ? " " + it.spec : ""}</b><em>{[it.code, it.unit].filter(Boolean).join(" · ")}</em></button>
+                      ))}
+                    </div>
+                  </React.Fragment>
+                )}
+              </div>
+            ) : null}
             <div className="me-fld">
               <span>{(cfg.cols.find(c => c.key === "qty") || {}).label || "수량"}</span>
               <div className="me-stepper">
@@ -3213,6 +3238,21 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   s.textContent = `
 .me-root{ position:fixed; inset:0; z-index:90; background:#F8F8F8; color:#111; display:flex; flex-direction:column; font-family:Inter,"Noto Sans KR",system-ui,sans-serif; font-size:14px; letter-spacing:-.01em; }
 .me-root .num{ font-feature-settings:"tnum" 1; }
+.me-src{ margin:0 0 12px; padding:12px 14px; border-radius:14px; background:#fff; border:1px dashed #D6D6D6; }
+.me-src span{ font-size:12px; font-weight:700; color:#6B6B6B; }
+.me-src p{ margin:6px 0 0; white-space:pre-wrap; font-size:14px; line-height:1.5; color:#111; }
+.me-nocode{ font-style:normal; font-size:11px; font-weight:700; color:#fff; background:#E5484D; border-radius:6px; padding:2px 6px; margin-right:6px; vertical-align:2px; }
+.me-pick{ margin:4px 0 14px; padding:12px; border-radius:14px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }
+.me-pick-h{ font-size:13px; font-weight:700; }
+.me-pick-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.me-pick-chips button{ height:36px; padding:0 12px; border-radius:10px; border:1px solid #DADADA; background:#fff; font:inherit; font-size:14px; color:#111; display:inline-flex; align-items:center; gap:6px; }
+.me-pick-chips button em{ font-style:normal; font-size:12px; color:#6B6B6B; }
+.me-pick-chips button.is-all{ border-style:dashed; color:#444; }
+.me-pick-list{ max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
+.me-pick-list button{ text-align:left; padding:9px 12px; border-radius:10px; border:0; background:#fff; font:inherit; display:flex; flex-direction:column; gap:2px; color:#111; }
+.me-pick-list button em{ font-style:normal; font-size:12px; color:#6B6B6B; }
+.me-search.is-sm{ height:42px; }
+.me-relink{ margin-left:8px; border:0; background:none; padding:0; font:inherit; font-size:12px; color:#111; text-decoration:underline; }
 .me-root button{ font-family:inherit; color:#111; cursor:pointer; }
 .me-root input,.me-root select{ font-family:inherit; color:#111; }
 .me-root :focus-visible{ outline:2px solid #111; outline-offset:2px; }
