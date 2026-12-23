@@ -93,9 +93,18 @@ object NmInbox {
         }.start()
     }
 
+    /** 백그라운드 작업(NmFlushWorker)용: 끝날 때까지 기다림 */
+    fun flushBlocking(ctx: Context) {
+        if (sending) return
+        sending = true
+        try { flushNow(ctx) } catch (_: Exception) {} finally { sending = false }
+    }
+
     private fun flushNow(ctx: Context) {
+        var sent = 0; var lastBody = ""
+        var stop: Result? = null
         while (true) {
-            val item = synchronized(lock) { readQueue(ctx).optJSONObject(0) } ?: return
+            val item = synchronized(lock) { readQueue(ctx).optJSONObject(0) } ?: break
             val r = sendOne(ctx, item)
             if (r == Result.DONE || r == Result.DROP) {
                 synchronized(lock) {
@@ -103,11 +112,19 @@ object NmInbox {
                     if (q.length() > 0 && q.optJSONObject(0)?.optString("dedup_key") == item.optString("dedup_key")) q.remove(0)
                     prefs(ctx).edit().putString(K_QUEUE, q.toString()).apply()
                 }
-            } else return   // 나중에
+                if (r == Result.DONE) { sent++; lastBody = item.optString("body") }
+            } else { stop = r; break }   // 나중에
+        }
+        // 폰 알림으로 결과 알려주기
+        val pending = pendingCount(ctx)
+        when {
+            pending > 0 && stop == Result.LATER_LOGIN -> NmNotify.needLogin(ctx, pending)
+            pending > 0 -> { NmNotify.waitingNet(ctx, pending); NmFlushWorker.schedule(ctx) }
+            sent > 0 -> NmNotify.sent(ctx, lastBody, sent, 0)
         }
     }
 
-    private enum class Result { DONE, DROP, LATER }
+    private enum class Result { DONE, DROP, LATER, LATER_LOGIN }
 
     private fun sendOne(ctx: Context, item: JSONObject): Result {
         // 1) 기기 출입증
@@ -130,16 +147,17 @@ object NmInbox {
             else if (code != 401 && code != 403 && code != 404) return Result.LATER
         }
         // 2) 로그인 토큰
-        val s = try { JSONObject(prefs(ctx).getString(K_SESSION, null) ?: return Result.LATER) } catch (_: Exception) { return Result.LATER }
+        val s = try { JSONObject(prefs(ctx).getString(K_SESSION, null) ?: return Result.LATER_LOGIN) } catch (_: Exception) { return Result.LATER_LOGIN }
         val url = s.optString("url"); val key = s.optString("key"); val token = s.optString("token"); val cid = s.optString("cid")
-        if (url.isBlank() || key.isBlank() || token.isBlank() || cid.isBlank()) return Result.LATER
+        if (url.isBlank() || key.isBlank() || token.isBlank() || cid.isBlank()) return Result.LATER_LOGIN
         val exp = s.optLong("exp", 0)
-        if (exp > 0 && exp * 1000 < System.currentTimeMillis() + 30_000) return Result.LATER
+        if (exp > 0 && exp * 1000 < System.currentTimeMillis() + 30_000) return Result.LATER_LOGIN
         val row = JSONObject(item.toString()).apply { put("company_id", cid); put("kind", "sales") }
         val (code, _) = post("$url/rest/v1/nm_inbox", key, token, row.toString())
         return when {
             code in 200..299 || code == 409 -> Result.DONE
             code == 400 || code == 422 -> Result.DROP
+            code == 401 || code == 403 -> Result.LATER_LOGIN
             else -> Result.LATER
         }
     }

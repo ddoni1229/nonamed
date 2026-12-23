@@ -10,6 +10,9 @@ import android.view.ViewGroup
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.provider.Settings
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -185,10 +188,18 @@ class MainActivity : ComponentActivity() {
         try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } catch (_: Exception) {}
     }
 
+    /** 안드로이드 13+: 결과 알림을 띄우려면 알림 권한 필요 */
+    private val notiPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onResume() {
         super.onResume()
         NmInbox.flush(this)
         val pref = getSharedPreferences("nm_app", MODE_PRIVATE)
+        if (Build.VERSION.SDK_INT >= 33 && notiAllowed() && !pref.getBoolean("post_asked", false)
+            && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pref.edit().putBoolean("post_asked", true).apply()
+            notiPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         if (!notiAllowed() && !pref.getBoolean("noti_asked", false)) {
             pref.edit().putBoolean("noti_asked", true).apply()
             AlertDialog.Builder(this)
