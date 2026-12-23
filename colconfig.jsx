@@ -3337,13 +3337,14 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 .me-total span{ font-size:14px; font-weight:600; }.me-total b{ font-size:24px; font-weight:700; letter-spacing:-.02em; }
 .me-root.is-pick{ background:#fff; }
 .me-root.is-pick .me-top{ border-bottom:1px solid #EDEDED; padding-bottom:8px; }
-.me-root.is-pick .me-body{ padding-top:12px; gap:10px; }
-.me-root.is-pick .me-search{ background:#F3F3F3; height:40px; border-radius:10px; padding:0 12px; }
-.me-root.is-pick .me-search input{ font-size:15px; }
-.me-root.is-pick .me-body > .me-seg{ padding:3px; border-radius:9px; }
-.me-root.is-pick .me-body > .me-seg button{ height:28px; font-size:13px; }
-.me-root.is-pick .me-chip{ height:32px; }
-.me-root.is-pick .me-av.is-sm{ width:24px; height:24px; font-size:11px; }
+.me-root.is-pick .me-body{ padding-top:10px; gap:6px; }
+.me-root.is-pick .me-search{ background:#F3F3F3; height:34px; border-radius:9px; padding:0 10px; gap:8px; }
+.me-root.is-pick .me-search input{ font-size:14px; }
+.me-root.is-pick .me-search svg{ width:14px; height:14px; }
+.me-root.is-pick .me-body > .me-seg{ padding:2px; border-radius:8px; gap:2px; }
+.me-root.is-pick .me-body > .me-seg button{ height:24px; font-size:12.5px; border-radius:6px; }
+.me-root.is-pick .me-chip{ height:28px; font-size:13px; padding:0 10px 0 4px; gap:6px; }
+.me-root.is-pick .me-av.is-sm{ width:20px; height:20px; font-size:10px; }
 .me-root.is-pick .me-tray{ background:transparent; padding:0; gap:0; border-radius:0; margin:0 -16px; }
 .me-root.is-pick .me-card{ border-radius:0; min-height:54px; padding:8px 20px; border-bottom:1px solid #F1F1F1; }
 .me-root.is-pick .me-c-main{ gap:1px; }
