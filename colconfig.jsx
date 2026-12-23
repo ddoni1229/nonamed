@@ -2042,6 +2042,22 @@ function nmCodeUsed(kind /* "partner" | "item" */, code) {
 }
 try { nmBackfillCodes(); } catch (e) {}
 
+/* 휴대폰 뒤로가기(앱 뒤로 스와이프): 열린 창을 하나씩 닫음. 닫을 게 있었으면 true
+   순서: 휴대폰 입력의 아래 시트 → 이전 단계 → 입력창 닫기 → 그 밖의 창(Esc 와 같게) */
+window.nmBack = function () {
+  try {
+    const vis = (el) => el && el.offsetParent !== null;
+    const click = (sel) => { const b = Array.from(document.querySelectorAll(sel)).filter(vis).pop(); if (b) { b.click(); return true; } return false; };
+    if (document.querySelector(".me-sheet-root")) return click(".me-sheet-root .me-sh-head .me-ico") || true;
+    if (document.querySelector(".me-root")) return click('.me-root .me-top [aria-label="이전"]') || click('.me-root .me-top [aria-label="닫기"]') || true;
+    if (document.querySelector(".modal-root, .pick-root, .mc-root, .wm-root, .cfg-scrim, .nm-cfgm, [role=dialog]")) {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      return true;
+    }
+  } catch (e) {}
+  return false;
+};
+
 /* 코드도움 옵션("코드 · 이름") */
 function partnerLookupOptions() { return readPartnerList().filter(p => !p.stopped).map(p => (p.code || p.id) + " · " + p.name); }
 function nmItemStopped(it) { return !!(it && (it.stopped || it.status === "단종" || it.status === "사용중지")); }

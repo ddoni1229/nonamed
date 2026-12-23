@@ -1008,7 +1008,13 @@ function NewItemModalLegacy({ initialName, onSave, onClose }) {
 /* ─────────────────────────────────────────────
    거래처별 자주 쓰는 품목 (매핑 장부)
    ───────────────────────────────────────────── */
-function MappingModal({ open, mappings, onRemove, onClose }) {
+function MappingModal({ open, mappings, onRemove, onClose, senderKey }) {
+  /* 보낸 사람 탭: 받은 문자·카톡의 보낸 번호·이름 → 거래처 (senderKey 저장소) */
+  const [tab, setTab] = useState("품목");
+  const [senders, setSenders] = useState([]);
+  useEffect(() => { if (!open) return; setTab("품목"); if (senderKey) { try { setSenders(JSON.parse(localStorage.getItem(senderKey)) || []); } catch (e) { setSenders([]); } } }, [open]);
+  const delSender = (i) => { const n = senders.filter((_, j) => j !== i); setSenders(n); try { localStorage.setItem(senderKey, JSON.stringify(n)); } catch (e) {} };
+  const fmtPh = (d) => d && d.length === 11 ? d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7) : (d || "");
   useEffect(() => {
     if (!open) return;
     const fn = (e) => { if (e.key === "Escape") onClose(); };
@@ -1039,17 +1045,49 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
       <div className="modal modal-map">
         <header className="modal-head">
           <div>
-            <h2 className="modal-title">거래처별 자주 쓰는 품목</h2>
-            <div className="modal-sub">총 {mappings.length}건</div>
+            <h2 className="modal-title">{tab === "품목" ? "거래처별 자주 쓰는 품목" : "보낸 사람 → 거래처"}</h2>
+            <div className="modal-sub">총 {tab === "품목" ? mappings.length : senders.length}건</div>
           </div>
+          {senderKey ? (
+            <div className="seg seg-sm" style={{ marginLeft: "auto", marginRight: 8 }}>
+              {["품목", "보낸 사람"].map(k => <button key={k} type="button" className={"seg-item" + (tab === k ? " is-on" : "")} onClick={() => { setTab(k); setQ(""); }}>{k}</button>)}
+            </div>
+          ) : null}
           <button type="button" className="modal-close" onClick={onClose}>{I.close}</button>
         </header>
 
         <div className="map-search">
           <span className="ls-icon">{I.search}</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="거래처, 입력어, 품목 검색" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === "품목" ? "거래처, 입력어, 품목 검색" : "보낸 사람, 번호, 거래처 검색"} />
         </div>
 
+        {tab === "보낸 사람" ? (
+        <div className="map-body">
+          <div className="table-card nm-maplist" style={{ "--cols-template": "minmax(120px,1.2fr) minmax(120px,1fr) 18px minmax(160px,1.5fr) 30px" }}>
+            <div className="t-scroll">
+              <div className="t-row t-head">
+                <div className="tc">보낸 사람</div>
+                <div className="tc">번호</div>
+                <div className="tc nm-map-eq"></div>
+                <div className="tc">거래처</div>
+                <div className="tc"></div>
+              </div>
+              {(() => { const t = q.trim().toLowerCase(); const rows = senders.map((x, i) => ({ ...x, i })).filter(x => !t || [x.name, x.phone, x.partner, x.code].some(v => String(v || "").toLowerCase().includes(t)));
+                return rows.length === 0 ? (
+                  <div className="t-row nm-map-empty"><div className="tc">{senders.length === 0 ? "아직 기억한 보낸 사람이 없습니다" : "검색 결과가 없습니다"}</div></div>
+                ) : rows.map(x => (
+                  <div key={x.i} className="t-row">
+                    <div className="tc"><span className="ln-text">{x.name || "—"}</span></div>
+                    <div className="tc"><span className="tc-val">{fmtPh(x.phone)}</span></div>
+                    <div className="tc nm-map-eq">=</div>
+                    <div className="tc"><span className="ln-text"><span className="nm-map-code">{x.code}</span>{typeof nmPName === "function" ? nmPName(x.code, x.partner) : x.partner}</span></div>
+                    <div className="tc"><button type="button" className="map-del" title="삭제" onClick={() => delSender(x.i)}>{I.close}</button></div>
+                  </div>
+                )); })()}
+            </div>
+          </div>
+        </div>
+        ) : (
         <div className="map-body">
           {/* 목록형: 거래처 · 품목명(거래처가 쓰는 이름) · 규격 · 단위 = 연결 품목 */}
           <div className="table-card nm-maplist" style={{ "--cols-template": "minmax(110px,1fr) minmax(120px,1.2fr) 90px 64px 18px minmax(160px,1.5fr) 30px" }}>
@@ -1079,6 +1117,7 @@ function MappingModal({ open, mappings, onRemove, onClose }) {
             </div>
           </div>
         </div>
+        )}
 
         <footer className="modal-foot">
           <div className="ff-left"></div>
@@ -4835,6 +4874,22 @@ function App() {
       },
     };
   })(), [importOpen]);
+  /* 보낸 사람 → 거래처 기억 (받은 문자·카톡 전표에서 거래처를 고르고 저장하면) — [{phone, name, code, partner}] */
+  const SENDER_MAP_KEY = "nonamed.sales.senderMap.v1";
+  const senderOf = (rec) => {
+    const m = /^\[([^\]]*)\]/.exec(String((rec && rec.srcText) || "").replace(/[\u2066-\u2069\u200e\u200f]/g, ""));
+    if (!m) return null;
+    let name = "", phone = "";
+    m[1].split(" · ").forEach(x => { const t = x.trim(); const d = t.replace(/\D/g, ""); if (d.length >= 8 && d.length >= t.replace(/[\s\-()+]/g, "").length - 1) phone = d; else if (t) name = t; });
+    return (name || phone) ? { name, phone } : null;
+  };
+  const rememberSender = (rec, code, pname) => {
+    const who = senderOf(rec); if (!who || !code) return;
+    let list = []; try { list = JSON.parse(localStorage.getItem(SENDER_MAP_KEY)) || []; } catch (e) {}
+    const same = (x) => (who.phone && x.phone === who.phone) || (!who.phone && !x.phone && who.name && x.name === who.name);
+    list = [{ phone: who.phone, name: who.name, code: String(code), partner: pname || "" }, ...list.filter(x => !same(x))].slice(0, 500);
+    try { localStorage.setItem(SENDER_MAP_KEY, JSON.stringify(list)); } catch (e) {}
+  };
   const [mappings, setMappings] = useState(() => {
     try { return JSON.parse(localStorage.getItem("nonamed.sales.itemMap.v1")) || []; } catch (e) { return []; }
   });
@@ -5046,6 +5101,8 @@ function App() {
 
   const handleEntrySave = (data) => {
     if (data.editId) {
+      const s0 = salesList.find(x => x.id === data.editId);
+      if (s0 && s0.srcText && data.partnerCode) rememberSender(s0, data.partnerCode, data.partner);
       setSalesList(prev => prev.map(s => s.id === data.editId
         ? stampSaved({ ...mk(data.editId, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode), hdr: data.hdr || {}, ...(s.src ? { src: s.src, srcText: s.srcText, srcImg: s.srcImg } : {}) })
         : s));
@@ -5079,7 +5136,13 @@ function App() {
     const made0 = rows.map(r => {
       const parsed = parsePastedOrder(r.body || "") || { partner: "", lines: [] };
       const nmOf = (n) => { const t = String(n || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").split(" · ").pop().trim(); return t ? (plist.find(p => String(p.name || "").trim() === t) || null) : null; };
-      const ph = !parsed.partner ? (byPhone(r.sender) || nmOf(r.sender_name)) : null;
+      const bySender = () => {
+        let sm = []; try { sm = JSON.parse(localStorage.getItem(SENDER_MAP_KEY)) || []; } catch (e) {}
+        const d = dig(r.sender), nm = String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").trim();
+        const hit = sm.find(x => d.length >= 8 && x.phone === d) || sm.find(x => !x.phone && nm && x.name === nm);
+        return hit ? (plist.find(p => String(p.code) === String(hit.code)) || null) : null;
+      };
+      const ph = !parsed.partner ? (byPhone(r.sender) || bySender() || nmOf(r.sender_name)) : null;
       const partner = parsed.partner || (ph ? ph.name : "");
       const pc = ph ? String(ph.code || ph.id || "") : (partner ? (nmPartnerCode(partner) || "") : "");
       const lines = applyMappings(partner, parsed.lines || []).filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
@@ -5370,7 +5433,7 @@ function App() {
       <SalesEntryModal open={entryOpen && !narrow} initial={entryInitial} onSave={handleEntrySave} onDelete={(id) => { setSalesList(prev => prev.map(s => s.id === id ? { ...s, deleted: true } : s)); setEntryOpen(false); showToast(`${id} 전표를 삭제했습니다 · 최근 전표에서 되돌릴 수 있습니다`); }} onMap={addMapping} resolvePartnerItems={resolvePartnerItems} records={salesList} customCols={entryCols} onAddCol={addEntryCol} onRemoveCol={removeEntryCol} onReorderCol={reorderEntryCol} onRenameCol={renameEntryCol} onUpdateCol={updateEntryCol} onRevertEntryCols={(cols) => setEntryCols(cols)} onClose={() => { setEntryOpen(false); setEntryInitial(null); }} />
 
       {importOpen && window.ImportWizard ? <window.ImportWizard open adapter={importAdapter} list={salesList} setList={setSalesList} onClose={() => setImportOpen(false)} /> : null}
-      <MappingModal open={mapOpen} mappings={mappings} onRemove={(key) => setMappings(prev => prev.filter(m => m.key !== key))} onClose={() => setMapOpen(false)} />
+      <MappingModal open={mapOpen} mappings={mappings} senderKey={SENDER_MAP_KEY} onRemove={(key) => setMappings(prev => prev.filter(m => m.key !== key))} onClose={() => setMapOpen(false)} />
 
       {listAddColOpen ? (
         <AddColModal nextCode={"열추가 " + String.fromCharCode(65 + listCols.length)} existing={listCols} onAdd={(c) => { addListCol(c); setListAddColOpen(false); }} onClose={() => setListAddColOpen(false)} />

@@ -5804,6 +5804,32 @@ function nmCodeUsed(kind, code) {
 try {
   nmBackfillCodes();
 } catch (e) {}
+window.nmBack = function () {
+  try {
+    var vis = function vis(el) {
+      return el && el.offsetParent !== null;
+    };
+    var click = function click(sel) {
+      var b = Array.from(document.querySelectorAll(sel)).filter(vis).pop();
+      if (b) {
+        b.click();
+        return true;
+      }
+      return false;
+    };
+    if (document.querySelector(".me-sheet-root")) return click(".me-sheet-root .me-sh-head .me-ico") || true;
+    if (document.querySelector(".me-root")) return click('.me-root .me-top [aria-label="이전"]') || click('.me-root .me-top [aria-label="닫기"]') || true;
+    if (document.querySelector(".modal-root, .pick-root, .mc-root, .wm-root, .cfg-scrim, .nm-cfgm, [role=dialog]")) {
+      document.dispatchEvent(new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true
+      }));
+      return true;
+    }
+  } catch (e) {}
+  return false;
+};
 function partnerLookupOptions() {
   return readPartnerList().filter(function (p) {
     return !p.stopped;

@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         const val START_URL = "https://ddoni1229.github.io/nonamed/login.html"
         const val INBOX_URL = "https://ddoni1229.github.io/nonamed/%EB%A7%A4%EC%B6%9C%EA%B4%80%EB%A6%AC.html?inbox=1"   // 매출관리.html?inbox=1
         const val EXTRA_INBOX = "nm_open_inbox"
+        const val HOME_URL = "https://ddoni1229.github.io/nonamed/dashboard.html"
         const val SITE_HOST = "ddoni1229.github.io"
         const val SITE_PATH = "/nonamed"
     }
@@ -162,7 +163,18 @@ class MainActivity : ComponentActivity() {
         // 뒤로가기: 웹 뒤로 → 더 없으면 종료
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else finish()
+                // 1) 웹에 열린 창(전표 입력·시트·팝업)이 있으면 그것부터 닫음
+                web.evaluateJavascript("(window.nmBack && window.nmBack()) ? '1' : '0'") { r ->
+                    if (r != null && r.contains("1")) return@evaluateJavascript
+                    val url = web.url ?: ""
+                    when {
+                        web.canGoBack() -> web.goBack()
+                        // 2) 알림으로 바로 들어온 화면 등 이전 화면이 없으면 대시보드로
+                        url.contains(SITE_HOST) && !url.contains("dashboard.html") && !url.contains("login.html") -> web.loadUrl(HOME_URL)
+                        // 3) 대시보드에서 뒤로 → 앱을 끄지 않고 뒤로 보냄
+                        else -> moveTaskToBack(true)
+                    }
+                }
             }
         })
 
