@@ -3079,18 +3079,22 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   };
   const close = async () => { if ((lines.length || partner) && !editing && !(await nmAsk({ title: "입력 취소", message: "입력한 내용을 버리고 닫으시겠습니까?", confirmLabel: "닫기", danger: true }))) return; onClose(); };
   const title = editing ? kind + " 수정" : kind + " 입력";
+  const pcLike = step === 3 && editing;
+  const partnerCode = (() => { const n = partner.trim(); if (!n) return ""; if (initial && initial.partnerCode && n === initial.partner) return initial.partnerCode; const pm = (partners || []).find(p => p.name === n); return pm && pm.code ? String(pm.code) : ""; })();
   const showMemo = cfg.cols.some(c => c.key === "memo");
 
   return ReactDOM.createPortal(
-    <div className="me-root" role="dialog" aria-modal="true" aria-label={title}>
+    <div className={"me-root" + (step === 3 ? " is-pc" : "")} role="dialog" aria-modal="true" aria-label={title}>
       <header className="me-top">
+        {pcLike ? <b className="me-title">{title}</b> : null}
+        {pcLike ? <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 16)}</button> : <>
         {step > 1 ? <button type="button" className="me-ico" onClick={() => setStep(step - 1)} aria-label="이전">{meIc(ME_I.back, 18)}</button>
           : <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 18)}</button>}
         <b className="me-title">{title}</b>
         {step > 1 ? <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 16)}</button> : null}
-        <span className="me-step">{step} / 3</span>
+        <span className="me-step">{step} / 3</span></>}
       </header>
-      <div className="me-prog" aria-hidden="true">{[1, 2, 3].map(n => <span key={n} className={n <= step ? "is-on" : ""} />)}</div>
+      {pcLike ? null : <div className="me-prog" aria-hidden="true">{[1, 2, 3].map(n => <span key={n} className={n <= step ? "is-on" : ""} />)}</div>}
 
       <div className="me-body">
         {step === 1 ? (
@@ -3135,38 +3139,44 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 
         {step === 3 ? (
           <>
-            {initial && initial.srcText ? <div className="me-src"><span>{initial.src || "원문"}</span><p>{String(initial.srcText).replace(/[\u2066-\u2069]/g, "")}</p>{initial.hint ? <p className="me-hint">{initial.hint}</p> : null}</div> : null}
-            <div className="me-tray">
-              <button type="button" className="me-card" onClick={() => setStep(1)}>
-                <span className="me-av">{(partner || "?").slice(0, 1)}</span>
-                <span className="me-c-main"><b>{partner || cfg.partnerLabel + " 고르기"}</b></span><em className="me-link">바꾸기</em>
-              </button>
-              {lines.map((l, i) => (
-                <button key={i} type="button" className="me-card is-line" onClick={() => setSheet({ idx: i, line: { ...l } })}>
-                  <span className="me-c-main"><b>{l.code ? null : <i className="me-nocode">품목 고르기</i>}{l.name}</b><em className="num">{meWon(l.qty)}{l.unit} × {meWon(l.price)}{l.memo ? " · " + l.memo : ""}</em>{lineInfo(l) ? <em className="num">{lineInfo(l)}</em> : null}</span>
-                  <b className="num">{meWon(lineSupply(l))}</b>
-                </button>
-              ))}
-              <button type="button" className="me-more" onClick={() => setStep(2)}>{meIc(ME_I.plus, 12)} 품목 더 담기</button>
-            </div>
-            <div className="me-form">
-              {cfg.head.filter(h => h.key !== "partner").map(h => h.key === "date" ? (
-                <label key="date" className="me-row"><span>{h.label}</span><NmDate value={head.date} onChange={(e) => setHead(p => ({ ...p, date: e.target.value }))} /></label>
+            {initial && initial.srcText ? <div className="me-src"><div className="me-src-h">{initial.chk ? <span className="nm-chk-tag">확인필요</span> : null}<span>{(initial.src || "원문") + (initial.chk ? "로 들어온 주문" : "")}</span></div><p>{String(initial.srcText).replace(/[\u2066-\u2069]/g, "")}</p>{initial.hint ? <p className="me-hint">{initial.hint}</p> : null}</div> : null}
+            <div className="me-pf">
+              {cfg.head.map(h => h.key === "partner" ? (
+                <div key="partner" className="me-f is-wide"><span>{h.label} <i className="me-req">*</i></span>
+                  <button type="button" className="me-box" onClick={() => setStep(1)}>{partnerCode ? <i className="me-code">{partnerCode}</i> : null}<b>{partner || ""}</b>{meIc(ME_I.search, 15)}</button></div>
+              ) : h.key === "date" ? (
+                <div key="date" className="me-f is-wide"><span>{h.label}</span><div className="me-box"><NmDate value={head.date} onChange={(e) => setHead(p => ({ ...p, date: e.target.value }))} /></div></div>
               ) : h.key === "mgr" ? (
-                <label key="mgr" className="me-row"><span>{h.label}</span>
-                  <select value={head.mgr} onChange={(e) => setHead(p => ({ ...p, mgr: e.target.value }))}>
-                    <option value="">선택 안 함</option>{mgrs.map(m => <option key={m.name} value={m.name}>{m.name}{m.dept ? " · " + m.dept : ""}</option>)}
+                <label key="mgr" className="me-f"><span>{h.label}</span>
+                  <select className="me-box" value={head.mgr} onChange={(e) => setHead(p => ({ ...p, mgr: e.target.value }))}>
+                    <option value=""></option>{mgrs.map(m => <option key={m.name} value={m.name}>{m.name}{m.dept ? " · " + m.dept : ""}</option>)}
                   </select>
                 </label>
               ) : (
-                <label key={h.key} className="me-row is-col"><span>{h.label}</span><input value={head.hdr[h.key] || ""} onChange={(e) => { const v = e.target.value; setHead(p => ({ ...p, hdr: { ...p.hdr, [h.key]: v } })); }} placeholder={h.label} /></label>
+                <label key={h.key} className="me-f"><span>{h.label}</span><input className="me-box" value={head.hdr[h.key] || ""} onChange={(e) => { const v = e.target.value; setHead(p => ({ ...p, hdr: { ...p.hdr, [h.key]: v } })); }} /></label>
               ))}
-              <div className="me-row"><span>상태</span>
+              <div className="me-f"><span>상태</span>
                 <div className="me-seg is-sm" role="group" aria-label="상태">{["완료", "주문"].map(s => <button key={s} type="button" className={head.status === s ? "is-on" : ""} aria-pressed={head.status === s} onClick={() => setHead(p => ({ ...p, status: s }))}>{s}</button>)}</div>
               </div>
             </div>
-            <div className="me-sum"><span>공급가액</span><b className="num">{meWon(supply)}원</b></div>
-            <div className="me-sum"><span>부가세</span><b className="num">{meWon(vat)}원</b></div>
+            <div className="me-tbl">
+              <table>
+                <thead><tr><th className="is-no"></th>{cfg.cols.map(c => <th key={c.key} className={"c-" + (c.custom ? "x" : c.key)}>{c.label}</th>)}</tr></thead>
+                <tbody>
+                  {lines.map((l, i) => (
+                    <tr key={i} onClick={() => setSheet({ idx: i, line: { ...l } })}>
+                      <td className="is-no"><span>{i + 1}</span></td>
+                      {cfg.cols.map(c => <td key={c.key} className={"c-" + (c.custom ? "x" : c.key)}>{
+                        c.key === "name" ? <span className="me-tn">{l.code ? <i className="me-code">{l.code}</i> : <i className="me-nocode">품목 고르기</i>}<b>{l.name}</b></span>
+                        : c.key === "qty" ? (l.qty === "" || l.qty == null ? "" : meWon(l.qty)) : c.key === "price" ? (l.price === "" || l.price == null ? "" : meWon(l.price))
+                        : c.key === "memo" ? (l.memo || "") : c.kind === "info" ? (l[c.key] || "") : calcOf(c, l)
+                      }</td>)}
+                    </tr>
+                  ))}
+                  <tr className="is-add" onClick={() => setStep(2)}><td className="is-no"><span>{lines.length + 1}</span></td><td colSpan={cfg.cols.length}>{meIc(ME_I.plus, 12)} 품목 담기</td></tr>
+                </tbody>
+              </table>
+            </div>
           </>
         ) : null}
       </div>
@@ -3180,7 +3190,8 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
         ) : step === 3 ? (
           <>
             <div className="me-total"><span>합계</span><b className="num">{meWon(supply + vat)}원</b></div>
-            <button type="button" className="me-save" onClick={save}>저장</button>
+            <button type="button" className="me-cancel" onClick={close}>취소</button>
+            <button type="button" className="me-save" onClick={save}>{initial && initial.chk ? "확인 완료" : editing ? "수정저장" : "저장"}</button>
           </>
         ) : null}
       </footer>
@@ -3253,9 +3264,20 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   s.textContent = `
 .me-root{ position:fixed; inset:0; z-index:90; background:#F8F8F8; color:#111; display:flex; flex-direction:column; font-family:Inter,"Noto Sans KR",system-ui,sans-serif; font-size:14px; letter-spacing:-.01em; }
 .me-root .num{ font-feature-settings:"tnum" 1; }
-.me-src{ margin:0 0 8px; padding:6px 10px; border-radius:10px; background:#fff; border:1px dashed #D6D6D6; }
-.me-src span{ font-size:11px; font-weight:700; color:#6B6B6B; }
-.me-src p{ margin:2px 0 0; white-space:pre-wrap; font-size:13px; line-height:1.35; color:#111; }
+.me-src{ margin:0 0 10px; padding:8px 10px; border-radius:12px; background:#FFFBF0; border:1px solid #F1E2B8; }
+.me-src-h{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }
+.me-src p{ margin:6px 0 0; padding:6px 10px; border-radius:8px; background:#fff; border:1px solid #F1E2B8; white-space:pre-wrap; font-size:13px; line-height:1.35; color:#111; }
+.me-src .nm-chk-tag{ display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:6px; background:#FFF4DB; color:#8A5A00; font-size:11px; font-weight:600; }
+.me-row.is-btn{ appearance:none; width:100%; background:transparent; border-left:0; border-right:0; border-top:0; text-align:left; color:inherit; font:inherit; }
+.me-row.is-btn > b{ display:flex; align-items:center; gap:8px; font-weight:600; color:#111; min-width:0; }
+.me-code{ font-style:normal; font-size:11px; font-weight:600; color:#444; background:#F1F1F1; border-radius:6px; padding:2px 6px; flex:none; }
+.me-grid{ margin-top:10px; background:#fff; border:1px solid #ECECEC; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+.me-gr{ appearance:none; border:0; border-bottom:1px solid #F1F1F1; background:#fff; width:100%; display:grid; grid-template-columns:minmax(0,1fr) 52px 64px 72px; gap:6px; align-items:center; padding:10px 12px; text-align:right; font-size:14px; color:#111; }
+.me-gr > :first-child{ text-align:left; }
+.me-gr.is-head{ background:#FAFAFA; padding:8px 12px; font-size:12px; color:#6B6B6B; }
+.me-gr em{ font-style:normal; font-size:11px; color:#999; margin-left:1px; }
+.me-gr-n{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
+.me-gr-n b{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
 .me-src p.me-hint{ margin-top:10px; padding:8px 10px; border-radius:10px; background:#FFF4E5; color:#8A4B00; font-size:13px; font-weight:600; }
 .me-nocode{ font-style:normal; font-size:11px; font-weight:700; color:#fff; background:#E5484D; border-radius:6px; padding:2px 6px; margin-right:6px; vertical-align:2px; }
 .me-pick{ margin:4px 0 14px; padding:12px; border-radius:14px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }
@@ -3320,6 +3342,42 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 .me-err{ margin:0; font-size:13px; color:#C2410C; font-weight:500; }
 .me-total{ display:flex; justify-content:space-between; align-items:baseline; }
 .me-total span{ font-size:14px; font-weight:600; }.me-total b{ font-size:24px; font-weight:700; letter-spacing:-.02em; }
+.me-root.is-pc{ background:#fff; }
+.me-root.is-pc .me-foot{ flex-direction:row; align-items:center; gap:8px; background:#fff; }
+.me-root.is-pc .me-total{ flex:1; justify-content:flex-start; gap:8px; }
+.me-root.is-pc .me-total span{ font-size:13px; font-weight:400; color:#6B6B6B; }
+.me-root.is-pc .me-total b{ font-size:20px; }
+.me-root.is-pc .me-save{ height:44px; padding:0 18px; border-radius:10px; font-size:14px; }
+.me-cancel{ height:44px; padding:0 16px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:14px; font-weight:600; flex:none; }
+.me-pf{ display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; }
+.me-f{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.me-f.is-wide{ grid-column:1 / -1; }
+.me-f > span{ font-size:13px; color:#444; }
+.me-req{ font-style:normal; color:#111; font-weight:700; }
+.me-box{ appearance:none; -webkit-appearance:none; box-sizing:border-box; width:100%; height:42px; border:0; border-radius:10px; background:#F1F1F1; padding:0 12px; display:flex; align-items:center; gap:10px; font-size:14px; color:#111; outline:none; text-align:left; }
+.me-box:focus,.me-box:focus-within{ box-shadow:inset 0 0 0 1.5px #111; }
+.me-box > b{ flex:1; min-width:0; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.me-box > svg{ color:#888; flex:none; }
+.me-box .nmd{ flex:1; }
+.me-f .me-seg{ height:42px; box-sizing:border-box; padding:3px; }
+.me-f .me-seg button{ flex:1; height:36px; padding:0; }
+.me-tbl{ margin-top:6px; border:1px solid #E6E6E6; border-radius:12px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.me-tbl table{ border-collapse:collapse; min-width:100%; font-size:13px; }
+.me-tbl th{ height:34px; background:#FAFAFA; color:#6B6B6B; font-weight:500; font-size:12px; text-align:center; white-space:nowrap; padding:0 8px; border-bottom:1px solid #E6E6E6; border-right:1px solid #EFEFEF; }
+.me-tbl td{ height:44px; padding:0 8px; text-align:right; white-space:nowrap; border-bottom:1px solid #EFEFEF; border-right:1px solid #EFEFEF; font-feature-settings:"tnum" 1; }
+.me-tbl th:last-child,.me-tbl td:last-child{ border-right:0; }
+.me-tbl tr:last-child td{ border-bottom:0; }
+.me-tbl tbody tr{ cursor:pointer; }
+.me-tbl tbody tr:active td{ background:#F6F6F6; }
+.me-tbl .is-no{ width:30px; min-width:30px; padding:0 4px; text-align:center; }
+.me-tbl td.is-no span{ display:inline-grid; place-items:center; min-width:20px; height:20px; border:1px solid #DDD; border-radius:5px; font-size:11px; color:#555; }
+.me-tbl .c-name{ text-align:left; min-width:120px; }
+.me-tbl .c-spec,.me-tbl .c-unit,.me-tbl .c-memo{ text-align:left; }
+.me-tbl .c-memo{ min-width:80px; }
+.me-tn{ display:flex; align-items:center; gap:6px; }
+.me-tn b{ font-weight:500; }
+.me-tbl tr.is-add td{ color:#888; text-align:left; }
+.me-tbl tr.is-add td:last-child{ font-size:13px; }
 .me-save{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; font-size:16px; font-weight:600; flex:none; }
 .me-sh-btns .me-save{ flex:1; }
 .me-next{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; display:flex; align-items:center; padding:0 8px 0 18px; gap:10px; }

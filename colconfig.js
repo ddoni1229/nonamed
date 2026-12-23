@@ -7289,17 +7289,34 @@ function MobileEntry(_ref27) {
     return close;
   }();
   var title = editing ? kind + " 수정" : kind + " 입력";
+  var pcLike = step === 3 && editing;
+  var partnerCode = function () {
+    var n = partner.trim();
+    if (!n) return "";
+    if (initial && initial.partnerCode && n === initial.partner) return initial.partnerCode;
+    var pm = (partners || []).find(function (p) {
+      return p.name === n;
+    });
+    return pm && pm.code ? String(pm.code) : "";
+  }();
   var showMemo = cfg.cols.some(function (c) {
     return c.key === "memo";
   });
   return ReactDOM.createPortal(React.createElement("div", {
-    className: "me-root",
+    className: "me-root" + (step === 3 ? " is-pc" : ""),
     role: "dialog",
     "aria-modal": "true",
     "aria-label": title
   }, React.createElement("header", {
     className: "me-top"
-  }, step > 1 ? React.createElement("button", {
+  }, pcLike ? React.createElement("b", {
+    className: "me-title"
+  }, title) : null, pcLike ? React.createElement("button", {
+    type: "button",
+    className: "me-ico",
+    onClick: close,
+    "aria-label": "\uB2EB\uAE30"
+  }, meIc(ME_I.x, 16)) : React.createElement(React.Fragment, null, step > 1 ? React.createElement("button", {
     type: "button",
     className: "me-ico",
     onClick: function onClick() {
@@ -7320,7 +7337,7 @@ function MobileEntry(_ref27) {
     "aria-label": "\uB2EB\uAE30"
   }, meIc(ME_I.x, 16)) : null, React.createElement("span", {
     className: "me-step"
-  }, step, " / 3")), React.createElement("div", {
+  }, step, " / 3"))), pcLike ? null : React.createElement("div", {
     className: "me-prog",
     "aria-hidden": "true"
   }, [1, 2, 3].map(function (n) {
@@ -7422,59 +7439,34 @@ function MobileEntry(_ref27) {
     className: "me-empty"
   }, "\uCC3E\uB294 \uD488\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."))) : null, step === 3 ? React.createElement(React.Fragment, null, initial && initial.srcText ? React.createElement("div", {
     className: "me-src"
-  }, React.createElement("span", null, initial.src || "원문"), React.createElement("p", null, String(initial.srcText).replace(/[\u2066-\u2069]/g, "")), initial.hint ? React.createElement("p", {
+  }, React.createElement("div", {
+    className: "me-src-h"
+  }, initial.chk ? React.createElement("span", {
+    className: "nm-chk-tag"
+  }, "\uD655\uC778\uD544\uC694") : null, React.createElement("span", null, (initial.src || "원문") + (initial.chk ? "로 들어온 주문" : ""))), React.createElement("p", null, String(initial.srcText).replace(/[\u2066-\u2069]/g, "")), initial.hint ? React.createElement("p", {
     className: "me-hint"
   }, initial.hint) : null) : null, React.createElement("div", {
-    className: "me-tray"
-  }, React.createElement("button", {
-    type: "button",
-    className: "me-card",
-    onClick: function onClick() {
-      return setStep(1);
-    }
-  }, React.createElement("span", {
-    className: "me-av"
-  }, (partner || "?").slice(0, 1)), React.createElement("span", {
-    className: "me-c-main"
-  }, React.createElement("b", null, partner || cfg.partnerLabel + " 고르기")), React.createElement("em", {
-    className: "me-link"
-  }, "\uBC14\uAFB8\uAE30")), lines.map(function (l, i) {
-    return React.createElement("button", {
-      key: i,
+    className: "me-pf"
+  }, cfg.head.map(function (h) {
+    return h.key === "partner" ? React.createElement("div", {
+      key: "partner",
+      className: "me-f is-wide"
+    }, React.createElement("span", null, h.label, " ", React.createElement("i", {
+      className: "me-req"
+    }, "*")), React.createElement("button", {
       type: "button",
-      className: "me-card is-line",
+      className: "me-box",
       onClick: function onClick() {
-        return setSheet({
-          idx: i,
-          line: _objectSpread({}, l)
-        });
+        return setStep(1);
       }
-    }, React.createElement("span", {
-      className: "me-c-main"
-    }, React.createElement("b", null, l.code ? null : React.createElement("i", {
-      className: "me-nocode"
-    }, "\uD488\uBAA9 \uACE0\uB974\uAE30"), l.name), React.createElement("em", {
-      className: "num"
-    }, meWon(l.qty), l.unit, " \xD7 ", meWon(l.price), l.memo ? " · " + l.memo : ""), lineInfo(l) ? React.createElement("em", {
-      className: "num"
-    }, lineInfo(l)) : null), React.createElement("b", {
-      className: "num"
-    }, meWon(lineSupply(l))));
-  }), React.createElement("button", {
-    type: "button",
-    className: "me-more",
-    onClick: function onClick() {
-      return setStep(2);
-    }
-  }, meIc(ME_I.plus, 12), " \uD488\uBAA9 \uB354 \uB2F4\uAE30")), React.createElement("div", {
-    className: "me-form"
-  }, cfg.head.filter(function (h) {
-    return h.key !== "partner";
-  }).map(function (h) {
-    return h.key === "date" ? React.createElement("label", {
+    }, partnerCode ? React.createElement("i", {
+      className: "me-code"
+    }, partnerCode) : null, React.createElement("b", null, partner || ""), meIc(ME_I.search, 15))) : h.key === "date" ? React.createElement("div", {
       key: "date",
-      className: "me-row"
-    }, React.createElement("span", null, h.label), React.createElement(NmDate, {
+      className: "me-f is-wide"
+    }, React.createElement("span", null, h.label), React.createElement("div", {
+      className: "me-box"
+    }, React.createElement(NmDate, {
       value: head.date,
       onChange: function onChange(e) {
         return setHead(function (p) {
@@ -7483,10 +7475,11 @@ function MobileEntry(_ref27) {
           });
         });
       }
-    })) : h.key === "mgr" ? React.createElement("label", {
+    }))) : h.key === "mgr" ? React.createElement("label", {
       key: "mgr",
-      className: "me-row"
+      className: "me-f"
     }, React.createElement("span", null, h.label), React.createElement("select", {
+      className: "me-box",
       value: head.mgr,
       onChange: function onChange(e) {
         return setHead(function (p) {
@@ -7497,15 +7490,16 @@ function MobileEntry(_ref27) {
       }
     }, React.createElement("option", {
       value: ""
-    }, "\uC120\uD0DD \uC548 \uD568"), mgrs.map(function (m) {
+    }), mgrs.map(function (m) {
       return React.createElement("option", {
         key: m.name,
         value: m.name
       }, m.name, m.dept ? " · " + m.dept : "");
     }))) : React.createElement("label", {
       key: h.key,
-      className: "me-row is-col"
+      className: "me-f"
     }, React.createElement("span", null, h.label), React.createElement("input", {
+      className: "me-box",
       value: head.hdr[h.key] || "",
       onChange: function onChange(e) {
         var v = e.target.value;
@@ -7514,11 +7508,10 @@ function MobileEntry(_ref27) {
             hdr: _objectSpread(_objectSpread({}, p.hdr), {}, _defineProperty({}, h.key, v))
           });
         });
-      },
-      placeholder: h.label
+      }
     }));
   }), React.createElement("div", {
-    className: "me-row"
+    className: "me-f"
   }, React.createElement("span", null, "\uC0C1\uD0DC"), React.createElement("div", {
     className: "me-seg is-sm",
     role: "group",
@@ -7538,14 +7531,47 @@ function MobileEntry(_ref27) {
       }
     }, s);
   })))), React.createElement("div", {
-    className: "me-sum"
-  }, React.createElement("span", null, "\uACF5\uAE09\uAC00\uC561"), React.createElement("b", {
-    className: "num"
-  }, meWon(supply), "\uC6D0")), React.createElement("div", {
-    className: "me-sum"
-  }, React.createElement("span", null, "\uBD80\uAC00\uC138"), React.createElement("b", {
-    className: "num"
-  }, meWon(vat), "\uC6D0"))) : null), React.createElement("footer", {
+    className: "me-tbl"
+  }, React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", {
+    className: "is-no"
+  }), cfg.cols.map(function (c) {
+    return React.createElement("th", {
+      key: c.key,
+      className: "c-" + (c.custom ? "x" : c.key)
+    }, c.label);
+  }))), React.createElement("tbody", null, lines.map(function (l, i) {
+    return React.createElement("tr", {
+      key: i,
+      onClick: function onClick() {
+        return setSheet({
+          idx: i,
+          line: _objectSpread({}, l)
+        });
+      }
+    }, React.createElement("td", {
+      className: "is-no"
+    }, React.createElement("span", null, i + 1)), cfg.cols.map(function (c) {
+      return React.createElement("td", {
+        key: c.key,
+        className: "c-" + (c.custom ? "x" : c.key)
+      }, c.key === "name" ? React.createElement("span", {
+        className: "me-tn"
+      }, l.code ? React.createElement("i", {
+        className: "me-code"
+      }, l.code) : React.createElement("i", {
+        className: "me-nocode"
+      }, "\uD488\uBAA9 \uACE0\uB974\uAE30"), React.createElement("b", null, l.name)) : c.key === "qty" ? l.qty === "" || l.qty == null ? "" : meWon(l.qty) : c.key === "price" ? l.price === "" || l.price == null ? "" : meWon(l.price) : c.key === "memo" ? l.memo || "" : c.kind === "info" ? l[c.key] || "" : calcOf(c, l));
+    }));
+  }), React.createElement("tr", {
+    className: "is-add",
+    onClick: function onClick() {
+      return setStep(2);
+    }
+  }, React.createElement("td", {
+    className: "is-no"
+  }, React.createElement("span", null, lines.length + 1)), React.createElement("td", {
+    colSpan: cfg.cols.length
+  }, meIc(ME_I.plus, 12), " \uD488\uBAA9 \uB2F4\uAE30")))))) : null), React.createElement("footer", {
     className: "me-foot"
   }, err ? React.createElement("p", {
     className: "me-err",
@@ -7572,9 +7598,13 @@ function MobileEntry(_ref27) {
     className: "num"
   }, meWon(supply + vat), "\uC6D0")), React.createElement("button", {
     type: "button",
+    className: "me-cancel",
+    onClick: close
+  }, "\uCDE8\uC18C"), React.createElement("button", {
+    type: "button",
     className: "me-save",
     onClick: save
-  }, "\uC800\uC7A5")) : null), sheet ? React.createElement("div", {
+  }, initial && initial.chk ? "확인 완료" : editing ? "수정저장" : "저장")) : null), sheet ? React.createElement("div", {
     className: "me-sheet-root"
   }, React.createElement("button", {
     type: "button",
@@ -7799,7 +7829,7 @@ function MobileEntry(_ref27) {
   if (document.getElementById("me-css")) return;
   var s = document.createElement("style");
   s.id = "me-css";
-  s.textContent = "\n.me-root{ position:fixed; inset:0; z-index:90; background:#F8F8F8; color:#111; display:flex; flex-direction:column; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; font-size:14px; letter-spacing:-.01em; }\n.me-root .num{ font-feature-settings:\"tnum\" 1; }\n.me-src{ margin:0 0 8px; padding:6px 10px; border-radius:10px; background:#fff; border:1px dashed #D6D6D6; }\n.me-src span{ font-size:11px; font-weight:700; color:#6B6B6B; }\n.me-src p{ margin:2px 0 0; white-space:pre-wrap; font-size:13px; line-height:1.35; color:#111; }\n.me-src p.me-hint{ margin-top:10px; padding:8px 10px; border-radius:10px; background:#FFF4E5; color:#8A4B00; font-size:13px; font-weight:600; }\n.me-nocode{ font-style:normal; font-size:11px; font-weight:700; color:#fff; background:#E5484D; border-radius:6px; padding:2px 6px; margin-right:6px; vertical-align:2px; }\n.me-pick{ margin:4px 0 14px; padding:12px; border-radius:14px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }\n.me-pick-h{ font-size:13px; font-weight:700; }\n.me-pick-chips{ display:flex; flex-wrap:wrap; gap:6px; }\n.me-pick-chips button{ height:36px; padding:0 12px; border-radius:10px; border:1px solid #DADADA; background:#fff; font:inherit; font-size:14px; color:#111; display:inline-flex; align-items:center; gap:6px; }\n.me-pick-chips button em{ font-style:normal; font-size:12px; color:#6B6B6B; }\n.me-pick-chips button.is-all{ border-style:dashed; color:#444; }\n.me-pick-list{ max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; }\n.me-pick-list button{ text-align:left; padding:9px 12px; border-radius:10px; border:0; background:#fff; font:inherit; display:flex; flex-direction:column; gap:2px; color:#111; }\n.me-pick-list button em{ font-style:normal; font-size:12px; color:#6B6B6B; }\n.me-search.is-sm{ height:42px; }\n.me-relink{ margin-left:8px; border:0; background:none; padding:0; font:inherit; font-size:12px; color:#111; text-decoration:underline; }\n.me-root button{ font-family:inherit; color:#111; cursor:pointer; }\n.me-root input,.me-root select{ font-family:inherit; color:#111; }\n.me-root :focus-visible{ outline:2px solid #111; outline-offset:2px; }\n.me-top{ display:flex; align-items:center; gap:4px; padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px; }\n.me-title{ flex:1; font-size:16px; font-weight:600; padding-left:4px; }\n.me-step{ font-size:13px; color:#6B6B6B; padding:0 10px 0 4px; }\n.me-ico{ width:44px; height:44px; flex:none; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; }\n.me-ico.is-soft{ width:40px; height:40px; background:#F3F3F3; }\n.me-prog{ display:flex; gap:4px; padding:0 16px; }\n.me-prog span{ flex:1; height:4px; border-radius:2px; background:#DDDDDD; transition:background .2s; }\n.me-prog span.is-on{ background:#111; }\n.me-body{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:18px 16px 20px; display:flex; flex-direction:column; gap:12px; }\n.me-body > *{ flex-shrink:0; }\n.me-h{ margin:4px 0 0; font-size:24px; font-weight:700; letter-spacing:-.03em; }\n.me-search{ display:flex; align-items:center; gap:10px; background:#EEEEEE; border-radius:12px; padding:0 16px; height:52px; color:#555; }\n.me-search input{ flex:1; min-width:0; border:0; background:transparent; font-size:16px; outline:none; }\n.me-sub{ display:flex; justify-content:space-between; font-size:13px; color:#444; padding-top:4px; }\n.me-tray{ background:#EEEEEE; border-radius:14px; padding:6px; display:flex; flex-direction:column; gap:6px; }\n.me-card{ appearance:none; border:0; background:#fff; border-radius:10px; min-height:64px; padding:10px 14px; display:flex; align-items:center; gap:12px; text-align:left; color:#999; width:100%; }\n.me-card.is-sel{ box-shadow:inset 0 0 0 1.5px #111; }\n.me-card.is-line{ align-items:flex-start; }\n.me-card > b{ color:#111; font-size:15px; white-space:nowrap; }\n.me-c-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }\n.me-c-main b{ font-size:15px; font-weight:600; color:#111; }\n.me-c-main em{ font-style:normal; font-size:12px; color:#6B6B6B; }\n.me-link{ font-style:normal; font-size:13px; color:#6B6B6B; }\n.me-av{ width:40px; height:40px; flex:none; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:14px; font-weight:600; }\n.me-av.is-sm{ width:26px; height:26px; font-size:12px; }\n.me-qty{ height:32px; min-width:32px; padding:0 10px; border-radius:16px; background:#111; color:#fff; font-size:13px; font-weight:600; display:grid; place-items:center; box-sizing:border-box; }\n.me-add{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid #D6D6D6; display:grid; place-items:center; color:#111; }\n.me-empty{ background:#fff; border-radius:10px; padding:18px 14px; font-size:13px; color:#6B6B6B; text-align:center; }\n.me-chip{ align-self:flex-start; display:flex; align-items:center; gap:8px; height:36px; padding:0 12px 0 5px; border-radius:999px; background:#fff; border:1px solid #E2E2E2; font-size:14px; font-weight:600; }\n.me-chip em{ font-style:normal; font-weight:400; font-size:12px; color:#6B6B6B; }\n.me-seg{ display:flex; background:#EEEEEE; border-radius:10px; padding:4px; gap:4px; }\n.me-seg button{ flex:1; height:36px; border:0; border-radius:7px; background:transparent; font-size:13px; }\n.me-seg button.is-on{ background:#fff; font-weight:600; }\n.me-seg.is-sm button{ flex:none; padding:0 18px; font-size:14px; }\n.me-more{ height:44px; border:0; border-radius:10px; background:transparent; display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; color:#444; }\n.me-form{ background:#fff; border-radius:14px; border:1px solid #ECECEC; display:flex; flex-direction:column; }\n.me-row{ min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 10px 6px 16px; font-size:15px; border-bottom:1px solid #F1F1F1; }\n.me-row:last-child{ border-bottom:0; }\n.me-row > span{ color:#6B6B6B; flex:none; }\n.me-row input,.me-row select{ min-width:0; flex:1; text-align:right; border:0; background:transparent; font-size:15px; font-weight:600; outline:none; padding:8px 6px; }\n.me-row select{ appearance:none; -webkit-appearance:none; direction:rtl; }\n.me-row.is-col input{ text-align:right; }\n.me-sum{ display:flex; justify-content:space-between; font-size:14px; color:#555; padding:0 4px; }\n.me-foot{ padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px); border-top:1px solid #ECECEC; background:#F8F8F8; display:flex; flex-direction:column; gap:8px; }\n.me-foot:empty{ display:none; }\n.me-err{ margin:0; font-size:13px; color:#C2410C; font-weight:500; }\n.me-total{ display:flex; justify-content:space-between; align-items:baseline; }\n.me-total span{ font-size:14px; font-weight:600; }.me-total b{ font-size:24px; font-weight:700; letter-spacing:-.02em; }\n.me-save{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; font-size:16px; font-weight:600; flex:none; }\n.me-sh-btns .me-save{ flex:1; }\n.me-next{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; display:flex; align-items:center; padding:0 8px 0 18px; gap:10px; }\n.me-cnt{ background:#F4A27A; color:#111; font-size:13px; font-weight:700; border-radius:6px; padding:2px 8px; }\n.me-next-t{ flex:1; text-align:left; font-size:15px; font-weight:600; color:#fff; }\n.me-next-b{ height:40px; padding:0 16px; border-radius:10px; background:#fff; color:#111; font-size:15px; font-weight:600; display:grid; place-items:center; }\n.me-sheet-root{ position:absolute; inset:0; z-index:2; }\n.me-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); width:100%; }\n.me-sheet{ position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - 40px); overflow-y:auto; background:#fff; border-radius:22px 22px 0 0; padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; flex-direction:column; gap:16px; box-shadow:0 -12px 40px rgba(0,0,0,.18); animation:meUp .2s cubic-bezier(.2,.8,.3,1); }\n@keyframes meUp{ from{ transform:translateY(60px); } }\n.me-grip{ align-self:center; width:40px; height:5px; border-radius:3px; background:#D6D6D6; }\n.me-sh-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }\n.me-sh-head h2{ margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-.02em; }\n.me-sh-head span{ font-size:13px; color:#6B6B6B; }\n.me-fld{ display:flex; flex-direction:column; gap:8px; }\n.me-fld > span{ display:flex; justify-content:space-between; align-items:baseline; font-size:13px; font-weight:600; color:#444; }\n.me-fld > span em{ font-style:normal; font-weight:400; font-size:12px; color:#6B6B6B; }\n.me-stepper{ display:flex; align-items:center; gap:10px; }\n.me-stepper > button{ width:60px; height:60px; flex:none; border:0; border-radius:14px; background:#EEEEEE; display:grid; place-items:center; }\n.me-stepper > button.is-dark{ background:#111; color:#fff !important; }\n.me-stepper label{ flex:1; height:60px; border-radius:14px; border:2px solid #111; display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; }\n.me-stepper input{ width:96px; border:0; outline:none; text-align:right; font-size:28px; font-weight:700; background:transparent; }\n.me-stepper em{ font-style:normal; font-size:16px; color:#6B6B6B; }\n.me-quick{ display:flex; gap:6px; }\n.me-quick button{ flex:1; height:40px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:14px; }\n.me-input{ height:52px; border-radius:12px; background:#EEEEEE; display:flex; align-items:center; padding:0 16px; gap:6px; }\n.me-input input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:18px; font-weight:600; }\n.me-input em{ font-style:normal; color:#6B6B6B; }\n.me-info{ margin:0; font-size:12px; color:#6B6B6B; }\n.me-amt{ display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-radius:12px; background:#F8F8F8; }\n.me-amt span{ font-size:13px; color:#6B6B6B; }.me-amt b{ font-size:20px; font-weight:700; }\n.me-sh-btns{ display:flex; gap:8px; }\n.me-del{ height:56px; padding:0 22px; border:1px solid #E2E2E2; border-radius:14px; background:#fff; font-size:15px; }\n";
+  s.textContent = "\n.me-root{ position:fixed; inset:0; z-index:90; background:#F8F8F8; color:#111; display:flex; flex-direction:column; font-family:Inter,\"Noto Sans KR\",system-ui,sans-serif; font-size:14px; letter-spacing:-.01em; }\n.me-root .num{ font-feature-settings:\"tnum\" 1; }\n.me-src{ margin:0 0 10px; padding:8px 10px; border-radius:12px; background:#FFFBF0; border:1px solid #F1E2B8; }\n.me-src-h{ display:flex; align-items:center; gap:6px; font-size:12px; color:#6B6B6B; }\n.me-src p{ margin:6px 0 0; padding:6px 10px; border-radius:8px; background:#fff; border:1px solid #F1E2B8; white-space:pre-wrap; font-size:13px; line-height:1.35; color:#111; }\n.me-src .nm-chk-tag{ display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:6px; background:#FFF4DB; color:#8A5A00; font-size:11px; font-weight:600; }\n.me-row.is-btn{ appearance:none; width:100%; background:transparent; border-left:0; border-right:0; border-top:0; text-align:left; color:inherit; font:inherit; }\n.me-row.is-btn > b{ display:flex; align-items:center; gap:8px; font-weight:600; color:#111; min-width:0; }\n.me-code{ font-style:normal; font-size:11px; font-weight:600; color:#444; background:#F1F1F1; border-radius:6px; padding:2px 6px; flex:none; }\n.me-grid{ margin-top:10px; background:#fff; border:1px solid #ECECEC; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }\n.me-gr{ appearance:none; border:0; border-bottom:1px solid #F1F1F1; background:#fff; width:100%; display:grid; grid-template-columns:minmax(0,1fr) 52px 64px 72px; gap:6px; align-items:center; padding:10px 12px; text-align:right; font-size:14px; color:#111; }\n.me-gr > :first-child{ text-align:left; }\n.me-gr.is-head{ background:#FAFAFA; padding:8px 12px; font-size:12px; color:#6B6B6B; }\n.me-gr em{ font-style:normal; font-size:11px; color:#999; margin-left:1px; }\n.me-gr-n{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }\n.me-gr-n b{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }\n.me-src p.me-hint{ margin-top:10px; padding:8px 10px; border-radius:10px; background:#FFF4E5; color:#8A4B00; font-size:13px; font-weight:600; }\n.me-nocode{ font-style:normal; font-size:11px; font-weight:700; color:#fff; background:#E5484D; border-radius:6px; padding:2px 6px; margin-right:6px; vertical-align:2px; }\n.me-pick{ margin:4px 0 14px; padding:12px; border-radius:14px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }\n.me-pick-h{ font-size:13px; font-weight:700; }\n.me-pick-chips{ display:flex; flex-wrap:wrap; gap:6px; }\n.me-pick-chips button{ height:36px; padding:0 12px; border-radius:10px; border:1px solid #DADADA; background:#fff; font:inherit; font-size:14px; color:#111; display:inline-flex; align-items:center; gap:6px; }\n.me-pick-chips button em{ font-style:normal; font-size:12px; color:#6B6B6B; }\n.me-pick-chips button.is-all{ border-style:dashed; color:#444; }\n.me-pick-list{ max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; }\n.me-pick-list button{ text-align:left; padding:9px 12px; border-radius:10px; border:0; background:#fff; font:inherit; display:flex; flex-direction:column; gap:2px; color:#111; }\n.me-pick-list button em{ font-style:normal; font-size:12px; color:#6B6B6B; }\n.me-search.is-sm{ height:42px; }\n.me-relink{ margin-left:8px; border:0; background:none; padding:0; font:inherit; font-size:12px; color:#111; text-decoration:underline; }\n.me-root button{ font-family:inherit; color:#111; cursor:pointer; }\n.me-root input,.me-root select{ font-family:inherit; color:#111; }\n.me-root :focus-visible{ outline:2px solid #111; outline-offset:2px; }\n.me-top{ display:flex; align-items:center; gap:4px; padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px; }\n.me-title{ flex:1; font-size:16px; font-weight:600; padding-left:4px; }\n.me-step{ font-size:13px; color:#6B6B6B; padding:0 10px 0 4px; }\n.me-ico{ width:44px; height:44px; flex:none; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; }\n.me-ico.is-soft{ width:40px; height:40px; background:#F3F3F3; }\n.me-prog{ display:flex; gap:4px; padding:0 16px; }\n.me-prog span{ flex:1; height:4px; border-radius:2px; background:#DDDDDD; transition:background .2s; }\n.me-prog span.is-on{ background:#111; }\n.me-body{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:18px 16px 20px; display:flex; flex-direction:column; gap:12px; }\n.me-body > *{ flex-shrink:0; }\n.me-h{ margin:4px 0 0; font-size:24px; font-weight:700; letter-spacing:-.03em; }\n.me-search{ display:flex; align-items:center; gap:10px; background:#EEEEEE; border-radius:12px; padding:0 16px; height:52px; color:#555; }\n.me-search input{ flex:1; min-width:0; border:0; background:transparent; font-size:16px; outline:none; }\n.me-sub{ display:flex; justify-content:space-between; font-size:13px; color:#444; padding-top:4px; }\n.me-tray{ background:#EEEEEE; border-radius:14px; padding:6px; display:flex; flex-direction:column; gap:6px; }\n.me-card{ appearance:none; border:0; background:#fff; border-radius:10px; min-height:64px; padding:10px 14px; display:flex; align-items:center; gap:12px; text-align:left; color:#999; width:100%; }\n.me-card.is-sel{ box-shadow:inset 0 0 0 1.5px #111; }\n.me-card.is-line{ align-items:flex-start; }\n.me-card > b{ color:#111; font-size:15px; white-space:nowrap; }\n.me-c-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }\n.me-c-main b{ font-size:15px; font-weight:600; color:#111; }\n.me-c-main em{ font-style:normal; font-size:12px; color:#6B6B6B; }\n.me-link{ font-style:normal; font-size:13px; color:#6B6B6B; }\n.me-av{ width:40px; height:40px; flex:none; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:14px; font-weight:600; }\n.me-av.is-sm{ width:26px; height:26px; font-size:12px; }\n.me-qty{ height:32px; min-width:32px; padding:0 10px; border-radius:16px; background:#111; color:#fff; font-size:13px; font-weight:600; display:grid; place-items:center; box-sizing:border-box; }\n.me-add{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid #D6D6D6; display:grid; place-items:center; color:#111; }\n.me-empty{ background:#fff; border-radius:10px; padding:18px 14px; font-size:13px; color:#6B6B6B; text-align:center; }\n.me-chip{ align-self:flex-start; display:flex; align-items:center; gap:8px; height:36px; padding:0 12px 0 5px; border-radius:999px; background:#fff; border:1px solid #E2E2E2; font-size:14px; font-weight:600; }\n.me-chip em{ font-style:normal; font-weight:400; font-size:12px; color:#6B6B6B; }\n.me-seg{ display:flex; background:#EEEEEE; border-radius:10px; padding:4px; gap:4px; }\n.me-seg button{ flex:1; height:36px; border:0; border-radius:7px; background:transparent; font-size:13px; }\n.me-seg button.is-on{ background:#fff; font-weight:600; }\n.me-seg.is-sm button{ flex:none; padding:0 18px; font-size:14px; }\n.me-more{ height:44px; border:0; border-radius:10px; background:transparent; display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; color:#444; }\n.me-form{ background:#fff; border-radius:14px; border:1px solid #ECECEC; display:flex; flex-direction:column; }\n.me-row{ min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 10px 6px 16px; font-size:15px; border-bottom:1px solid #F1F1F1; }\n.me-row:last-child{ border-bottom:0; }\n.me-row > span{ color:#6B6B6B; flex:none; }\n.me-row input,.me-row select{ min-width:0; flex:1; text-align:right; border:0; background:transparent; font-size:15px; font-weight:600; outline:none; padding:8px 6px; }\n.me-row select{ appearance:none; -webkit-appearance:none; direction:rtl; }\n.me-row.is-col input{ text-align:right; }\n.me-sum{ display:flex; justify-content:space-between; font-size:14px; color:#555; padding:0 4px; }\n.me-foot{ padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px); border-top:1px solid #ECECEC; background:#F8F8F8; display:flex; flex-direction:column; gap:8px; }\n.me-foot:empty{ display:none; }\n.me-err{ margin:0; font-size:13px; color:#C2410C; font-weight:500; }\n.me-total{ display:flex; justify-content:space-between; align-items:baseline; }\n.me-total span{ font-size:14px; font-weight:600; }.me-total b{ font-size:24px; font-weight:700; letter-spacing:-.02em; }\n.me-root.is-pc{ background:#fff; }\n.me-root.is-pc .me-foot{ flex-direction:row; align-items:center; gap:8px; background:#fff; }\n.me-root.is-pc .me-total{ flex:1; justify-content:flex-start; gap:8px; }\n.me-root.is-pc .me-total span{ font-size:13px; font-weight:400; color:#6B6B6B; }\n.me-root.is-pc .me-total b{ font-size:20px; }\n.me-root.is-pc .me-save{ height:44px; padding:0 18px; border-radius:10px; font-size:14px; }\n.me-cancel{ height:44px; padding:0 16px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:14px; font-weight:600; flex:none; }\n.me-pf{ display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; }\n.me-f{ display:flex; flex-direction:column; gap:6px; min-width:0; }\n.me-f.is-wide{ grid-column:1 / -1; }\n.me-f > span{ font-size:13px; color:#444; }\n.me-req{ font-style:normal; color:#111; font-weight:700; }\n.me-box{ appearance:none; -webkit-appearance:none; box-sizing:border-box; width:100%; height:42px; border:0; border-radius:10px; background:#F1F1F1; padding:0 12px; display:flex; align-items:center; gap:10px; font-size:14px; color:#111; outline:none; text-align:left; }\n.me-box:focus,.me-box:focus-within{ box-shadow:inset 0 0 0 1.5px #111; }\n.me-box > b{ flex:1; min-width:0; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n.me-box > svg{ color:#888; flex:none; }\n.me-box .nmd{ flex:1; }\n.me-f .me-seg{ height:42px; box-sizing:border-box; padding:3px; }\n.me-f .me-seg button{ flex:1; height:36px; padding:0; }\n.me-tbl{ margin-top:6px; border:1px solid #E6E6E6; border-radius:12px; overflow-x:auto; -webkit-overflow-scrolling:touch; }\n.me-tbl table{ border-collapse:collapse; min-width:100%; font-size:13px; }\n.me-tbl th{ height:34px; background:#FAFAFA; color:#6B6B6B; font-weight:500; font-size:12px; text-align:center; white-space:nowrap; padding:0 8px; border-bottom:1px solid #E6E6E6; border-right:1px solid #EFEFEF; }\n.me-tbl td{ height:44px; padding:0 8px; text-align:right; white-space:nowrap; border-bottom:1px solid #EFEFEF; border-right:1px solid #EFEFEF; font-feature-settings:\"tnum\" 1; }\n.me-tbl th:last-child,.me-tbl td:last-child{ border-right:0; }\n.me-tbl tr:last-child td{ border-bottom:0; }\n.me-tbl tbody tr{ cursor:pointer; }\n.me-tbl tbody tr:active td{ background:#F6F6F6; }\n.me-tbl .is-no{ width:30px; min-width:30px; padding:0 4px; text-align:center; }\n.me-tbl td.is-no span{ display:inline-grid; place-items:center; min-width:20px; height:20px; border:1px solid #DDD; border-radius:5px; font-size:11px; color:#555; }\n.me-tbl .c-name{ text-align:left; min-width:120px; }\n.me-tbl .c-spec,.me-tbl .c-unit,.me-tbl .c-memo{ text-align:left; }\n.me-tbl .c-memo{ min-width:80px; }\n.me-tn{ display:flex; align-items:center; gap:6px; }\n.me-tn b{ font-weight:500; }\n.me-tbl tr.is-add td{ color:#888; text-align:left; }\n.me-tbl tr.is-add td:last-child{ font-size:13px; }\n.me-save{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; font-size:16px; font-weight:600; flex:none; }\n.me-sh-btns .me-save{ flex:1; }\n.me-next{ height:56px; border:0; border-radius:14px; background:#111; color:#fff !important; display:flex; align-items:center; padding:0 8px 0 18px; gap:10px; }\n.me-cnt{ background:#F4A27A; color:#111; font-size:13px; font-weight:700; border-radius:6px; padding:2px 8px; }\n.me-next-t{ flex:1; text-align:left; font-size:15px; font-weight:600; color:#fff; }\n.me-next-b{ height:40px; padding:0 16px; border-radius:10px; background:#fff; color:#111; font-size:15px; font-weight:600; display:grid; place-items:center; }\n.me-sheet-root{ position:absolute; inset:0; z-index:2; }\n.me-scrim{ position:absolute; inset:0; border:0; background:rgba(17,17,17,.45); width:100%; }\n.me-sheet{ position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - 40px); overflow-y:auto; background:#fff; border-radius:22px 22px 0 0; padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; flex-direction:column; gap:16px; box-shadow:0 -12px 40px rgba(0,0,0,.18); animation:meUp .2s cubic-bezier(.2,.8,.3,1); }\n@keyframes meUp{ from{ transform:translateY(60px); } }\n.me-grip{ align-self:center; width:40px; height:5px; border-radius:3px; background:#D6D6D6; }\n.me-sh-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }\n.me-sh-head h2{ margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-.02em; }\n.me-sh-head span{ font-size:13px; color:#6B6B6B; }\n.me-fld{ display:flex; flex-direction:column; gap:8px; }\n.me-fld > span{ display:flex; justify-content:space-between; align-items:baseline; font-size:13px; font-weight:600; color:#444; }\n.me-fld > span em{ font-style:normal; font-weight:400; font-size:12px; color:#6B6B6B; }\n.me-stepper{ display:flex; align-items:center; gap:10px; }\n.me-stepper > button{ width:60px; height:60px; flex:none; border:0; border-radius:14px; background:#EEEEEE; display:grid; place-items:center; }\n.me-stepper > button.is-dark{ background:#111; color:#fff !important; }\n.me-stepper label{ flex:1; height:60px; border-radius:14px; border:2px solid #111; display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; }\n.me-stepper input{ width:96px; border:0; outline:none; text-align:right; font-size:28px; font-weight:700; background:transparent; }\n.me-stepper em{ font-style:normal; font-size:16px; color:#6B6B6B; }\n.me-quick{ display:flex; gap:6px; }\n.me-quick button{ flex:1; height:40px; border:1px solid #E2E2E2; border-radius:10px; background:#fff; font-size:14px; }\n.me-input{ height:52px; border-radius:12px; background:#EEEEEE; display:flex; align-items:center; padding:0 16px; gap:6px; }\n.me-input input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:18px; font-weight:600; }\n.me-input em{ font-style:normal; color:#6B6B6B; }\n.me-info{ margin:0; font-size:12px; color:#6B6B6B; }\n.me-amt{ display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-radius:12px; background:#F8F8F8; }\n.me-amt span{ font-size:13px; color:#6B6B6B; }.me-amt b{ font-size:20px; font-weight:700; }\n.me-sh-btns{ display:flex; gap:8px; }\n.me-del{ height:56px; padding:0 22px; border:1px solid #E2E2E2; border-radius:14px; background:#fff; font-size:15px; }\n";
   document.head.appendChild(s);
 })();
 Object.assign(window, {
