@@ -7133,6 +7133,7 @@ function MobileEntry(_ref27) {
     });
     setSheet(null);
     setErr("");
+    if (sheet.idx == null && step === 2) setStep(3);
     if (sheet.mapFrom && l.code && onMap) {
       try {
         onMap(partner, sheet.mapFrom, items.find(function (x) {

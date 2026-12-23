@@ -3057,7 +3057,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   };
   const putLine = () => {
     const l = sheet.line; if (!(l.qty > 0)) { setErr("수량을 넣어 주세요."); return; }
-    setLines(p => sheet.idx == null ? [...p, l] : p.map((x, i) => i === sheet.idx ? l : x)); setSheet(null); setErr("");
+    setLines(p => sheet.idx == null ? [...p, l] : p.map((x, i) => i === sheet.idx ? l : x)); setSheet(null); setErr(""); if (sheet.idx == null && step === 2) setStep(3);
     if (sheet.mapFrom && l.code && onMap) { try { onMap(partner, sheet.mapFrom, items.find(x => x.code === l.code) || l); } catch (e) {} }
   };
   const dropLine = () => { setLines(p => p.filter((_, i) => i !== sheet.idx)); setSheet(null); };
