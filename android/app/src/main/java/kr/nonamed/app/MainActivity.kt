@@ -206,6 +206,7 @@ class MainActivity : FragmentActivity() {
             getSharedPreferences("nm_app", MODE_PRIVATE).edit().putBoolean("desktop", on).apply()
             runOnUiThread { web.settings.setSupportZoom(on) }
         }
+        @JavascriptInterface fun model(): String = (Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL).trim()
         @JavascriptInterface fun lockOn(): Boolean = lock.enabled && lock.available()
         @JavascriptInterface fun lockAvailable(): Boolean = lock.available()
         @JavascriptInterface fun setLock(on: Boolean) { runOnUiThread { lock.enabled = on } }

@@ -263,7 +263,8 @@ window.nmDesktopView = {
       if (info.has && info.cid === who.cid && info.uid === who.uid) return;   /* 이미 있음 */
       if (info.has) A.revokeDevice();                                       /* 다른 회사·사람 → 폐기 후 새로 */
       devBusy = true;
-      sb.rpc("nm_device_register", { p_cid: who.cid, p_label: "android" }).then(function (r) {
+      var label = "android"; try { if (A.model) label = A.model() || label; } catch (e) {}
+      sb.rpc("nm_device_register", { p_cid: who.cid, p_label: label }).then(function (r) {
         devBusy = false;
         if (r && !r.error && r.data) A.setDevice(JSON.stringify({ secret: r.data, cid: who.cid, uid: who.uid, url: cfg.url, key: cfg.anonKey }));
       }, function () { devBusy = false; });

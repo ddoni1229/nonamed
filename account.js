@@ -619,22 +619,131 @@ function OnboardModal(_ref4) {
     className: "ac-err"
   }, err) : null);
 }
-function CompanyModal(_ref5) {
-  var _ref5$initialTab = _ref5.initialTab,
-    initialTab = _ref5$initialTab === void 0 ? "members" : _ref5$initialTab,
-    onClose = _ref5.onClose;
+function AcDevices(_ref5) {
+  var cid = _ref5.cid,
+    members = _ref5.members,
+    me = _ref5.me,
+    isAdmin = _ref5.isAdmin;
+  var _React$useState1 = React.useState(null),
+    _React$useState10 = _slicedToArray(_React$useState1, 2),
+    list = _React$useState10[0],
+    setList = _React$useState10[1];
+  var A = window.nmAuth;
+  var load = React.useCallback(function () {
+    if (!A || !A.sb || !cid) {
+      setList([]);
+      return;
+    }
+    A.sb.from("nm_devices").select("id,user_id,label,created_at,last_used_at").eq("company_id", cid).is("revoked_at", null).order("created_at", {
+      ascending: false
+    }).then(function (r) {
+      return setList(r && !r.error ? r.data || [] : []);
+    }, function () {
+      return setList([]);
+    });
+  }, [cid]);
+  React.useEffect(function () {
+    load();
+  }, [load]);
+  if (!A || !A.sb || !list || !list.length) return null;
+  var who = function who(uid) {
+    var m = (members || []).find(function (x) {
+      return x.userId === uid;
+    });
+    return m ? m.name : "—";
+  };
+  var day = function day(t) {
+    return t ? String(t).slice(0, 10) : "";
+  };
+  var cut = function () {
+    var _cut = _asyncToGenerator(_regenerator().m(function _callee2(d) {
+      var _t3, _t4;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.p = _context2.n) {
+          case 0:
+            _t3 = window.nmConfirm;
+            if (!_t3) {
+              _context2.n = 2;
+              break;
+            }
+            _context2.n = 1;
+            return window.nmConfirm({
+              title: "폰 연결 끊기",
+              message: "".concat(who(d.user_id), "\uB2D8\uC758 \uD3F0(").concat(d.label || "android", ")\uC5D0\uC11C \uBB38\uC790\xB7\uCE74\uD1A1 \uC8FC\uBB38\uC744 \uB354 \uC774\uC0C1 \uBC1B\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"),
+              confirmLabel: "끊기",
+              danger: true
+            });
+          case 1:
+            _t3 = !_context2.v;
+          case 2:
+            if (!_t3) {
+              _context2.n = 3;
+              break;
+            }
+            return _context2.a(2);
+          case 3:
+            _context2.p = 3;
+            _context2.n = 4;
+            return A.sb.rpc("nm_device_revoke_id", {
+              p_id: d.id
+            });
+          case 4:
+            _context2.n = 6;
+            break;
+          case 5:
+            _context2.p = 5;
+            _t4 = _context2.v;
+          case 6:
+            load();
+          case 7:
+            return _context2.a(2);
+        }
+      }, _callee2, null, [[3, 5]]);
+    }));
+    function cut(_x2) {
+      return _cut.apply(this, arguments);
+    }
+    return cut;
+  }();
+  return React.createElement("div", {
+    className: "ac-dev"
+  }, React.createElement("div", {
+    className: "ac-dev-h"
+  }, "\uBB38\uC790 \uBC1B\uB294 \uD3F0"), list.map(function (d) {
+    return React.createElement("div", {
+      key: d.id,
+      className: "ac-mem"
+    }, React.createElement("span", {
+      className: "ac-av"
+    }, "\uD83D\uDCF1"), React.createElement("div", {
+      className: "ac-mem-n"
+    }, React.createElement("b", null, who(d.user_id), d.user_id === me ? React.createElement("em", null, " (\uB098)") : null), React.createElement("span", null, d.label || "android", " \xB7 ", day(d.created_at), " \uC5F0\uACB0", d.last_used_at ? " · 마지막 " + day(d.last_used_at) : "")), isAdmin || d.user_id === me ? React.createElement("button", {
+      type: "button",
+      className: "ac-btn is-sm is-ghost is-danger",
+      onClick: function onClick() {
+        return cut(d);
+      }
+    }, "\uB04A\uAE30") : React.createElement("span", {
+      className: "ac-mem-sp"
+    }));
+  }));
+}
+function CompanyModal(_ref6) {
+  var _ref6$initialTab = _ref6.initialTab,
+    initialTab = _ref6$initialTab === void 0 ? "members" : _ref6$initialTab,
+    onClose = _ref6.onClose;
   var s = acSession() || {};
-  var _React$useState1 = React.useState(function () {
+  var _React$useState11 = React.useState(function () {
       return acMyCompany();
     }),
-    _React$useState10 = _slicedToArray(_React$useState1, 2),
-    c = _React$useState10[0],
-    setC = _React$useState10[1];
-  var _React$useState11 = React.useState(initialTab),
     _React$useState12 = _slicedToArray(_React$useState11, 2),
-    tab = _React$useState12[0],
-    setTab = _React$useState12[1];
-  var _React$useState13 = React.useState(function () {
+    c = _React$useState12[0],
+    setC = _React$useState12[1];
+  var _React$useState13 = React.useState(initialTab),
+    _React$useState14 = _slicedToArray(_React$useState13, 2),
+    tab = _React$useState14[0],
+    setTab = _React$useState14[1];
+  var _React$useState15 = React.useState(function () {
       return {
         name: c ? c.name : "",
         ceo: c ? c.ceo : "",
@@ -643,13 +752,13 @@ function CompanyModal(_ref5) {
         vatRound: c && c.vatRound || "절사"
       };
     }),
-    _React$useState14 = _slicedToArray(_React$useState13, 2),
-    f = _React$useState14[0],
-    setF = _React$useState14[1];
-  var _React$useState15 = React.useState(""),
     _React$useState16 = _slicedToArray(_React$useState15, 2),
-    msg = _React$useState16[0],
-    setMsg = _React$useState16[1];
+    f = _React$useState16[0],
+    setF = _React$useState16[1];
+  var _React$useState17 = React.useState(""),
+    _React$useState18 = _slicedToArray(_React$useState17, 2),
+    msg = _React$useState18[0],
+    setMsg = _React$useState18[1];
   var isAdmin = s.role === "관리자";
   if (!c) return null;
   var save = function save(next) {
@@ -676,39 +785,39 @@ function CompanyModal(_ref5) {
     }
   };
   var reissue = function () {
-    var _reissue = _asyncToGenerator(_regenerator().m(function _callee2() {
-      var _t3;
-      return _regenerator().w(function (_context2) {
-        while (1) switch (_context2.n) {
+    var _reissue = _asyncToGenerator(_regenerator().m(function _callee3() {
+      var _t5;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
           case 0:
-            _t3 = window.nmConfirm;
-            if (!_t3) {
-              _context2.n = 2;
+            _t5 = window.nmConfirm;
+            if (!_t5) {
+              _context3.n = 2;
               break;
             }
-            _context2.n = 1;
+            _context3.n = 1;
             return window.nmConfirm({
               title: "초대코드 재발급",
               message: "초대코드를 재발급하시겠습니까? 기존 코드는 더 이상 쓸 수 없습니다",
               confirmLabel: "재발급"
             });
           case 1:
-            _t3 = !_context2.v;
+            _t5 = !_context3.v;
           case 2:
-            if (!_t3) {
-              _context2.n = 3;
+            if (!_t5) {
+              _context3.n = 3;
               break;
             }
-            return _context2.a(2);
+            return _context3.a(2);
           case 3:
             save(_objectSpread(_objectSpread({}, c), {}, {
               invite: acCode()
             }));
             flash("새 초대코드가 발급되었습니다.");
           case 4:
-            return _context2.a(2);
+            return _context3.a(2);
         }
-      }, _callee2);
+      }, _callee3);
     }));
     function reissue() {
       return _reissue.apply(this, arguments);
@@ -731,17 +840,17 @@ function CompanyModal(_ref5) {
     });
   };
   var remove = function () {
-    var _remove = _asyncToGenerator(_regenerator().m(function _callee3(m) {
-      var _t4;
-      return _regenerator().w(function (_context3) {
-        while (1) switch (_context3.n) {
+    var _remove = _asyncToGenerator(_regenerator().m(function _callee4(m) {
+      var _t6;
+      return _regenerator().w(function (_context4) {
+        while (1) switch (_context4.n) {
           case 0:
-            _t4 = window.nmConfirm;
-            if (!_t4) {
-              _context3.n = 2;
+            _t6 = window.nmConfirm;
+            if (!_t6) {
+              _context4.n = 2;
               break;
             }
-            _context3.n = 1;
+            _context4.n = 1;
             return window.nmConfirm({
               title: "구성원 내보내기",
               message: "\u300C".concat(m.name, "\u300D\uB2D8\uC744 \uD68C\uC0AC\uC5D0\uC11C \uB0B4\uBCF4\uB0B4\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB354 \uC774\uC0C1 \uC774 \uC7A5\uBD80\uB97C \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4"),
@@ -749,13 +858,13 @@ function CompanyModal(_ref5) {
               danger: true
             });
           case 1:
-            _t4 = !_context3.v;
+            _t6 = !_context4.v;
           case 2:
-            if (!_t4) {
-              _context3.n = 3;
+            if (!_t6) {
+              _context4.n = 3;
               break;
             }
-            return _context3.a(2);
+            return _context4.a(2);
           case 3:
             save(_objectSpread(_objectSpread({}, c), {}, {
               members: c.members.filter(function (x) {
@@ -763,11 +872,11 @@ function CompanyModal(_ref5) {
               })
             }));
           case 4:
-            return _context3.a(2);
+            return _context4.a(2);
         }
-      }, _callee3);
+      }, _callee4);
     }));
-    function remove(_x2) {
+    function remove(_x3) {
       return _remove.apply(this, arguments);
     }
     return remove;
@@ -800,10 +909,10 @@ function CompanyModal(_ref5) {
     }, "\uB2EB\uAE30")
   }, React.createElement("div", {
     className: "ac-tabs"
-  }, [["members", "구성원"], ["perms", "권한 설정"], ["info", "회사 정보"]].map(function (_ref6) {
-    var _ref7 = _slicedToArray(_ref6, 2),
-      k = _ref7[0],
-      l = _ref7[1];
+  }, [["members", "구성원"], ["perms", "권한 설정"], ["info", "회사 정보"]].map(function (_ref7) {
+    var _ref8 = _slicedToArray(_ref7, 2),
+      k = _ref8[0],
+      l = _ref8[1];
     return React.createElement("button", {
       key: k,
       type: "button",
@@ -824,10 +933,10 @@ function CompanyModal(_ref5) {
       className: "ac-perm"
     }, React.createElement("div", {
       className: "ac-perm-h"
-    }, React.createElement("span", null, "\uBA54\uB274"), React.createElement("span", null, "\uAD00\uB9AC\uC790"), React.createElement("span", null, "\uC77C\uBC18"), React.createElement("span", null, "\uC870\uD68C\uC804\uC6A9")), AC_MENUS.map(function (_ref8) {
-      var _ref9 = _slicedToArray(_ref8, 2),
-        k = _ref9[0],
-        l = _ref9[1];
+    }, React.createElement("span", null, "\uBA54\uB274"), React.createElement("span", null, "\uAD00\uB9AC\uC790"), React.createElement("span", null, "\uC77C\uBC18"), React.createElement("span", null, "\uC870\uD68C\uC804\uC6A9")), AC_MENUS.map(function (_ref9) {
+      var _ref0 = _slicedToArray(_ref9, 2),
+        k = _ref0[0],
+        l = _ref0[1];
       return React.createElement("div", {
         key: k,
         className: "ac-perm-r"
@@ -921,7 +1030,12 @@ function CompanyModal(_ref5) {
     }, "\uB0B4\uBCF4\uB0B4\uAE30") : React.createElement("span", {
       className: "ac-mem-sp"
     }));
-  })), React.createElement("div", {
+  })), React.createElement(AcDevices, {
+    cid: s.companyId,
+    members: c.members,
+    me: s.id,
+    isAdmin: isAdmin
+  }), React.createElement("div", {
     className: "ac-roles"
   }, AC_ROLES.map(function (r) {
     return React.createElement("div", {
@@ -1012,36 +1126,36 @@ function CompanyModal(_ref5) {
     className: "ac-flash"
   }, msg) : null);
 }
-function PaymentModal(_ref0) {
-  var locked = _ref0.locked,
-    onClose = _ref0.onClose,
-    onDone = _ref0.onDone;
+function PaymentModal(_ref1) {
+  var locked = _ref1.locked,
+    onClose = _ref1.onClose,
+    onDone = _ref1.onDone;
   var s = acSession() || {};
   var c = acMyCompany();
   var b = acBilling(c);
   var isAdmin = s.role === "관리자";
-  var _React$useState17 = React.useState({
+  var _React$useState19 = React.useState({
       num: "",
       exp: "",
       owner: "",
       pw: "",
       type: "개인"
     }),
-    _React$useState18 = _slicedToArray(_React$useState17, 2),
-    f = _React$useState18[0],
-    setF = _React$useState18[1];
-  var _React$useState19 = React.useState(false),
     _React$useState20 = _slicedToArray(_React$useState19, 2),
-    agree = _React$useState20[0],
-    setAgree = _React$useState20[1];
-  var _React$useState21 = React.useState(""),
+    f = _React$useState20[0],
+    setF = _React$useState20[1];
+  var _React$useState21 = React.useState(false),
     _React$useState22 = _slicedToArray(_React$useState21, 2),
-    err = _React$useState22[0],
-    setErr = _React$useState22[1];
-  var _React$useState23 = React.useState(false),
+    agree = _React$useState22[0],
+    setAgree = _React$useState22[1];
+  var _React$useState23 = React.useState(""),
     _React$useState24 = _slicedToArray(_React$useState23, 2),
-    busy = _React$useState24[0],
-    setBusy = _React$useState24[1];
+    err = _React$useState24[0],
+    setErr = _React$useState24[1];
+  var _React$useState25 = React.useState(false),
+    _React$useState26 = _slicedToArray(_React$useState25, 2),
+    busy = _React$useState26[0],
+    setBusy = _React$useState26[1];
   var fmtNum = function fmtNum(v) {
     return acDigits(v).slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1-");
   };
@@ -1248,27 +1362,27 @@ function PaymentModal(_ref0) {
     className: "ac-err"
   }, err) : null);
 }
-function AccountMenu(_ref1) {
-  var _ref1$className = _ref1.className,
-    className = _ref1$className === void 0 ? "user-pill" : _ref1$className,
-    chevron = _ref1.chevron;
-  var _React$useState25 = React.useState(0),
-    _React$useState26 = _slicedToArray(_React$useState25, 2),
-    bump = _React$useState26[1];
-  var _React$useState27 = React.useState(false),
+function AccountMenu(_ref10) {
+  var _ref10$className = _ref10.className,
+    className = _ref10$className === void 0 ? "user-pill" : _ref10$className,
+    chevron = _ref10.chevron;
+  var _React$useState27 = React.useState(0),
     _React$useState28 = _slicedToArray(_React$useState27, 2),
-    open = _React$useState28[0],
-    setOpen = _React$useState28[1];
-  var _React$useState29 = React.useState(null),
+    bump = _React$useState28[1];
+  var _React$useState29 = React.useState(false),
     _React$useState30 = _slicedToArray(_React$useState29, 2),
-    modal = _React$useState30[0],
-    setModal = _React$useState30[1];
-  var _React$useState31 = React.useState(function () {
+    open = _React$useState30[0],
+    setOpen = _React$useState30[1];
+  var _React$useState31 = React.useState(null),
+    _React$useState32 = _slicedToArray(_React$useState31, 2),
+    modal = _React$useState32[0],
+    setModal = _React$useState32[1];
+  var _React$useState33 = React.useState(function () {
       return acNeedsOnboard();
     }),
-    _React$useState32 = _slicedToArray(_React$useState31, 2),
-    onboard = _React$useState32[0],
-    setOnboard = _React$useState32[1];
+    _React$useState34 = _slicedToArray(_React$useState33, 2),
+    onboard = _React$useState34[0],
+    setOnboard = _React$useState34[1];
   React.useEffect(function () {
     if (onboard && acServer()) location.replace("login.html#company");
   }, [onboard]);
@@ -1300,10 +1414,10 @@ function AccountMenu(_ref1) {
   }, [open]);
   var s = acSession();
   var bill = acBilling(acMyCompany());
-  var _React$useState33 = React.useState(false),
-    _React$useState34 = _slicedToArray(_React$useState33, 2),
-    payOpen = _React$useState34[0],
-    setPayOpen = _React$useState34[1];
+  var _React$useState35 = React.useState(false),
+    _React$useState36 = _slicedToArray(_React$useState35, 2),
+    payOpen = _React$useState36[0],
+    setPayOpen = _React$useState36[1];
   var locked = !onboard && bill.status === "expired";
   var co = s && s.company || "회사 미지정";
   var nm = s && (s.ceo || s.id) || "사용자";
@@ -1499,7 +1613,7 @@ Object.assign(window, {
   if (document.getElementById("account-css")) return;
   var s = document.createElement("style");
   s.id = "account-css";
-  s.textContent = "\n.ac-trial{ margin-top:6px; align-self:flex-start; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--accent,#111111) 16%, #fff); color:var(--ink,#111111); font-weight:600; font-size:11px; }\n.ac-trial.is-ok{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:500; }\n.ac-plan{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-plan > div{ display:flex; flex-direction:column; gap:2px; }\n.ac-plan b{ font-size:14px; } .ac-plan span{ font-size:11.5px; opacity:.7; }\n.ac-plan-p{ align-items:flex-end; } .ac-plan-p b{ font-size:22px; letter-spacing:-.01em; }\n.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2,#444444); }\n.ac-agree-box{ width:18px; height:18px; flex:none; border-radius:5px; border:1.5px solid rgba(17,17,17,.3); display:grid; place-items:center; font-size:11px; color:#fff; }\n.ac-agree.is-on .ac-agree-box{ background:var(--ink,#111111); border-color:var(--ink,#111111); }\n.ac-menu-wrap{ position:relative; display:inline-flex; }\n.ac-co{ display:inline-block; margin-right:6px; padding:1px 7px; border-radius:6px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); font-size:11px; font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }\n.ac-co.is-role{ margin:0 0 0 6px; background:transparent; border:1px solid var(--line,rgba(17,17,17,.14)); }\n.ac-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:80; min-width:230px; background:var(--card,#FFFFFF); border:1px solid var(--line,rgba(17,17,17,.12)); border-radius:14px; box-shadow:0 18px 40px -12px rgba(17,17,17,.3); padding:6px; display:flex; flex-direction:column; }\n.ac-menu-h{ display:flex; flex-direction:column; gap:2px; padding:10px 12px 10px; border-bottom:1px solid var(--line,rgba(17,17,17,.1)); margin-bottom:4px; font-size:11.5px; color:var(--ink-3,#6B6B6B); }\n.ac-menu-h b{ font-size:14px; color:var(--ink,#111111); }\n.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink,#111111); cursor:pointer; }\n.ac-menu > button:hover{ background:var(--card-2,#F3F3F3); }\n.ac-menu > button.is-danger{ color:#B5462F; }\n.ac-menu-sep{ height:1px; background:var(--line,rgba(17,17,17,.1)); margin:4px 6px; }\n.ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.ac-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); }\n/* \uD31D\uC5C5 \uB4A4 \uBC30\uACBD\uC740 \uD750\uB9AC\uAC8C(\uBE14\uB7EC) \uD558\uC9C0 \uC54A\uC74C \u2014 \uBAA8\uB4E0 \uD654\uBA74 \uACF5\uD1B5 */\n/* \uC124\uC815 \uBAA8\uB4DC \uD45C\uC2DC\uC904 \u2014 \uAE00\uC790 \uC5C6\uC774 \uBC84\uD2BC\uB9CC \uC624\uB978\uCABD\uC5D0 */\nbody .cfg-hint{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:6px !important; display:flex !important; justify-content:flex-end; align-items:center; gap:6px; }\n/* \uBA54\uB274 \uC717\uC904: [\uD0ED][+ \uC2E0\uADDC] \u2026\u2026\u2026 [excel][\uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D][\u22EF] \u2014 \uBA54\uB274 \uC774\uB984\uC740 \uC544\uB798 \uBA54\uB274\uBC14\uC5D0 \uC788\uC73C\uB2C8 \uC81C\uBAA9 \uC5C6\uC74C */\nbody .page-head{ align-items:center; }\nbody .page-head .page-head-l{ display:flex; align-items:center; gap:10px; min-width:0; flex-wrap:wrap; }\nbody .page-head .view-row{ display:contents; }\nbody .page-head .page-head-l > *{ order:5; }\nbody .page-head .page-head-l .view-tabs{ order:1; }\nbody .page-head .page-head-l .title-add{ order:2; }\nbody .page-head .page-head-l .hist-strip{ order:3; margin-left:6px; }\nbody .page-head .hist-strip{ min-width:0; overflow:hidden; }\nbody .page-head .title-add{ height:28px !important; min-height:0 !important; padding:0 10px !important; font-size:12.5px !important; border-radius:8px !important; gap:4px; }\nbody .page-head .title-add svg{ display:none; }\nbody .page-head .btn-ghost{ height:28px !important; min-height:0 !important; padding:0 10px !important; font-size:12.5px !important; border-radius:8px !important; gap:5px; }\nbody .page-head .btn-ghost svg{ width:13px; height:13px; }\nbody .page-head .title-add .btn-kbd{ font-size:10px; padding:1px 4px; }\n/* \uBAA8\uB4E0 \uD31D\uC5C5 \uC81C\uBAA9\uC904 = \uBE0C\uB77C\uC6B0\uC800 \uD0ED \uB192\uC774(40px) */\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head){ min-height:40px; padding-top:4px !important; padding-bottom:4px !important; padding-left:16px !important; padding-right:8px !important; align-items:center !important; box-sizing:border-box; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(h1,h2,h3,.modal-title,.ac-title){ font-size:15px !important; line-height:1.3 !important; letter-spacing:-.01em; margin:0; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(.modal-sub,.ac-sub){ font-size:12px; margin-top:1px; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(.modal-close,.pick-close,.ac-close,.mc-close,.wm-close,.dbp-close,.nmsp-close,.imx-close){ width:28px !important; height:28px !important; min-height:0 !important; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(.pin-btn,.win-tool,.mc-btn,.vp-trigger,.btn-ghost,.btn-primary){ min-height:0 !important; height:28px !important; padding-top:0 !important; padding-bottom:0 !important; font-size:12.5px; }\n.modal-scrim, .pick-scrim, .ac-scrim, .psm-scrim, .wm-root, .mc-root{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }\n.ac-modal{ position:relative; margin:auto; flex:none; max-width:100%; background:var(--card,#FFFFFF); color:var(--ink,#111111); border-radius:20px; box-shadow:0 30px 80px -20px rgba(17,17,17,.45); display:flex; flex-direction:column; }\n.ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }\n.ac-title{ margin:0; font-size:19px; font-weight:700; letter-spacing:-.01em; }\n.ac-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-2,#444444); text-wrap:pretty; }\n.ac-x{ appearance:none; border:0; background:transparent; color:var(--ink-3,#6B6B6B); width:30px; height:30px; border-radius:8px; cursor:pointer; display:grid; place-items:center; flex:none; }\n.ac-x:hover{ background:rgba(17,17,17,.06); color:var(--ink,#111111); }\n.ac-body{ padding:16px 26px 8px; display:flex; flex-direction:column; gap:14px; }\n.ac-foot{ display:flex; justify-content:flex-end; gap:8px; padding:12px 26px 22px; }\n.ac-choice{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }\n.ac-opt{ appearance:none; text-align:left; cursor:pointer; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line,rgba(17,17,17,.14)); background:#fff; display:flex; flex-direction:column; gap:4px; font-family:inherit; color:var(--ink,#111111); }\n.ac-opt b{ font-size:14px; } .ac-opt span{ font-size:12px; color:var(--ink-2,#444444); line-height:1.45; }\n.ac-opt:hover{ border-color:rgba(17,17,17,.3); }\n.ac-opt.is-on{ border-color:var(--accent,#111111); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#111111) 18%, transparent); }\n.ac-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }\n.ac-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#444444); }\n.ac-fld.is-full, .is-full{ grid-column:1/-1; }\n.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:11px; background:#fff; font:500 14px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink,#111111); outline:none; }\n.ac-inp:focus{ border-color:var(--accent,#111111); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#111111) 22%, transparent); }\n.ac-inp:disabled{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }\n.ac-code-inp{ font-size:20px; letter-spacing:0; text-align:center; height:52px; }\n.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.ac-note{ font-size:12px; color:var(--ink-3,#6B6B6B); }\n.ac-err{ font-size:12.5px; color:#B5462F; }\n.ac-flash{ font-size:12.5px; color:#2F7D4F; }\n.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(17,17,17,.16)); background:#fff; color:var(--ink,#111111); font:600 13.5px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }\n.ac-btn:hover{ border-color:rgba(17,17,17,.32); }\n.ac-btn.is-pri{ background:var(--ink,#111111); border-color:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-btn.is-sm{ height:32px; padding:0 12px; font-size:12.5px; }\n.ac-btn.is-ghost{ background:transparent; }\n.ac-btn.is-danger{ color:#B5462F; }\n.ac-btn kbd{ font:600 10px Inter,\"Noto Sans KR\",sans-serif; opacity:.7; }\n.ac-tabs{ display:inline-flex; gap:4px; background:var(--card-2,#F3F3F3); border-radius:11px; padding:4px; align-self:flex-start; }\n.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2,#444444); cursor:pointer; }\n.ac-tab.is-on{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-invite{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:color-mix(in oklab, var(--accent,#111111) 10%, #fff); border:1px dashed color-mix(in oklab, var(--accent,#111111) 45%, transparent); }\n.ac-invite-k{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6B6B); }\n.ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:0; }\n.ac-invite-a{ display:flex; gap:6px; }\n.ac-mem-list{ display:flex; flex-direction:column; gap:6px; }\n.ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); }\n.ac-av{ width:34px; height:34px; border-radius:50%; background:var(--ink,#111111); color:var(--card,#FFFFFF); display:grid; place-items:center; font-weight:700; font-size:13px; }\n.ac-mem-n{ display:flex; flex-direction:column; gap:2px; min-width:0; }\n.ac-mem-n b{ font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ac-mem-n em{ font-style:normal; color:var(--ink-3,#6B6B6B); font-weight:500; }\n.ac-mem-n i{ font-style:normal; margin-left:6px; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }\n.ac-mem-n span{ font-size:11px; color:var(--ink-3,#6B6B6B); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ac-sel{ height:32px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:9px; padding:0 8px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; background:#fff; color:var(--ink,#111111); }\n.ac-role{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); white-space:nowrap; }\n.ac-role.r-\uAD00\uB9AC\uC790{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-role.r-\uC77C\uBC18{ background:color-mix(in oklab, var(--accent,#111111) 18%, #fff); color:var(--ink,#111111); }\n.ac-roles{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--ink-2,#444444); padding:4px 2px; }\n.ac-roles > div{ display:flex; align-items:center; gap:10px; }\n.ac-roles .ac-role{ min-width:58px; text-align:center; }\n.ac-perm{ display:flex; flex-direction:column; gap:4px; }\n.ac-perm-h, .ac-perm-r{ display:grid; grid-template-columns:minmax(0,1fr) 62px 168px 168px; gap:10px; align-items:center; }\n.ac-perm-h{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6B6B); padding:0 12px 4px; }\n.ac-perm-r{ padding:8px 12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); border-radius:12px; }\n.ac-perm-r b{ font-size:13px; }\n.ac-seg{ display:inline-flex; background:var(--card-2,#F3F3F3); border-radius:9px; padding:3px; gap:2px; }\n.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3,#6B6B6B); cursor:pointer; }\n.ac-seg-b:disabled{ cursor:default; }\n.ac-seg-b.is-on:not([class*=\"lv-\"]){ background:var(--ink,#111111); color:var(--card,#FFFFFF); } .ac-seg > .ac-seg-b:not([class*=\"lv-\"]){ min-width:72px; padding:6px 12px; }\n.ac-seg-b.is-on.lv-\uC785\uB825{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-seg-b.is-on.lv-\uC870\uD68C{ background:#fff; color:var(--ink,#111111); box-shadow:0 1px 3px rgba(17,17,17,.15); }\n.ac-seg-b.is-on.lv-\uC228\uAE40{ background:#F4DDD5; color:#9A3B26; }\n.ac-lv{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; min-width:44px; text-align:center; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }\n.ac-lv.lv-\uC785\uB825, .ac-lv.is-fixed{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-lv.lv-\uC228\uAE40{ background:#F4DDD5; color:#9A3B26; }\n.ac-row-r{ display:flex; justify-content:flex-end; }\nbody[data-perm=\"view\"] .title-add, body[data-perm=\"view\"] .btn-danger, body[data-perm=\"view\"] .bulk-del, body[data-perm=\"view\"] [data-perm-edit], body[data-perm=\"view\"] .pick-new{ display:none !important; }\nbody[data-perm=\"view\"] .main::before{ content:\"\uC870\uD68C \uAD8C\uD55C \u2014 \uBCF4\uAE30\uB9CC \uAC00\uB2A5\uD569\uB2C8\uB2E4\"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#111111); color:var(--card,#FFFFFF); font:600 12px Inter,\"Noto Sans KR\",sans-serif; box-shadow:0 8px 20px -8px rgba(17,17,17,.4); pointer-events:none; }\n@media (max-width:560px){ .ac-choice, .ac-grid{ grid-template-columns:1fr; } .ac-mem{ grid-template-columns:34px minmax(0,1fr); } .ac-perm-h, .ac-perm-r{ grid-template-columns:1fr; } }\n";
+  s.textContent = "\n.ac-trial{ margin-top:6px; align-self:flex-start; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--accent,#111111) 16%, #fff); color:var(--ink,#111111); font-weight:600; font-size:11px; }\n.ac-trial.is-ok{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); font-family:Inter,\"Noto Sans KR\",sans-serif; font-weight:500; }\n.ac-plan{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-plan > div{ display:flex; flex-direction:column; gap:2px; }\n.ac-plan b{ font-size:14px; } .ac-plan span{ font-size:11.5px; opacity:.7; }\n.ac-plan-p{ align-items:flex-end; } .ac-plan-p b{ font-size:22px; letter-spacing:-.01em; }\n.ac-agree{ appearance:none; border:0; background:transparent; padding:2px 0; display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2,#444444); }\n.ac-agree-box{ width:18px; height:18px; flex:none; border-radius:5px; border:1.5px solid rgba(17,17,17,.3); display:grid; place-items:center; font-size:11px; color:#fff; }\n.ac-agree.is-on .ac-agree-box{ background:var(--ink,#111111); border-color:var(--ink,#111111); }\n.ac-menu-wrap{ position:relative; display:inline-flex; }\n.ac-co{ display:inline-block; margin-right:6px; padding:1px 7px; border-radius:6px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); font-size:11px; font-weight:600; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }\n.ac-co.is-role{ margin:0 0 0 6px; background:transparent; border:1px solid var(--line,rgba(17,17,17,.14)); }\n.ac-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:80; min-width:230px; background:var(--card,#FFFFFF); border:1px solid var(--line,rgba(17,17,17,.12)); border-radius:14px; box-shadow:0 18px 40px -12px rgba(17,17,17,.3); padding:6px; display:flex; flex-direction:column; }\n.ac-menu-h{ display:flex; flex-direction:column; gap:2px; padding:10px 12px 10px; border-bottom:1px solid var(--line,rgba(17,17,17,.1)); margin-bottom:4px; font-size:11.5px; color:var(--ink-3,#6B6B6B); }\n.ac-menu-h b{ font-size:14px; color:var(--ink,#111111); }\n.ac-menu > button{ appearance:none; border:0; background:transparent; text-align:left; padding:9px 12px; border-radius:9px; font:500 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink,#111111); cursor:pointer; }\n.ac-menu > button:hover{ background:var(--card-2,#F3F3F3); }\n.ac-menu > button.is-danger{ color:#B5462F; }\n.ac-menu-sep{ height:1px; background:var(--line,rgba(17,17,17,.1)); margin:4px 6px; }\n.ac-root{ position:fixed; inset:0; z-index:130; display:flex; overflow-y:auto; padding:20px; font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.ac-scrim{ position:absolute; inset:0; background:rgba(17,17,17,.4); }\n/* \uD31D\uC5C5 \uB4A4 \uBC30\uACBD\uC740 \uD750\uB9AC\uAC8C(\uBE14\uB7EC) \uD558\uC9C0 \uC54A\uC74C \u2014 \uBAA8\uB4E0 \uD654\uBA74 \uACF5\uD1B5 */\n/* \uC124\uC815 \uBAA8\uB4DC \uD45C\uC2DC\uC904 \u2014 \uAE00\uC790 \uC5C6\uC774 \uBC84\uD2BC\uB9CC \uC624\uB978\uCABD\uC5D0 */\nbody .cfg-hint{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:6px !important; display:flex !important; justify-content:flex-end; align-items:center; gap:6px; }\n/* \uBA54\uB274 \uC717\uC904: [\uD0ED][+ \uC2E0\uADDC] \u2026\u2026\u2026 [excel][\uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D][\u22EF] \u2014 \uBA54\uB274 \uC774\uB984\uC740 \uC544\uB798 \uBA54\uB274\uBC14\uC5D0 \uC788\uC73C\uB2C8 \uC81C\uBAA9 \uC5C6\uC74C */\nbody .page-head{ align-items:center; }\nbody .page-head .page-head-l{ display:flex; align-items:center; gap:10px; min-width:0; flex-wrap:wrap; }\nbody .page-head .view-row{ display:contents; }\nbody .page-head .page-head-l > *{ order:5; }\nbody .page-head .page-head-l .view-tabs{ order:1; }\nbody .page-head .page-head-l .title-add{ order:2; }\nbody .page-head .page-head-l .hist-strip{ order:3; margin-left:6px; }\nbody .page-head .hist-strip{ min-width:0; overflow:hidden; }\nbody .page-head .title-add{ height:28px !important; min-height:0 !important; padding:0 10px !important; font-size:12.5px !important; border-radius:8px !important; gap:4px; }\nbody .page-head .title-add svg{ display:none; }\nbody .page-head .btn-ghost{ height:28px !important; min-height:0 !important; padding:0 10px !important; font-size:12.5px !important; border-radius:8px !important; gap:5px; }\nbody .page-head .btn-ghost svg{ width:13px; height:13px; }\nbody .page-head .title-add .btn-kbd{ font-size:10px; padding:1px 4px; }\n/* \uBAA8\uB4E0 \uD31D\uC5C5 \uC81C\uBAA9\uC904 = \uBE0C\uB77C\uC6B0\uC800 \uD0ED \uB192\uC774(40px) */\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head){ min-height:40px; padding-top:4px !important; padding-bottom:4px !important; padding-left:16px !important; padding-right:8px !important; align-items:center !important; box-sizing:border-box; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(h1,h2,h3,.modal-title,.ac-title){ font-size:15px !important; line-height:1.3 !important; letter-spacing:-.01em; margin:0; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(.modal-sub,.ac-sub){ font-size:12px; margin-top:1px; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(.modal-close,.pick-close,.ac-close,.mc-close,.wm-close,.dbp-close,.nmsp-close,.imx-close){ width:28px !important; height:28px !important; min-height:0 !important; }\nbody :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head,.ac-head) :is(.pin-btn,.win-tool,.mc-btn,.vp-trigger,.btn-ghost,.btn-primary){ min-height:0 !important; height:28px !important; padding-top:0 !important; padding-bottom:0 !important; font-size:12.5px; }\n.modal-scrim, .pick-scrim, .ac-scrim, .psm-scrim, .wm-root, .mc-root{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }\n.ac-modal{ position:relative; margin:auto; flex:none; max-width:100%; background:var(--card,#FFFFFF); color:var(--ink,#111111); border-radius:20px; box-shadow:0 30px 80px -20px rgba(17,17,17,.45); display:flex; flex-direction:column; }\n.ac-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:24px 26px 4px; }\n.ac-title{ margin:0; font-size:19px; font-weight:700; letter-spacing:-.01em; }\n.ac-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-2,#444444); text-wrap:pretty; }\n.ac-x{ appearance:none; border:0; background:transparent; color:var(--ink-3,#6B6B6B); width:30px; height:30px; border-radius:8px; cursor:pointer; display:grid; place-items:center; flex:none; }\n.ac-x:hover{ background:rgba(17,17,17,.06); color:var(--ink,#111111); }\n.ac-body{ padding:16px 26px 8px; display:flex; flex-direction:column; gap:14px; }\n.ac-foot{ display:flex; justify-content:flex-end; gap:8px; padding:12px 26px 22px; }\n.ac-choice{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }\n.ac-opt{ appearance:none; text-align:left; cursor:pointer; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line,rgba(17,17,17,.14)); background:#fff; display:flex; flex-direction:column; gap:4px; font-family:inherit; color:var(--ink,#111111); }\n.ac-opt b{ font-size:14px; } .ac-opt span{ font-size:12px; color:var(--ink-2,#444444); line-height:1.45; }\n.ac-opt:hover{ border-color:rgba(17,17,17,.3); }\n.ac-opt.is-on{ border-color:var(--accent,#111111); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#111111) 18%, transparent); }\n.ac-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }\n.ac-fld{ display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#444444); }\n.ac-fld.is-full, .is-full{ grid-column:1/-1; }\n.ac-inp{ height:42px; padding:0 13px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:11px; background:#fff; font:500 14px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink,#111111); outline:none; }\n.ac-inp:focus{ border-color:var(--accent,#111111); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent,#111111) 22%, transparent); }\n.ac-inp:disabled{ background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }\n.ac-code-inp{ font-size:20px; letter-spacing:0; text-align:center; height:52px; }\n.is-mono{ font-family:Inter,\"Noto Sans KR\",sans-serif; }\n.ac-note{ font-size:12px; color:var(--ink-3,#6B6B6B); }\n.ac-err{ font-size:12.5px; color:#B5462F; }\n.ac-flash{ font-size:12.5px; color:#2F7D4F; }\n.ac-btn{ appearance:none; height:40px; padding:0 18px; border-radius:11px; border:1px solid var(--line,rgba(17,17,17,.16)); background:#fff; color:var(--ink,#111111); font:600 13.5px Inter,\"Noto Sans KR\",sans-serif; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }\n.ac-btn:hover{ border-color:rgba(17,17,17,.32); }\n.ac-btn.is-pri{ background:var(--ink,#111111); border-color:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-btn.is-sm{ height:32px; padding:0 12px; font-size:12.5px; }\n.ac-btn.is-ghost{ background:transparent; }\n.ac-btn.is-danger{ color:#B5462F; }\n.ac-btn kbd{ font:600 10px Inter,\"Noto Sans KR\",sans-serif; opacity:.7; }\n.ac-tabs{ display:inline-flex; gap:4px; background:var(--card-2,#F3F3F3); border-radius:11px; padding:4px; align-self:flex-start; }\n.ac-tab{ appearance:none; border:0; background:transparent; padding:7px 16px; border-radius:8px; font:600 13px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-2,#444444); cursor:pointer; }\n.ac-tab.is-on{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-invite{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:color-mix(in oklab, var(--accent,#111111) 10%, #fff); border:1px dashed color-mix(in oklab, var(--accent,#111111) 45%, transparent); }\n.ac-invite-k{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6B6B); }\n.ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:0; }\n.ac-invite-a{ display:flex; gap:6px; }\n.ac-mem-list{ display:flex; flex-direction:column; gap:6px; }\n.ac-dev{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }\n.ac-dev-h{ font-size:12.5px; font-weight:700; color:var(--ink-2,#555); margin:0 2px 2px; }\n.ac-dev .ac-mem{ grid-template-columns:34px minmax(0,1fr) 84px; }\n.ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); }\n.ac-av{ width:34px; height:34px; border-radius:50%; background:var(--ink,#111111); color:var(--card,#FFFFFF); display:grid; place-items:center; font-weight:700; font-size:13px; }\n.ac-mem-n{ display:flex; flex-direction:column; gap:2px; min-width:0; }\n.ac-mem-n b{ font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ac-mem-n em{ font-style:normal; color:var(--ink-3,#6B6B6B); font-weight:500; }\n.ac-mem-n i{ font-style:normal; margin-left:6px; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }\n.ac-mem-n span{ font-size:11px; color:var(--ink-3,#6B6B6B); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n.ac-sel{ height:32px; border:1px solid var(--line,rgba(17,17,17,.16)); border-radius:9px; padding:0 8px; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; background:#fff; color:var(--ink,#111111); }\n.ac-role{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); white-space:nowrap; }\n.ac-role.r-\uAD00\uB9AC\uC790{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-role.r-\uC77C\uBC18{ background:color-mix(in oklab, var(--accent,#111111) 18%, #fff); color:var(--ink,#111111); }\n.ac-roles{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--ink-2,#444444); padding:4px 2px; }\n.ac-roles > div{ display:flex; align-items:center; gap:10px; }\n.ac-roles .ac-role{ min-width:58px; text-align:center; }\n.ac-perm{ display:flex; flex-direction:column; gap:4px; }\n.ac-perm-h, .ac-perm-r{ display:grid; grid-template-columns:minmax(0,1fr) 62px 168px 168px; gap:10px; align-items:center; }\n.ac-perm-h{ font-size:11px; font-weight:600; color:var(--ink-3,#6B6B6B); padding:0 12px 4px; }\n.ac-perm-r{ padding:8px 12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); border-radius:12px; }\n.ac-perm-r b{ font-size:13px; }\n.ac-seg{ display:inline-flex; background:var(--card-2,#F3F3F3); border-radius:9px; padding:3px; gap:2px; }\n.ac-seg-b{ appearance:none; border:0; background:transparent; flex:1; padding:5px 0; border-radius:7px; font:600 12px Inter,\"Noto Sans KR\",sans-serif; color:var(--ink-3,#6B6B6B); cursor:pointer; }\n.ac-seg-b:disabled{ cursor:default; }\n.ac-seg-b.is-on:not([class*=\"lv-\"]){ background:var(--ink,#111111); color:var(--card,#FFFFFF); } .ac-seg > .ac-seg-b:not([class*=\"lv-\"]){ min-width:72px; padding:6px 12px; }\n.ac-seg-b.is-on.lv-\uC785\uB825{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-seg-b.is-on.lv-\uC870\uD68C{ background:#fff; color:var(--ink,#111111); box-shadow:0 1px 3px rgba(17,17,17,.15); }\n.ac-seg-b.is-on.lv-\uC228\uAE40{ background:#F4DDD5; color:#9A3B26; }\n.ac-lv{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; min-width:44px; text-align:center; background:var(--card-2,#F3F3F3); color:var(--ink-2,#444444); }\n.ac-lv.lv-\uC785\uB825, .ac-lv.is-fixed{ background:var(--ink,#111111); color:var(--card,#FFFFFF); }\n.ac-lv.lv-\uC228\uAE40{ background:#F4DDD5; color:#9A3B26; }\n.ac-row-r{ display:flex; justify-content:flex-end; }\nbody[data-perm=\"view\"] .title-add, body[data-perm=\"view\"] .btn-danger, body[data-perm=\"view\"] .bulk-del, body[data-perm=\"view\"] [data-perm-edit], body[data-perm=\"view\"] .pick-new{ display:none !important; }\nbody[data-perm=\"view\"] .main::before{ content:\"\uC870\uD68C \uAD8C\uD55C \u2014 \uBCF4\uAE30\uB9CC \uAC00\uB2A5\uD569\uB2C8\uB2E4\"; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:70; padding:7px 14px; border-radius:999px; background:var(--ink,#111111); color:var(--card,#FFFFFF); font:600 12px Inter,\"Noto Sans KR\",sans-serif; box-shadow:0 8px 20px -8px rgba(17,17,17,.4); pointer-events:none; }\n@media (max-width:560px){ .ac-choice, .ac-grid{ grid-template-columns:1fr; } .ac-mem{ grid-template-columns:34px minmax(0,1fr); } .ac-perm-h, .ac-perm-r{ grid-template-columns:1fr; } }\n";
   document.head.appendChild(s);
 })();
 var nmTsIc = function nmTsIc(path) {
@@ -1576,32 +1690,32 @@ var NM_TS_NEW = {
   거래처: "거래처등록.html?new=1",
   품목: "품목리스트.html?new=1"
 };
-function NmSearchPop(_ref10) {
-  var q0 = _ref10.q0,
-    onPick = _ref10.onPick,
-    onClose = _ref10.onClose;
-  var _React$useState35 = React.useState(q0 || ""),
-    _React$useState36 = _slicedToArray(_React$useState35, 2),
-    q = _React$useState36[0],
-    setQ = _React$useState36[1];
+function NmSearchPop(_ref11) {
+  var q0 = _ref11.q0,
+    onPick = _ref11.onPick,
+    onClose = _ref11.onClose;
   var _React$useState37 = React.useState(q0 || ""),
     _React$useState38 = _slicedToArray(_React$useState37, 2),
-    aq = _React$useState38[0],
-    setAq = _React$useState38[1];
+    q = _React$useState38[0],
+    setQ = _React$useState38[1];
+  var _React$useState39 = React.useState(q0 || ""),
+    _React$useState40 = _slicedToArray(_React$useState39, 2),
+    aq = _React$useState40[0],
+    setAq = _React$useState40[1];
   var sets = React.useMemo(function () {
     return nmTsSets(aq);
   }, [aq]);
-  var _React$useState39 = React.useState(function () {
+  var _React$useState41 = React.useState(function () {
       var s0 = nmTsSets(q0);
       return s0.거래처.length || !s0.품목.length ? "거래처" : "품목";
     }),
-    _React$useState40 = _slicedToArray(_React$useState39, 2),
-    kind = _React$useState40[0],
-    setKind = _React$useState40[1];
-  var _React$useState41 = React.useState(0),
     _React$useState42 = _slicedToArray(_React$useState41, 2),
-    act = _React$useState42[0],
-    setAct = _React$useState42[1];
+    kind = _React$useState42[0],
+    setKind = _React$useState42[1];
+  var _React$useState43 = React.useState(0),
+    _React$useState44 = _slicedToArray(_React$useState43, 2),
+    act = _React$useState44[0],
+    setAct = _React$useState44[1];
   var rowsAll = sets[kind] || [];
   var pg = useNmPage(rowsAll, aq + "|" + kind);
   var rows = pg.paged;
@@ -1774,20 +1888,20 @@ function NmSearchPop(_ref10) {
     onClick: addNew
   }, "+ \uC2E0\uADDC ", React.createElement("kbd", null, "F2")))));
 }
-function NmTopBar(_ref11) {
-  var q = _ref11.q,
-    setQ = _ref11.setQ,
-    _onPick = _ref11.onPick,
-    sticky = _ref11.sticky;
-  var _React$useState43 = React.useState(null),
-    _React$useState44 = _slicedToArray(_React$useState43, 2),
-    pop = _React$useState44[0],
-    setPop = _React$useState44[1];
-  var ref = React.useRef(null);
-  var _React$useState45 = React.useState(q || ""),
+function NmTopBar(_ref12) {
+  var q = _ref12.q,
+    setQ = _ref12.setQ,
+    _onPick = _ref12.onPick,
+    sticky = _ref12.sticky;
+  var _React$useState45 = React.useState(null),
     _React$useState46 = _slicedToArray(_React$useState45, 2),
-    txt = _React$useState46[0],
-    setTxt = _React$useState46[1];
+    pop = _React$useState46[0],
+    setPop = _React$useState46[1];
+  var ref = React.useRef(null);
+  var _React$useState47 = React.useState(q || ""),
+    _React$useState48 = _slicedToArray(_React$useState47, 2),
+    txt = _React$useState48[0],
+    setTxt = _React$useState48[1];
   if (!setQ) setQ = function setQ() {};
   React.useEffect(function () {
     setTxt(q || "");
@@ -2106,13 +2220,13 @@ window.NmSearchPop = NmSearchPop;
     applyCols(box);
   }
   var scan = function scan() {
-    return PANELS.forEach(function (_ref12) {
-      var _ref13 = _slicedToArray(_ref12, 5),
-        b = _ref13[0],
-        h = _ref13[1],
-        x = _ref13[2],
-        hd = _ref13[3],
-        row = _ref13[4];
+    return PANELS.forEach(function (_ref13) {
+      var _ref14 = _slicedToArray(_ref13, 5),
+        b = _ref14[0],
+        h = _ref14[1],
+        x = _ref14[2],
+        hd = _ref14[3],
+        row = _ref14[4];
       return document.querySelectorAll(b).forEach(function (box) {
         if (box.__nmPW) {
           applyCols(box);
@@ -2136,15 +2250,15 @@ window.NmSearchPop = NmSearchPop;
   s.textContent = "\n.nm-pwin{ position:relative; }\n.nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:move; user-select:none; gap:8px; }\n.nm-pwin > .pick-head h3, .nm-pwin > .nmsp-head h3{ margin-right:auto; }\n.nm-pwin > .dbp-head .dbp-tabs{ margin-right:auto; }\n.nm-ptools{ display:flex; align-items:center; gap:6px; cursor:default; }\n.nm-ptools .win-tool{ appearance:none; cursor:pointer; border:1px solid var(--line,#E2E2E2); background:var(--card,#fff); color:var(--ink-2,#444); width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:14px; line-height:1; padding:0; }\n.nm-ptools .win-tool:hover{ background:var(--card-2,#F5F5F5); color:var(--ink,#111); }\n.nm-ptools .win-tool.is-on{ background:var(--accent,#111); color:#fff; border-color:transparent; }\n.nm-pcfg{ appearance:none; cursor:pointer; height:30px; padding:0 10px; border:1px solid var(--line,#E2E2E2); border-radius:999px; background:var(--card,#fff); color:var(--ink-2,#444); display:inline-flex; align-items:center; font:500 12.5px Inter,\"Noto Sans KR\",sans-serif; white-space:nowrap; }\n.nm-pcfg:hover{ background:var(--card-2,#F5F5F5); }\n.nm-pcfg.is-on{ background:var(--accent,#111); color:#fff; border-color:transparent; }\n.nm-pdots{ display:inline-flex; gap:3px; } .nm-pdots i{ width:4px; height:4px; border-radius:50%; background:currentColor; }\n.nm-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }\n.nm-pwin.is-cfg .pick-thead > *, .nm-pwin.is-cfg .nmsp-hd > *, .nm-pwin.is-cfg .dbp-hd > *{ cursor:pointer; border-radius:6px; outline:1px dashed var(--line,#CFCFCF); outline-offset:-2px; }\n.nm-pwin.is-cfg .nm-colhid{ opacity:.35; text-decoration:line-through; }\n.nm-pgrip{ position:absolute; right:3px; bottom:3px; width:16px; height:16px; cursor:nwse-resize; z-index:3; touch-action:none;\n  background:linear-gradient(135deg,transparent 0 45%,#A6A6A6 45% 52%,transparent 52% 64%,#A6A6A6 64% 71%,transparent 71%); opacity:.7; }\n.nm-pgrip:hover{ opacity:1; }\n.dbp.nm-pwin .dbp-list{ flex:1; }\n@media (max-width:760px){ .nm-pgrip, .nm-ptools .win-tool{ display:none; } .nm-pwin > .pick-head, .nm-pwin > .nmsp-head, .nm-pwin > .dbp-head{ cursor:default; } }\n";
   document.head.appendChild(s);
 })();
-function NmPager(_ref14) {
-  var page = _ref14.page,
-    count = _ref14.count,
-    onPage = _ref14.onPage,
-    pos = _ref14.pos;
-  var _React$useState47 = React.useState(""),
-    _React$useState48 = _slicedToArray(_React$useState47, 2),
-    jump = _React$useState48[0],
-    setJump = _React$useState48[1];
+function NmPager(_ref15) {
+  var page = _ref15.page,
+    count = _ref15.count,
+    onPage = _ref15.onPage,
+    pos = _ref15.pos;
+  var _React$useState49 = React.useState(""),
+    _React$useState50 = _slicedToArray(_React$useState49, 2),
+    jump = _React$useState50[0],
+    setJump = _React$useState50[1];
   if (!count || count <= 1) return null;
   var cur = Math.min(Math.max(1, page), count);
   var GRP = pos === "is-pick" ? 5 : 10,
@@ -2222,10 +2336,10 @@ window.NmPager = NmPager;
 })();
 var NM_PAGE_SIZE = 200;
 function useNmPage(list, resetKey) {
-  var _React$useState49 = React.useState(1),
-    _React$useState50 = _slicedToArray(_React$useState49, 2),
-    page = _React$useState50[0],
-    setPage = _React$useState50[1];
+  var _React$useState51 = React.useState(1),
+    _React$useState52 = _slicedToArray(_React$useState51, 2),
+    page = _React$useState52[0],
+    setPage = _React$useState52[1];
   var len = (list || []).length;
   var count = Math.max(1, Math.ceil(len / NM_PAGE_SIZE));
   var cur = Math.min(page, count);

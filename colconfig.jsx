@@ -3136,7 +3136,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
         {step === 3 ? (
           <>
             <h1 className="me-h">확인하고 저장</h1>
-            {initial && initial.srcText ? <div className="me-src"><span>{initial.src || "원문"}</span><p>{String(initial.srcText).replace(/[\u2066-\u2069]/g, "")}</p></div> : null}
+            {initial && initial.srcText ? <div className="me-src"><span>{initial.src || "원문"}</span><p>{String(initial.srcText).replace(/[\u2066-\u2069]/g, "")}</p>{initial.hint ? <p className="me-hint">{initial.hint}</p> : null}</div> : null}
             <div className="me-tray">
               <button type="button" className="me-card" onClick={() => setStep(1)}>
                 <span className="me-av">{(partner || "?").slice(0, 1)}</span>
@@ -3257,6 +3257,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 .me-src{ margin:0 0 12px; padding:12px 14px; border-radius:14px; background:#fff; border:1px dashed #D6D6D6; }
 .me-src span{ font-size:12px; font-weight:700; color:#6B6B6B; }
 .me-src p{ margin:6px 0 0; white-space:pre-wrap; font-size:14px; line-height:1.5; color:#111; }
+.me-src p.me-hint{ margin-top:10px; padding:8px 10px; border-radius:10px; background:#FFF4E5; color:#8A4B00; font-size:13px; font-weight:600; }
 .me-nocode{ font-style:normal; font-size:11px; font-weight:700; color:#fff; background:#E5484D; border-radius:6px; padding:2px 6px; margin-right:6px; vertical-align:2px; }
 .me-pick{ margin:4px 0 14px; padding:12px; border-radius:14px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }
 .me-pick-h{ font-size:13px; font-weight:700; }

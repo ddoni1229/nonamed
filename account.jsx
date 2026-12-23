@@ -165,6 +165,37 @@ function OnboardModal({ onDone }) {
 }
 
 /* 회사 정보 · 구성원 관리 */
+/* 연결된 폰 (nonamed 앱 기기 출입증) — 문자·카톡 주문을 받는 폰 목록, [끊기] = 본인 폰 또는 관리자 */
+function AcDevices({ cid, members, me, isAdmin }) {
+  const [list, setList] = React.useState(null);
+  const A = window.nmAuth;
+  const load = React.useCallback(() => {
+    if (!A || !A.sb || !cid) { setList([]); return; }
+    A.sb.from("nm_devices").select("id,user_id,label,created_at,last_used_at").eq("company_id", cid).is("revoked_at", null).order("created_at", { ascending: false })
+      .then((r) => setList(r && !r.error ? (r.data || []) : []), () => setList([]));
+  }, [cid]);
+  React.useEffect(() => { load(); }, [load]);
+  if (!A || !A.sb || !list || !list.length) return null;
+  const who = (uid) => { const m = (members || []).find(x => x.userId === uid); return m ? m.name : "—"; };
+  const day = (t) => t ? String(t).slice(0, 10) : "";
+  const cut = async (d) => {
+    if (window.nmConfirm && !(await window.nmConfirm({ title: "폰 연결 끊기", message: `${who(d.user_id)}님의 폰(${d.label || "android"})에서 문자·카톡 주문을 더 이상 받지 않습니다`, confirmLabel: "끊기", danger: true }))) return;
+    try { await A.sb.rpc("nm_device_revoke_id", { p_id: d.id }); } catch (e) {}
+    load();
+  };
+  return (
+    <div className="ac-dev">
+      <div className="ac-dev-h">문자 받는 폰</div>
+      {list.map(d => (
+        <div key={d.id} className="ac-mem">
+          <span className="ac-av">📱</span>
+          <div className="ac-mem-n"><b>{who(d.user_id)}{d.user_id === me ? <em> (나)</em> : null}</b><span>{d.label || "android"} · {day(d.created_at)} 연결{d.last_used_at ? " · 마지막 " + day(d.last_used_at) : ""}</span></div>
+          {isAdmin || d.user_id === me ? <button type="button" className="ac-btn is-sm is-ghost is-danger" onClick={() => cut(d)}>끊기</button> : <span className="ac-mem-sp" />}
+        </div>
+      ))}
+    </div>
+  );
+}
 function CompanyModal({ initialTab = "members", onClose }) {
   const s = acSession() || {};
   const [c, setC] = React.useState(() => acMyCompany());
@@ -228,6 +259,7 @@ function CompanyModal({ initialTab = "members", onClose }) {
               </div>
             ))}
           </div>
+          <AcDevices cid={s.companyId} members={c.members} me={s.id} isAdmin={isAdmin} />
           <div className="ac-roles">{AC_ROLES.map(r => <div key={r}><span className={"ac-role r-" + r}>{r}</span>{AC_ROLE_DESC[r]}</div>)}</div>
         </>
       ) : (
@@ -461,6 +493,9 @@ body :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head
 .ac-invite-v{ font-size:22px; font-weight:700; letter-spacing:0; }
 .ac-invite-a{ display:flex; gap:6px; }
 .ac-mem-list{ display:flex; flex-direction:column; gap:6px; }
+.ac-dev{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+.ac-dev-h{ font-size:12.5px; font-weight:700; color:var(--ink-2,#555); margin:0 2px 2px; }
+.ac-dev .ac-mem{ grid-template-columns:34px minmax(0,1fr) 84px; }
 .ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); }
 .ac-av{ width:34px; height:34px; border-radius:50%; background:var(--ink,#111111); color:var(--card,#FFFFFF); display:grid; place-items:center; font-weight:700; font-size:13px; }
 .ac-mem-n{ display:flex; flex-direction:column; gap:2px; min-width:0; }

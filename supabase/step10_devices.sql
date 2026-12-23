@@ -70,3 +70,19 @@ begin
   return 'ok';
 end $$;
 grant execute on function public.nm_inbox_push(text, text, text, text, text, timestamptz, text) to anon, authenticated;
+
+-- step11: 구성원 관리 › 연결된 폰 [끊기] (본인 폰 또는 관리자)
+create or replace function public.nm_device_revoke_id(p_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare d nm_devices;
+begin
+  select * into d from nm_devices where id = p_id;
+  if d.id is null or auth.uid() is null then return false; end if;
+  if d.user_id <> auth.uid() and not exists (select 1 from nm_members m where m.company_id = d.company_id and m.user_id = auth.uid() and m.role = '관리자') then
+    raise exception 'not allowed';
+  end if;
+  update nm_devices set revoked_at = now() where id = p_id and revoked_at is null;
+  return true;
+end $$;
+revoke all on function public.nm_device_revoke_id(uuid) from public, anon;
+grant execute on function public.nm_device_revoke_id(uuid) to authenticated;

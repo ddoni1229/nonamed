@@ -205,6 +205,29 @@ function nmUnitAlt() {
 }
 /* 주문 문장 끝 말투(요·주세요·부탁드립니다 …) 떼기 */
 function nmTrimAsk(s) { return String(s || "").replace(/\s*(이요|요|주세요|보내\s*주세요|넣어\s*주세요|부탁(?:드립니다|드려요|해요|합니다)?|입니다|이요)\s*[.!~^]*\s*$/, "").trim(); }
+/* 한글 수량 → 숫자 (세 박스 → 3박스, 반박스 → 0.5박스, 감자 하나 → 감자 1) */
+const NM_COUNT_UNITS = "박스|상자|개|봉|봉지|팩|단|포|병|캔|통|판|망|자루|묶음|세트|box|bx|ea|kg|키로";
+function nmKoNum(s) {
+  const N = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 반: 0.5 };
+  let t = String(s || "").replace(new RegExp("(^|\\s)(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|반)\\s*(" + NM_COUNT_UNITS + ")(?=\\s|$|[,.!~])", "gi"), (a, sp, k, u) => sp + N[k] + u);
+  t = t.replace(/(^|\s)(하나|둘|셋|넷)(?=\s*$|\s*[,.!~])/g, (a, sp, k) => sp + ({ 하나: 1, 둘: 2, 셋: 3, 넷: 4 })[k]);
+  return t;
+}
+/* 한 줄에 품목 여러 개("감자3 양파2 대파1", "감자 3박스, 양파 2") → 품목마다 나눔. 수량이 앞에 오면("3박스 감자") 뒤로 */
+function nmSplitItems(line, UA) {
+  const out = [];
+  String(line || "").split(/\s*[,，;]\s*|\s+및\s+|\s+그리고\s+/).filter(x => x.trim()).forEach(part => {
+    const G = new RegExp("([가-힣A-Za-z][^\\d,]*?)\\s*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?(?=\\s|$)", "gi");
+    const ms = [...part.matchAll(G)];
+    const covered = ms.reduce((n, m) => n + m[0].replace(/\s/g, "").length, 0);
+    if (ms.length >= 2 && covered >= part.replace(/\s/g, "").length * 0.85) ms.forEach(m => out.push(m[0].trim()));
+    else out.push(part.trim());
+  });
+  return out.map(seg => {
+    const q = seg.match(new RegExp("^(\\d+(?:\\.\\d+)?)\\s*(" + NM_COUNT_UNITS + ")\\s+(.*[가-힣A-Za-z].*?)$", "i"));
+    return q && !/\d\s*\S{0,4}$/.test(q[3]) ? q[3] + " " + q[1] + q[2] : seg;
+  });
+}
 function parsePastedOrder(text) {
   const rawLines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const UA = nmUnitAlt();
@@ -241,6 +264,9 @@ function parsePastedOrder(text) {
         if (rest) { partner = hp.name; line = rest; }
       }
     }
+    nmSplitItems(nmKoNum(line), UA).forEach(seg => pushItem(seg));
+  });
+  function pushItem(line) {
     let name = line, qty = 1;
     const m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
     let hasQty = false;
@@ -269,7 +295,7 @@ function parsePastedOrder(text) {
     lines.push(it
       ? { code: it.code, name: it.name, spec: it.spec, qty: String(qty), price: it.price, tax: it.tax, memo: "", raw: name, hasQty }
       : { code: "", name, spec, qty: String(qty), price: "", tax: "과세", memo: "", raw: name, hasQty });
-  });
+  }
 
   if (lines.length === 0 && !partner) return null;
   return { partner, lines };

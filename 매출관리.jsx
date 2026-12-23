@@ -206,6 +206,29 @@ function nmUnitAlt() {
 }
 /* 주문 문장 끝 말투(요·주세요·부탁드립니다 …) 떼기 */
 function nmTrimAsk(s) { return String(s || "").replace(/\s*(이요|요|주세요|보내\s*주세요|넣어\s*주세요|부탁(?:드립니다|드려요|해요|합니다)?|입니다|이요)\s*[.!~^]*\s*$/, "").trim(); }
+/* 한글 수량 → 숫자 (세 박스 → 3박스, 반박스 → 0.5박스, 감자 하나 → 감자 1) */
+const NM_COUNT_UNITS = "박스|상자|개|봉|봉지|팩|단|포|병|캔|통|판|망|자루|묶음|세트|box|bx|ea|kg|키로";
+function nmKoNum(s) {
+  const N = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 반: 0.5 };
+  let t = String(s || "").replace(new RegExp("(^|\\s)(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|반)\\s*(" + NM_COUNT_UNITS + ")(?=\\s|$|[,.!~])", "gi"), (a, sp, k, u) => sp + N[k] + u);
+  t = t.replace(/(^|\s)(하나|둘|셋|넷)(?=\s*$|\s*[,.!~])/g, (a, sp, k) => sp + ({ 하나: 1, 둘: 2, 셋: 3, 넷: 4 })[k]);
+  return t;
+}
+/* 한 줄에 품목 여러 개("감자3 양파2 대파1", "감자 3박스, 양파 2") → 품목마다 나눔. 수량이 앞에 오면("3박스 감자") 뒤로 */
+function nmSplitItems(line, UA) {
+  const out = [];
+  String(line || "").split(/\s*[,，;]\s*|\s+및\s+|\s+그리고\s+/).filter(x => x.trim()).forEach(part => {
+    const G = new RegExp("([가-힣A-Za-z][^\\d,]*?)\\s*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?(?=\\s|$)", "gi");
+    const ms = [...part.matchAll(G)];
+    const covered = ms.reduce((n, m) => n + m[0].replace(/\s/g, "").length, 0);
+    if (ms.length >= 2 && covered >= part.replace(/\s/g, "").length * 0.85) ms.forEach(m => out.push(m[0].trim()));
+    else out.push(part.trim());
+  });
+  return out.map(seg => {
+    const q = seg.match(new RegExp("^(\\d+(?:\\.\\d+)?)\\s*(" + NM_COUNT_UNITS + ")\\s+(.*[가-힣A-Za-z].*?)$", "i"));
+    return q && !/\d\s*\S{0,4}$/.test(q[3]) ? q[3] + " " + q[1] + q[2] : seg;
+  });
+}
 function parsePastedOrder(text) {
   const rawLines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const UA = nmUnitAlt();
@@ -242,6 +265,9 @@ function parsePastedOrder(text) {
         if (rest) { partner = hp.name; line = rest; }
       }
     }
+    nmSplitItems(nmKoNum(line), UA).forEach(seg => pushItem(seg));
+  });
+  function pushItem(line) {
     let name = line, qty = 1;
     const m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
     let hasQty = false;
@@ -270,7 +296,7 @@ function parsePastedOrder(text) {
     lines.push(it
       ? { code: it.code, name: it.name, spec: it.spec, qty: String(qty), price: it.price, tax: it.tax, memo: "", raw: name, hasQty }
       : { code: "", name, spec, qty: String(qty), price: "", tax: "과세", memo: "", raw: name, hasQty });
-  });
+  }
 
   if (lines.length === 0 && !partner) return null;
   return { partner, lines };
@@ -5156,11 +5182,23 @@ function App() {
     const softJunk = /\[(web|웹|국외|국제)\s*발신\]|택배|배송|명세서|청구|안내|알림/i;
     const orderish = new RegExp("\\d+(?:\\.\\d+)?\\s*(" + nmUnitAlt() + ")", "i");
     /* 전표로 만드는 글 = 은행·인증·광고·택배가 아니고, 등록 품목(또는 품목 매핑)을 찾았거나 "품목 수량" 줄("청양3", "고구마 3박스")이 있는 글 */
-    const made = made0.filter((m, i) => { const b = rows[i].body || ""; if (junk.test(b)) return false; const hasItem = m.lines.some(l => l.code); if (softJunk.test(b) && !hasItem) return false; return hasItem || m.q || orderish.test(b); });
+    /* 아는 보낸 사람(거래처를 찾음) = 품목·수량 줄·숫자+단위 중 하나면 / 모르는 사람(카톡 단톡방 포함) = 등록 품목을 찾았거나 "품목 수량+단위"가 있어야 */
+    const made = made0.filter((m, i) => {
+      const b = rows[i].body || ""; if (junk.test(b)) return false;
+      const hasItem = m.lines.some(l => l.code); if (softJunk.test(b) && !hasItem) return false;
+      return m.pc ? (hasItem || m.q || orderish.test(b)) : (hasItem || (m.q && orderish.test(b)));
+    }).map((m, i, arr) => ({ ...m, chg: /취소|변경|바꿔|바꾸|수정|추가로|더\s*보내|빼\s*주|빼고|말고|잘못/.test(m.srcText || "") }));
     if (!made.length) return;
     setSalesList(prev => {
       let n = prev.length;
-      const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{ code: "", name: "", spec: "", qty: "", price: "", tax: "과세" }], m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId }));
+      /* 같은 거래처·같은 날 전표가 이미 있으면 "중복 의심", 수정·취소 말이 있으면 표시 */
+      const hintOf = (m) => {
+        const h = [];
+        if (m.pc) { const d = prev.find(x => !x.deleted && String(x.partnerCode || "") === m.pc && x.date === m.date); if (d) h.push("같은 날 " + (m.partner || "같은 거래처") + " 전표 " + d.id + " 있음 — 중복인지 확인"); }
+        if (m.chg) h.push("수정·취소 문자일 수 있음 — 기존 전표를 고쳐야 할 수도");
+        return h.join("\n");
+      };
+      const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{ code: "", name: "", spec: "", qty: "", price: "", tax: "과세" }], m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId, hint: hintOf(m) || undefined }));
       return [...recs.reverse(), ...prev];
     });
     showToast("받은 주문 " + made.length + "건을 확인필요로 가져왔습니다");
@@ -5211,7 +5249,7 @@ function App() {
       editId: sale.id,
       date: sale.date, partner: sale.partner, partnerCode: nmPK(sale)[0] === "~" ? "" : nmPK(sale), mgr: sale.mgr === "—" ? "" : sale.mgr, status: sale.status, hdr: { ...(sale.hdr || {}) },
       lines: sale.lines.map(l => ({ code: l.code || "", name: l.name, spec: l.spec, qty: l.qty === "" || l.qty == null ? "" : String(l.qty), price: l.price, tax: l.tax, memo: l.memo || "", raw: l.raw })),
-      ...(sale.chk ? { chk: sale.chk } : {}), ...(sale.src ? { src: sale.src, srcText: sale.srcText, srcImg: sale.srcImg } : {}),
+      ...(sale.chk ? { chk: sale.chk } : {}), ...(sale.src ? { src: sale.src, srcText: sale.srcText, srcImg: sale.srcImg, hint: sale.chk ? sale.hint : undefined } : {}),
     });
     setEntryOpen(true);
   };

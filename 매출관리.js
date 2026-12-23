@@ -962,6 +962,53 @@ function nmUnitAlt() {
 function nmTrimAsk(s) {
   return String(s || "").replace(/\s*(이요|요|주세요|보내\s*주세요|넣어\s*주세요|부탁(?:드립니다|드려요|해요|합니다)?|입니다|이요)\s*[.!~^]*\s*$/, "").trim();
 }
+var NM_COUNT_UNITS = "박스|상자|개|봉|봉지|팩|단|포|병|캔|통|판|망|자루|묶음|세트|box|bx|ea|kg|키로";
+function nmKoNum(s) {
+  var N = {
+    한: 1,
+    두: 2,
+    세: 3,
+    네: 4,
+    다섯: 5,
+    여섯: 6,
+    일곱: 7,
+    여덟: 8,
+    아홉: 9,
+    열: 10,
+    반: 0.5
+  };
+  var t = String(s || "").replace(new RegExp("(^|\\s)(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|반)\\s*(" + NM_COUNT_UNITS + ")(?=\\s|$|[,.!~])", "gi"), function (a, sp, k, u) {
+    return sp + N[k] + u;
+  });
+  t = t.replace(/(^|\s)(하나|둘|셋|넷)(?=\s*$|\s*[,.!~])/g, function (a, sp, k) {
+    return sp + {
+      하나: 1,
+      둘: 2,
+      셋: 3,
+      넷: 4
+    }[k];
+  });
+  return t;
+}
+function nmSplitItems(line, UA) {
+  var out = [];
+  String(line || "").split(/\s*[,，;]\s*|\s+및\s+|\s+그리고\s+/).filter(function (x) {
+    return x.trim();
+  }).forEach(function (part) {
+    var G = new RegExp("([가-힣A-Za-z][^\\d,]*?)\\s*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?(?=\\s|$)", "gi");
+    var ms = _toConsumableArray(part.matchAll(G));
+    var covered = ms.reduce(function (n, m) {
+      return n + m[0].replace(/\s/g, "").length;
+    }, 0);
+    if (ms.length >= 2 && covered >= part.replace(/\s/g, "").length * 0.85) ms.forEach(function (m) {
+      return out.push(m[0].trim());
+    });else out.push(part.trim());
+  });
+  return out.map(function (seg) {
+    var q = seg.match(new RegExp("^(\\d+(?:\\.\\d+)?)\\s*(" + NM_COUNT_UNITS + ")\\s+(.*[가-힣A-Za-z].*?)$", "i"));
+    return q && !/\d\s*\S{0,4}$/.test(q[3]) ? q[3] + " " + q[1] + q[2] : seg;
+  });
+}
 function parsePastedOrder(text) {
   var rawLines = text.split(/\r?\n/).map(function (s) {
     return s.trim();
@@ -1009,6 +1056,11 @@ function parsePastedOrder(text) {
         }
       }
     }
+    nmSplitItems(nmKoNum(line), UA).forEach(function (seg) {
+      return pushItem(seg);
+    });
+  });
+  function pushItem(line) {
     var name = line,
       qty = 1;
     var m = line.match(new RegExp("^(.*?)[\\s\\t]*(?:x|×|\\*)?\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UA + ")?\\.?$", "i"));
@@ -1058,7 +1110,7 @@ function parsePastedOrder(text) {
       raw: name,
       hasQty: hasQty
     });
-  });
+  }
   if (lines.length === 0 && !partner) return null;
   return {
     partner: partner,
@@ -14616,11 +14668,26 @@ function App() {
         return l.code;
       });
       if (softJunk.test(b) && !hasItem) return false;
-      return hasItem || m.q || orderish.test(b);
+      return m.pc ? hasItem || m.q || orderish.test(b) : hasItem || m.q && orderish.test(b);
+    }).map(function (m, i, arr) {
+      return _objectSpread(_objectSpread({}, m), {}, {
+        chg: /취소|변경|바꿔|바꾸|수정|추가로|더\s*보내|빼\s*주|빼고|말고|잘못/.test(m.srcText || "")
+      });
     });
     if (!made.length) return;
     setSalesList(function (prev) {
       var n = prev.length;
+      var hintOf = function hintOf(m) {
+        var h = [];
+        if (m.pc) {
+          var d = prev.find(function (x) {
+            return !x.deleted && String(x.partnerCode || "") === m.pc && x.date === m.date;
+          });
+          if (d) h.push("같은 날 " + (m.partner || "같은 거래처") + " 전표 " + d.id + " 있음 — 중복인지 확인");
+        }
+        if (m.chg) h.push("수정·취소 문자일 수 있음 — 기존 전표를 고쳐야 할 수도");
+        return h.join("\n");
+      };
       var recs = made.map(function (m) {
         return stampSaved(_objectSpread(_objectSpread({}, mk("S-26-" + String(1000 + ++n).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{
           code: "",
@@ -14633,7 +14700,8 @@ function App() {
           chk: "need",
           src: m.src,
           srcText: m.srcText,
-          inboxId: m.inboxId
+          inboxId: m.inboxId,
+          hint: hintOf(m) || undefined
         }));
       });
       return [].concat(_toConsumableArray(recs.reverse()), _toConsumableArray(prev));
@@ -14803,7 +14871,8 @@ function App() {
     } : {}), sale.src ? {
       src: sale.src,
       srcText: sale.srcText,
-      srcImg: sale.srcImg
+      srcImg: sale.srcImg,
+      hint: sale.chk ? sale.hint : undefined
     } : {}));
     setEntryOpen(true);
   };
