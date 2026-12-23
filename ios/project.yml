@@ -1,0 +1,33 @@
+# nonamed iOS 앱 — XcodeGen 설정 (GitHub Actions 가 xcodegen 으로 프로젝트를 만들고 빌드)
+name: nonamed
+options:
+  bundleIdPrefix: kr.nonamed
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  nonamed:
+    type: application
+    platform: iOS
+    sources: [Nonamed]
+    info:
+      path: Nonamed/Info.plist
+      properties:
+        CFBundleDisplayName: nonamed
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSFaceIDUsageDescription: 앱 잠금을 풀 때 Face ID 를 사용합니다.
+        NSCameraUsageDescription: 주문서·영수증 사진을 찍어 올릴 때 카메라를 사용합니다.
+        NSPhotoLibraryUsageDescription: 주문서·영수증 사진을 올릴 때 사진을 고릅니다.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: kr.nonamed.app
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
