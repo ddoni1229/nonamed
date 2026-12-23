@@ -980,6 +980,7 @@ function parsePastedOrder(text) {
         return;
       }
     }
+    if (/^\[[^\]]*\]$/.test(raw) || /^\d{2,4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}/.test(raw) || /^\d{1,2}:\d{2}/.test(raw) || /^0\d{1,2}[\s\-]?\d{3,4}[\s\-]?\d{4}/.test(raw) || !/[가-힣A-Za-z]/.test(raw)) return;
     if (/^(거래처|주문|매장|업체|상호)\s*[:：]/.test(raw)) {
       var _raw$split$;
       var v = (_raw$split$ = raw.split(/[:：]/)[1]) === null || _raw$split$ === void 0 ? void 0 : _raw$split$.trim();
@@ -14605,13 +14606,17 @@ function App() {
         inboxId: r.id
       };
     });
-    var junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|택배|배송|명세서|청구/;
+    var junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|캐치콜|통화중|부재중|전화하셨|전화 하셨|콜키퍼|음성\s*메시지|음성사서함|발신번호/;
+    var softJunk = /\[(web|웹|국외|국제)\s*발신\]|택배|배송|명세서|청구|안내|알림/i;
     var orderish = new RegExp("\\d+(?:\\.\\d+)?\\s*(" + nmUnitAlt() + ")", "i");
     var made = made0.filter(function (m, i) {
       var b = rows[i].body || "";
-      return !junk.test(b) && (m.lines.some(function (l) {
+      if (junk.test(b)) return false;
+      var hasItem = m.lines.some(function (l) {
         return l.code;
-      }) || m.q || orderish.test(b));
+      });
+      if (softJunk.test(b) && !hasItem) return false;
+      return hasItem || m.q || orderish.test(b);
     });
     if (!made.length) return;
     setSalesList(function (prev) {

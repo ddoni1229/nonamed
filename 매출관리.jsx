@@ -220,6 +220,9 @@ function parsePastedOrder(text) {
       const hit = PARTNER_MASTER.find(p => raw.replace(/\s/g, "").includes(p.name.replace(/\s/g, "")) || p.name.replace(/\s/g, "").includes(raw.replace(/\s/g, "")));
       if (hit && !/\d/.test(raw)) { partner = hit.name; return; }
     }
+    /* 품목 줄이 아닌 것 건너뜀: [Web발신] 같은 꼬리표, 날짜·시간, 전화번호, 글자 없는 줄 */
+    if (/^\[[^\]]*\]$/.test(raw) || /^\d{2,4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}/.test(raw) || /^\d{1,2}:\d{2}/.test(raw)
+        || /^0\d{1,2}[\s\-]?\d{3,4}[\s\-]?\d{4}/.test(raw) || !/[가-힣A-Za-z]/.test(raw)) return;
     // "거래처:" "주문:" 같은 라벨 줄 스킵
     if (/^(거래처|주문|매장|업체|상호)\s*[:：]/.test(raw)) {
       const v = raw.split(/[:：]/)[1]?.trim();
@@ -5148,10 +5151,12 @@ function App() {
       const lines = applyMappings(partner, parsed.lines || []).filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
       return { date: dayOf(r.received_at), partner, pc, lines, q: (parsed.lines || []).some(l => l.hasQty), src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", srcText: (r.sender_name || r.sender ? "[" + [String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, ""), r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""), inboxId: r.id };
     });
-    const junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|택배|배송|명세서|청구/;
+    /* 늘 버림: 인증·금융·광고·전화 알림(캐치콜·부재중) / 등록 품목을 못 찾았을 때만 버림: 웹발신·택배·청구 같은 자동 문자 */
+    const junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|캐치콜|통화중|부재중|전화하셨|전화 하셨|콜키퍼|음성\s*메시지|음성사서함|발신번호/;
+    const softJunk = /\[(web|웹|국외|국제)\s*발신\]|택배|배송|명세서|청구|안내|알림/i;
     const orderish = new RegExp("\\d+(?:\\.\\d+)?\\s*(" + nmUnitAlt() + ")", "i");
     /* 전표로 만드는 글 = 은행·인증·광고·택배가 아니고, 등록 품목(또는 품목 매핑)을 찾았거나 "품목 수량" 줄("청양3", "고구마 3박스")이 있는 글 */
-    const made = made0.filter((m, i) => { const b = rows[i].body || ""; return !junk.test(b) && (m.lines.some(l => l.code) || m.q || orderish.test(b)); });
+    const made = made0.filter((m, i) => { const b = rows[i].body || ""; if (junk.test(b)) return false; const hasItem = m.lines.some(l => l.code); if (softJunk.test(b) && !hasItem) return false; return hasItem || m.q || orderish.test(b); });
     if (!made.length) return;
     setSalesList(prev => {
       let n = prev.length;

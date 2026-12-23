@@ -997,6 +997,7 @@ function parsePastedOrder(text) {
         return;
       }
     }
+    if (/^\[[^\]]*\]$/.test(raw) || /^\d{2,4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}/.test(raw) || /^\d{1,2}:\d{2}/.test(raw) || /^0\d{1,2}[\s\-]?\d{3,4}[\s\-]?\d{4}/.test(raw) || !/[가-힣A-Za-z]/.test(raw)) return;
     if (/^(매입처|주문|매장|업체|상호)\s*[:：]/.test(raw)) {
       var _raw$split$;
       var v = (_raw$split$ = raw.split(/[:：]/)[1]) === null || _raw$split$ === void 0 ? void 0 : _raw$split$.trim();

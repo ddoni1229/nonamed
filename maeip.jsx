@@ -219,6 +219,9 @@ function parsePastedOrder(text) {
       const hit = PARTNER_MASTER.find(p => raw.replace(/\s/g, "").includes(p.name.replace(/\s/g, "")) || p.name.replace(/\s/g, "").includes(raw.replace(/\s/g, "")));
       if (hit && !/\d/.test(raw)) { partner = hit.name; return; }
     }
+    /* 품목 줄이 아닌 것 건너뜀: [Web발신] 같은 꼬리표, 날짜·시간, 전화번호, 글자 없는 줄 */
+    if (/^\[[^\]]*\]$/.test(raw) || /^\d{2,4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}/.test(raw) || /^\d{1,2}:\d{2}/.test(raw)
+        || /^0\d{1,2}[\s\-]?\d{3,4}[\s\-]?\d{4}/.test(raw) || !/[가-힣A-Za-z]/.test(raw)) return;
     // "매입처:" "주문:" 같은 라벨 줄 스킵
     if (/^(매입처|주문|매장|업체|상호)\s*[:：]/.test(raw)) {
       const v = raw.split(/[:：]/)[1]?.trim();
