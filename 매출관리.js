@@ -13371,6 +13371,8 @@ function App() {
     _usePersistedList2 = _slicedToArray(_usePersistedList, 2),
     salesList = _usePersistedList2[0],
     setSalesList = _usePersistedList2[1];
+  var salesRef = useRef(salesList);
+  salesRef.current = salesList;
   useDocPublish("매출", salesList);
   var _useState275 = useState([]),
     _useState276 = _slicedToArray(_useState275, 2),
@@ -14510,7 +14512,27 @@ function App() {
       }
       return pull;
     }();
-    pull();
+    var fromNoti = /[?&]inbox=1/.test(location.search);
+    if (fromNoti) {
+      try {
+        history.replaceState(null, "", location.pathname);
+      } catch (e) {}
+    }
+    pull().then(function () {
+      if (!fromNoti || dead) return;
+      setTimeout(function () {
+        var cand = (salesRef.current || []).filter(function (x) {
+          return x.chk && /문자|카톡|sms|kakao/i.test(String(x.src || ""));
+        }).sort(function (a, b) {
+          var n = function n(x) {
+            return Number((/(\d+)$/.exec(String(x.id || "")) || [0, 0])[1]);
+          };
+          return String(b.date).localeCompare(String(a.date)) || n(b) - n(a);
+        });
+        setStatusFilter("확인필요");
+        if (cand[0]) openSaleEdit(cand[0]);
+      }, 400);
+    });
     var t = setInterval(pull, 60000);
     var onVis = function onVis() {
       if (document.visibilityState === "visible") pull();

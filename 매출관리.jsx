@@ -4729,6 +4729,7 @@ function App() {
   const visibleColumns = useMemo(() => allListCols.filter(c => !c.hidden), [allListCols]);
 
   const [salesList, setSalesList] = usePersistedList(NM_LIST_KEY.매출, SALES);
+  const salesRef = useRef(salesList); salesRef.current = salesList;
   useDocPublish("매출", salesList);
   const [manualPays, setManualPays] = useState([]);
   const cashPays = useCashPayments("매출");
@@ -5106,7 +5107,18 @@ function App() {
       try { const r = await A.sb.rpc("nm_inbox_take", { p_cid: cid, p_kind: "sales" }); if (!dead && !r.error && r.data && r.data.length) addInbox(r.data); } catch (e) {}
       busy = false;
     };
-    pull();
+    /* 앱 알림을 눌러 들어온 경우(?inbox=1): 바로 가져와서 받은 주문 전표를 엶 */
+    const fromNoti = /[?&]inbox=1/.test(location.search);
+    if (fromNoti) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+    pull().then(() => {
+      if (!fromNoti || dead) return;
+      setTimeout(() => {
+        const cand = (salesRef.current || []).filter(x => x.chk && /문자|카톡|sms|kakao/i.test(String(x.src || "")))
+          .sort((a, b) => { const n = (x) => Number((/(\d+)$/.exec(String(x.id || "")) || [0, 0])[1]); return String(b.date).localeCompare(String(a.date)) || n(b) - n(a); });
+        setStatusFilter("확인필요");
+        if (cand[0]) openSaleEdit(cand[0]);
+      }, 400);
+    });
     const t = setInterval(pull, 60000);
     const onVis = () => { if (document.visibilityState === "visible") pull(); };
     document.addEventListener("visibilitychange", onVis);

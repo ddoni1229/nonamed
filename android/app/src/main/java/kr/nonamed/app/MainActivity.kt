@@ -45,6 +45,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val START_URL = "https://ddoni1229.github.io/nonamed/login.html"
+        const val INBOX_URL = "https://ddoni1229.github.io/nonamed/%EB%A7%A4%EC%B6%9C%EA%B4%80%EB%A6%AC.html?inbox=1"   // 매출관리.html?inbox=1
+        const val EXTRA_INBOX = "nm_open_inbox"
         const val SITE_HOST = "ddoni1229.github.io"
         const val SITE_PATH = "/nonamed"
     }
@@ -164,7 +166,15 @@ class MainActivity : ComponentActivity() {
             }
         })
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(START_URL)
+        if (intent?.getBooleanExtra(EXTRA_INBOX, false) == true) web.loadUrl(INBOX_URL)
+        else if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(START_URL)
+    }
+
+    /** 알림을 눌러 들어옴(앱이 이미 열려 있을 때) → 매출 화면에서 받은 주문 전표 열기 */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_INBOX, false)) web.loadUrl(INBOX_URL)
     }
 
     /** 웹 → 앱 */

@@ -44,7 +44,7 @@ object NmNotify {
 
     fun sent(ctx: Context, lastBody: String, count: Int, pending: Int) {
         val text = firstLine(lastBody) + (if (count > 1) " 외 ${count - 1}건" else "")
-        show(ctx, "서버에 보냄" + (if (pending > 0) " · 대기 ${pending}건" else ""), text, 30 * 60_000L)
+        show(ctx, "주문 문자 받음 · 눌러서 전표 확인" + (if (pending > 0) " (대기 ${pending}건)" else ""), text, 30 * 60_000L, true)
     }
 
     fun waitingNet(ctx: Context, pending: Int) =
@@ -53,12 +53,13 @@ object NmNotify {
     fun needLogin(ctx: Context, pending: Int) =
         show(ctx, "로그인 필요 · 대기 ${pending}건", "앱을 한 번 열어 로그인하면 보냅니다", 0)
 
-    private fun show(ctx: Context, title: String, text: String, timeout: Long) {
+    private fun show(ctx: Context, title: String, text: String, timeout: Long, toInbox: Boolean = false) {
         try {
             if (!allowed(ctx)) return
             channel(ctx)
             val open = PendingIntent.getActivity(ctx, 0,
-                Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(MainActivity.EXTRA_INBOX, toInbox),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val b = NotificationCompat.Builder(ctx, CH)
                 .setSmallIcon(R.drawable.ic_fg)
