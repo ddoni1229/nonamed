@@ -1372,7 +1372,13 @@ function AccountMenu(_ref1) {
       setOpen(false);
       setModal("info");
     }
-  }, "\uD68C\uC0AC \uC815\uBCF4"), React.createElement("div", {
+  }, "\uD68C\uC0AC \uC815\uBCF4"), window.nmDesktopView && (window.nmDesktopView.phone() || window.nmDesktopView.on()) ? React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      setOpen(false);
+      window.nmDesktopView.set(!window.nmDesktopView.on());
+    }
+  }, window.nmDesktopView.on() ? "휴대폰 화면으로 보기" : "PC 화면으로 보기") : null, React.createElement("div", {
     className: "ac-menu-sep"
   }), React.createElement("button", {
     type: "button",

@@ -333,6 +333,7 @@ function AccountMenu({ className = "user-pill", chevron }) {
           <button type="button" onClick={() => { setOpen(false); setModal("members"); }}>구성원 관리</button>
           <button type="button" onClick={() => { setOpen(false); setModal("perms"); }}>권한 설정</button>
           <button type="button" onClick={() => { setOpen(false); setModal("info"); }}>회사 정보</button>
+          {window.nmDesktopView && (window.nmDesktopView.phone() || window.nmDesktopView.on()) ? <button type="button" onClick={() => { setOpen(false); window.nmDesktopView.set(!window.nmDesktopView.on()); }}>{window.nmDesktopView.on() ? "휴대폰 화면으로 보기" : "PC 화면으로 보기"}</button> : null}
           <div className="ac-menu-sep" />
           <button type="button" className="is-danger" onClick={logout}>로그아웃</button>
         </div>

@@ -2,6 +2,26 @@
    모든 화면에서 supabase-js · supabase-config.js 다음, babel 스크립트 전에 로드.
    화면 코드(account.jsx 등)는 기존처럼 localStorage 캐시(nonamed.session.v1 / nonamed.companies.v1)를 읽고,
    이 파일이 로그인할 때·화면을 열 때마다 서버(nm_* 표)에서 그 캐시를 다시 채운다. */
+/* 휴대폰에서 "PC 화면으로 보기": 화면 폭을 1280 으로 잡아 PC 화면 그대로 (이 기기에만, 서버 동기화 안 함) */
+(function () {
+  try {
+    if (localStorage.getItem("nm_desktop_view") === "1") {
+      var m = document.querySelector('meta[name="viewport"]');
+      var sc = Math.min(1, Math.round(((Math.min(screen.width || 1280, screen.height || 1280)) / 1280) * 1000) / 1000);
+      if (m) m.setAttribute("content", "width=1280, initial-scale=" + sc + ", minimum-scale=" + sc);
+      document.documentElement.classList.add("nm-desktop-view");
+    }
+  } catch (e) {}
+})();
+window.nmDesktopView = {
+  on: function () { try { return localStorage.getItem("nm_desktop_view") === "1"; } catch (e) { return false; } },
+  phone: function () { var w = Math.min(screen.width || 9999, screen.height || 9999); return w <= 900; },
+  set: function (v) {
+    try { if (v) localStorage.setItem("nm_desktop_view", "1"); else localStorage.removeItem("nm_desktop_view"); } catch (e) {}
+    try { if (window.NmApp && window.NmApp.setDesktop) window.NmApp.setDesktop(!!v); } catch (e) {}
+    location.reload();
+  }
+};
 (function () {
   var cfg = window.NM_SUPABASE || {};
   var LS_SESSION = "nonamed.session.v1", LS_COMP = "nonamed.companies.v1", ALIVE = "nonamed.sessionAlive.v1";

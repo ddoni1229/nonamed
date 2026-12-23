@@ -98,7 +98,11 @@ class MainActivity : ComponentActivity() {
             cacheMode = WebSettings.LOAD_DEFAULT
             mediaPlaybackRequiresUserGesture = true
             textZoom = 100                           // 폰 글꼴 크기 설정에 화면이 깨지지 않게
-            setSupportZoom(false)
+            useWideViewPort = true                   // 화면의 viewport 설정을 따름 (PC 화면으로 보기 = 폭 1280)
+            loadWithOverviewMode = true
+            displayZoomControls = false
+            builtInZoomControls = true
+            setSupportZoom(getSharedPreferences("nm_app", MODE_PRIVATE).getBoolean("desktop", false))   // PC 화면일 때만 손가락 확대
             userAgentString = "$userAgentString nonamedApp/1"
         }
         web.addJavascriptInterface(Bridge(), "NmApp")
@@ -195,6 +199,10 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun notiEnabled(): Boolean = notiAllowed()
         @JavascriptInterface fun openNotiSettings() { runOnUiThread { openNotiAccess() } }
         @JavascriptInterface fun pending(): Int = NmInbox.pendingCount(applicationContext)
+        @JavascriptInterface fun setDesktop(on: Boolean) {
+            getSharedPreferences("nm_app", MODE_PRIVATE).edit().putBoolean("desktop", on).apply()
+            runOnUiThread { web.settings.setSupportZoom(on) }
+        }
         @JavascriptInterface fun deviceInfo(): String = NmInbox.deviceInfo(applicationContext)
         @JavascriptInterface fun setDevice(json: String) { NmInbox.setDevice(applicationContext, json) }
         @JavascriptInterface fun revokeDevice() { NmInbox.revokeDevice(applicationContext) }
