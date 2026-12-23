@@ -1372,7 +1372,15 @@ function AccountMenu(_ref1) {
       setOpen(false);
       setModal("info");
     }
-  }, "\uD68C\uC0AC \uC815\uBCF4"), window.nmDesktopView && (window.nmDesktopView.phone() || window.nmDesktopView.on()) ? React.createElement("button", {
+  }, "\uD68C\uC0AC \uC815\uBCF4"), window.NmApp && window.NmApp.lockAvailable && window.NmApp.lockAvailable() ? React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      setOpen(false);
+      var on = !window.NmApp.lockOn();
+      window.NmApp.setLock(on);
+      if (typeof showToast === "function") showToast(on ? "앱 잠금을 켰습니다" : "앱 잠금을 껐습니다");
+    }
+  }, window.NmApp.lockOn() ? "앱 잠금 끄기" : "앱 잠금 켜기") : null, window.nmDesktopView && (window.nmDesktopView.phone() || window.nmDesktopView.on()) ? React.createElement("button", {
     type: "button",
     onClick: function onClick() {
       setOpen(false);

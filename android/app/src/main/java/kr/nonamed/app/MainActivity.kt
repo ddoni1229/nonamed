@@ -22,7 +22,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,7 +41,7 @@ import java.io.File
  *  - 웹이 NmApp.setSession(...) 으로 로그인 정보를 넘겨줌
  *  - 알림 접근 허용이 안 돼 있으면 처음 한 번 물어봄
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     companion object {
         const val START_URL = "https://ddoni1229.github.io/nonamed/login.html"
@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var web: WebView
+    private lateinit var lock: NmLock
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var cameraUri: Uri? = null
 
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
         web = WebView(this)
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        lock = NmLock(this, root)
 
         // 상태바·내비게이션바·키보드만큼 여백
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -155,6 +157,7 @@ class MainActivity : ComponentActivity() {
                     if (extras.isNotEmpty()) putExtra(Intent.EXTRA_INITIAL_INTENTS, extras.toTypedArray())
                 }
                 return try {
+                    lock.skipNext = true   // 사진·카메라에서 돌아올 때 잠그지 않음
                     pickFile.launch(chooser)
                     true
                 } catch (e: ActivityNotFoundException) {
@@ -203,6 +206,9 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("nm_app", MODE_PRIVATE).edit().putBoolean("desktop", on).apply()
             runOnUiThread { web.settings.setSupportZoom(on) }
         }
+        @JavascriptInterface fun lockOn(): Boolean = lock.enabled && lock.available()
+        @JavascriptInterface fun lockAvailable(): Boolean = lock.available()
+        @JavascriptInterface fun setLock(on: Boolean) { runOnUiThread { lock.enabled = on } }
         @JavascriptInterface fun deviceInfo(): String = NmInbox.deviceInfo(applicationContext)
         @JavascriptInterface fun setDevice(json: String) { NmInbox.setDevice(applicationContext, json) }
         @JavascriptInterface fun revokeDevice() { NmInbox.revokeDevice(applicationContext) }
@@ -221,8 +227,14 @@ class MainActivity : ComponentActivity() {
     /** 안드로이드 13+: 결과 알림을 띄우려면 알림 권한 필요 */
     private val notiPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    override fun onStop() {
+        super.onStop()
+        lock.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
+        lock.onResume()
         NmInbox.flush(this)
         val pref = getSharedPreferences("nm_app", MODE_PRIVATE)
         if (Build.VERSION.SDK_INT >= 33 && notiAllowed() && !pref.getBoolean("post_asked", false)
