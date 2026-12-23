@@ -47,6 +47,8 @@ class MainActivity : FragmentActivity() {
         const val START_URL = "https://ddoni1229.github.io/nonamed/login.html"
         const val INBOX_URL = "https://ddoni1229.github.io/nonamed/%EB%A7%A4%EC%B6%9C%EA%B4%80%EB%A6%AC.html?inbox=1"   // 매출관리.html?inbox=1
         const val EXTRA_INBOX = "nm_open_inbox"
+        const val EXTRA_FROM = "nm_open_from"   // 보낸 사람(번호 끝 8자리 또는 n:이름) — 그 사람 전표를 엶
+        fun inboxUrl(i: Intent?): String { val f = i?.getStringExtra(EXTRA_FROM).orEmpty(); return if (f.isEmpty()) INBOX_URL else INBOX_URL + "&from=" + android.net.Uri.encode(f) }
         const val HOME_URL = "https://ddoni1229.github.io/nonamed/dashboard.html"
         const val SITE_HOST = "ddoni1229.github.io"
         const val SITE_PATH = "/nonamed"
@@ -185,7 +187,7 @@ class MainActivity : FragmentActivity() {
             }
         })
 
-        if (intent?.getBooleanExtra(EXTRA_INBOX, false) == true) web.loadUrl(INBOX_URL)
+        if (intent?.getBooleanExtra(EXTRA_INBOX, false) == true) web.loadUrl(inboxUrl(intent))
         else if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(START_URL)
     }
 
@@ -193,7 +195,7 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_INBOX, false)) web.loadUrl(INBOX_URL)
+        if (intent.getBooleanExtra(EXTRA_INBOX, false)) web.loadUrl(inboxUrl(intent))
     }
 
     /** 웹 → 앱 */

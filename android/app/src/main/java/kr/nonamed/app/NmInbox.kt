@@ -77,6 +77,7 @@ object NmInbox {
                 put("sender_name", senderName)
                 put("body", body)
                 put("received_at", iso(postTime))
+                put("at", postTime)
                 put("dedup_key", dedup)
             })
             while (q.length() > 500) q.remove(0)
@@ -101,7 +102,7 @@ object NmInbox {
     }
 
     private fun flushNow(ctx: Context) {
-        var sent = 0; var lastBody = ""
+        val got = mutableListOf<JSONObject>()
         var stop: Result? = null
         while (true) {
             val item = synchronized(lock) { readQueue(ctx).optJSONObject(0) } ?: break
@@ -112,7 +113,7 @@ object NmInbox {
                     if (q.length() > 0 && q.optJSONObject(0)?.optString("dedup_key") == item.optString("dedup_key")) q.remove(0)
                     prefs(ctx).edit().putString(K_QUEUE, q.toString()).apply()
                 }
-                if (r == Result.DONE) { sent++; lastBody = item.optString("body") }
+                if (r == Result.DONE) got.add(item)
             } else { stop = r; break }   // 나중에
         }
         // 폰 알림으로 결과 알려주기
@@ -120,7 +121,7 @@ object NmInbox {
         when {
             pending > 0 && stop == Result.LATER_LOGIN -> NmNotify.needLogin(ctx, pending)
             pending > 0 -> { NmNotify.waitingNet(ctx, pending); NmFlushWorker.schedule(ctx) }
-            sent > 0 -> NmNotify.sent(ctx, lastBody, sent, 0)
+            got.isNotEmpty() -> NmNotify.sent(ctx, got)
         }
     }
 

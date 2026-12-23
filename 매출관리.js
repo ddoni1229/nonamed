@@ -14581,8 +14581,12 @@ function App() {
     showToast("확인필요 전표로 등록했습니다");
     openSaleEdit(rec);
   };
+  var INBOX_HOLD_KEY = "nonamed.sales.inboxHold.v1";
+  var entryEditRef = useRef(null);
+  entryEditRef.current = entryOpen && entryInitial ? entryInitial.editId || null : null;
   var addInbox = function addInbox(rows) {
     var plist = readPartnerList();
+    var bidi = /[\u2066-\u2069\u200e\u200f]/g;
     var dig = function dig(x) {
       return String(x || "").replace(/\D/g, "");
     };
@@ -14601,13 +14605,26 @@ function App() {
       var k = new Date(d.getTime() + 9 * 3600000);
       return k.toISOString().slice(0, 10);
     };
+    var tOf = function tOf(r) {
+      var t = Date.parse(r.received_at || "");
+      return isNaN(t) ? Date.now() : t;
+    };
+    var hm = function hm(t) {
+      return new Date(t + 9 * 3600000).toISOString().slice(11, 16);
+    };
+    var keyOf = function keyOf(r) {
+      var d = dig(r.sender);
+      if (d.length >= 8) return (r.source || "") + "|" + d.slice(-8);
+      var nm = String(r.sender_name || "").replace(bidi, "").trim();
+      return nm ? (r.source || "") + "|n:" + nm : "";
+    };
     var made0 = rows.map(function (r) {
       var parsed = parsePastedOrder(r.body || "") || {
         partner: "",
         lines: []
       };
       var nmOf = function nmOf(n) {
-        var t = String(n || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").split(" · ").pop().trim();
+        var t = String(n || "").replace(bidi, "").split(" · ").pop().trim();
         return t ? plist.find(function (p) {
           return String(p.name || "").trim() === t;
         }) || null : null;
@@ -14618,7 +14635,7 @@ function App() {
           sm = JSON.parse(localStorage.getItem(SENDER_MAP_KEY)) || [];
         } catch (e) {}
         var d = dig(r.sender),
-          nm = String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").trim();
+          nm = String(r.sender_name || "").replace(bidi, "").trim();
         var hit = sm.find(function (x) {
           return d.length >= 8 && x.phone === d;
         }) || sm.find(function (x) {
@@ -14645,8 +14662,11 @@ function App() {
           raw: l.raw
         };
       });
+      var t = tOf(r);
       return {
-        date: dayOf(r.received_at),
+        date: dayOf(t),
+        t: t,
+        key: keyOf(r),
         partner: partner,
         pc: pc,
         lines: lines,
@@ -14654,29 +14674,105 @@ function App() {
           return l.hasQty;
         }),
         src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자",
-        srcText: (r.sender_name || r.sender ? "[" + [String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, ""), r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""),
+        hdr: r.sender_name || r.sender ? "[" + [String(r.sender_name || "").replace(bidi, ""), r.sender].filter(Boolean).join(" ") + "]\n" : "",
+        text: hm(t) + " " + String(r.body || "").trim(),
+        body: r.body || "",
         inboxId: r.id
       };
+    }).sort(function (a, b) {
+      return a.t - b.t;
     });
     var junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|캐치콜|통화중|부재중|전화하셨|전화 하셨|콜키퍼|음성\s*메시지|음성사서함|발신번호/;
     var softJunk = /\[(web|웹|국외|국제)\s*발신\]|택배|배송|명세서|청구|안내|알림/i;
     var orderish = new RegExp("\\d+(?:\\.\\d+)?\\s*(" + nmUnitAlt() + ")", "i");
-    var made = made0.filter(function (m, i) {
-      var b = rows[i].body || "";
-      if (junk.test(b)) return false;
+    var chgRe = /취소|변경|바꿔|바꾸|수정|추가로|더\s*보내|빼\s*주|빼고|말고|잘못/;
+    var okOf = function okOf(m) {
+      var b = m.body;
       var hasItem = m.lines.some(function (l) {
         return l.code;
       });
       if (softJunk.test(b) && !hasItem) return false;
       return m.pc ? hasItem || m.q || orderish.test(b) : hasItem || m.q && orderish.test(b);
-    }).map(function (m, i, arr) {
-      return _objectSpread(_objectSpread({}, m), {}, {
-        chg: /취소|변경|바꿔|바꾸|수정|추가로|더\s*보내|빼\s*주|빼고|말고|잘못/.test(m.srcText || "")
+    };
+    var W = 5 * 60000,
+      now = Date.now();
+    var hold = [];
+    try {
+      hold = (JSON.parse(localStorage.getItem(INBOX_HOLD_KEY)) || []).filter(function (h) {
+        return now - h.t < 30 * 60000;
       });
+    } catch (e) {}
+    var cur = salesRef.current || [],
+      openId = entryEditRef.current;
+    var groups = [],
+      upd = {};
+    made0.forEach(function (m) {
+      if (junk.test(m.body)) return;
+      var ok = okOf(m),
+        chg = chgRe.test(m.body);
+      var g = m.key ? groups.slice().reverse().find(function (x) {
+        return x.key === m.key && m.t - x.t <= W;
+      }) : null;
+      if (!g && m.key) {
+        var v = cur.find(function (x) {
+          return !x.deleted && x.chk && x.srcKey === m.key && x.id !== openId && Math.abs(m.t - (x.srcAt || 0)) <= W;
+        });
+        if (v) g = upd[v.id] || (upd[v.id] = {
+          id: v.id,
+          key: m.key,
+          t: v.srcAt || m.t,
+          texts: [],
+          lines: [],
+          pc: "",
+          partner: "",
+          chg: false
+        });
+      }
+      if (g) {
+        var _g$lines;
+        g.texts.push(m.text);
+        if (ok) _callSpread((_g$lines = g.lines).push, _g$lines, _toConsumableArray(m.lines));
+        g.t = Math.max(g.t, m.t);
+        if (chg) g.chg = true;
+        if (!g.pc && m.pc) {
+          g.pc = m.pc;
+          g.partner = m.partner;
+        }
+        if (g.id) g.n = (g.n || 0) + 1;
+        return;
+      }
+      if (!ok) {
+        if (m.key && !softJunk.test(m.body)) hold.push({
+          key: m.key,
+          t: m.t,
+          text: m.text
+        });
+        return;
+      }
+      var pre = hold.filter(function (h) {
+        return h.key === m.key && m.t - h.t <= W && m.t >= h.t;
+      });
+      hold = hold.filter(function (h) {
+        return pre.indexOf(h) < 0;
+      });
+      groups.push(_objectSpread(_objectSpread({}, m), {}, {
+        texts: [].concat(_toConsumableArray(pre.map(function (h) {
+          return h.text;
+        })), [m.text]),
+        lines: _toConsumableArray(m.lines),
+        chg: chg
+      }));
     });
-    if (!made.length) return;
+    try {
+      localStorage.setItem(INBOX_HOLD_KEY, JSON.stringify(hold.slice(-50)));
+    } catch (e) {}
+    var merged = Object.keys(upd).length ? Object.values(upd).reduce(function (a, u) {
+      return a + (u.n || 0);
+    }, 0) : 0;
+    if (!groups.length && !merged) return;
     setSalesList(function (prev) {
       var n = prev.length;
+      var chgHint = "수정·취소 문자일 수 있음 — 기존 전표를 고쳐야 할 수도";
       var hintOf = function hintOf(m) {
         var h = [];
         if (m.pc) {
@@ -14685,10 +14781,27 @@ function App() {
           });
           if (d) h.push("같은 날 " + (m.partner || "같은 거래처") + " 전표 " + d.id + " 있음 — 중복인지 확인");
         }
-        if (m.chg) h.push("수정·취소 문자일 수 있음 — 기존 전표를 고쳐야 할 수도");
+        if (m.chg) h.push(chgHint);
         return h.join("\n");
       };
-      var recs = made.map(function (m) {
+      var next = prev.map(function (x) {
+        var u = upd[x.id];
+        if (!u) return x;
+        var real = (x.lines || []).filter(function (l) {
+          return (l.name || "").trim() || l.code;
+        });
+        var lines = [].concat(_toConsumableArray(real), _toConsumableArray(u.lines));
+        var hint = u.chg && !String(x.hint || "").includes(chgHint) ? [x.hint, chgHint].filter(Boolean).join("\n") : x.hint;
+        return stampSaved(_objectSpread(_objectSpread({}, x), {}, {
+          lines: lines.length ? lines : x.lines,
+          srcText: String(x.srcText || "") + "\n" + u.texts.join("\n"),
+          srcAt: u.t,
+          partner: x.partner || u.partner,
+          partnerCode: x.partnerCode || u.pc,
+          hint: hint || undefined
+        }));
+      });
+      var recs = groups.map(function (m) {
         return stampSaved(_objectSpread(_objectSpread({}, mk("S-26-" + String(1000 + ++n).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{
           code: "",
           name: "",
@@ -14699,14 +14812,16 @@ function App() {
         }], m.pc)), {}, {
           chk: "need",
           src: m.src,
-          srcText: m.srcText,
+          srcText: m.hdr + m.texts.join("\n"),
+          srcKey: m.key || undefined,
+          srcAt: m.t,
           inboxId: m.inboxId,
           hint: hintOf(m) || undefined
         }));
       });
-      return [].concat(_toConsumableArray(recs.reverse()), _toConsumableArray(prev));
+      return [].concat(_toConsumableArray(recs.reverse()), _toConsumableArray(next));
     });
-    showToast("받은 주문 " + made.length + "건을 확인필요로 가져왔습니다");
+    showToast([groups.length ? "받은 주문 " + groups.length + "건을 확인필요로 가져왔습니다" : "", merged ? "같은 사람 문자 " + merged + "건을 앞 전표에 합쳤습니다" : ""].filter(Boolean).join(" · "));
   };
   useEffect(function () {
     var A = window.nmAuth;
@@ -14759,6 +14874,7 @@ function App() {
       return pull;
     }();
     var fromNoti = /[?&]inbox=1/.test(location.search);
+    var fromWho = new URLSearchParams(location.search).get("from") || "";
     if (fromNoti) {
       try {
         history.replaceState(null, "", location.pathname);
@@ -14767,9 +14883,13 @@ function App() {
     pull().then(function () {
       if (!fromNoti || dead) return;
       setTimeout(function () {
-        var cand = (salesRef.current || []).filter(function (x) {
+        var all = (salesRef.current || []).filter(function (x) {
           return x.chk && /문자|카톡|sms|kakao/i.test(String(x.src || ""));
-        }).sort(function (a, b) {
+        });
+        var mine = fromWho ? all.filter(function (x) {
+          return String(x.srcKey || "").split("|").slice(1).join("|") === fromWho;
+        }) : [];
+        var cand = (mine.length ? mine : all).sort(function (a, b) {
           var n = function n(x) {
             return Number((/(\d+)$/.exec(String(x.id || "")) || [0, 0])[1]);
           };

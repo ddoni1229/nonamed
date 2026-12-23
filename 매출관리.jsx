@@ -5157,17 +5157,24 @@ function App() {
   };
   /* 받은 주문함(nm_inbox) — nonamed 앱이 모은 문자·카톡 주문을 가져와 '확인필요' 전표로 (매크로 없이 원문 그대로)
      거래처: 문자에 거래처명이 있으면 그 이름, 없으면 보낸 번호를 거래처 전화·휴대전화(뒤 8자리)와 맞춤 */
+  /* 받은 문자 → 확인필요 전표. 같은 사람(번호)이 5분 안에 보낸 문자는 한 전표로 합침(아직 확인 안 한 전표만, 지금 열려 있는 전표는 빼고) */
+  const INBOX_HOLD_KEY = "nonamed.sales.inboxHold.v1";
+  const entryEditRef = useRef(null); entryEditRef.current = entryOpen && entryInitial ? entryInitial.editId || null : null;
   const addInbox = (rows) => {
     const plist = readPartnerList();
+    const bidi = /[\u2066-\u2069\u200e\u200f]/g;
     const dig = (x) => String(x || "").replace(/\D/g, "");
     const byPhone = (ph) => { const d = dig(ph); if (d.length < 8) return null; return plist.find(p => [p.phone, p.mobile, p.tel].some(v => { const e = dig(v); return e.length >= 8 && e.slice(-8) === d.slice(-8); })) || null; };
     const dayOf = (t) => { const d = new Date(t || Date.now()); const k = new Date(d.getTime() + 9 * 3600000); return k.toISOString().slice(0, 10); };
+    const tOf = (r) => { const t = Date.parse(r.received_at || ""); return isNaN(t) ? Date.now() : t; };
+    const hm = (t) => new Date(t + 9 * 3600000).toISOString().slice(11, 16);
+    const keyOf = (r) => { const d = dig(r.sender); if (d.length >= 8) return (r.source || "") + "|" + d.slice(-8); const nm = String(r.sender_name || "").replace(bidi, "").trim(); return nm ? (r.source || "") + "|n:" + nm : ""; };
     const made0 = rows.map(r => {
       const parsed = parsePastedOrder(r.body || "") || { partner: "", lines: [] };
-      const nmOf = (n) => { const t = String(n || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").split(" · ").pop().trim(); return t ? (plist.find(p => String(p.name || "").trim() === t) || null) : null; };
+      const nmOf = (n) => { const t = String(n || "").replace(bidi, "").split(" · ").pop().trim(); return t ? (plist.find(p => String(p.name || "").trim() === t) || null) : null; };
       const bySender = () => {
         let sm = []; try { sm = JSON.parse(localStorage.getItem(SENDER_MAP_KEY)) || []; } catch (e) {}
-        const d = dig(r.sender), nm = String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, "").trim();
+        const d = dig(r.sender), nm = String(r.sender_name || "").replace(bidi, "").trim();
         const hit = sm.find(x => d.length >= 8 && x.phone === d) || sm.find(x => !x.phone && nm && x.name === nm);
         return hit ? (plist.find(p => String(p.code) === String(hit.code)) || null) : null;
       };
@@ -5175,33 +5182,59 @@ function App() {
       const partner = parsed.partner || (ph ? ph.name : "");
       const pc = ph ? String(ph.code || ph.id || "") : (partner ? (nmPartnerCode(partner) || "") : "");
       const lines = applyMappings(partner, parsed.lines || []).filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
-      return { date: dayOf(r.received_at), partner, pc, lines, q: (parsed.lines || []).some(l => l.hasQty), src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", srcText: (r.sender_name || r.sender ? "[" + [String(r.sender_name || "").replace(/[\u2066-\u2069\u200e\u200f]/g, ""), r.sender].filter(Boolean).join(" ") + "]\n" : "") + (r.body || ""), inboxId: r.id };
-    });
+      const t = tOf(r);
+      return { date: dayOf(t), t, key: keyOf(r), partner, pc, lines, q: (parsed.lines || []).some(l => l.hasQty), src: r.source === "kakao" ? "카톡" : r.source === "photo" ? "사진" : "문자", hdr: (r.sender_name || r.sender ? "[" + [String(r.sender_name || "").replace(bidi, ""), r.sender].filter(Boolean).join(" ") + "]\n" : ""), text: hm(t) + " " + String(r.body || "").trim(), body: r.body || "", inboxId: r.id };
+    }).sort((a, b) => a.t - b.t);
     /* 늘 버림: 인증·금융·광고·전화 알림(캐치콜·부재중) / 등록 품목을 못 찾았을 때만 버림: 웹발신·택배·청구 같은 자동 문자 */
     const junk = /인증번호|인증 번호|입금|출금|잔액|승인|결제|광고|수신거부|무료거부|캐치콜|통화중|부재중|전화하셨|전화 하셨|콜키퍼|음성\s*메시지|음성사서함|발신번호/;
     const softJunk = /\[(web|웹|국외|국제)\s*발신\]|택배|배송|명세서|청구|안내|알림/i;
     const orderish = new RegExp("\\d+(?:\\.\\d+)?\\s*(" + nmUnitAlt() + ")", "i");
-    /* 전표로 만드는 글 = 은행·인증·광고·택배가 아니고, 등록 품목(또는 품목 매핑)을 찾았거나 "품목 수량" 줄("청양3", "고구마 3박스")이 있는 글 */
-    /* 아는 보낸 사람(거래처를 찾음) = 품목·수량 줄·숫자+단위 중 하나면 / 모르는 사람(카톡 단톡방 포함) = 등록 품목을 찾았거나 "품목 수량+단위"가 있어야 */
-    const made = made0.filter((m, i) => {
-      const b = rows[i].body || ""; if (junk.test(b)) return false;
-      const hasItem = m.lines.some(l => l.code); if (softJunk.test(b) && !hasItem) return false;
-      return m.pc ? (hasItem || m.q || orderish.test(b)) : (hasItem || (m.q && orderish.test(b)));
-    }).map((m, i, arr) => ({ ...m, chg: /취소|변경|바꿔|바꾸|수정|추가로|더\s*보내|빼\s*주|빼고|말고|잘못/.test(m.srcText || "") }));
-    if (!made.length) return;
+    const chgRe = /취소|변경|바꿔|바꾸|수정|추가로|더\s*보내|빼\s*주|빼고|말고|잘못/;
+    /* 전표로 만드는 글 = 은행·인증·광고·택배가 아니고, 등록 품목(또는 품목 매핑)을 찾았거나 "품목 수량" 줄이 있는 글
+       아는 보낸 사람(거래처를 찾음) = 품목·수량 줄·숫자+단위 중 하나면 / 모르는 사람 = 등록 품목을 찾았거나 "품목 수량+단위"가 있어야 */
+    const okOf = (m) => { const b = m.body; const hasItem = m.lines.some(l => l.code); if (softJunk.test(b) && !hasItem) return false; return m.pc ? (hasItem || m.q || orderish.test(b)) : (hasItem || (m.q && orderish.test(b))); };
+    const W = 5 * 60000, now = Date.now();
+    let hold = []; try { hold = (JSON.parse(localStorage.getItem(INBOX_HOLD_KEY)) || []).filter(h => now - h.t < 30 * 60000); } catch (e) {}
+    const cur = salesRef.current || [], openId = entryEditRef.current;
+    const groups = [], upd = {};
+    made0.forEach(m => {
+      if (junk.test(m.body)) return;
+      const ok = okOf(m), chg = chgRe.test(m.body);
+      let g = m.key ? groups.slice().reverse().find(x => x.key === m.key && m.t - x.t <= W) : null;
+      if (!g && m.key) {
+        const v = cur.find(x => !x.deleted && x.chk && x.srcKey === m.key && x.id !== openId && Math.abs(m.t - (x.srcAt || 0)) <= W);
+        if (v) g = upd[v.id] || (upd[v.id] = { id: v.id, key: m.key, t: v.srcAt || m.t, texts: [], lines: [], pc: "", partner: "", chg: false });
+      }
+      if (g) { g.texts.push(m.text); if (ok) g.lines.push(...m.lines); g.t = Math.max(g.t, m.t); if (chg) g.chg = true; if (!g.pc && m.pc) { g.pc = m.pc; g.partner = m.partner; } if (g.id) g.n = (g.n || 0) + 1; return; }
+      if (!ok) { if (m.key && !softJunk.test(m.body)) hold.push({ key: m.key, t: m.t, text: m.text }); return; }
+      const pre = hold.filter(h => h.key === m.key && m.t - h.t <= W && m.t >= h.t);
+      hold = hold.filter(h => pre.indexOf(h) < 0);
+      groups.push({ ...m, texts: [...pre.map(h => h.text), m.text], lines: [...m.lines], chg });
+    });
+    try { localStorage.setItem(INBOX_HOLD_KEY, JSON.stringify(hold.slice(-50))); } catch (e) {}
+    const merged = Object.keys(upd).length ? Object.values(upd).reduce((a, u) => a + (u.n || 0), 0) : 0;
+    if (!groups.length && !merged) return;
     setSalesList(prev => {
       let n = prev.length;
       /* 같은 거래처·같은 날 전표가 이미 있으면 "중복 의심", 수정·취소 말이 있으면 표시 */
+      const chgHint = "수정·취소 문자일 수 있음 — 기존 전표를 고쳐야 할 수도";
       const hintOf = (m) => {
         const h = [];
         if (m.pc) { const d = prev.find(x => !x.deleted && String(x.partnerCode || "") === m.pc && x.date === m.date); if (d) h.push("같은 날 " + (m.partner || "같은 거래처") + " 전표 " + d.id + " 있음 — 중복인지 확인"); }
-        if (m.chg) h.push("수정·취소 문자일 수 있음 — 기존 전표를 고쳐야 할 수도");
+        if (m.chg) h.push(chgHint);
         return h.join("\n");
       };
-      const recs = made.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{ code: "", name: "", spec: "", qty: "", price: "", tax: "과세" }], m.pc), chk: "need", src: m.src, srcText: m.srcText, inboxId: m.inboxId, hint: hintOf(m) || undefined }));
-      return [...recs.reverse(), ...prev];
+      const next = prev.map(x => {
+        const u = upd[x.id]; if (!u) return x;
+        const real = (x.lines || []).filter(l => (l.name || "").trim() || l.code);
+        const lines = [...real, ...u.lines];
+        const hint = u.chg && !String(x.hint || "").includes(chgHint) ? [x.hint, chgHint].filter(Boolean).join("\n") : x.hint;
+        return stampSaved({ ...x, lines: lines.length ? lines : x.lines, srcText: String(x.srcText || "") + "\n" + u.texts.join("\n"), srcAt: u.t, partner: x.partner || u.partner, partnerCode: x.partnerCode || u.pc, hint: hint || undefined });
+      });
+      const recs = groups.map(m => stampSaved({ ...mk("S-26-" + String(1000 + (++n)).slice(1), m.date, m.partner, "", "주문", m.lines.length ? m.lines : [{ code: "", name: "", spec: "", qty: "", price: "", tax: "과세" }], m.pc), chk: "need", src: m.src, srcText: m.hdr + m.texts.join("\n"), srcKey: m.key || undefined, srcAt: m.t, inboxId: m.inboxId, hint: hintOf(m) || undefined }));
+      return [...recs.reverse(), ...next];
     });
-    showToast("받은 주문 " + made.length + "건을 확인필요로 가져왔습니다");
+    showToast([groups.length ? "받은 주문 " + groups.length + "건을 확인필요로 가져왔습니다" : "", merged ? "같은 사람 문자 " + merged + "건을 앞 전표에 합쳤습니다" : ""].filter(Boolean).join(" · "));
   };
   useEffect(() => {
     const A = window.nmAuth; if (!A || !A.on || !A.sb) return;
@@ -5215,11 +5248,14 @@ function App() {
     };
     /* 앱 알림을 눌러 들어온 경우(?inbox=1): 바로 가져와서 받은 주문 전표를 엶 */
     const fromNoti = /[?&]inbox=1/.test(location.search);
+    const fromWho = new URLSearchParams(location.search).get("from") || "";
     if (fromNoti) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
     pull().then(() => {
       if (!fromNoti || dead) return;
       setTimeout(() => {
-        const cand = (salesRef.current || []).filter(x => x.chk && /문자|카톡|sms|kakao/i.test(String(x.src || "")))
+        const all = (salesRef.current || []).filter(x => x.chk && /문자|카톡|sms|kakao/i.test(String(x.src || "")));
+        const mine = fromWho ? all.filter(x => String(x.srcKey || "").split("|").slice(1).join("|") === fromWho) : [];
+        const cand = (mine.length ? mine : all)
           .sort((a, b) => { const n = (x) => Number((/(\d+)$/.exec(String(x.id || "")) || [0, 0])[1]); return String(b.date).localeCompare(String(a.date)) || n(b) - n(a); });
         setStatusFilter("확인필요");
         if (cand[0]) openSaleEdit(cand[0]);
