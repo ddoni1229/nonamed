@@ -4773,11 +4773,7 @@ function App() {
       }, v.name)));
     })))) : null);
   }() : null), React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 8
-    }
+    className: "page-actions"
   }, view === "조회" ? React.createElement(React.Fragment, null, cfg ? React.createElement(ViewPresetMenu, {
     views: cc.views,
     activeCode: cc.activeView,
@@ -4794,6 +4790,7 @@ function App() {
   }) : null) : null, React.createElement("button", {
     type: "button",
     className: "btn-ghost",
+    title: "\uC5D1\uC140 \uBC1B\uAE30",
     disabled: cfg,
     onClick: function onClick() {
       if (!cfg) exportExcel();
@@ -4801,6 +4798,7 @@ function App() {
   }, I.download, " excel"), React.createElement("button", {
     type: "button",
     className: "btn-ghost",
+    title: "\uC5D1\uC140 \uC77C\uAD04 \uB4F1\uB85D",
     onClick: function onClick() {
       return setImportOpen(true);
     }

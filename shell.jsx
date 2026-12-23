@@ -585,6 +585,18 @@ Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, S
       'body .page-actions > .btn-ghost:has(> svg):not(.is-on-cfg){width:34px;padding:0!important;gap:0;justify-content:center;font-size:0!important;}' +
       'body .view-tabs{padding:3px!important;}' +
       'body .view-tab{padding:5px 14px!important;font-size:13px!important;}' +
+      /* 탭·신규·아이콘 버튼을 한 줄로: 최근 전표 줄은 빼고 탭·아이콘을 좁게 */
+      'body .page-head .hist-strip{display:none!important;}' +
+      'body .page-head .view-tab{padding:5px 7px!important;}' +
+      'body .page-head{column-gap:6px!important;}body .page-head .page-head-l{gap:6px!important;}' +
+      'body .page-head .page-actions{gap:4px!important;}' +
+      'body .page-head .page-actions > .btn-ghost:has(> svg):not(.is-on-cfg),body .page-head .page-actions .nm-cfgm-wrap > .btn-ghost{width:30px!important;min-width:0!important;height:30px!important;padding:0!important;justify-content:center;}' +
+      'body .page-head .title-add{height:30px!important;}' +
+      'body .view-row{flex-wrap:nowrap!important;gap:6px!important;align-items:center!important;}' +
+      'body .view-row .view-tab{padding:5px 7px!important;}' +
+      'body .view-row .sv-src{display:none!important;}' +
+      'body .view-row .adj-btn{height:30px!important;padding:0 10px 0 7px!important;font-size:12.5px!important;flex:none;margin-left:auto;}' +
+      'body .view-row .adj-btn svg{width:13px;height:13px;}' +
       'body .toolbar{padding:6px 8px!important;gap:6px!important;}' +
       'body .toolbar .list-search{height:34px!important;}' +
       'body .toolbar .period-search{height:30px;padding:0 10px;font-size:12.5px;}' +

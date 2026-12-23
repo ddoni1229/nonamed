@@ -1343,12 +1343,12 @@ function App() {
                 </div>
               ); })() : null}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div className="page-actions">
               {view === "조회" ? <React.Fragment>
               {cfg ? <ViewPresetMenu views={cc.views} activeCode={cc.activeView} enabled={cfg} onApply={cc.applyView} onSaveNew={() => setSaveOpen(true)} onOverwrite={(c) => setOwCode(c)} onRename={cc.renameView} onDelete={cc.deleteView} /> : null}
               </React.Fragment> : null}
-              <button type="button" className="btn-ghost" disabled={cfg} onClick={() => { if (!cfg) exportExcel(); }}>{I.download} excel</button>
-              <button type="button" className="btn-ghost" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
+              <button type="button" className="btn-ghost" title="엑셀 받기" disabled={cfg} onClick={() => { if (!cfg) exportExcel(); }}>{I.download} excel</button>
+              <button type="button" className="btn-ghost" title="엑셀 일괄 등록" onClick={() => setImportOpen(true)}><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg> 엑셀 일괄 등록</button>
               <button type="button" className={`btn-ghost ${cfg ? "is-on-cfg" : ""}`} onClick={() => { if (cfg) setDonePrompt(true); else setCfg(true); }}><CfgLabel on={cfg} /></button>
             </div>
           </header>
