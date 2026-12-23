@@ -1271,7 +1271,6 @@ body:has(.wg-arr .is-moving){ cursor:grabbing; }
 .wg{ flex:0 0 auto; box-sizing:border-box; } .wg:not(.is-free){ max-width:100%; }
 .wg.is-1{ width:320px; } .wg.is-2{ width:656px; } .wg.is-3{ width:992px; } .wg.is-4{ width:1328px; }
 .wg.is-freeh{ display:flex; flex-direction:column; overflow:hidden; } .wg.is-freeh .wg-body{ flex:1; min-height:0; overflow:auto; }
-@media (max-width:760px){ .wg-scroll{ overflow:visible; } .wg-grid{ flex-direction:column; align-items:stretch; } .wg-grid.wg-freelay{ display:flex; height:auto !important; } .wg-grid.wg-freelay > .wg{ position:static; } .wg, .wg.is-1, .wg.is-2, .wg.is-3, .wg.is-4{ width:auto !important; height:auto !important; } .wg-rz{ display:none; } }
 .wg{ position:relative; }
 .wg.is-drag{ box-shadow:0 0 0 2px #111; }
 .wg-rz{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; cursor:nwse-resize; touch-action:none; border-radius:4px; opacity:0; transition:opacity .15s;

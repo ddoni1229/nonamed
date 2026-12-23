@@ -3084,22 +3084,20 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   const showMemo = cfg.cols.some(c => c.key === "memo");
 
   return ReactDOM.createPortal(
-    <div className={"me-root" + (step === 3 ? " is-pc" : "")} role="dialog" aria-modal="true" aria-label={title}>
+    <div className={"me-root" + (step === 3 ? " is-pc" : " is-pick")} role="dialog" aria-modal="true" aria-label={title}>
       <header className="me-top">
         {pcLike ? <b className="me-title">{title}</b> : null}
         {pcLike ? <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 16)}</button> : <>
         {step > 1 ? <button type="button" className="me-ico" onClick={() => setStep(step - 1)} aria-label="이전">{meIc(ME_I.back, 18)}</button>
           : <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 18)}</button>}
-        <b className="me-title">{title}</b>
+        <b className="me-title">{step === 1 ? cfg.partnerLabel + " 선택" : step === 2 ? "품목 선택" : title}</b>
         {step > 1 ? <button type="button" className="me-ico" onClick={close} aria-label="닫기">{meIc(ME_I.x, 16)}</button> : null}
-        <span className="me-step">{step} / 3</span></>}
+        </>}
       </header>
-      {pcLike ? null : <div className="me-prog" aria-hidden="true">{[1, 2, 3].map(n => <span key={n} className={n <= step ? "is-on" : ""} />)}</div>}
 
       <div className="me-body">
         {step === 1 ? (
           <>
-            <h1 className="me-h">어느 {cfg.partnerLabel}인가요?</h1>
             <label className="me-search">{meIc(ME_I.search)}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={cfg.partnerLabel + " 이름 · 대표 · 전화번호"} aria-label={cfg.partnerLabel + " 검색"} /></label>
             <div className="me-sub"><b>{q.trim() ? "검색 결과" : "최근 거래한 곳"}</b></div>
             <div className="me-tray">
@@ -3117,7 +3115,6 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
         {step === 2 ? (
           <>
             <button type="button" className="me-chip" onClick={() => setStep(1)}><span className="me-av is-sm">{partner.slice(0, 1)}</span>{partner}<em>바꾸기</em></button>
-            <h1 className="me-h">품목을 담아 주세요</h1>
             <label className="me-search">{meIc(ME_I.search)}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="품목명 · 코드 · 규격" aria-label="품목 검색" /></label>
             <div className="me-seg" role="group" aria-label="목록">
               <button type="button" className={tab === "freq" ? "is-on" : ""} aria-pressed={tab === "freq"} onClick={() => setTab("freq")}>이 {cfg.partnerLabel} 자주</button>
@@ -3296,12 +3293,8 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 .me-root :focus-visible{ outline:2px solid #111; outline-offset:2px; }
 .me-top{ display:flex; align-items:center; gap:4px; padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px; }
 .me-title{ flex:1; font-size:16px; font-weight:600; padding-left:4px; }
-.me-step{ font-size:13px; color:#6B6B6B; padding:0 10px 0 4px; }
 .me-ico{ width:44px; height:44px; flex:none; border:0; border-radius:10px; background:transparent; display:grid; place-items:center; }
 .me-ico.is-soft{ width:40px; height:40px; background:#F3F3F3; }
-.me-prog{ display:flex; gap:4px; padding:0 16px; }
-.me-prog span{ flex:1; height:4px; border-radius:2px; background:#DDDDDD; transition:background .2s; }
-.me-prog span.is-on{ background:#111; }
 .me-body{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:18px 16px 20px; display:flex; flex-direction:column; gap:12px; }
 .me-body > *{ flex-shrink:0; }
 .me-h{ margin:4px 0 0; font-size:24px; font-weight:700; letter-spacing:-.03em; }
@@ -3342,6 +3335,22 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 .me-err{ margin:0; font-size:13px; color:#C2410C; font-weight:500; }
 .me-total{ display:flex; justify-content:space-between; align-items:baseline; }
 .me-total span{ font-size:14px; font-weight:600; }.me-total b{ font-size:24px; font-weight:700; letter-spacing:-.02em; }
+.me-root.is-pick{ background:#fff; }
+.me-root.is-pick .me-top{ border-bottom:1px solid #EDEDED; padding-bottom:8px; }
+.me-root.is-pick .me-body{ padding-top:12px; gap:10px; }
+.me-root.is-pick .me-search{ background:#F3F3F3; height:48px; }
+.me-root.is-pick .me-tray{ background:transparent; padding:0; gap:0; border-radius:0; margin:0 -16px; }
+.me-root.is-pick .me-card{ border-radius:0; min-height:68px; padding:12px 20px; border-bottom:1px solid #F1F1F1; }
+.me-root.is-pick .me-card.is-sel{ box-shadow:none; }
+.me-root.is-pick .me-c-main b{ font-size:16px; font-weight:500; }
+.me-root.is-pick .me-c-main em{ font-size:13px; color:#8A8A8A; }
+.me-root.is-pick .me-card > svg{ color:#BDBDBD; }
+.me-root.is-pick .me-av{ width:36px; height:36px; background:#F1F1F1; color:#444; }
+.me-root.is-pick .me-qty{ background:transparent; color:#111; font-size:17px; font-weight:700; padding:0; }
+.me-root.is-pick .me-add{ border:0; background:#F3F3F3; width:34px; height:34px; }
+.me-root.is-pick .me-sub{ padding:6px 4px 0; color:#6B6B6B; }
+.me-root.is-pick .me-sub b{ font-weight:500; }
+.me-root.is-pick .me-chip{ border:0; background:#F3F3F3; }
 .me-root.is-pc{ background:#fff; }
 .me-root.is-pc .me-foot{ flex-direction:row; align-items:center; gap:8px; background:#fff; }
 .me-root.is-pc .me-total{ flex:1; justify-content:flex-start; gap:8px; }
