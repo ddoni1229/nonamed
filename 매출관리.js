@@ -15626,6 +15626,7 @@ function App() {
     records: salesList,
     customCols: entryCols,
     calcCustom: calcUnifiedCustom,
+    NewItem: NewItemModal,
     initial: entryInitial,
     onSave: handleEntrySave,
     onClose: function onClose() {

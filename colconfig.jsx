@@ -3002,7 +3002,10 @@ function meConfig(ns, customCols) {
   return { cols, head, partnerLabel: gLabel("partner", "거래처") };
 }
 
-function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = [], mgrs = [], records = [], customCols = [], calcCustom, initial, onSave, onClose, onMap }) {
+/* 한글을 자모로 풀기(가 → ㄱㅏ) — 비슷한 품목 찾기용 */
+function meJamo(s) { let o = ""; for (const ch of String(s || "")) { const c = ch.charCodeAt(0) - 0xAC00; if (c >= 0 && c < 11172) { o += String.fromCharCode(0x1100 + Math.floor(c / 588), 0x1161 + Math.floor((c % 588) / 28)); if (c % 28) o += String.fromCharCode(0x11A7 + (c % 28)); } else o += ch; } return o; }
+function meLev(a, b) { const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n); let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = [], mgrs = [], records = [], customCols = [], calcCustom, initial, onSave, onClose, onMap, NewItem }) {
   const cfg = React.useMemo(() => meConfig(ns, customCols), [ns, customCols]);
   const editing = !!(initial && initial.editId);
   const [step, setStep] = React.useState(editing ? 3 : 1);
@@ -3062,7 +3065,15 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
   };
   const dropLine = () => { setLines(p => p.filter((_, i) => i !== sheet.idx)); setSheet(null); };
   /* 코드 없는 줄(문자·카톡으로 들어온 글) → 등록 품목 고르기. 고르면 다음부터 같은 글은 자동으로 (품목 매핑) */
-  const recoFor = (l) => { const k = String(l.raw || l.name || "").replace(/\s/g, "").toLowerCase(); if (!k) return []; return items.filter(it => { const n = String(it.name || "").replace(/\s/g, "").toLowerCase(); return n && (k.includes(n) || n.includes(k)); }).sort((a, b) => b.name.length - a.name.length).slice(0, 6); };
+  /* 비슷한 품목: 이름이 서로 들어 있거나, 자모로 풀어 글자가 비슷한 것(당긍→당근) */
+  const recoFor = (l) => {
+    const k = String(l.raw || l.name || "").replace(/\s/g, "").toLowerCase(); if (!k) return [];
+    const kn = String(l.name || "").replace(/\s/g, "").toLowerCase() || k;
+    const ja = meJamo(kn);
+    return items.map(it => { const n = String(it.name || "").replace(/\s/g, "").toLowerCase(); if (!n) return null; if (k.includes(n) || n.includes(kn)) return { it, sc: 2 + n.length / 100 }; const jn = meJamo(n); const sc = 1 - meLev(ja, jn) / Math.max(ja.length, jn.length); return sc >= 0.6 ? { it, sc } : null; })
+      .filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 5).map(x => x.it);
+  };
+  const [newIt, setNewIt] = React.useState(null);
   const pickFor = (it) => setSheet(s => { const h = hist[it.code] || hist[it.name] || {}; return { ...s, pick: false, pq: "", mapFrom: s.line.code ? s.mapFrom : (s.line.raw || s.line.name), line: { ...s.line, code: it.code, name: it.name, spec: it.spec || "", unit: it.unit || "", tax: it.tax || "과세", price: s.line.price || (h.price != null ? h.price : meNum(kind === "매출" ? (it.sell != null ? it.sell : it.price) : it.price)) } }; });
   const calcOf = (c, l) => {
     if (c.key === "supply") return meWon(lineSupply(l)); if (c.key === "vat") return l.tax === "과세" ? meWon(lineVat(l)) : "면세";
@@ -3193,6 +3204,7 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
         ) : null}
       </footer>
 
+      {newIt && NewItem ? ReactDOM.createPortal(<div className="me-newit"><NewItem initialName={newIt.name} onSave={(it) => { setNewIt(null); if (it && it.code) pickFor(it); }} onClose={() => setNewIt(null)} /></div>, document.body) : null}
       {sheet ? (
         <div className="me-sheet-root">
           <button type="button" className="me-scrim" aria-label="닫기" onClick={() => setSheet(null)} />
@@ -3202,22 +3214,28 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
               <div><h2>{sheet.line.name}</h2><span>{[sheet.line.code || "코드 없음", sheet.line.spec, sheet.line.unit, sheet.line.tax].filter(Boolean).join(" · ")}{sheet.line.code && !sheet.pick ? <button type="button" className="me-relink" onClick={() => setSheet(s => ({ ...s, pick: true, pq: "" }))}>바꾸기</button> : null}</span></div>
               <button type="button" className="me-ico is-soft" onClick={() => setSheet(null)} aria-label="닫기">{meIc(ME_I.x, 14)}</button>
             </div>
+            {initial && initial.srcText ? (() => {
+              const raw = String(sheet.line.raw || "").trim(), nm = String(sheet.line.name || "").trim();
+              const rows = String(initial.srcText).replace(/[\u2066-\u2069]/g, "").split("\n").filter(t => t.trim());
+              return <div className="me-sh-src" aria-label="받은 문자">{rows.map((t, i) => <div key={i} className={(raw && t.includes(raw)) || (!raw && nm && t.includes(nm)) ? "is-hit" : ""}>{t}</div>)}</div>;
+            })() : null}
             {!sheet.line.code || sheet.pick ? (
               <div className="me-pick">
-                <span className="me-pick-h">{sheet.line.code ? "품목 바꾸기" : "등록된 품목으로 고르기"}</span>
                 {!sheet.pick ? (
                   <div className="me-pick-chips">
                     {recoFor(sheet.line).map(it => <button key={it.code} type="button" onClick={() => pickFor(it)}><b>{it.name}</b>{it.spec ? <em>{it.spec}</em> : null}</button>)}
-                    <button type="button" className="is-all" onClick={() => setSheet(s => ({ ...s, pick: true, pq: "" }))}>{meIc(ME_I.search, 13)} 전체에서 찾기</button>
+                    <button type="button" className="is-all" onClick={() => setSheet(s => ({ ...s, pick: true, pq: "" }))}>{meIc(ME_I.search, 13)} 찾기</button>
+                    {NewItem ? <button type="button" className="is-all" onClick={() => setNewIt({ name: sheet.line.name || "" })}>{meIc(ME_I.plus, 13)} 새 품목</button> : null}
                   </div>
                 ) : (
                   <React.Fragment>
+                    <span className="me-pick-h">{sheet.line.code ? "품목 바꾸기" : "등록된 품목에서 찾기"}</span>
                     <label className="me-search is-sm">{meIc(ME_I.search)}<input autoFocus value={sheet.pq || ""} onChange={(e) => { const v = e.target.value; setSheet(s => ({ ...s, pq: v })); }} placeholder="품목명 · 코드 · 규격" aria-label="품목 검색" /></label>
-                    <div className="me-pick-list">
-                      {items.filter(it => { const t = String(sheet.pq || "").trim().toLowerCase(); return !t || [it.name, it.code, it.spec].join(" ").toLowerCase().includes(t); }).slice(0, 40).map(it => (
+                    {String(sheet.pq || "").trim() ? <div className="me-pick-list">
+                      {items.filter(it => { const t = String(sheet.pq || "").trim().toLowerCase(); return [it.name, it.code, it.spec].join(" ").toLowerCase().includes(t); }).slice(0, 40).map(it => (
                         <button key={it.code} type="button" onClick={() => pickFor(it)}><b>{it.name}{it.spec ? " " + it.spec : ""}</b><em>{[it.code, it.unit].filter(Boolean).join(" · ")}</em></button>
                       ))}
-                    </div>
+                    </div> : null}
                   </React.Fragment>
                 )}
               </div>
@@ -3277,10 +3295,14 @@ function MobileEntry({ ns = "purchase", kind = "매입", partners = [], items = 
 .me-gr-n b{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
 .me-src p.me-hint{ margin-top:10px; padding:8px 10px; border-radius:10px; background:#FFF4E5; color:#8A4B00; font-size:13px; font-weight:600; }
 .me-nocode{ font-style:normal; font-size:11px; font-weight:700; color:#fff; background:#E5484D; border-radius:6px; padding:2px 6px; margin-right:6px; vertical-align:2px; }
-.me-pick{ margin:4px 0 14px; padding:12px; border-radius:14px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }
+.me-pick{ margin:4px 0 14px; padding:8px; border-radius:12px; background:#F4F4F4; display:flex; flex-direction:column; gap:8px; }
+.me-newit{ position:relative; z-index:3000; }
+.me-sh-src{ margin:0 0 10px; padding:6px 10px; border-radius:10px; background:#FFFBF0; border:1px solid #F1E2B8; max-height:92px; overflow:auto; font-size:13px; line-height:1.45; color:#6B6B6B; white-space:pre-wrap; }
+.me-sh-src .is-hit{ color:#111; font-weight:700; background:#FFEFC2; border-radius:4px; margin:0 -4px; padding:0 4px; }
 .me-pick-h{ font-size:13px; font-weight:700; }
-.me-pick-chips{ display:flex; flex-wrap:wrap; gap:6px; }
-.me-pick-chips button{ height:36px; padding:0 12px; border-radius:10px; border:1px solid #DADADA; background:#fff; font:inherit; font-size:14px; color:#111; display:inline-flex; align-items:center; gap:6px; }
+.me-pick-chips{ display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.me-pick-chips::-webkit-scrollbar{ display:none; }
+.me-pick-chips button{ flex:none; white-space:nowrap; height:34px; padding:0 11px; border-radius:10px; border:1px solid #DADADA; background:#fff; font:inherit; font-size:14px; color:#111; display:inline-flex; align-items:center; gap:6px; }
 .me-pick-chips button em{ font-style:normal; font-size:12px; color:#6B6B6B; }
 .me-pick-chips button.is-all{ border-style:dashed; color:#444; }
 .me-pick-list{ max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
