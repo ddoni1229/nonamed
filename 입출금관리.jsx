@@ -1218,7 +1218,8 @@ function App() {
   const [donePrompt, setDonePrompt] = useState(false);
   const [owCode, setOwCode] = useState(null);
   const [viewPickOpen, setViewPickOpen] = useState(false);
-  const [view, setView] = useState("조회");
+  const [view, setView] = useState(() => { const v = new URLSearchParams(window.location.search).get("tab"); return ["조회", "상세", "패널"].includes(v) ? v : "조회"; });
+  useNavTab("collect", view, setView);
   const [period, setPeriod] = useState("기본");
   const [pdOpen, setPdOpen] = useState(false);
   const [pdDraft, setPdDraft] = useState("기본");

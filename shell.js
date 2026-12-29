@@ -572,10 +572,23 @@ var SIDE_MENUS = [{
   label: "세금"
 }];
 var SUB_MENUS = {
-  partners: ["거래처", "활동"],
+  partners: ["거래처", "계좌", "사원", "활동"],
   items: ["품목", "현황", "변동표", "수불부", "조정"],
+  sales: ["조회", "상세", "기간요약", "미수금"],
   purchase: ["조회", "상세", "기간요약", "미수금"],
-  sales: ["조회", "상세", "기간요약", "미수금"]
+  collect: ["조회", "상세", "패널"]
+};
+var SUB_LABELS = {
+  sales: {
+    기간요약: "패널"
+  },
+  purchase: {
+    기간요약: "패널",
+    미수금: "미지급"
+  }
+};
+var subLabel = function subLabel(key, t) {
+  return SUB_LABELS[key] && SUB_LABELS[key][t] || t;
 };
 function navTab(key, tab) {
   window.__nmActiveTab = {
@@ -818,7 +831,9 @@ function NavEditModal(_ref4) {
     }).label), SUB_MENUS[m.key] ? React.createElement("button", {
       type: "button",
       className: "nav-edit-sub" + (m.expand ? " is-on" : ""),
-      title: m.expand ? "하위 메뉴 끄기" : "하위 메뉴 켜기 (" + SUB_MENUS[m.key].join("·") + ")",
+      title: m.expand ? "하위 메뉴 끄기" : "하위 메뉴 켜기 (" + SUB_MENUS[m.key].map(function (t) {
+        return subLabel(m.key, t);
+      }).join("·") + ")",
       onClick: function onClick() {
         return toggleExpand(m.key);
       }
@@ -1179,7 +1194,7 @@ function Sidebar(_ref7) {
           setDockOpen(null);
           go(m.key, t);
         }
-      }, t);
+      }, subLabel(m.key, t));
     })) : null, React.createElement("button", {
       type: "button",
       className: "ndk-item" + (on ? " is-on" : open ? " is-open" : ""),
@@ -1327,7 +1342,7 @@ function Sidebar(_ref7) {
         onClick: function onClick() {
           return go(m.key, t);
         }
-      }, t);
+      }, subLabel(m.key, t));
     })) : null);
   })), React.createElement("div", {
     className: "nsb-foot"
@@ -1394,6 +1409,8 @@ Object.assign(window, {
   sbIcon: sbIcon,
   SIDE_MENUS: SIDE_MENUS,
   SUB_MENUS: SUB_MENUS,
+  SUB_LABELS: SUB_LABELS,
+  subLabel: subLabel,
   navTab: navTab,
   useNavTab: useNavTab,
   Sidebar: Sidebar,

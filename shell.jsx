@@ -233,11 +233,15 @@ const SIDE_MENUS = [
 ];
 /* 하위 탭(화면 안 view-tabs) — 사용자가 메뉴 설정에서 "하위"를 켜면 사이드바에 나열된다 */
 const SUB_MENUS = {
-  partners: ["거래처", "활동"],
+  partners: ["거래처", "계좌", "사원", "활동"],
   items:    ["품목", "현황", "변동표", "수불부", "조정"],
-  purchase: ["조회", "상세", "기간요약", "미수금"],
   sales:    ["조회", "상세", "기간요약", "미수금"],
+  purchase: ["조회", "상세", "기간요약", "미수금"],
+  collect:  ["조회", "상세", "패널"],
 };
+/* 탭 값(화면이 쓰는 이름) → 보이는 이름 (화면 탭 버튼과 같게) */
+const SUB_LABELS = { sales: { 기간요약: "패널" }, purchase: { 기간요약: "패널", 미수금: "미지급" } };
+const subLabel = (key, t) => (SUB_LABELS[key] && SUB_LABELS[key][t]) || t;
 function navTab(key, tab) { window.__nmActiveTab = { key, tab }; window.dispatchEvent(new CustomEvent("nonamed:tab:state", { detail: { key, tab } })); }
 function useNavTab(key, tab, setTab) {
   React.useEffect(() => { navTab(key, tab); }, [key, tab]);
@@ -293,7 +297,7 @@ function NavEditModal({ onClose }) {
               <span className="nav-edit-ico">{SHELL_I[m.key]}</span>
               <input className="nav-edit-name" value={cfg.labels[m.key] != null ? cfg.labels[m.key] : m.label} placeholder={SIDE_MENUS.find(x => x.key === m.key).label} onChange={(e) => rename(m.key, e.target.value)} />
               <span className="nav-edit-orig">{SIDE_MENUS.find(x => x.key === m.key).label}</span>
-              {SUB_MENUS[m.key] ? <button type="button" className={"nav-edit-sub" + (m.expand ? " is-on" : "")} title={m.expand ? "하위 메뉴 끄기" : "하위 메뉴 켜기 (" + SUB_MENUS[m.key].join("·") + ")"} onClick={() => toggleExpand(m.key)}>하위 {m.expand ? "▾" : "▸"}</button> : <span />}
+              {SUB_MENUS[m.key] ? <button type="button" className={"nav-edit-sub" + (m.expand ? " is-on" : "")} title={m.expand ? "하위 메뉴 끄기" : "하위 메뉴 켜기 (" + SUB_MENUS[m.key].map(t => subLabel(m.key, t)).join("·") + ")"} onClick={() => toggleExpand(m.key)}>하위 {m.expand ? "▾" : "▸"}</button> : <span />}
               <div className="nav-edit-arrows">
                 <button type="button" disabled={i === 0} onClick={() => move(i, i - 1)} title="위로">↑</button>
                 <button type="button" disabled={i === list.length - 1} onClick={() => move(i, i + 1)} title="아래로">↓</button>
@@ -412,7 +416,7 @@ function Sidebar({ active }) {
                   <span className="ndk-pop-h">{m.label}</span>
                   {subs.map((t, i) => {
                     const cur = on && (curTab ? curTab === t : i === 0);
-                    return <button key={t} type="button" role="menuitem" className={"ndk-sub" + (cur ? " is-on" : "")} onClick={() => { setDockOpen(null); go(m.key, t); }}>{t}</button>;
+                    return <button key={t} type="button" role="menuitem" className={"ndk-sub" + (cur ? " is-on" : "")} onClick={() => { setDockOpen(null); go(m.key, t); }}>{subLabel(m.key, t)}</button>;
                   })}
                 </div>
               ) : null}
@@ -462,7 +466,7 @@ function Sidebar({ active }) {
                 <div className="nsb-subs">
                   {subs.map((t, i) => {
                     const cur = on && (curTab ? curTab === t : i === 0);
-                    return <button key={t} type="button" className={"nsb-sub" + (cur ? " is-on" : "")} aria-current={cur ? "page" : undefined} onClick={() => go(m.key, t)}>{t}</button>;
+                    return <button key={t} type="button" className={"nsb-sub" + (cur ? " is-on" : "")} aria-current={cur ? "page" : undefined} onClick={() => go(m.key, t)}>{subLabel(m.key, t)}</button>;
                   })}
                 </div>
               ) : null}
@@ -502,7 +506,7 @@ function formatPhone(v) {
   return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
 }
 
-Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, SUB_MENUS, navTab, useNavTab, Sidebar, NavEditModal, readNavCfg, writeNavCfg, applyNavCfg, formatBiz, formatPhone });
+Object.assign(window, { NAV, SketchLogo, SHELL_I, SB_PATH, sbIcon, SIDE_MENUS, SUB_MENUS, SUB_LABELS, subLabel, navTab, useNavTab, Sidebar, NavEditModal, readNavCfg, writeNavCfg, applyNavCfg, formatBiz, formatPhone });
 
 /* 공통 셸 스타일 — 버튼/사이드바 라벨 줄바꿈 방지 */
 (() => {

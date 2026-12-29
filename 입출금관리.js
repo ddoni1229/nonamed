@@ -4473,10 +4473,14 @@ function App() {
     _useState104 = _slicedToArray(_useState103, 2),
     viewPickOpen = _useState104[0],
     setViewPickOpen = _useState104[1];
-  var _useState105 = useState("조회"),
+  var _useState105 = useState(function () {
+      var v = new URLSearchParams(window.location.search).get("tab");
+      return ["조회", "상세", "패널"].includes(v) ? v : "조회";
+    }),
     _useState106 = _slicedToArray(_useState105, 2),
     view = _useState106[0],
     setView = _useState106[1];
+  useNavTab("collect", view, setView);
   var _useState107 = useState("기본"),
     _useState108 = _slicedToArray(_useState107, 2),
     period = _useState108[0],

@@ -682,7 +682,7 @@ function wDocFields(kind) {
       label: l
     }) : f;
   };
-  return [F("전표번호", "코드"), lab(F("일자", "날짜"), gm.date && gm.date.label), lab(F("거래처", "코드"), gm.partner && gm.partner.label || (kind === "매입" ? "매입처" : "")), F("상태", "선택", true, ["주문", "완료"]), lab(F("담당자", "문자", false), gm.mgr && gm.mgr.label), lab(F("품목", "코드"), bl.name), lab(F("규격", "문자"), bl.spec), lab(F("단위", "문자"), bl.unit), F("과세구분", "선택", true, ["과세", "면세"]), lab(F("수량", "숫자"), bl.qty), lab(F("단가", "숫자"), bl.price), lab(F("공급가액", "숫자"), bl.supply), lab(F("부가세", "숫자"), bl.vat), F("합계금액", "숫자"), lab(F("적요", "문자", false), bl.memo)].concat(wDocExtras(ns));
+  return [F("전표번호", "코드"), lab(F("일자", "날짜"), gm.date && gm.date.label), lab(F("거래처", "코드"), gm.partner && gm.partner.label || (kind === "매입" ? "매입처" : "")), F("거래처코드", "코드"), F("상태", "선택", true, ["주문", "완료"]), lab(F("담당자", "문자", false), gm.mgr && gm.mgr.label), F("품목코드", "코드"), lab(F("품목", "코드"), bl.name), lab(F("규격", "문자"), bl.spec), lab(F("단위", "문자"), bl.unit), F("과세구분", "선택", true, ["과세", "면세"]), lab(F("수량", "숫자"), bl.qty), lab(F("단가", "숫자"), bl.price), lab(F("공급가액", "숫자"), bl.supply), lab(F("부가세", "숫자"), bl.vat), F("합계금액", "숫자"), lab(F("적요", "문자", false), bl.memo)].concat(wDocExtras(ns));
 }
 function wDerived(data) {
   var tax = [];
@@ -791,8 +791,10 @@ function wDocRows(docs, ns) {
         전표번호: d.id,
         일자: d.date,
         거래처: d.partner,
+        거래처코드: d.partnerCode || "",
         상태: d.status,
         담당자: d.mgr || "",
+        품목코드: l.code || "",
         품목: l.name || "",
         규격: l.spec || "",
         단위: l.unit || "",
@@ -1120,7 +1122,7 @@ function wMenuInfo(menu) {
   var M = W_MENU_DEFS[menu] || W_MENU_DEFS.매출;
   var fields = M.fields();
   var groups = (M.date ? ["건별"] : []).concat(fields.filter(function (f) {
-    return W_GROUP_T.includes(f.t) && !/번호$/.test(f.k);
+    return W_GROUP_T.includes(f.t) && !/(번호|코드)$/.test(f.k);
   }).map(function (f) {
     return f.k;
   })).concat(M.date ? W_BUCKETS : []);
@@ -1310,6 +1312,71 @@ function wParse(text, cur) {
     });
     if (f && !colHits.includes(f.k)) colHits.push(f.k);
   });
+  if (!colHits.length) {
+    var names = [];
+    I.fields.forEach(function (f) {
+      names.push([f.k, f.k]);
+      if (f.label && f.label !== f.k) names.push([f.label, f.k]);
+    });
+    Object.keys(syn).forEach(function (w) {
+      var f = I.fields.find(function (x) {
+        return x.k === syn[w];
+      });
+      if (f) names.push([w, f.k]);
+    });
+    names.sort(function (a, b) {
+      return b[0].length - a[0].length;
+    });
+    var used = [],
+      found = [];
+    names.forEach(function (_ref0) {
+      var _ref1 = _slicedToArray(_ref0, 2),
+        w = _ref1[0],
+        k = _ref1[1];
+      var i = t.indexOf(w);
+      var _loop = function _loop() {
+        var j = i + w.length;
+        if (!used.some(function (_ref10) {
+          var _ref11 = _slicedToArray(_ref10, 2),
+            a = _ref11[0],
+            b = _ref11[1];
+          return i < b && j > a;
+        })) {
+          used.push([i, j]);
+          found.push([i, k]);
+          return 1;
+        }
+        i = t.indexOf(w, i + 1);
+      };
+      while (i >= 0) {
+        if (_loop()) break;
+      }
+    });
+    found.sort(function (a, b) {
+      return a[0] - b[0];
+    }).forEach(function (_ref12) {
+      var _ref13 = _slicedToArray(_ref12, 2),
+        k = _ref13[1];
+      if (!colHits.includes(k)) colHits.push(k);
+    });
+  }
+  if (cur && cur.shape === "table" && Array.isArray(cur.cols) && colHits.length) {
+    var del = /빼|없애|지워|숨겨|안\s?보이게|제외/.test(t),
+      add = !del && /도|추가|넣어|보이게|보여|더|붙여/.test(t);
+    if (del || add) {
+      var cols = cur.cols.slice();
+      if (del) cols = cols.filter(function (c) {
+        return !colHits.includes(c);
+      });else colHits.forEach(function (k) {
+        if (cols.includes(k)) return;
+        var at = cols.indexOf(k.replace(/코드$/, ""));
+        if (at >= 0) cols.splice(at, 0, k);else cols.push(k);
+      });
+      return {
+        cols: cols
+      };
+    }
+  }
   if (/달력|캘린더|일정표|스케줄|월간\s?일정/.test(t)) {
     o.shape = "calendar";
     o.period = "이번달";
@@ -1345,9 +1412,9 @@ function wParse(text, cur) {
       return f !== "재고=부족";
     }).map(function (f) {
       return [f, f.split("=")[1]];
-    }).filter(function (_ref0) {
-      var _ref1 = _slicedToArray(_ref0, 2),
-        v = _ref1[1];
+    }).filter(function (_ref14) {
+      var _ref15 = _slicedToArray(_ref14, 2),
+        v = _ref15[1];
       return v.length > 1 && v !== menu && t2.includes(v);
     }).sort(function (a, b) {
       return b[1].length - a[1].length;
@@ -1528,10 +1595,10 @@ function wCompute(sp, data, anchor) {
       k = r.거래처 || r.제목 || r.품목 || id;
       o = String(r.일자 || "") + id;
     } else {
-      var _ref10 = !s.group ? ["전체", ""] : W_BUCKETS.includes(s.group) ? bucket(r.일자) : [String(r[s.group] == null || r[s.group] === "" ? "(없음)" : r[s.group]), ""];
-      var _ref11 = _slicedToArray(_ref10, 2);
-      k = _ref11[0];
-      o = _ref11[1];
+      var _ref16 = !s.group ? ["전체", ""] : W_BUCKETS.includes(s.group) ? bucket(r.일자) : [String(r[s.group] == null || r[s.group] === "" ? "(없음)" : r[s.group]), ""];
+      var _ref17 = _slicedToArray(_ref16, 2);
+      k = _ref17[0];
+      o = _ref17[1];
       id = k;
       if (s.group === "거래처" && r._pk) {
         id = "p:" + r._pk;
@@ -1642,10 +1709,10 @@ function wCompute(sp, data, anchor) {
     info: I
   };
 }
-function WidgetCalendar(_ref12) {
-  var spec = _ref12.spec,
-    data = _ref12.data,
-    anchor = _ref12.anchor;
+function WidgetCalendar(_ref18) {
+  var spec = _ref18.spec,
+    data = _ref18.data,
+    anchor = _ref18.anchor;
   var s = wFix(spec),
     I = wMenuInfo(s.menu);
   var _useState15 = useState(0),
@@ -1797,18 +1864,18 @@ function WidgetCalendar(_ref12) {
     className: "wg-cal-more"
   }, "\uC678 ", docs.length - 6, "\uAC74") : null) : null);
 }
-function WidgetView(_ref13) {
-  var spec = _ref13.spec,
-    data = _ref13.data,
-    anchor = _ref13.anchor;
+function WidgetView(_ref19) {
+  var spec = _ref19.spec,
+    data = _ref19.data,
+    anchor = _ref19.anchor;
   if (spec.shape === "btn") {
     var L = wLinks(wFix(spec));
     return React.createElement("div", {
       className: "wg-bigbtns"
-    }, L.length ? L.map(function (_ref14) {
-      var _ref15 = _slicedToArray(_ref14, 2),
-        k = _ref15[0],
-        h = _ref15[1];
+    }, L.length ? L.map(function (_ref20) {
+      var _ref21 = _slicedToArray(_ref20, 2),
+        k = _ref21[0],
+        h = _ref21[1];
       return React.createElement("a", {
         key: k,
         href: h,
@@ -2111,9 +2178,9 @@ function wOpen(e, k, h) {
     }
   }));
 }
-function EntryPopup(_ref16) {
-  var href = _ref16.href,
-    onClose = _ref16.onClose;
+function EntryPopup(_ref22) {
+  var href = _ref22.href,
+    onClose = _ref22.onClose;
   var overlay = /[?&]new=1/.test(href);
   var keep = new URLSearchParams(location.search),
     qs = new URLSearchParams();
@@ -2164,10 +2231,10 @@ function EntryPopup(_ref16) {
     title: "\uC785\uB825"
   })));
 }
-function WidgetHead(_ref17) {
-  var spec = _ref17.spec,
-    q = _ref17.q,
-    children = _ref17.children;
+function WidgetHead(_ref23) {
+  var spec = _ref23.spec,
+    q = _ref23.q,
+    children = _ref23.children;
   var tag = wTag(spec);
   return React.createElement("div", {
     className: "db-th wg-th"
@@ -2183,9 +2250,9 @@ function WidgetHead(_ref17) {
     q: q
   }), children));
 }
-function WidgetLinks(_ref18) {
-  var spec = _ref18.spec,
-    q = _ref18.q;
+function WidgetLinks(_ref24) {
+  var spec = _ref24.spec,
+    q = _ref24.q;
   if (spec.shape === "btn") return null;
   var L = wLinks(wFix(spec));
   if (!L.length) return null;
@@ -2194,10 +2261,10 @@ function WidgetLinks(_ref18) {
   };
   return React.createElement("div", {
     className: "wg-links"
-  }, L.map(function (_ref19) {
-    var _ref20 = _slicedToArray(_ref19, 2),
-      k = _ref20[0],
-      h = _ref20[1];
+  }, L.map(function (_ref25) {
+    var _ref26 = _slicedToArray(_ref25, 2),
+      k = _ref26[0],
+      h = _ref26[1];
     return React.createElement("a", {
       key: k,
       href: add(h),
@@ -2210,13 +2277,13 @@ function WidgetLinks(_ref18) {
     }, "F8") : null);
   }));
 }
-function WidgetMaker(_ref21) {
-  var initial = _ref21.initial,
-    data = _ref21.data,
-    dataAll = _ref21.dataAll,
-    anchor = _ref21.anchor,
-    onSave = _ref21.onSave,
-    onClose = _ref21.onClose;
+function WidgetMaker(_ref27) {
+  var initial = _ref27.initial,
+    data = _ref27.data,
+    dataAll = _ref27.dataAll,
+    anchor = _ref27.anchor,
+    onSave = _ref27.onSave,
+    onClose = _ref27.onClose;
   var _useState19 = useState(initial ? "" : ""),
     _useState20 = _slicedToArray(_useState19, 2),
     ask = _useState20[0],
@@ -2486,13 +2553,13 @@ function WidgetMaker(_ref21) {
     }
   }), ic("M10.5 2.5l3 3L6 13H3v-3z", 14, 1.3)), React.createElement("div", {
     className: "wm-chips"
-  }, chips.map(function (_ref22) {
-    var _ref23 = _slicedToArray(_ref22, 5),
-      k = _ref23[0],
-      label = _ref23[1],
-      opts = _ref23[2],
-      cur = _ref23[3],
-      show = _ref23[4];
+  }, chips.map(function (_ref28) {
+    var _ref29 = _slicedToArray(_ref28, 5),
+      k = _ref29[0],
+      label = _ref29[1],
+      opts = _ref29[2],
+      cur = _ref29[3],
+      show = _ref29[4];
     return React.createElement("div", {
       key: k,
       className: "wm-chip-w"
@@ -2586,10 +2653,10 @@ function WidgetMaker(_ref21) {
     className: "db-seg",
     role: "group",
     "aria-label": "\uAC80\uC0C9\uCC3D"
-  }, [[true, "묶기"], [false, "독립"]].map(function (_ref24) {
-    var _ref25 = _slicedToArray(_ref24, 2),
-      v = _ref25[0],
-      l = _ref25[1];
+  }, [[true, "묶기"], [false, "독립"]].map(function (_ref30) {
+    var _ref31 = _slicedToArray(_ref30, 2),
+      v = _ref31[0],
+      l = _ref31[1];
     return React.createElement("button", {
       key: l,
       type: "button",
@@ -2913,9 +2980,9 @@ function App() {
       var w = wRef.current.find(function (x) {
         return x.f8;
       });
-      var L = w ? wLinks(wFix(w)).find(function (_ref26) {
-        var _ref27 = _slicedToArray(_ref26, 1),
-          k = _ref27[0];
+      var L = w ? wLinks(wFix(w)).find(function (_ref32) {
+        var _ref33 = _slicedToArray(_ref32, 1),
+          k = _ref33[0];
         return k === "입력";
       }) : null;
       if (!L) return;
@@ -2939,9 +3006,9 @@ function App() {
       j = i + d;
     if (j < 0 || j >= widgets.length) return;
     var a = widgets.slice();
-    var _ref28 = [a[j], a[i]];
-    a[i] = _ref28[0];
-    a[j] = _ref28[1];
+    var _ref34 = [a[j], a[i]];
+    a[i] = _ref34[0];
+    a[j] = _ref34[1];
     save(a);
   };
   var resize = function resize(id, size) {
@@ -3239,9 +3306,9 @@ function App() {
           return resize(w.id, Number(z));
         }
       }, W_SIZES[z]);
-    })), wLinks(wFix(w)).some(function (_ref29) {
-      var _ref30 = _slicedToArray(_ref29, 1),
-        k = _ref30[0];
+    })), wLinks(wFix(w)).some(function (_ref35) {
+      var _ref36 = _slicedToArray(_ref35, 1),
+        k = _ref36[0];
       return k === "입력";
     }) ? React.createElement("button", {
       type: "button",

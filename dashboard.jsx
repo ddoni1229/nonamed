@@ -235,9 +235,9 @@ function wDocFields(kind) {
   const gm = wRd("nonamed." + ns + ".gridMeta.v1", {}) || {}, bl = wRd("nonamed." + ns + ".baseLabels.v1", {}) || {};
   const lab = (f, l) => (l && l !== f.k ? { ...f, label: l } : f);
   return [
-    F("전표번호", "코드"), lab(F("일자", "날짜"), gm.date && gm.date.label), lab(F("거래처", "코드"), (gm.partner && gm.partner.label) || (kind === "매입" ? "매입처" : "")),
+    F("전표번호", "코드"), lab(F("일자", "날짜"), gm.date && gm.date.label), lab(F("거래처", "코드"), (gm.partner && gm.partner.label) || (kind === "매입" ? "매입처" : "")), F("거래처코드", "코드"),
     F("상태", "선택", true, ["주문", "완료"]), lab(F("담당자", "문자", false), gm.mgr && gm.mgr.label),
-    lab(F("품목", "코드"), bl.name), lab(F("규격", "문자"), bl.spec), lab(F("단위", "문자"), bl.unit), F("과세구분", "선택", true, ["과세", "면세"]),
+    F("품목코드", "코드"), lab(F("품목", "코드"), bl.name), lab(F("규격", "문자"), bl.spec), lab(F("단위", "문자"), bl.unit), F("과세구분", "선택", true, ["과세", "면세"]),
     lab(F("수량", "숫자"), bl.qty), lab(F("단가", "숫자"), bl.price), lab(F("공급가액", "숫자"), bl.supply), lab(F("부가세", "숫자"), bl.vat), F("합계금액", "숫자"),
     lab(F("적요", "문자", false), bl.memo),
   ].concat(wDocExtras(ns));
@@ -266,8 +266,8 @@ function wDocRows(docs, ns) {
   const ex = wDocExtras(ns), out = [];
   docs.forEach(d => (d.lines.length ? d.lines : [{}]).forEach(l => {
     const sup = (l.qty || 0) * (l.price || 0), vat = window.nmLineVat ? window.nmLineVat(l) : (l.tax === "과세" ? Math.floor(sup * 0.1) : 0);
-    const r = { _doc: d.id, _pk: wPK(d), _ik: wIK(l), 전표번호: d.id, 일자: d.date, 거래처: d.partner, 상태: d.status, 담당자: d.mgr || "",
-      품목: l.name || "", 규격: l.spec || "", 단위: l.unit || "", 과세구분: l.tax || "", 수량: l.qty || 0, 단가: l.price || 0, 공급가액: sup, 부가세: vat, 합계금액: sup + vat, 적요: l.memo || "" };
+    const r = { _doc: d.id, _pk: wPK(d), _ik: wIK(l), 전표번호: d.id, 일자: d.date, 거래처: d.partner, 거래처코드: d.partnerCode || "", 상태: d.status, 담당자: d.mgr || "",
+      품목코드: l.code || "", 품목: l.name || "", 규격: l.spec || "", 단위: l.unit || "", 과세구분: l.tax || "", 수량: l.qty || 0, 단가: l.price || 0, 공급가액: sup, 부가세: vat, 합계금액: sup + vat, 적요: l.memo || "" };
     ex.forEach(f => { const v = f.src === "hdr" ? (d.hdr || {})[f.key] : l[f.key]; r[f.k] = f.t === "숫자" ? Number(String(v || "").replace(/[^0-9.-]/g, "")) || 0 : (v || ""); });
     out.push(r);
   }));
@@ -323,7 +323,7 @@ const W_GROUP_T = ["코드", "문자", "선택", "그룹", "주소", "전화", "
 function wMenuInfo(menu) {
   const M = W_MENU_DEFS[menu] || W_MENU_DEFS.매출;
   const fields = M.fields();
-  const groups = (M.date ? ["건별"] : []).concat(fields.filter(f => W_GROUP_T.includes(f.t) && !/번호$/.test(f.k)).map(f => f.k)).concat(M.date ? W_BUCKETS : []);
+  const groups = (M.date ? ["건별"] : []).concat(fields.filter(f => W_GROUP_T.includes(f.t) && !/(번호|코드)$/.test(f.k)).map(f => f.k)).concat(M.date ? W_BUCKETS : []);
   const values = fields.filter(f => f.t === "숫자").map(f => f.k).concat(["건수"]);
   const filters = [];
   fields.filter(f => f.t === "선택" && f.opts).forEach(f => f.opts.forEach(o => filters.push(f.k + "=" + o)));
@@ -430,6 +430,26 @@ function wParse(text, cur) {
     const f = I.fields.find(x => x.k === w || x.label === w) || (syn[w] && I.fields.find(x => x.k === syn[w]));
     if (f && !colHits.includes(f.k)) colHits.push(f.k);
   });
+  /* 띄어쓰기 없이 쓴 말("품목코드도보이게해줘")도 칸 이름을 찾음 — 긴 이름부터, 겹치지 않게, 적은 순서대로 */
+  if (!colHits.length) {
+    const names = [];
+    I.fields.forEach(f => { names.push([f.k, f.k]); if (f.label && f.label !== f.k) names.push([f.label, f.k]); });
+    Object.keys(syn).forEach(w => { const f = I.fields.find(x => x.k === syn[w]); if (f) names.push([w, f.k]); });
+    names.sort((a, b) => b[0].length - a[0].length);
+    const used = [], found = [];
+    names.forEach(([w, k]) => { let i = t.indexOf(w); while (i >= 0) { const j = i + w.length; if (!used.some(([a, b]) => i < b && j > a)) { used.push([i, j]); found.push([i, k]); break; } i = t.indexOf(w, i + 1); } });
+    found.sort((a, b) => a[0] - b[0]).forEach(([, k]) => { if (!colHits.includes(k)) colHits.push(k); });
+  }
+  /* 지금 표에 칸 더하기·빼기: "품목코드도 보이게", "단가 빼줘" → 칸만 바꿈 */
+  if (cur && cur.shape === "table" && Array.isArray(cur.cols) && colHits.length) {
+    const del = /빼|없애|지워|숨겨|안\s?보이게|제외/.test(t), add = !del && /도|추가|넣어|보이게|보여|더|붙여/.test(t);
+    if (del || add) {
+      let cols = cur.cols.slice();
+      if (del) cols = cols.filter(c => !colHits.includes(c));
+      else colHits.forEach(k => { if (cols.includes(k)) return; const at = cols.indexOf(k.replace(/코드$/, "")); if (at >= 0) cols.splice(at, 0, k); else cols.push(k); });
+      return { cols };
+    }
+  }
   if (/달력|캘린더|일정표|스케줄|월간\s?일정/.test(t)) { o.shape = "calendar"; o.period = "이번달"; if (!o.menu && /일정|약속|방문|미팅/.test(t)) o.menu = "활동"; }
   const wantRows = o.shape === "calendar" ? false : /내역|라인|건별|전표|기록|히스토리|하나씩|한\s?건씩|조회|표/.test(t) || colHits.length >= 3 || (/목록|리스트/.test(t) && !/별/.test(t) && I.M.date);
   if (wantRows && !byName && !/요일|월별|주별|일별/.test(t)) { o.shape = "table"; if (colHits.length >= 2) o.cols = I.M.date && !colHits.includes("일자") ? ["일자"].concat(colHits) : colHits; if (!/상위|\d+\s?(건|개|곳|줄)/.test(t)) o.top = /전체|전부|모두/.test(t) ? 0 : 10; }
