@@ -230,7 +230,7 @@ function App({ embedded = false, onView } = {}) {
 
   const handleSave = (form, isEdit) => {
     if (isEdit) { setActs(prev => prev.map(a => a.id === editing.id ? stampSaved({ ...a, ...form }) : a)); showToast(`${editing.id} 활동을 수정했습니다`); }
-    else { const n = acts.reduce((m, a) => { const k = parseInt(String(a.id).replace(/\D/g, ""), 10); return isNaN(k) ? m : Math.max(m, k); }, 0) + 1; const id = "AC-" + String(n).padStart(3, "0"); setActs(prev => [stampSaved({ id, ...form, userMade: true }), ...prev]); showToast(`활동 ${id} 를 등록했습니다`); }
+    else { nmVnoTake("활동", form.date, 1, acts).then(([id]) => { setActs(prev => [stampSaved({ ...form, id, userMade: true }), ...prev]); showToast(`활동 ${id} 를 등록했습니다`); }); }
     setModalOpen(false);
   };
   const handleDelete = (a) => { setActs(prev => prev.filter(x => x.id !== a.id)); setModalOpen(false); showToast(`${a.id} 활동을 삭제했습니다`); };

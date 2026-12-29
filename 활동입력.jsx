@@ -82,7 +82,7 @@ function ActEntryScreen({ initial, partners, contacts, activities, onSave, onDel
   const ec = useActEntryCfg();
   const me = (() => { try { const ss = JSON.parse(localStorage.getItem("nonamed.session.v1")) || {}; return ss.ceo || ss.name || ""; } catch (e) { return ""; } })();
   const blank = { date: AE_TODAY, time: "10:00", type: "통화", partner: "", contact: "", title: "", result: "진행중", next: "", nextDate: "", mgr: me, memo: "" };
-  const actNo = isEdit ? initial.id : "AC-" + String((activities || []).reduce((m, a) => { const k = parseInt(String(a.id).replace(/\D/g, ""), 10); return isNaN(k) ? m : Math.max(m, k); }, 0) + 1).padStart(3, "0");
+  const actNo = isEdit ? initial.id : (() => { const day = nmVnoDay(""); return "f-" + day + "-" + (nmVnoMax("f", day, activities) + 1); })();
   const [f, setF] = React.useState(() => { const d = {}; Object.keys(ec.meta || {}).forEach(k => { if (ec.meta[k].dflt) d[k] = ec.meta[k].dflt; }); return { ...blank, ...(initial ? {} : d), ...(initial || {}) }; });
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
   const [fldCfgFor, setFldCfgFor] = React.useState(null);

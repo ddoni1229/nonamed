@@ -4129,32 +4129,33 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       setAdjEdit = _useState104[1];
     var handleAdjust = function handleAdjust(d) {
       if (d.id) {
-        var _next = adjDocs.map(function (x) {
+        var next = adjDocs.map(function (x) {
           return x.id === d.id ? _objectSpread(_objectSpread({}, d), {}, {
             updatedAt: new Date().toISOString()
           }) : x;
         });
-        setAdjDocs(_next);
-        writeAdjDocs(_next);
+        setAdjDocs(next);
+        writeAdjDocs(next);
         setAdjOpen(false);
         setAdjEdit(null);
         showToast("\uC870\uC815 \uC804\uD45C ".concat(d.id, " \uC218\uC815"));
         return;
       }
-      var id = "ADJ-" + String(adjDocs.reduce(function (m, x) {
-        return Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0);
-      }, 0) + 1).padStart(4, "0");
-      var doc = _objectSpread(_objectSpread({
-        id: id
-      }, d), {}, {
-        created: new Date().toISOString()
-      });
-      var next = [].concat(_toConsumableArray(adjDocs), [doc]);
-      setAdjDocs(next);
-      writeAdjDocs(next);
       setAdjOpen(false);
       setAdjEdit(null);
-      showToast("\uC870\uC815 \uC804\uD45C ".concat(id, " \uC800\uC7A5"));
+      nmVnoTake("조정", d.date, 1, adjDocs).then(function (_ref19) {
+        var _ref20 = _slicedToArray(_ref19, 1),
+          id = _ref20[0];
+        var doc = _objectSpread(_objectSpread({
+          id: id
+        }, d), {}, {
+          created: new Date().toISOString()
+        });
+        var next = [].concat(_toConsumableArray(readAdjDocs()), [doc]);
+        setAdjDocs(next);
+        writeAdjDocs(next);
+        showToast("\uC870\uC815 \uC804\uD45C ".concat(id, " \uC800\uC7A5"));
+      });
     };
     var _useState105 = useState(false),
       _useState106 = _slicedToArray(_useState105, 2),
@@ -4219,17 +4220,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             return "";
           },
           toRecords: function toRecords(rows, list) {
-            var n = (list || []).reduce(function (m, x) {
-              return Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0);
-            }, 0);
             var byDate = {};
             rows.forEach(function (r) {
               (byDate[r.date] = byDate[r.date] || []).push(r);
             });
             var now = new Date().toISOString();
-            return Object.keys(byDate).sort().map(function (date) {
+            return nmVnoFill("조정", Object.keys(byDate).sort().map(function (date) {
               return {
-                id: "ADJ-" + String(++n).padStart(4, "0"),
+                id: "",
                 date: date,
                 mgr: "",
                 created: now,
@@ -4246,7 +4244,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   };
                 })
               };
-            });
+            }), list);
           }
         };
       }();
@@ -4696,10 +4694,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
       return handleBulkDelete;
     }();
-    var handleBulkPrice = function handleBulkPrice(_ref19) {
-      var mode = _ref19.mode,
-        target = _ref19.target,
-        value = _ref19.value;
+    var handleBulkPrice = function handleBulkPrice(_ref21) {
+      var mode = _ref21.mode,
+        target = _ref21.target,
+        value = _ref21.value;
       setItems(function (prev) {
         return prev.map(function (it) {
           if (!checked.has(it.id)) return it;

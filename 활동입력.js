@@ -469,10 +469,10 @@ function ActEntryScreen(_ref) {
     mgr: me,
     memo: ""
   };
-  var actNo = isEdit ? initial.id : "AC-" + String((activities || []).reduce(function (m, a) {
-    var k = parseInt(String(a.id).replace(/\D/g, ""), 10);
-    return isNaN(k) ? m : Math.max(m, k);
-  }, 0) + 1).padStart(3, "0");
+  var actNo = isEdit ? initial.id : function () {
+    var day = nmVnoDay("");
+    return "f-" + day + "-" + (nmVnoMax("f", day, activities) + 1);
+  }();
   var _React$useState15 = React.useState(function () {
       var d = {};
       Object.keys(ec.meta || {}).forEach(function (k) {

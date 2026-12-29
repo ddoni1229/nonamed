@@ -4853,13 +4853,13 @@ function App() {
       validate: (v) => { const e = {}; if (v.pcode && !fp(v.pcode)) e.pcode = "없는 매입처코드"; if (v.icode && !fi(v.icode)) e.icode = "없는 품목코드"; return Object.keys(e).length ? e : null; },
       makeCode: () => "",
       toRecords: (rows, list) => {
-        let n = (list || []).reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/^.*-/, "")) || 0), 0);
         const groups = [], byK = {};
         rows.forEach(r => { const p = fp(r.pcode) || {}; const k = r.date + "|" + key(p.code || p.id || r.pcode) + "|" + key(r.grp); if (!byK[k]) { byK[k] = { date: r.date, p, status: r.status || "완료", mgr: r.mgr || "", lines: [] }; groups.push(byK[k]); } byK[k].lines.push(r); });
-        return groups.map(g => {
+        const recs = groups.map(g => {
           const lines = g.lines.map(r => { const it = fi(r.icode) || {}; const ln = { code: String(it.code || it.id || r.icode), name: r.iname || it.name || "", spec: it.spec || "", unit: it.unit || "", qty: Number(r.qty) || 0, price: r.price !== undefined && r.price !== "" ? Number(r.price) || 0 : Number(it.cost != null ? it.cost : it.price) || 0, tax: it.tax || "과세", memo: r.memo || "" }; if (r.vat !== undefined && r.vat !== "") ln.vat = Number(r.vat) || 0; return ln; });
-          return stampSaved({ ...mk("P-26-" + String(++n).padStart(4, "0"), g.date, g.p.name || "", g.mgr, g.status, lines, String(g.p.code || g.p.id || "")), src: "엑셀" });
+          return stampSaved({ ...mk("", g.date, g.p.name || "", g.mgr, g.status, lines, String(g.p.code || g.p.id || "")), src: "엑셀" });
         });
+        return nmVnoFill("매입", recs, list);
       },
     };
   })(), [importOpen]);
@@ -5037,8 +5037,7 @@ function App() {
   const runCopy = ({ mode, date }) => {
     const sel = salesList.filter(s => checked.has(s.id));
     if (sel.length === 0) { setCopyOpen(false); return; }
-    let n = salesList.length;
-    const nextId = () => { n += 1; return "P-26-" + String(1000 + n).slice(1); };
+    const nextId = () => "";
     let copies = [];
     if (mode === "merge") {
       const byP = {};
@@ -5047,9 +5046,9 @@ function App() {
     } else {
       copies = sel.map(s => mk(nextId(), date, s.partner, s.mgr, s.status, s.lines.map(l => ({ ...l })), s.partnerCode));
     }
-    setSalesList(prev => [...copies, ...prev]);
     setChecked(new Set());
     setCopyOpen(false);
+    nmVnoFill("매입", copies, salesList).then(cs => setSalesList(prev => [...cs, ...prev]));
   };
 
   const runSend = ({ mode, partner }) => {
@@ -5080,16 +5079,13 @@ function App() {
       setEntryOpen(false);
       return;
     }
-    const n = salesList.length + 1;
-    const id = "P-26-" + String(1000 + n).slice(1);
-    setSalesList(prev => [stampSaved({ ...mk(id, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode), hdr: data.hdr || {} }), ...prev]);
     setEntryOpen(false);
+    nmVnoTake("매입", data.date, 1, salesList).then(([id]) => setSalesList(prev => [stampSaved({ ...mk(id, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode), hdr: data.hdr || {} }), ...prev]));
   };
 
   /* 카톡·문자 붙여넣기 / 사진 인식으로 들어온 주문 → '확인필요' 전표로 바로 저장(매크로 없이 원문 그대로) 후 열어서 확인 */
-  const collectNew = (partner, lines, src, srcText, srcImg) => {
-    const n = salesList.length + 1;
-    const id = "P-26-" + String(1000 + n).slice(1);
+  const collectNew = async (partner, lines, src, srcText, srcImg) => {
+    const [id] = await nmVnoTake("매입", TODAY, 1, salesList);
     const pc = partner ? (nmPartnerCode(partner) || "") : "";
     const ls = lines.filter(l => (l.name || "").trim() || l.code).map(l => ({ code: l.code || "", name: (l.name || "").trim(), spec: l.spec || "", qty: l.qty === "" || l.qty == null ? "" : Number(l.qty), price: l.price === "" || l.price == null ? "" : Number(l.price), tax: l.tax || "과세", memo: l.memo || "", raw: l.raw }));
     const rec = stampSaved({ ...mk(id, TODAY, partner || "", "", "주문", ls, pc), chk: "need", src, ...(srcText ? { srcText } : {}), ...(srcImg ? { srcImg } : {}) });

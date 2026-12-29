@@ -712,8 +712,8 @@ function formatMoney(n) {
   return Number(n).toLocaleString("ko-KR");
 }
 function nextCode(items) {
-  var num = items.length + 1;
-  return "T-26-" + String(num).padStart(4, "0");
+  var day = nmVnoDay("");
+  return "d-" + day + "-" + (nmVnoMax("d", day, items) + 1);
 }
 function useColumnSettings() {
   var initial = useMemo(function () {
@@ -2618,13 +2618,16 @@ function App() {
         });
       });
     } else {
-      var nextId = "I-" + String(items.length + 1).padStart(4, "0");
-      setItems(function (prev) {
-        return [_objectSpread(_objectSpread({
-          id: nextId
-        }, form), {}, {
-          updated: today()
-        })].concat(_toConsumableArray(prev));
+      nmVnoTake("세금", form.date, 1, items).then(function (_ref12) {
+        var _ref13 = _slicedToArray(_ref12, 1),
+          no = _ref13[0];
+        return setItems(function (prev) {
+          return [_objectSpread(_objectSpread({}, form), {}, {
+            id: no,
+            code: no,
+            updated: today()
+          })].concat(_toConsumableArray(prev));
+        });
       });
     }
   };
@@ -2706,10 +2709,10 @@ function App() {
     }
     return handleBulkDelete;
   }();
-  var handleBulkPrice = function handleBulkPrice(_ref12) {
-    var mode = _ref12.mode,
-      target = _ref12.target,
-      value = _ref12.value;
+  var handleBulkPrice = function handleBulkPrice(_ref14) {
+    var mode = _ref14.mode,
+      target = _ref14.target,
+      value = _ref14.value;
     setItems(function (prev) {
       return prev.map(function (it) {
         if (!checked.has(it.id)) return it;

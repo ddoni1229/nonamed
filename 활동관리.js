@@ -915,19 +915,17 @@ function App() {
       });
       showToast("".concat(editing.id, " \uD65C\uB3D9\uC744 \uC218\uC815\uD588\uC2B5\uB2C8\uB2E4"));
     } else {
-      var n = acts.reduce(function (m, a) {
-        var k = parseInt(String(a.id).replace(/\D/g, ""), 10);
-        return isNaN(k) ? m : Math.max(m, k);
-      }, 0) + 1;
-      var id = "AC-" + String(n).padStart(3, "0");
-      setActs(function (prev) {
-        return [stampSaved(_objectSpread(_objectSpread({
-          id: id
-        }, form), {}, {
-          userMade: true
-        }))].concat(_toConsumableArray(prev));
+      nmVnoTake("활동", form.date, 1, acts).then(function (_ref4) {
+        var _ref5 = _slicedToArray(_ref4, 1),
+          id = _ref5[0];
+        setActs(function (prev) {
+          return [stampSaved(_objectSpread(_objectSpread({}, form), {}, {
+            id: id,
+            userMade: true
+          }))].concat(_toConsumableArray(prev));
+        });
+        showToast("\uD65C\uB3D9 ".concat(id, " \uB97C \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4"));
       });
-      showToast("\uD65C\uB3D9 ".concat(id, " \uB97C \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4"));
     }
     setModalOpen(false);
   };

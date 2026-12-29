@@ -221,10 +221,6 @@ function cashJournal(r) {
   });
   return out;
 }
-function nextCashId(records) {
-  const n = records.reduce((m, r) => { const x = Number((r.id || "").split("-")[2]); return x > m ? x : m; }, 0);
-  return "C-26-" + String(n + 1).padStart(4, "0");
-}
 // 은행 입출금 문자 간이 파서 — 한 줄당 한 건
 /* 입출금 매크로 — 매출·매입과 같은 매크로(nonamed.macros.v1, scope "입출금"). 조건 = 거래일자·위쪽 항목·줄의 구분·적요·거래처명·계정명·금액, 할 일 = 줄의 계정과목·계정명·적요 */
 const CASH_MC_DIRECT = ["account", "acct", "memo", "gubun"];
@@ -1208,10 +1204,10 @@ function App() {
           const outAmt = vl.filter(l => l.gubun === "지급").reduce((s, l) => s + l.amount, 0);
           const drAmt = vl.filter(l => l.gubun !== "대변").reduce((s, l) => s + l.amount, 0);
           const amount = kind === "입금" ? inAmt : kind === "출금" ? outAmt : drAmt;
-          const rec = stampSaved({ ...vl[0], date: g.date, kind, amount, inAmt, outAmt, partner: vl[0].partner + (vl.length > 1 ? ` 외 ${vl.length - 1}` : ""), source: "엑셀", lines: vl, id: nextCashId([...out, ...cur]), manual: true });
+          const rec = stampSaved({ ...vl[0], date: g.date, kind, amount, inAmt, outAmt, partner: vl[0].partner + (vl.length > 1 ? ` 외 ${vl.length - 1}` : ""), source: "엑셀", lines: vl, id: "", manual: true });
           out.push(rec);
         });
-        return out;
+        return nmVnoFill("입출금", out, cur);
       },
     };
   })(), [importOpen]);
@@ -1246,21 +1242,26 @@ function App() {
     setChecked(new Set());
   };
   const addRecords = (items) => {
-    setRecords(prev => {
+    nmVnoFill("입출금", items, records).then(rs => setRecords(prev => {
       let cur = prev;
-      items.forEach(it => { const rec = stampSaved({ ...it, id: nextCashId(cur), manual: true }); cur = [rec, ...cur]; });
+      rs.forEach(it => { const rec = stampSaved({ ...it, manual: true }); cur = [rec, ...cur]; });
       persistCash(cur);
       return cur;
-    });
+    }));
   };
   const updateRecord = (orig, items) => {
     setRecords(prev => {
       const first = stampSaved({ ...orig, ...items[0], id: orig.id, manual: true });
       let cur = prev.map(r => r.id === orig.id ? first : r);
-      items.slice(1).forEach(it => { const rec = { ...it, id: nextCashId(cur), manual: true }; cur = [rec, ...cur]; });
       persistCash(cur);
       return cur;
     });
+    if (items.length > 1) nmVnoFill("입출금", items.slice(1), records).then(rs => setRecords(prev => {
+      let cur = prev;
+      rs.forEach(it => { const rec = stampSaved({ ...it, manual: true }); cur = [rec, ...cur]; });
+      persistCash(cur);
+      return cur;
+    }));
   };
   const removeRecord = (r) => {
     setRecords(prev => { const next = prev.filter(x => x !== r); persistCash(next); return next; });

@@ -13850,9 +13850,6 @@ function App() {
           return "";
         },
         toRecords: function toRecords(rows, list) {
-          var n = (list || []).reduce(function (m, x) {
-            return Math.max(m, Number(String(x.id || "").replace(/^.*-/, "")) || 0);
-          }, 0);
           var groups = [],
             byK = {};
           rows.forEach(function (r) {
@@ -13870,7 +13867,7 @@ function App() {
             }
             byK[k].lines.push(r);
           });
-          return groups.map(function (g) {
+          var recs = groups.map(function (g) {
             var lines = g.lines.map(function (r) {
               var it = fi(r.icode) || {};
               var ln = {
@@ -13886,10 +13883,11 @@ function App() {
               if (r.vat !== undefined && r.vat !== "") ln.vat = Number(r.vat) || 0;
               return ln;
             });
-            return stampSaved(_objectSpread(_objectSpread({}, mk("P-26-" + String(++n).padStart(4, "0"), g.date, g.p.name || "", g.mgr, g.status, lines, String(g.p.code || g.p.id || ""))), {}, {
+            return stampSaved(_objectSpread(_objectSpread({}, mk("", g.date, g.p.name || "", g.mgr, g.status, lines, String(g.p.code || g.p.id || ""))), {}, {
               src: "엑셀"
             }));
           });
+          return nmVnoFill("매입", recs, list);
         }
       };
     }();
@@ -14304,10 +14302,8 @@ function App() {
       setCopyOpen(false);
       return;
     }
-    var n = salesList.length;
     var nextId = function nextId() {
-      n += 1;
-      return "P-26-" + String(1000 + n).slice(1);
+      return "";
     };
     var copies = [];
     if (mode === "merge") {
@@ -14334,11 +14330,13 @@ function App() {
         }), s.partnerCode);
       });
     }
-    setSalesList(function (prev) {
-      return [].concat(_toConsumableArray(copies), _toConsumableArray(prev));
-    });
     setChecked(new Set());
     setCopyOpen(false);
+    nmVnoFill("매입", copies, salesList).then(function (cs) {
+      return setSalesList(function (prev) {
+        return [].concat(_toConsumableArray(cs), _toConsumableArray(prev));
+      });
+    });
   };
   var runSend = function runSend(_ref42) {
     var mode = _ref42.mode,
@@ -14402,47 +14400,67 @@ function App() {
       setEntryOpen(false);
       return;
     }
-    var n = salesList.length + 1;
-    var id = "P-26-" + String(1000 + n).slice(1);
-    setSalesList(function (prev) {
-      return [stampSaved(_objectSpread(_objectSpread({}, mk(id, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode)), {}, {
-        hdr: data.hdr || {}
-      }))].concat(_toConsumableArray(prev));
-    });
     setEntryOpen(false);
-  };
-  var collectNew = function collectNew(partner, lines, src, srcText, srcImg) {
-    var n = salesList.length + 1;
-    var id = "P-26-" + String(1000 + n).slice(1);
-    var pc = partner ? nmPartnerCode(partner) || "" : "";
-    var ls = lines.filter(function (l) {
-      return (l.name || "").trim() || l.code;
-    }).map(function (l) {
-      return {
-        code: l.code || "",
-        name: (l.name || "").trim(),
-        spec: l.spec || "",
-        qty: l.qty === "" || l.qty == null ? "" : Number(l.qty),
-        price: l.price === "" || l.price == null ? "" : Number(l.price),
-        tax: l.tax || "과세",
-        memo: l.memo || "",
-        raw: l.raw
-      };
+    nmVnoTake("매입", data.date, 1, salesList).then(function (_ref43) {
+      var _ref44 = _slicedToArray(_ref43, 1),
+        id = _ref44[0];
+      return setSalesList(function (prev) {
+        return [stampSaved(_objectSpread(_objectSpread({}, mk(id, data.date, data.partner, data.mgr, data.status, data.lines, data.partnerCode)), {}, {
+          hdr: data.hdr || {}
+        }))].concat(_toConsumableArray(prev));
+      });
     });
-    var rec = stampSaved(_objectSpread(_objectSpread(_objectSpread({}, mk(id, TODAY, partner || "", "", "주문", ls, pc)), {}, {
-      chk: "need",
-      src: src
-    }, srcText ? {
-      srcText: srcText
-    } : {}), srcImg ? {
-      srcImg: srcImg
-    } : {}));
-    setSalesList(function (prev) {
-      return [rec].concat(_toConsumableArray(prev));
-    });
-    showToast("확인필요 전표로 등록했습니다");
-    openSaleEdit(rec);
   };
+  var collectNew = function () {
+    var _collectNew = _asyncToGenerator(_regenerator().m(function _callee6(partner, lines, src, srcText, srcImg) {
+      var _yield$nmVnoTake, _yield$nmVnoTake2, id, pc, ls, rec;
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.n) {
+          case 0:
+            _context6.n = 1;
+            return nmVnoTake("매입", TODAY, 1, salesList);
+          case 1:
+            _yield$nmVnoTake = _context6.v;
+            _yield$nmVnoTake2 = _slicedToArray(_yield$nmVnoTake, 1);
+            id = _yield$nmVnoTake2[0];
+            pc = partner ? nmPartnerCode(partner) || "" : "";
+            ls = lines.filter(function (l) {
+              return (l.name || "").trim() || l.code;
+            }).map(function (l) {
+              return {
+                code: l.code || "",
+                name: (l.name || "").trim(),
+                spec: l.spec || "",
+                qty: l.qty === "" || l.qty == null ? "" : Number(l.qty),
+                price: l.price === "" || l.price == null ? "" : Number(l.price),
+                tax: l.tax || "과세",
+                memo: l.memo || "",
+                raw: l.raw
+              };
+            });
+            rec = stampSaved(_objectSpread(_objectSpread(_objectSpread({}, mk(id, TODAY, partner || "", "", "주문", ls, pc)), {}, {
+              chk: "need",
+              src: src
+            }, srcText ? {
+              srcText: srcText
+            } : {}), srcImg ? {
+              srcImg: srcImg
+            } : {}));
+            setSalesList(function (prev) {
+              return [rec].concat(_toConsumableArray(prev));
+            });
+            showToast("확인필요 전표로 등록했습니다");
+            openSaleEdit(rec);
+          case 2:
+            return _context6.a(2);
+        }
+      }, _callee6);
+    }));
+    function collectNew(_x3, _x4, _x5, _x6, _x7) {
+      return _collectNew.apply(this, arguments);
+    }
+    return collectNew;
+  }();
   var chgStatus = function chgStatus(id, status) {
     var s0 = salesList.find(function (s) {
       return s.id === id;
@@ -15128,9 +15146,9 @@ function App() {
     }
   }), React.createElement(DefaultRangeModal, {
     open: defCfgOpen,
-    onSave: function onSave(_ref43) {
-      var back = _ref43.back,
-        fwd = _ref43.fwd;
+    onSave: function onSave(_ref45) {
+      var back = _ref45.back,
+        fwd = _ref45.fwd;
       var r = {
         from: monthsAgo(TODAY, back),
         to: monthsAfter(TODAY, fwd),

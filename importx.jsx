@@ -356,11 +356,14 @@ function ImportWizard({ open, onClose, adapter, list, setList }) {
     const adds = [], upd = {};
     if (A.toRecords) { /* 여러 줄을 묶어 기록 만들기 (예: 재고 조정 = 일자별 전표) */
       const news = rows.filter(r => r.status === "new").map(r => ({ ...r.vals }));
-      const recs = A.toRecords(news, list) || [];
-      setList(prev => [...prev, ...recs]);
-      const m = imxReadMap(A.id); Object.keys(map).forEach(c => { const h = imxNorm(headers[c]); if (h) m[h] = map[c]; }); imxSaveMap(A.id, m);
-      setDone({ added: news.length, updated: 0, skipped: 0, errs: cnt.err || 0, before, beforeLists });
-      setStep(4); return;
+      /* toRecords 는 기록 배열 또는 Promise(전표 번호를 서버에서 받을 때) */
+      Promise.resolve(A.toRecords(news, list)).then(recs => {
+        setList(prev => [...prev, ...(recs || [])]);
+        const m = imxReadMap(A.id); Object.keys(map).forEach(c => { const h = imxNorm(headers[c]); if (h) m[h] = map[c]; }); imxSaveMap(A.id, m);
+        setDone({ added: news.length, updated: 0, skipped: 0, errs: cnt.err || 0, before, beforeLists });
+        setStep(4);
+      });
+      return;
     }
     rows.forEach(r => {
       if (r.status === "new") {

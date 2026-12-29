@@ -2653,6 +2653,35 @@ function nmNextCode(metaKey, used) {
   m = { ...CODE_FLD_DEFAULT.code, ...m };
   return nextAutoCode(m.fmt === "auto" ? m.autoPat : "", (used || []).map(String), m.maxLen || 5);
 }
+/* ★ 전표 번호: 메뉴 글자-거래일자(YYYYMMDD)-그날 순번  예) a-20260101-1
+   서버 모드 = 서버 번호표(nm_vno_take)에서 받음 → 여러 기기가 동시에 만들어도 안 겹침. 서버가 안 되면 이 기기 목록의 그날 가장 큰 순번 + 1
+   옛 번호(S-26-001 등)는 그대로 둠 */
+const NM_VNO = { "매출": "a", "매입": "b", "입출금": "c", "세금": "d", "조정": "e", "활동": "f" };
+function nmVnoDay(date) { const d = String(date || "").replace(/\D/g, "").slice(0, 8); if (d.length === 8) return d; const t = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return t.toISOString().slice(0, 10).replace(/-/g, ""); }
+function nmVnoMax(prefix, day, list) { const re = new RegExp("^" + prefix + "-" + day + "-(\\d+)$"); return (list || []).reduce((m, x) => { const r = re.exec(String((x && (x.id || x.code)) || "")); return r ? Math.max(m, Number(r[1])) : m; }, 0); }
+async function nmVnoTake(kind, date, count, list) {
+  const p = NM_VNO[kind] || "z", day = nmVnoDay(date), n = Math.max(1, count || 1), lm = nmVnoMax(p, day, list);
+  let start = 0;
+  try {
+    const A = window.nmAuth; let ses = null; try { ses = JSON.parse(localStorage.getItem("nonamed.session.v1")); } catch (e) {}
+    const cid = ses && ses.companyId && ses.companyId !== "tpl" ? ses.companyId : "";
+    if (A && A.on && A.sb && cid) { const r = await A.sb.rpc("nm_vno_take", { p_cid: cid, p_prefix: p, p_day: day, p_count: n, p_min: lm }); if (r && !r.error && r.data) start = Number(r.data) || 0; }
+  } catch (e) {}
+  if (!start) start = lm + 1;
+  return Array.from({ length: n }, (_, i) => p + "-" + day + "-" + (start + i));
+}
+/* 새 기록 여러 개에 번호 붙이기 (date 별로 묶어 한 번에 받음) → 같은 순서로 돌려줌. key = 번호를 넣을 칸(기본 id) */
+async function nmVnoFill(kind, recs, list, key) {
+  const k = key || "id", byDay = {};
+  (recs || []).forEach((r, i) => { const d = nmVnoDay(r.date); (byDay[d] = byDay[d] || []).push(i); });
+  const out = (recs || []).slice();
+  for (const d of Object.keys(byDay)) {
+    const ids = await nmVnoTake(kind, d, byDay[d].length, list);
+    byDay[d].forEach((i, j) => { out[i] = { ...out[i], [k]: ids[j] }; });
+  }
+  return out;
+}
+
 /* ★ 코드형 칸 공통 (그룹·거래처·품목 등 "코드 · 이름" 목록) — 아래 목록 없음.
    코드나 이름을 그대로 치고 Enter·칸 이동 → 맞으면 연결, 안 맞으면 Enter 로 검색 팝업(onLookup), 칸 이동이면 원래 값으로.
    더블클릭·돋보기 = 검색 팝업. 목록이 비어 있는 칸은 친 글자 그대로 둠 */

@@ -1368,11 +1368,12 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
   const [adjEdit, setAdjEdit] = useState(null);
   const handleAdjust = (d) => {
     if (d.id) { const next = adjDocs.map(x => x.id === d.id ? { ...d, updatedAt: new Date().toISOString() } : x); setAdjDocs(next); writeAdjDocs(next); setAdjOpen(false); setAdjEdit(null); showToast(`조정 전표 ${d.id} 수정`); return; }
-    const id = "ADJ-" + String(adjDocs.reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
-    const doc = { id, ...d, created: new Date().toISOString() };
-    const next = [...adjDocs, doc]; setAdjDocs(next); writeAdjDocs(next);
     setAdjOpen(false); setAdjEdit(null);
-    showToast(`조정 전표 ${id} 저장`);
+    nmVnoTake("조정", d.date, 1, adjDocs).then(([id]) => {
+      const doc = { id, ...d, created: new Date().toISOString() };
+      const next = [...readAdjDocs(), doc]; setAdjDocs(next); writeAdjDocs(next);
+      showToast(`조정 전표 ${id} 저장`);
+    });
   };
   /* 재고 조정 엑셀 일괄 등록 — 같은 일자 줄은 한 전표로 묶음 (품목은 코드로만 찾음) */
   const [adjImportOpen, setAdjImportOpen] = useState(false);
@@ -1393,13 +1394,12 @@ function App({ embedded = false, view: viewProp, onView } = {}) {
       validate: (v) => !v.item ? null : find(v.item) ? null : { item: "없는 품목코드" },
       makeCode: () => "",
       toRecords: (rows, list) => {
-        let n = (list || []).reduce((m, x) => Math.max(m, Number(String(x.id || "").replace(/\D/g, "")) || 0), 0);
         const byDate = {}; rows.forEach(r => { (byDate[r.date] = byDate[r.date] || []).push(r); });
         const now = new Date().toISOString();
-        return Object.keys(byDate).sort().map(date => ({
-          id: "ADJ-" + String(++n).padStart(4, "0"), date, mgr: "", created: now, src: "엑셀",
+        return nmVnoFill("조정", Object.keys(byDate).sort().map(date => ({
+          id: "", date, mgr: "", created: now, src: "엑셀",
           lines: byDate[date].map(r => { const it = find(r.item) || {}; return { code: String(it.code || it.id || r.item), name: it.name || r.iname || "", spec: it.spec || "", unit: it.unit || "", qty: Number(r.qty) || 0, memo: r.memo || "" }; }),
-        }));
+        })), list);
       },
     };
   })(), [adjImportOpen, itemsRaw]);

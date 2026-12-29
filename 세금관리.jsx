@@ -117,9 +117,10 @@ function formatMoney(n) {
   if (n === null || n === undefined || n === "") return "";
   return Number(n).toLocaleString("ko-KR");
 }
+/* 입력창에 미리 보이는 번호(저장할 때 서버에서 받은 번호로 바뀜) */
 function nextCode(items) {
-  const num = items.length + 1;
-  return "T-26-" + String(num).padStart(4, "0");
+  const day = nmVnoDay("");
+  return "d-" + day + "-" + (nmVnoMax("d", day, items) + 1);
 }
 
 /* ─────────────────────────────────────────────
@@ -989,8 +990,7 @@ function App() {
     if (isEdit) {
       setItems(prev => prev.map(it => it.id === editing.id ? { ...it, ...form, updated: today() } : it));
     } else {
-      const nextId = "I-" + String(items.length + 1).padStart(4, "0");
-      setItems(prev => [{ id: nextId, ...form, updated: today() }, ...prev]);
+      nmVnoTake("세금", form.date, 1, items).then(([no]) => setItems(prev => [{ ...form, id: no, code: no, updated: today() }, ...prev]));
     }
   };
 

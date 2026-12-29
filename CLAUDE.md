@@ -52,7 +52,7 @@
 - 상단·하단 메뉴바, 팝업 바텀시트 등 화면 틀은 휴대폰용 유지.
 
 ## 미완료 / 다음 작업
-- ★ 출시 전: 전표번호·코드를 서버가 발급(번호표 표 + RPC). 지금은 기기마다 "마지막 번호+1"이라 두 기기가 동시에 만들면 같은 번호 → nm_records 에서 덮어씀. 연도 "S-26" 고정도 같이 정리.
+- 전표 번호(2026-12-29~) = 메뉴 글자-거래일자-그날 순번 (a-20260101-1). 글자: 매출 a·매입 b·입출금 c·세금 d·재고 조정 e·활동 f (colconfig `NM_VNO`). 새 번호는 `nmVnoTake(kind, date, n, list)`/`nmVnoFill(kind, recs, list)` — 서버 모드면 `nm_vno_take` RPC(supabase/step12_vno.sql, 회사·글자·날짜별 번호표, p_min=기기 최대 순번), 안 되면 기기 목록 최대+1. 옛 번호(S-26-001 등)는 그대로. 새 저장 경로는 반드시 이 함수로 번호를 받음.
 - 앱 문자·카톡 → 받은 주문함(2026-12-23): android/(GitHub Actions 가 APK 빌드 → 릴리스 android-latest). 앱 NmNotiService 가 알림을 읽어 nm_inbox 에 넣고, 매출 화면이 1분마다 nm_inbox_take 로 가져가 '확인필요' 전표로. 보내기 = 기기 출입증(nm_devices, step10_devices.sql, rpc nm_inbox_push — 앱이 꺼져 있어도) 우선, 없으면 웹이 넘긴 로그인 토큰. 웹↔앱 다리 = nm-auth.js appBridge/appDevice ↔ window.NmApp.
 - 업무 자료 서버 저장(2026-12-21): nm-auth.js `dataPull`/`dataFlush`, nm_records(company_id, kind, id, data, pos, deleted). 키 목록 = nm-auth.js `DATA_KIND`. 새 자료 키를 만들면 여기에 추가.
 - 그룹1·2 (코드)/(값) 분리 검증 (품목·거래처).

@@ -930,13 +930,6 @@ function cashJournal(r) {
   });
   return out;
 }
-function nextCashId(records) {
-  var n = records.reduce(function (m, r) {
-    var x = Number((r.id || "").split("-")[2]);
-    return x > m ? x : m;
-  }, 0);
-  return "C-26-" + String(n + 1).padStart(4, "0");
-}
 var CASH_MC_DIRECT = ["account", "acct", "memo", "gubun"];
 function cashMcCodes(l, prev) {
   var o = l;
@@ -4434,12 +4427,12 @@ function App() {
               partner: vl[0].partner + (vl.length > 1 ? " \uC678 ".concat(vl.length - 1) : ""),
               source: "엑셀",
               lines: vl,
-              id: nextCashId([].concat(_toConsumableArray(out), _toConsumableArray(cur))),
+              id: "",
               manual: true
             }));
             out.push(rec);
           });
-          return out;
+          return nmVnoFill("입출금", out, cur);
         }
       };
     }();
@@ -4558,17 +4551,18 @@ function App() {
     setChecked(new Set());
   };
   var addRecords = function addRecords(items) {
-    setRecords(function (prev) {
-      var cur = prev;
-      items.forEach(function (it) {
-        var rec = stampSaved(_objectSpread(_objectSpread({}, it), {}, {
-          id: nextCashId(cur),
-          manual: true
-        }));
-        cur = [rec].concat(_toConsumableArray(cur));
+    nmVnoFill("입출금", items, records).then(function (rs) {
+      return setRecords(function (prev) {
+        var cur = prev;
+        rs.forEach(function (it) {
+          var rec = stampSaved(_objectSpread(_objectSpread({}, it), {}, {
+            manual: true
+          }));
+          cur = [rec].concat(_toConsumableArray(cur));
+        });
+        persistCash(cur);
+        return cur;
       });
-      persistCash(cur);
-      return cur;
     });
   };
   var updateRecord = function updateRecord(orig, items) {
@@ -4580,15 +4574,21 @@ function App() {
       var cur = prev.map(function (r) {
         return r.id === orig.id ? first : r;
       });
-      items.slice(1).forEach(function (it) {
-        var rec = _objectSpread(_objectSpread({}, it), {}, {
-          id: nextCashId(cur),
-          manual: true
-        });
-        cur = [rec].concat(_toConsumableArray(cur));
-      });
       persistCash(cur);
       return cur;
+    });
+    if (items.length > 1) nmVnoFill("입출금", items.slice(1), records).then(function (rs) {
+      return setRecords(function (prev) {
+        var cur = prev;
+        rs.forEach(function (it) {
+          var rec = stampSaved(_objectSpread(_objectSpread({}, it), {}, {
+            manual: true
+          }));
+          cur = [rec].concat(_toConsumableArray(cur));
+        });
+        persistCash(cur);
+        return cur;
+      });
     });
   };
   var removeRecord = function removeRecord(r) {
