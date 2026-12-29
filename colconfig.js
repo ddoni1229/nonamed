@@ -5139,7 +5139,17 @@ function useDocPublish(kind, docs) {
     publishDocs(kind, docs);
   }, [kind, docs]);
 }
-function usePersistedList(key, initial) {
+function nmRealCo() {
+  try {
+    var s = JSON.parse(localStorage.getItem("nonamed.session.v1"));
+    return !!(s && s.companyId && s.companyId !== "tpl");
+  } catch (e) {
+    return false;
+  }
+}
+window.nmRealCo = nmRealCo;
+function usePersistedList(key, initial0) {
+  var initial = nmRealCo() ? [] : initial0;
   var read = function read() {
     try {
       var v = JSON.parse(localStorage.getItem(key));

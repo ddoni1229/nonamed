@@ -20,7 +20,7 @@
 - 화면별 테이블 구조가 달라 개별 반영이 필요하면 각 파일에 같은 취지로 적용한다.
 - 완료 후 각 화면이 콘솔 에러 없이 로드되는지 확인한다.
 
-- **데이터 저장** — 각 화면 목록은 `usePersistedList(NM_LIST_KEY.x)`(colconfig.jsx)로 localStorage 에 저장. 품목·재고는 `NM_LIST_KEY.품목` 하나를 공유. 매입·매출의 PARTNER_MASTER/ITEM_MASTER 는 `syncMasters()`가 거래처·품목 저장소에서 채움(저장소 비었을 때만 샘플 유지).
+- **데이터 저장** — 각 화면 목록은 `usePersistedList(NM_LIST_KEY.x)`(colconfig.jsx)로 localStorage 에 저장. 품목·재고는 `NM_LIST_KEY.품목` 하나를 공유. 매입·매출의 PARTNER_MASTER/ITEM_MASTER 는 `syncMasters()`가 거래처·품목 저장소에서 채움(로그인 없이 볼 때 저장소가 비었으면만 샘플).
 
 ## ★ 코드 기준 연결 (모든 코드형 공통: 거래처·품목·계정과목·계좌)
 - 모든 기록(매입·매출 전표, 입출금, 세금, 활동, 매핑)은 **코드로** 거래처·품목을 기억한다: `partnerCode`, 라인 `code`, 입출금 `jrpartnerCode`·`accountCode`.
@@ -56,8 +56,7 @@
 - 앱 문자·카톡 → 받은 주문함(2026-12-23): android/(GitHub Actions 가 APK 빌드 → 릴리스 android-latest). 앱 NmNotiService 가 알림을 읽어 nm_inbox 에 넣고, 매출 화면이 1분마다 nm_inbox_take 로 가져가 '확인필요' 전표로. 보내기 = 기기 출입증(nm_devices, step10_devices.sql, rpc nm_inbox_push — 앱이 꺼져 있어도) 우선, 없으면 웹이 넘긴 로그인 토큰. 웹↔앱 다리 = nm-auth.js appBridge/appDevice ↔ window.NmApp.
 - 업무 자료 서버 저장(2026-12-21): nm-auth.js `dataPull`/`dataFlush`, nm_records(company_id, kind, id, data, pos, deleted). 키 목록 = nm-auth.js `DATA_KIND`. 새 자료 키를 만들면 여기에 추가.
 - 그룹1·2 (코드)/(값) 분리 검증 (품목·거래처).
-- 대시보드(dashboard.jsx/dashdata.js) 샘플 데이터 → 실데이터 연동(BaaS 예정).
-- 샘플 마스터(PARTNER_MASTER/ITEM_MASTER/MGR_MASTER) 완전 제거는 저장소 연동 후.
+- 샘플 자료(2026-12-29~): 실제 회사 로그인(`nmRealCo()` = 세션 companyId 있고 "tpl" 아님)이면 샘플을 쓰지 않음 — `usePersistedList` 초기값 무시, 매출·매입 syncMasters 는 빈 저장소도 빈 목록, dashdata.js 는 그 회사 자료(이 기기 저장소)로 HANA 를 만듦(현재고 = 완료 매입−매출 + 조정). 샘플은 로그인 없이(캔버스·운영자 미리보기)만.
 
 ## ★ 화면 추가·변경 이력 (앱 기본값)
 - 이 저장소에서 바꾸는 화면은 **모든 회사 공통 기본값**이다 (업종 템플릿·회사 설정·개인 설정이 그 위에 덧입혀짐).

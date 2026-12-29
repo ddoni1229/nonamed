@@ -33,10 +33,10 @@
     ["0132", "2026-05-25", "마포정육점", "강마포", "주문", L.마포2],
     ["0131", "2026-05-24", "동대문푸드", "이수진", "완료", L.동대문2]
   ];
-  const SALES = SEQ.map(r => mk("S-26-" + r[0], r[1], r[2], r[3], r[4], r[5]));
-  const PURCH = SEQ.map(r => mk("P-26-" + r[0], r[1], r[2], r[3], r[4], r[5].map(l => ({ ...l, price: Math.round(l.price * 0.78) }))));
+  let SALES = SEQ.map(r => mk("S-26-" + r[0], r[1], r[2], r[3], r[4], r[5]));
+  let PURCH = SEQ.map(r => mk("P-26-" + r[0], r[1], r[2], r[3], r[4], r[5].map(l => ({ ...l, price: Math.round(l.price * 0.78) }))));
 
-  const CASH = [
+  let CASH = [
     { id: "C-26-0011", date: "2026-06-04", kind: "입금", partner: "한양식자재", amount: 1200000, memo: "5월분 수금", source: "문자" },
     { id: "C-26-0010", date: "2026-06-03", kind: "출금", partner: "송파유통", amount: 640000, memo: "매입대금 지급", source: "직접" },
     { id: "C-26-0009", date: "2026-06-02", kind: "입금", partner: "동대문푸드", amount: 355000, memo: "입금", source: "문자" },
@@ -45,7 +45,7 @@
     { id: "C-26-0006", date: "2026-05-30", kind: "출금", partner: "성수냉동", amount: 96000, memo: "운송비 포함", source: "직접" }
   ];
 
-  const PARTNERS = [
+  let PARTNERS = [
     { code: "P-001", name: "한양식자재", ceo: "이한양", kind: "납품처", region: "강남구" },
     { code: "P-002", name: "송파유통", ceo: "김송파", kind: "납품처", region: "송파구" },
     { code: "P-003", name: "동대문푸드", ceo: "정동대", kind: "매입처", region: "동대문구" },
@@ -56,7 +56,7 @@
     { code: "P-008", name: "광진수산", ceo: "권광진", kind: "매입처", region: "광진구" }
   ];
 
-  const ITEMS = [
+  let ITEMS = [
     { code: "VG-001", name: "양배추", spec: "1kg", unit: "kg", cost: 1200, price: 1800, stock: 48, safety: 20, status: "판매중", tax: "면세", partner: "한양식자재" },
     { code: "VG-002", name: "백김치", spec: "500g", unit: "개", cost: 4800, price: 5200, stock: 32, safety: 15, status: "판매중", tax: "면세", partner: "한양식자재" },
     { code: "NL-001", name: "신라면", spec: "5입", unit: "박스", cost: 3600, price: 4500, stock: 12, safety: 20, status: "판매중", tax: "과세", partner: "송파유통" },
@@ -75,6 +75,30 @@
   ];
 
   /* 검색어(거래처명 / 품목명·코드)로 데이터 일괄 필터 */
+  /* 실제 회사로 로그인했으면 샘플 대신 이 회사 자료(이 기기에 받아 둔 것)로 — 샘플은 로그인 없이 볼 때만 */
+  const REAL = (function () { try { const s = JSON.parse(localStorage.getItem("nonamed.session.v1")); return !!(s && s.companyId && s.companyId !== "tpl"); } catch (e) { return false; } })();
+  if (REAL) {
+    const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const num = (v) => Number(v) || 0;
+    const docs = (k) => rd(k).filter(d => d && !d.deleted && d.id).map(d => {
+      const lines = (d.lines || []).filter(l => l && (l.code || String(l.name || "").trim())).map(l => ({ ...l, qty: num(l.qty), price: num(l.price) }));
+      const supply = d.supply != null ? num(d.supply) : lines.reduce((a, l) => a + l.qty * l.price, 0), vat = num(d.vat);
+      return { ...d, lines, supply, vat, total: d.total != null ? num(d.total) : supply + vat };
+    });
+    SALES = docs("nonamed.list.sales.v1");
+    PURCH = docs("nonamed.list.purchase.v1");
+    CASH = rd("hana.cash.records.v1").filter(r => r && !r.deleted).map(r => ({ ...r, amount: num(r.amount) }));
+    PARTNERS = rd("nonamed.list.partners.v1").filter(p => p && !p.stopped).map(p => ({ ...p, code: String(p.code || p.id || ""), name: p.name || "", ceo: p.ceo || "", kind: p.kind || p.type || "", region: p.region || String(p.addr || "").split(" ").slice(0, 2).join(" ") }));
+    /* 현재고 = 완료 매입 − 완료 매출, 재고 조정 = 그날 실제 수량(같은 날은 전표 다음) */
+    const ev = [];
+    const push = (list, sign) => list.forEach(d => { if (d.status && d.status !== "완료") return; d.lines.forEach(l => { if (l.code) ev.push({ date: d.date, o: 0, code: String(l.code), d: sign * l.qty }); }); });
+    push(PURCH, 1); push(SALES, -1);
+    rd("nonamed.docs.adjust.v1").forEach(a => (a && !a.deleted ? a.lines || [] : []).forEach(l => { if (l && l.code) ev.push({ date: a.date, o: 1, code: String(l.code), set: num(l.qty) }); }));
+    ev.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.o - y.o));
+    const stock = {}; ev.forEach(e => { stock[e.code] = e.set != null ? e.set : (stock[e.code] || 0) + e.d; });
+    ITEMS = rd("nonamed.list.items.v1").filter(x => x).map(x => ({ ...x, code: String(x.code || x.id || ""), name: x.name || "", spec: x.spec || "", unit: x.unit || "", cost: num(x.cost), price: num(x.price), stock: stock[String(x.code || x.id || "")] || 0, safety: num(x.safety), status: x.status || "", tax: x.tax || "과세", partner: x.partner || "" }));
+  }
+
   function filterAll(q) {
     const s = String(q || "").trim().toLowerCase();
     if (!s) return { q: "", kind: null, sales: SALES, purch: PURCH, cash: CASH, partners: PARTNERS, items: ITEMS };

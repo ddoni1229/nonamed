@@ -1777,7 +1777,11 @@ function useDocPublish(kind, docs) {
   useEffect(() => { publishDocs(kind, docs); }, [kind, docs]);
 }
 /* 목록 상태를 localStorage 에 저장·복원 (전표·거래처·품목 등 화면 데이터). 같은 key 를 쓰는 화면끼리 공유되며 다른 탭 변경도 반영 */
-function usePersistedList(key, initial) {
+/* 실제 회사로 로그인한 상태인가 (샘플 자료는 로그인 없이 볼 때만 — 실제 회사엔 샘플을 넣지 않음) */
+function nmRealCo() { try { const s = JSON.parse(localStorage.getItem("nonamed.session.v1")); return !!(s && s.companyId && s.companyId !== "tpl"); } catch (e) { return false; } }
+window.nmRealCo = nmRealCo;
+function usePersistedList(key, initial0) {
+  const initial = nmRealCo() ? [] : initial0;
   const read = () => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
   const [list, setList] = useState(() => read() || (typeof initial === "function" ? initial() : initial) || []);
   const skip = useRef(false), keyRef = useRef(key);

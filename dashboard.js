@@ -87,7 +87,7 @@ var niceMax = function niceMax(v) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 };
 var docHref = function docHref(d) {
-  return (d.id.startsWith("S-") ? "매출관리.html" : d.id.startsWith("P-") ? "매입관리.html" : "입출금관리.html") + "?q=" + encodeURIComponent(d.id);
+  return (/^(S-|a-)/.test(d.id) ? "매출관리.html" : /^(P-|b-)/.test(d.id) ? "매입관리.html" : "입출금관리.html") + "?q=" + encodeURIComponent(d.id);
 };
 var docSummary = function docSummary(d) {
   return d.lines && d.lines.length ? d.lines[0].name + (d.lines.length > 1 ? " 외 " + (d.lines.length - 1) + "건" : "") : d.memo || "";

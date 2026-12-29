@@ -896,7 +896,8 @@ var ITEM_MASTER = [{
     }
   };
   var apply = function apply() {
-    var ps = read(NM_LIST_KEY.거래처);
+    var real = typeof nmRealCo === "function" && nmRealCo();
+    var ps = read(NM_LIST_KEY.거래처) || (real ? [] : null);
     if (ps) _callSpread(PARTNER_MASTER.splice, PARTNER_MASTER, [0, PARTNER_MASTER.length].concat(_toConsumableArray(ps.filter(function (p) {
       return !p.stopped;
     }).map(function (p) {
@@ -909,7 +910,7 @@ var ITEM_MASTER = [{
         biz: p.biz || ""
       };
     }))));
-    var ems = typeof nmEmployees === "function" ? nmEmployees() : null;
+    var ems = (typeof nmEmployees === "function" ? nmEmployees() : null) || (real ? [] : null);
     if (ems) _callSpread(MGR_MASTER.splice, MGR_MASTER, [0, MGR_MASTER.length].concat(_toConsumableArray(ems.map(function (e) {
       return {
         name: e.name,
@@ -918,7 +919,7 @@ var ITEM_MASTER = [{
         phone: e.phone || ""
       };
     }))));
-    var its = read(NM_LIST_KEY.품목);
+    var its = read(NM_LIST_KEY.품목) || (real ? [] : null);
     var sm = its ? nmStockMap() : {};
     if (its) _callSpread(ITEM_MASTER.splice, ITEM_MASTER, [0, ITEM_MASTER.length].concat(_toConsumableArray(its.filter(function (x) {
       return !nmItemStopped(x);

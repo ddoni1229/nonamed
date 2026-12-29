@@ -326,6 +326,7 @@ window.nmDesktopView = {
     if (/^nonamed\.(session|sessionAlive|users|companies|loginFail|savedId)\.v1$/.test(k)) return null; // 로그인
     if (/^nonamed\.sb\.auth|^nonamed\.admin\.auth/.test(k)) return null;
     if (/^nonamed\.(activity\.docs|activity\.seedPurged|sales\.inbox|purchase\.inbox)\b/.test(k)) return null;
+    if (/^nonamed\.(sales|purchase)\.inboxHold\./.test(k)) return null;                              // 받은 문자 잠깐 보관(이 기기만)
     if (/\.(winW|winPos|winLock|entryW|entryPos)$/.test(k)) return null;                            // 창 크기·위치
     if (/^nonamed\.popwin\./.test(k)) return null;                                                 // 검색창 위치·크기(이 기기만)
     if (/^nonamed\.dash\./.test(k) || /^nonamed\.nav\.(open|collapsed|pos)\./.test(k) || /\.(activeViewByView|kpiOpen)\.v1$/.test(k) || /\.enterSeq$/.test(k)) return "user";

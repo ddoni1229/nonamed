@@ -182,11 +182,12 @@ const ITEM_MASTER = [
 (function syncMasters() {
   const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
   const apply = () => {
-    const ps = read(NM_LIST_KEY.거래처);
+    const real = typeof nmRealCo === "function" && nmRealCo();   /* 실제 회사: 저장소가 비어도 샘플 대신 빈 목록 */
+    const ps = read(NM_LIST_KEY.거래처) || (real ? [] : null);
     if (ps) PARTNER_MASTER.splice(0, PARTNER_MASTER.length, ...ps.filter(p => !p.stopped).map(p => ({ name: p.name, code: p.code || p.id, ceo: p.ceo || "", phone: p.phone || p.mobile || "", region: p.addr || "", biz: p.biz || "" })));
-    const ems = typeof nmEmployees === "function" ? nmEmployees() : null;
+    const ems = (typeof nmEmployees === "function" ? nmEmployees() : null) || (real ? [] : null);
     if (ems) MGR_MASTER.splice(0, MGR_MASTER.length, ...ems.map(e => ({ name: e.name, code: e.code, dept: e.dept || "", phone: e.phone || "" })));
-    const its = read(NM_LIST_KEY.품목);
+    const its = read(NM_LIST_KEY.품목) || (real ? [] : null);
     const sm = its ? nmStockMap() : {};
     if (its) ITEM_MASTER.splice(0, ITEM_MASTER.length, ...its.filter(x => !nmItemStopped(x)).map(x => ({ code: x.code || x.id, name: x.name, spec: x.spec || "", unit: x.unit || "", price: Number(x.price) || 0, cost: Number(x.cost) || 0, tax: x.tax || "과세", stock: sm[String(x.code || x.id)] || 0, safety: Number(x.safety) || 0 })));
   };

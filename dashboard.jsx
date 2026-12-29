@@ -23,7 +23,7 @@ function periodRange(p, a) {
 const inRange = (date, s, e) => { const k = String(date).slice(0, 10); return k >= dKey(s) && k <= dKey(e); };
 const chg = (cur, prev) => !prev ? (cur ? "이전 기간 거래 없음" : "거래 없음") : "이전 기간 대비 " + ((cur - prev) / prev * 100 >= 0 ? "+" : "") + ((cur - prev) / prev * 100).toFixed(1) + "%";
 const niceMax = (v) => { if (!v) return 10000; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
-const docHref = (d) => (d.id.startsWith("S-") ? "매출관리.html" : d.id.startsWith("P-") ? "매입관리.html" : "입출금관리.html") + "?q=" + encodeURIComponent(d.id);
+const docHref = (d) => (/^(S-|a-)/.test(d.id) ? "매출관리.html" : /^(P-|b-)/.test(d.id) ? "매입관리.html" : "입출금관리.html") + "?q=" + encodeURIComponent(d.id);
 const docSummary = (d) => d.lines && d.lines.length ? d.lines[0].name + (d.lines.length > 1 ? " 외 " + (d.lines.length - 1) + "건" : "") : (d.memo || "");
 
 const ic = (path, size = 16, sw = 1.4) => <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" /></svg>;
