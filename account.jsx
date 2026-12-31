@@ -196,6 +196,54 @@ function AcDevices({ cid, members, me, isAdmin }) {
     </div>
   );
 }
+/* AI 연결: 쓰는 순서 = 내 키 > 회사 키 > nonamed 기본(하루 한도). 키는 서버(Vault)에만, 화면엔 끝 4자리 */
+function AcAiKeys({ cid }) {
+  const A = window.nmAuth;
+  const [st, setSt] = React.useState(null);
+  const [inp, setInp] = React.useState({ company: "", user: "" });
+  const [busy, setBusy] = React.useState("");
+  const [err, setErr] = React.useState("");
+  const load = React.useCallback(() => {
+    if (!A || !A.on || !A.sb || !cid || cid === "tpl") { setSt({ off: true }); return; }
+    A.sb.rpc("nm_ai_key_status", { p_cid: cid }).then(r => setSt(r && !r.error ? (r.data || {}) : { off: true }), () => setSt({ off: true }));
+  }, [cid]);
+  React.useEffect(() => { load(); }, [load]);
+  if (!st) return null;
+  if (st.off) return <div className="ac-ai"><div className="ac-ai-r"><b>nonamed 기본</b><span className="ac-ai-on">사용 중</span></div></div>;
+  const save = async (scope) => {
+    const k = inp[scope].trim(); if (!k || busy) return;
+    setBusy(scope); setErr("");
+    const r = await A.sb.rpc("nm_ai_key_set", { p_cid: cid, p_scope: scope, p_key: k }).catch(e => ({ error: e }));
+    setBusy("");
+    if (r.error) { const m = String(r.error.message || ""); setErr(/NM_BAD_KEY/.test(m) ? "키 형식이 맞지 않습니다 (sk-ant-…)" : /NM_ADMIN_ONLY/.test(m) ? "회사 키는 관리자만 바꿀 수 있습니다" : "저장하지 못했습니다"); return; }
+    setInp(p => ({ ...p, [scope]: "" })); load();
+    if (typeof showToast === "function") showToast("AI 키를 연결했습니다");
+  };
+  const clear = async (scope) => {
+    if (window.nmConfirm && !(await window.nmConfirm({ title: "AI 키 끊기", message: scope === "company" ? "회사 키를 끊으면 회사 전체가 nonamed 기본 AI(하루 한도)로 돌아갑니다" : "내 키를 끊습니다", confirmLabel: "끊기", danger: true }))) return;
+    await A.sb.rpc("nm_ai_key_clear", { p_cid: cid, p_scope: scope }).catch(() => null); load();
+  };
+  const using = st.mine ? "user" : st.company ? "company" : "base";
+  const row = (scope, label, hint, can) => (
+    <div className="ac-ai-r" key={scope}>
+      <b>{label}</b>
+      {hint ? <span className="ac-ai-k is-mono">sk-ant-…{hint}</span> : can ? (
+        <input type="password" className="ac-ai-in" value={inp[scope]} autoComplete="off" spellCheck={false} placeholder="sk-ant-…" onChange={(e) => { const v = e.target.value; setInp(p => ({ ...p, [scope]: v })); setErr(""); }} onKeyDown={(e) => { if (e.key === "Enter") save(scope); }} />
+      ) : <span className="ac-ai-k">—</span>}
+      {using === scope ? <span className="ac-ai-on">사용 중</span> : <span />}
+      {hint ? (can ? <button type="button" className="ac-btn is-sm is-ghost is-danger" onClick={() => clear(scope)}>끊기</button> : <span />) : can ? <button type="button" className="ac-btn is-sm" disabled={!inp[scope].trim() || !!busy} onClick={() => save(scope)}>{busy === scope ? "…" : "연결"}</button> : <span />}
+    </div>
+  );
+  return (
+    <div className="ac-ai">
+      {row("user", "내 키", st.mine, true)}
+      {row("company", "회사 키", st.company, !!st.admin)}
+      <div className="ac-ai-r"><b>nonamed 기본</b><span className="ac-ai-k">하루 30번</span>{using === "base" ? <span className="ac-ai-on">사용 중</span> : <span />}<span /></div>
+      {err ? <div className="ac-ai-err">{err}</div> : null}
+      <a className="ac-ai-link" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude API 키 발급</a>
+    </div>
+  );
+}
 function CompanyModal({ initialTab = "members", onClose }) {
   const s = acSession() || {};
   const [c, setC] = React.useState(() => acMyCompany());
@@ -221,8 +269,8 @@ function CompanyModal({ initialTab = "members", onClose }) {
   return (
     <AcModal width={640} title={c.name} sub={`${c.members.length}명 · 내 권한: ${s.role || "-"}`} onClose={onClose}
       foot={tab === "info" && isAdmin ? <><button type="button" className="ac-btn" onClick={onClose}>닫기</button><button type="button" className="ac-btn is-pri" onClick={saveInfo}>저장 <kbd>F8</kbd></button></> : <button type="button" className="ac-btn" onClick={onClose}>닫기</button>}>
-      <div className="ac-tabs">{[["members", "구성원"], ["perms", "권한 설정"], ["info", "회사 정보"]].map(([k, l]) => <button key={k} type="button" className={"ac-tab" + (tab === k ? " is-on" : "")} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === "perms" ? (() => { const P = acPermsOf(c); const setLv = (role, menu, lv) => { if (!isAdmin) return; save({ ...c, perms: { ...P, [role]: { ...P[role], [menu]: lv } } }); }; return (
+      <div className="ac-tabs">{[["members", "구성원"], ["perms", "권한 설정"], ["info", "회사 정보"], ["ai", "AI 연결"]].map(([k, l]) => <button key={k} type="button" className={"ac-tab" + (tab === k ? " is-on" : "")} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {tab === "ai" ? <AcAiKeys cid={c.id} /> : tab === "perms" ? (() => { const P = acPermsOf(c); const setLv = (role, menu, lv) => { if (!isAdmin) return; save({ ...c, perms: { ...P, [role]: { ...P[role], [menu]: lv } } }); }; return (
         <>
           <div className="ac-perm">
             <div className="ac-perm-h"><span>메뉴</span><span>관리자</span><span>일반</span><span>조회전용</span></div>
@@ -365,6 +413,7 @@ function AccountMenu({ className = "user-pill", chevron }) {
           <button type="button" onClick={() => { setOpen(false); setModal("members"); }}>구성원 관리</button>
           <button type="button" onClick={() => { setOpen(false); setModal("perms"); }}>권한 설정</button>
           <button type="button" onClick={() => { setOpen(false); setModal("info"); }}>회사 정보</button>
+          <button type="button" onClick={() => { setOpen(false); setModal("ai"); }}>AI 연결</button>
           {window.NmApp && window.NmApp.lockAvailable && window.NmApp.lockAvailable() ? <button type="button" onClick={() => { setOpen(false); const on = !window.NmApp.lockOn(); window.NmApp.setLock(on); if (typeof showToast === "function") showToast(on ? "앱 잠금을 켰습니다" : "앱 잠금을 껐습니다"); }}>{window.NmApp.lockOn() ? "앱 잠금 끄기" : "앱 잠금 켜기"}</button> : null}
           {window.nmDesktopView && (window.nmDesktopView.phone() || window.nmDesktopView.on()) ? <button type="button" onClick={() => { setOpen(false); window.nmDesktopView.set(!window.nmDesktopView.on()); }}>{window.nmDesktopView.on() ? "휴대폰 화면으로 보기" : "PC 화면으로 보기"}</button> : null}
           <div className="ac-menu-sep" />
@@ -494,6 +543,16 @@ body :is(.modal-head,.pick-head,.nmsp-head,.dbp-head,.mc-head,.wm-head,.imx-head
 .ac-invite-a{ display:flex; gap:6px; }
 .ac-mem-list{ display:flex; flex-direction:column; gap:6px; }
 .ac-dev{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+.ac-ai{ display:flex; flex-direction:column; gap:8px; }
+.ac-ai-r{ display:grid; grid-template-columns:96px minmax(0,1fr) 56px 64px; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line,#ECECEC); border-radius:12px; background:#fff; }
+.ac-ai-r b{ font-size:13.5px; font-weight:600; }
+.ac-ai-k{ font-size:13px; color:#666; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ac-ai-in{ height:32px; border:1px solid #E2E2E2; border-radius:8px; padding:0 10px; font-size:13px; min-width:0; outline:none; }
+.ac-ai-in:focus{ border-color:#111; }
+.ac-ai-on{ font-size:11.5px; font-weight:600; color:#1F7A3D; background:#E8F5EC; border-radius:6px; padding:2px 7px; justify-self:start; }
+.ac-ai-err{ font-size:12.5px; color:#C62828; padding:0 4px; }
+.ac-ai-link{ font-size:12.5px; color:#555; text-decoration:underline; align-self:flex-end; padding:0 4px; }
+@media (max-width:760px){ .ac-ai-r{ grid-template-columns:72px minmax(0,1fr) auto; } .ac-ai-r > :nth-child(3){ display:none; } }
 .ac-dev-h{ font-size:12.5px; font-weight:700; color:var(--ink-2,#555); margin:0 2px 2px; }
 .ac-dev .ac-mem{ grid-template-columns:34px minmax(0,1fr) 84px; }
 .ac-mem{ display:grid; grid-template-columns:34px minmax(0,1fr) 110px 84px; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid var(--line,rgba(17,17,17,.1)); }

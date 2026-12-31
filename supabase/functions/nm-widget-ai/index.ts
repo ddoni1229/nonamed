@@ -48,12 +48,30 @@ const toolFor = (menus: string[]) => ({
   },
 });
 
+// AI 키 고르기: 내 키 > 회사 키 > nonamed 기본(ANTHROPIC_API_KEY, 회사 하루 한도). 회사·개인 키는 Vault 에서 서버 권한으로만 꺼냄
+async function pickOwnKey(req: Request, sb: any, company: string): Promise<{ key: string; src: string } | null> {
+  try {
+    const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY");
+    const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!svc || !tok || !company) return null;
+    const u = await sb.auth.getUser(tok);
+    const uid = u && u.data && u.data.user ? u.data.user.id : "";
+    if (!uid) return null;
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, svc, { auth: { persistSession: false } });
+    const r = await admin.rpc("nm_ai_key_pick", { p_cid: company, p_uid: uid });
+    const row = !r.error && Array.isArray(r.data) ? r.data[0] : null;
+    return row && row.key ? { key: String(row.key), src: String(row.src || "") } : null;
+  } catch (_) { return null; }
+}
+const takeUse = (sb: any, company: string, kind: string, own: boolean) =>
+  own ? sb.rpc("nm_ai_take", { p_company: company, p_kind: kind, p_own: true }) : sb.rpc("nm_ai_take", { p_company: company, p_kind: kind });
+const takeErr = (e: any) => { const m = (e && e.message) || ""; return json({ error: /NM_AI_LIMIT/.test(m) ? "NM_AI_LIMIT" : /NM_NOT_MEMBER/.test(m) ? "NM_NOT_MEMBER" : m }, /NM_AI_LIMIT/.test(m) ? 429 : 403); };
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
-    const key = Deno.env.get("ANTHROPIC_API_KEY");
-    if (!key) return json({ error: "NM_AI_NO_KEY" }, 500);
+    const base = Deno.env.get("ANTHROPIC_API_KEY") || "";
     const body = await req.json().catch(() => ({}));
     const text = String(body.text || "").slice(0, 300).trim();
     const company = String(body.company || "");
@@ -66,11 +84,10 @@ Deno.serve(async (req) => {
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, pub, {
       global: { headers: { Authorization: req.headers.get("Authorization") || "" } },
     });
-    const take = await sb.rpc("nm_ai_take", { p_company: company, p_kind: "widget" });
-    if (take.error) {
-      const m = take.error.message || "";
-      return json({ error: /NM_AI_LIMIT/.test(m) ? "NM_AI_LIMIT" : /NM_NOT_MEMBER/.test(m) ? "NM_NOT_MEMBER" : m }, /NM_AI_LIMIT/.test(m) ? 429 : 403);
-    }
+    let own = await pickOwnKey(req, sb, company);
+    if (!own && !base) return json({ error: "NM_AI_NO_KEY" }, 500);
+    let take = await takeUse(sb, company, "widget", !!own);
+    if (take.error) return takeErr(take.error);
 
     const MENUS = clean(body.catalog);
     if (!Object.keys(MENUS).length) return json({ error: "NM_AI_NO_CATALOG" }, 400);
@@ -89,11 +106,21 @@ Deno.serve(async (req) => {
       current ? "지금 위젯 설계도가 있다. 사용자의 말은 이걸 고쳐 달라는 요청이다. 말한 부분만 바꾸고 나머지는 유지한다:\n" + JSON.stringify(current) : "",
     ].filter(Boolean).join("\n");
 
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const call = (k: string) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      headers: { "x-api-key": k, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: MODEL, max_tokens: 600, system, tools: [toolFor(Object.keys(MENUS))], messages: [{ role: "user", content: text }] }),
     });
+    let r = await call(own ? own.key : base);
+    let note = "";
+    // 연결한 키가 안 되면(잘못된 키·잔액 없음) 기본 AI로 한 번 더 — 하루 한도 적용
+    if (own && (r.status === 401 || r.status === 403 || r.status === 400 && (await r.clone().text()).includes("credit"))) {
+      if (!base) return json({ error: "NM_AI_KEY_BAD" }, 502);
+      take = await takeUse(sb, company, "widget", false);
+      if (take.error) return takeErr(take.error);
+      own = null; note = "연결한 AI 키가 맞지 않아 기본 AI로 했습니다";
+      r = await call(base);
+    }
     const out = await r.json();
     if (!r.ok) return json({ error: "NM_AI_UPSTREAM", detail: out && out.error && out.error.message }, 502);
     const use = (out.content || []).find((c: { type: string; name?: string }) => c.type === "tool_use" && c.name === "make_widget");
@@ -106,7 +133,8 @@ Deno.serve(async (req) => {
     if (!spec) return json({ error: "NM_AI_NO_SPEC" }, 502);
     // 최종 확인은 화면(wFix)이 카탈로그로 다시 함
     if (!MENUS[spec.menu]) spec.menu = Object.keys(MENUS)[0];
-    return json({ spec, left: take.data });
+    if (note && !spec.reply) spec.reply = note;
+    return json({ spec, left: take.data, src: own ? own.src : "base", note });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);
   }
